@@ -37,7 +37,7 @@ public class WatchDog {
     public static void disableWatchdog(CommandScheduler scheduler) {
         disableWatchdog(scheduler, CommandScheduler.class);
     }
-    private static void disableWatchdog(Object inst, Class clazz) {
+    private static void disableWatchdog(Object inst, Class<?> clazz) {
 
         try {
             var field = clazz.getDeclaredField("m_watchdog");
@@ -49,7 +49,7 @@ public class WatchDog {
         }
     }
 
-    private static void printLoopOverrunMessage() {
+    public static void printLoopOverrunMessage() {
         DriverStation.reportWarning("Loop time overrun\n", false);
     }
 

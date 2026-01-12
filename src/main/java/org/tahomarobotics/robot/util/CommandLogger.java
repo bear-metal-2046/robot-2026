@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class CommandLogger  {
 
-    private static final CommandLogger INSTANCE = new CommandLogger(CommandScheduler.getInstance());
+    public static final CommandLogger INSTANCE = new CommandLogger(CommandScheduler.getInstance());
 
     public static void install() {
         Logger.info("CommandLogger installed");

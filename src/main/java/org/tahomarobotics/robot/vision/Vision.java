@@ -1,7 +1,5 @@
 package org.tahomarobotics.robot.vision;
 
-import java.util.function.BiConsumer;
-
 import org.tahomarobotics.robot.util.TriConsumer;
 
 import edu.wpi.first.math.Vector;

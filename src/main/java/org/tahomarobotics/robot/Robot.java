@@ -59,13 +59,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void robotPeriodic() {
-        // Runs the Scheduler. This is responsible for polling buttons, adding
-        // newly-scheduled
-        // commands, running already-scheduled commands, removing finished or
-        // interrupted commands,
-        // and running subsystem periodic() methods. This must be called from the
-        // robot's periodic
-        // block in order for anything in the Command-based framework to work.
         CommandScheduler.getInstance().run();
     }
 
@@ -98,7 +91,7 @@ public class Robot extends LoggedRobot {
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
         robotContainer.simulation.init();
-        robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE).schedule();
+        CommandScheduler.getInstance().schedule(robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE));
     }
 
     @Override

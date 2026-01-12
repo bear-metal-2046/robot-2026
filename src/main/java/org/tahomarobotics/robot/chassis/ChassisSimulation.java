@@ -43,16 +43,13 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.ctre.phoenix6.swerve.SwerveModule;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.units.measure.Angle;
-import static edu.wpi.first.units.Units.*;
 
 public class ChassisSimulation extends AbstractSimulation {
 
     private final ChassisReference DRIVE_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_ENCODER_ORIENTATION = ChassisReference.CounterClockwise_Positive;
-    private final Angle MAGNETIC_OFFSET = Degrees.zero();
-
+    
     private final Pigeon2SimState gyroSimState;
     private final SwerveDriveSimulation driveSimulation;
     private final GyroSimulation gyroSimulation;
