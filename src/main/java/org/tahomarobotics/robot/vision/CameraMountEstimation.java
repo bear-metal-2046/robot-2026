@@ -36,69 +36,69 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Meters;
+
 public class CameraMountEstimation {
     private static final HashMap<String, double[]> mountPositions = new HashMap<>();
-    public static Consumer<Limelight.EstimatedRobotPose> stream(Consumer<Limelight.EstimatedRobotPose> original, VisionSubsystem vision) {
-        // Whether to estimate the next AprilTag update from each camera.
-        Map<String, Boolean> estimate =
+
+    // Whether to estimate the next AprilTag update from each camera.
+    private static final Map<String, Boolean> estimate =
                 Stream.of(VisionConstants.TEST_CAMERA.name())
                         .collect(Collectors.toMap(s -> s, $ -> false));
 
+    public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets) {
         // Initialize all of our inputs on SmartDashboard
         SmartDashboard.putData(
                 "Estimate Camera Positions", Commands.runOnce(() -> estimate.replaceAll((n, v) -> true)).ignoringDisable(true)
         );
 
         SmartDashboard.putData(
-                "Update Camera Positions", Commands.runOnce(() -> vision.applyEstimatedCameraOffsets()).ignoringDisable(true)
+                "Update Camera Positions", Commands.runOnce(applyEstimatedCameraOffsets).ignoringDisable(true)
         );
 
-        SmartDashboard.putNumber("Actual Chassis Pose X (Meters)", 0);
-        SmartDashboard.putNumber("Actual Chassis Pose Y (Meters)", 0);
-        SmartDashboard.putNumber("Actual Chassis Pose Heading (Degrees)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
+    }
 
-        return estimatedRobotPose -> {
+    public static void stream(Limelight.EstimatedRobotPose estimatedRobotPose, Consumer<Limelight.EstimatedRobotPose> original) {
             if (estimate.getOrDefault(estimatedRobotPose.camera().getName(), false)) {
-                double x = SmartDashboard.getNumber("Actual Chassis Pose X (Meters)", 0);
-                double y = SmartDashboard.getNumber("Actual Chassis Pose Y (Meters)", 0);
-                double h = Units.degreesToRadians(SmartDashboard.getNumber("Actual Chassis Pose Heading (Degrees)", 0));
+                double x = SmartDashboard.getNumber("Actual Chassis Pose Front of Tag (Meters)", 0);
+                double y = SmartDashboard.getNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
+                double h = Units.degreesToRadians(SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180));
 
-                Pose2d actualChassisPose = new Pose2d(x, y, new Rotation2d(h));
-                LimelightHelpers.RawFiducial[] tags = LimelightHelpers.getRawFiducials(vision.getLimelight().getName());
-                for (LimelightHelpers.RawFiducial tag : tags) {
-                    // Get the camera-to-target transform
-                    Transform3d cameraToTargetTranspose = new Transform3d(new Pose3d(0.0,0.0,0.0, new Rotation3d(0.0,0.0,0.0)), LimelightHelpers.getCameraPose3d_TargetSpace(vision.getLimelight().getName()));
+                Pose2d actualChassisPose = new Pose2d(Meters.of(x), Meters.of(y), new Rotation2d(Degrees.of(h)));
 
-                    // Get the expected field-pose of the corresponding apriltag on the field
-                    Pose3d targetPose = VisionConstants.FIELD_LAYOUT.getTagPose(tag.id).orElseThrow();
+                // Get the camera position relative to the target or output an error message if none is found.
+                Pose3d cameraPose = estimatedRobotPose.camera().getCameraPoseTargetSpace().orElseGet(
+                    () -> {
+                        org.tinylog.Logger.error("CAMERA MOUNT ESTIMATION DID NOT FIND A TARGET. These estimations will not be valid.");
+                        return new Pose3d();
+                    }
+                );
 
+                // Subtract the target-to-camera pose from the actual target-to-chassis pose to get the expected camera-to-chassis transform
+                Transform3d cameraToRobotTransform = cameraPose.minus(new Pose3d(actualChassisPose));
 
-                    // Subtract the camera-to-target transform from the target field-pose to get the expected field-to-camera position
-                    Pose3d cameraPose = targetPose.plus(cameraToTargetTranspose.inverse());
+                // Decompose the transformation into its components
+                Translation3d t = cameraToRobotTransform.getTranslation();
+                Rotation3d r = cameraToRobotTransform.getRotation();
 
-                    // Subtract the field-to-camera pose from the actual field-to-chassis pose to get the expected camera-to-chassis transform
-                    Transform3d cameraToRobotTransform = cameraPose.minus(new Pose3d(actualChassisPose));
-
-                    // Decompose the transformation into its components
-                    Translation3d t = cameraToRobotTransform.getTranslation();
-                    Rotation3d r = cameraToRobotTransform.getRotation();
-
-                    // Publish the results to SmartDashboard
-                    mountPositions.put(
-                            estimatedRobotPose.camera().getName(), new double[]{
-                                    t.getX(),
-                                    t.getY(),
-                                    t.getZ(),
-                                    r.getX(),
-                                    r.getY(),
-                                    r.getZ()}
-                    );
-                    Logger.info(mountPositions);
-                    estimate.put(estimatedRobotPose.camera().getName(), false);
-                }
+                // Publish the results to our HashMap
+                mountPositions.put(
+                        estimatedRobotPose.camera().getName(), new double[]{
+                                t.getX(),
+                                t.getY(),
+                                t.getZ(),
+                                r.getX(),
+                                r.getY(),
+                                r.getZ()}
+                );
+                Logger.info(mountPositions);
+                estimate.put(estimatedRobotPose.camera().getName(), false);
             }
             original.accept(estimatedRobotPose);
-        };
     }
 
     public static double[] getEstimatedMountPose(String cameraName) {

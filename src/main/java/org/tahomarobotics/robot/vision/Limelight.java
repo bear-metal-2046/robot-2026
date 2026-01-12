@@ -3,6 +3,8 @@ package org.tahomarobotics.robot.vision;
 import java.util.Optional;
 
 import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
@@ -47,6 +49,10 @@ public class Limelight {
             return Optional.empty();
         }
         return Optional.of(new EstimatedRobotPose(mt2, this, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS));
+    }
+
+    public Optional<Pose3d> getCameraPoseTargetSpace() {
+        return Optional.ofNullable(LimelightHelpers.getCameraPose3d_TargetSpace(name));
     }
 
     public void setCameraOffset(Transform3d cameraOffset){
