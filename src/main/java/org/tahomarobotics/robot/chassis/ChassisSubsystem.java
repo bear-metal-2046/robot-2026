@@ -23,8 +23,10 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -33,28 +35,41 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import static org.tahomarobotics.robot.RobotMap.*;
 
+import java.util.function.Consumer;
+
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
+import org.tahomarobotics.robot.RobotMap.ModuleId;
 
 import static edu.wpi.first.units.Units.*;
 
 public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
 
+    private static final ModuleId[] MODULE_IDS = new ModuleId[] {
+            FRONT_LEFT_MODULE,
+            FRONT_RIGHT_MODULE,
+            BACK_LEFT_MODULE,
+            BACK_RIGHT_MODULE
+    };
+
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
 
+    Angle[] oldOffsets = new Angle[getModules().length];
+
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
-                ChassisConstants.getModuleConfig(FRONT_LEFT_MODULE, Degrees.of(Robot.isSimulation() ? 0d : 195.64)),
-                ChassisConstants.getModuleConfig(FRONT_RIGHT_MODULE, Degrees.of(Robot.isSimulation() ? 0d : -14.94)),
-                ChassisConstants.getModuleConfig(BACK_LEFT_MODULE, Degrees.of(Robot.isSimulation() ? 0d : -19.07)),
-                ChassisConstants.getModuleConfig(BACK_RIGHT_MODULE, Degrees.of(Robot.isSimulation() ? 0d : -141.42)));
-        }
-            
+                ChassisConstants.getModuleConfig(FRONT_LEFT_MODULE),
+                ChassisConstants.getModuleConfig(FRONT_RIGHT_MODULE),
+                ChassisConstants.getModuleConfig(BACK_LEFT_MODULE),
+                ChassisConstants.getModuleConfig(BACK_RIGHT_MODULE));
+    }
+
     ChassisSubsystem(DeviceConstructor<TalonFX> driveMotorConstructor,
             DeviceConstructor<TalonFX> steerMotorConstructor,
             DeviceConstructor<CANcoder> encoderConstructor,
@@ -94,6 +109,87 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
 
         if (Robot.isSimulation()) {
             simulation.setPose(pose);
+        }
+    }    
+
+    public void initAlign() {
+        coast();
+        oldOffsets = getOffsets();
+
+        org.tinylog.Logger.info("Aligning Swerve Modules");
+    }
+
+    private void cancelAlign() {
+        /*
+         * Restore offsets
+         * Reset coast
+         */
+        brake();
+        for (var moduleNum = 0; moduleNum < getModules().length; moduleNum++) {
+            setOffsets(oldOffsets);
+        }
+        org.tinylog.Logger.info("Cancelling Swerve Module ReAlignment");
+    }
+
+    private void completeAlign() {
+        /*
+         * Get current angles and negate as new offsets
+         * Save new offsets in preferences
+         * Apply new offsets
+         * Reset coast
+         */
+        brake();
+        Angle[] newOffsets = new Angle[getModules().length];
+        for (int moduleNum = 0; moduleNum < getModules().length; moduleNum++) {
+            newOffsets[moduleNum] = getModule(moduleNum).getCurrentState().angle.getMeasure().unaryMinus();
+            Preferences.setDouble(ChassisConstants.getModuleOffsetKey(MODULE_IDS[moduleNum]),
+                    newOffsets[moduleNum].in(Degrees));
+            setOffsets(newOffsets);
+        }
+        org.tinylog.Logger.info("Swerve Modules Aligned");
+    }
+
+    public Consumer<Boolean> finishAlign() {
+        return (canceled) -> {
+            if (canceled) {
+                cancelAlign();
+            } else {
+                completeAlign();
+            }
+        };
+    }
+
+    public void coast() {
+        for (var module = 0; module < getModules().length; module++) {
+            getModule(module).getSteerMotor().setNeutralMode(NeutralModeValue.Coast);
+        }
+    }
+
+    public void brake() {
+        for (var module = 0; module < getModules().length; module++) {
+            getModule(module).getSteerMotor().setNeutralMode(NeutralModeValue.Brake);
+        }
+    }
+
+    public Angle[] getOffsets() {
+        MagnetSensorConfigs cfg = new MagnetSensorConfigs();
+        int moduleCount = getModules().length;
+        Angle[] offsets = new Angle[moduleCount];
+        for (int moduleNum = 0; moduleNum < moduleCount; moduleNum++) {
+            var configurator = getModule(moduleNum).getEncoder().getConfigurator();
+            configurator.refresh(cfg);
+            offsets[moduleNum] = cfg.getMagnetOffsetMeasure();
+        }
+        return offsets;
+    }
+
+    public void setOffsets(Angle[] newOffsets) {
+        MagnetSensorConfigs cfg = new MagnetSensorConfigs();
+        int moduleCount = getModules().length;
+        for (int moduleNum = 0; moduleNum < moduleCount; moduleNum++) {
+            var configurator = getModule(moduleNum).getEncoder().getConfigurator();
+            cfg.withMagnetOffset(newOffsets[moduleNum]);
+            configurator.apply(cfg);
         }
     }
 }
