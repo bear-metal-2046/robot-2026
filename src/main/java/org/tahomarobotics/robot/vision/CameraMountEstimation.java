@@ -47,7 +47,7 @@ public class CameraMountEstimation {
                 Stream.of(VisionConstants.TEST_CAMERA.name())
                         .collect(Collectors.toMap(s -> s, $ -> false));
 
-    public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets) {
+    public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
         // Initialize all of our inputs on SmartDashboard
         SmartDashboard.putData(
                 "Estimate Camera Positions", Commands.runOnce(() -> estimate.replaceAll((n, v) -> true)).ignoringDisable(true)
@@ -57,12 +57,16 @@ public class CameraMountEstimation {
                 "Update Camera Positions", Commands.runOnce(applyEstimatedCameraOffsets).ignoringDisable(true)
         );
 
+        SmartDashboard.putData(
+            "Save Camera Positions", Commands.runOnce(saveAppliedCameraOffsets).ignoringDisable(true)
+        );
+
         SmartDashboard.putNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
         SmartDashboard.putNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
         SmartDashboard.putNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
     }
 
-    public static void stream(Limelight.EstimatedRobotPose estimatedRobotPose, Consumer<Limelight.EstimatedRobotPose> original) {
+    public static void estimateMountPositions(Limelight.EstimatedRobotPose estimatedRobotPose) {
             if (estimate.getOrDefault(estimatedRobotPose.camera().getName(), false)) {
                 double x = SmartDashboard.getNumber("Actual Chassis Pose Front of Tag (Meters)", 0);
                 double y = SmartDashboard.getNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
@@ -85,7 +89,7 @@ public class CameraMountEstimation {
                 Translation3d t = cameraToRobotTransform.getTranslation();
                 Rotation3d r = cameraToRobotTransform.getRotation();
 
-                // Publish the results to our HashMap
+                // Publish the results to our mount positions HashMap
                 mountPositions.put(
                         estimatedRobotPose.camera().getName(), new double[]{
                                 t.getX(),
@@ -95,10 +99,10 @@ public class CameraMountEstimation {
                                 r.getY(),
                                 r.getZ()}
                 );
-                Logger.info(mountPositions);
+                
+                // Mark the mount estimation for this camera as complete.
                 estimate.put(estimatedRobotPose.camera().getName(), false);
             }
-            original.accept(estimatedRobotPose);
     }
 
     public static double[] getEstimatedMountPose(String cameraName) {
