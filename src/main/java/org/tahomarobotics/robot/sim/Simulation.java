@@ -36,11 +36,11 @@ public class Simulation {
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
     private final Notifier simNotifier;
 
-    private final Arena2025Reefscape arena;
+    private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
 
     public Simulation(
-            Arena2025Reefscape arena,
+            SimulatedArena arena,
             ChassisSimulation chassisSimulation) {
 
         this.arena = arena;

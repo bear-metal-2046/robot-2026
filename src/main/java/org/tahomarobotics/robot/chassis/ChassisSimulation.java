@@ -24,12 +24,12 @@
 
 package org.tahomarobotics.robot.chassis;
 
+import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.GyroSimulation;
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
 import org.ironmaple.simulation.motorsims.SimulatedBattery;
 import org.ironmaple.simulation.motorsims.SimulatedMotorController;
-import org.tahomarobotics.robot.sim.Arena2025Reefscape;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
@@ -58,7 +58,7 @@ public class ChassisSimulation extends AbstractSimulation {
         super("Chassis Simulation");
 
         driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
-        Arena2025Reefscape.getInstance().setSwerveDriveSimulation(driveSimulation);
+        SimulatedArena.getInstance().addDriveTrainSimulation(driveSimulation);
 
         SwerveModuleSimulation[] moduleSimulations = driveSimulation.getModules();
         for (int i = 0; i < moduleSimulations.length; i++) {
