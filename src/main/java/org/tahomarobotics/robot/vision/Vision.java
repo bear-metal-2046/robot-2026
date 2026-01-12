@@ -39,4 +39,8 @@ public class Vision {
     private Vision(VisionSubsystem vision) {
         this.vision = vision;
     }
+
+    public VisionSimulation getSimulation() {
+        return vision.getSimulation();
+    }
 }

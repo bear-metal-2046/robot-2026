@@ -32,6 +32,9 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.Units;
 
 import static edu.wpi.first.units.Units.Inches;
+import java.io.IOException;
+
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import static edu.wpi.first.units.Units.Degrees;
 
 public class VisionConstants {
@@ -65,4 +68,19 @@ public class VisionConstants {
 
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999,99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
+
+    // TODO: replace with actual layout for 2026 Rebuilt from Wpilib
+    public static final String kResourcePath = "/apriltags/2026-rebuilt.json";
+    
+    public static AprilTagFieldLayout loadLayout() {
+        try {
+            // This loads from inside the internal JAR resource
+            return AprilTagFieldLayout.loadFromResource(kResourcePath);
+        } catch (IOException e) {
+            System.err.println("Could not load AprilTag layout: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static AprilTagFieldLayout APRIL_TAG_LAYOUT = loadLayout();
 }

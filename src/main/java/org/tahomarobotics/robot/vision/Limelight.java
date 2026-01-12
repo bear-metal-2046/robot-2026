@@ -36,17 +36,18 @@ import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 public class Limelight {
 
     // --- Fields and Constants ---
-    private final String name;
+    public final CameraConfiguration config;
+
     // --- Constructor ---
 
 
     public Limelight(CameraConfiguration config) {
-        this.name = config.name();
+        this.config = config;
         setCameraOffset(config.offset());
     }
 
     public Optional<EstimatedRobotPose> getEstimatedRobotPoseMegaTag1() {
-        LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(name);
+        LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(config.name());
 
         if (mt1 == null || mt1.tagCount <= 0) {
             return Optional.empty();
@@ -61,9 +62,9 @@ public class Limelight {
         }
 
         Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
-        LimelightHelpers.SetRobotOrientation(name, yaw.in(Degrees), 0, 0, 0, 0, 0);
+        LimelightHelpers.SetRobotOrientation(config.name(), yaw.in(Degrees), 0, 0, 0, 0, 0);
 
-        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
+        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(config.name());
 
         if (mt2 == null || mt2.tagCount <= 0) {
             return Optional.empty();
@@ -73,7 +74,7 @@ public class Limelight {
 
     public void setCameraOffset(Transform3d cameraOffset){
         LimelightHelpers.setCameraPose_RobotSpace(
-                name,
+                config.name(),
                 cameraOffset.getX(),
                 cameraOffset.getY(),
                 cameraOffset.getZ(),
@@ -86,6 +87,6 @@ public class Limelight {
     public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}
 
     public String getName() {
-        return name;
+        return config.name();
     }
 }

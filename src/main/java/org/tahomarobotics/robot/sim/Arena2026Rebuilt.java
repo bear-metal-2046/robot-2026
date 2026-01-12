@@ -24,9 +24,11 @@
 
 package org.tahomarobotics.robot.sim;
 
-import static edu.wpi.first.units.Units.Inches;
-
+import org.dyn4j.dynamics.Body;
+import org.dyn4j.world.World;
 import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
+
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -126,8 +128,30 @@ public class Arena2026Rebuilt extends SimulatedArena {
         }
     }
 
-    public Arena2026Rebuilt() {
+    private AbstractDriveTrainSimulation driveTrainSimulation = null;
+    
+    public static Arena2026Rebuilt getInstance() {
+        SimulatedArena.overrideInstance(new Arena2026Rebuilt());
+        var arena = SimulatedArena.getInstance();
+        assert(arena instanceof Arena2026Rebuilt);
+        return (Arena2026Rebuilt) arena;
+    }
+
+    private Arena2026Rebuilt() {
         super(new FieldObstacleMap());
+    }
+
+    public void setDriveTrainSimulation(AbstractDriveTrainSimulation driveTrainSimulation) {
+        super.addDriveTrainSimulation(driveTrainSimulation);
+        this.driveTrainSimulation = driveTrainSimulation;
+    }
+
+    public Pose2d getRobotPose() {
+        if (driveTrainSimulation != null) {
+            return driveTrainSimulation.getSimulatedDriveTrainPose();
+        } else {
+            return new Pose2d();
+        }
     }
 
     @Override
@@ -135,6 +159,10 @@ public class Arena2026Rebuilt extends SimulatedArena {
         // TODO: need to add balls
 
         // addGamePiece(...)
+    }
+
+    public World<Body> getWorld() {
+        return this.physicsWorld;
     }
 
 

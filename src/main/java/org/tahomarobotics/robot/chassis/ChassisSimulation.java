@@ -24,7 +24,6 @@
 
 package org.tahomarobotics.robot.chassis;
 
-import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.GyroSimulation;
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
@@ -32,6 +31,7 @@ import org.ironmaple.simulation.motorsims.SimulatedBattery;
 import org.ironmaple.simulation.motorsims.SimulatedMotorController;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
+import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -58,7 +58,7 @@ public class ChassisSimulation extends AbstractSimulation {
         super("Chassis Simulation");
 
         driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
-        SimulatedArena.getInstance().addDriveTrainSimulation(driveSimulation);
+        Arena2026Rebuilt.getInstance().setDriveTrainSimulation(driveSimulation);
 
         SwerveModuleSimulation[] moduleSimulations = driveSimulation.getModules();
         for (int i = 0; i < moduleSimulations.length; i++) {

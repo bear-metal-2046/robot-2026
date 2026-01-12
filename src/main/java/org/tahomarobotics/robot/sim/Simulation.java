@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
+import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.units.measure.Time;
@@ -38,13 +39,16 @@ public class Simulation {
 
     private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
+    private final VisionSimulation visionSimulation;
 
     public Simulation(
             SimulatedArena arena,
-            ChassisSimulation chassisSimulation) {
+            ChassisSimulation chassisSimulation,
+        VisionSimulation visionSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
+        this.visionSimulation = visionSimulation;
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
@@ -73,6 +77,7 @@ public class Simulation {
      */
     public void simulationPeriodic() {
         chassisSimulation.simulationPeriodic();
+        visionSimulation.simulationPeriodic();
     }
 
 }

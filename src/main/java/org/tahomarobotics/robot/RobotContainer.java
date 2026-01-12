@@ -25,7 +25,6 @@
 package org.tahomarobotics.robot;
 
 import org.tahomarobotics.robot.vision.Vision;
-import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -41,13 +40,8 @@ public class RobotContainer implements AutoCloseable {
     // must be created first here this needs to override the instance provided
     // by since org.ironmaple.simulation.SimulatedArena.getInstance() is used
     // some of MapleSim
-    static {
-        SimulatedArena.overrideInstance(new Arena2026Rebuilt());
-    }
-    
-    private final SimulatedArena arena = Robot.isSimulation() ? SimulatedArena.getInstance() : null;
+    private final Arena2026Rebuilt arena = Robot.isSimulation() ? Arena2026Rebuilt.getInstance() : null;
 
-    
     public final Chassis chassis;
     public final Vision vision;
     
@@ -60,7 +54,8 @@ public class RobotContainer implements AutoCloseable {
         oi = new OI(this);
 
         simulation = Robot.isSimulation() ? new Simulation(arena,
-                chassis.getSimulation()
+                chassis.getSimulation(),
+                vision.getSimulation()
         ) : null;
         
     }
