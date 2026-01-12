@@ -47,6 +47,7 @@ import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tinylog.Logger;
+import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -101,11 +102,11 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
-                        .withKP(100)
+                        .withKP(120)
                         .withKI(0)
-                        .withKD(0.5)
-                        .withKS(0.1)
-                        .withKV(1.59)
+                        .withKD(0)
+                        .withKS(0)
+                        .withKV(0)
                         .withKA(0)
                         .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
 
@@ -172,15 +173,15 @@ public class ChassisConstants {
                 return swerveModuleConfig;
         }
 
-        public static final String getModuleOffsetKey(ModuleId id) {
+        public static final String getModuleOffKey(ModuleId id) {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
         }
 
         public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(ModuleId moduleId) {
-            if (!Preferences.containsKey(getModuleOffsetKey(moduleId))) {
+            if (!Preferences.containsKey(getModuleOffKey(moduleId))) {
                 Logger.warn("Module " + moduleId.moduleName() + " offset not defined, setting to 0");
             }
-            return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(moduleId.moduleName() + "Offset", 0.0)));
+            return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0)));
         }
 
 
