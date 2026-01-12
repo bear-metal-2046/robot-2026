@@ -6,8 +6,11 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.Preferences;
+
 import static edu.wpi.first.units.Units.Degrees;
 
 import org.tahomarobotics.robot.util.LimelightHelpers;
@@ -17,6 +20,7 @@ public class Limelight {
 
     // --- Fields and Constants ---
     private final String name;
+    private Transform3d offset;
     // --- Constructor ---
 
 
@@ -56,6 +60,7 @@ public class Limelight {
     }
 
     public void setCameraOffset(Transform3d cameraOffset){
+        offset = cameraOffset;
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
                 cameraOffset.getX(),
@@ -65,6 +70,26 @@ public class Limelight {
                 cameraOffset.getRotation().getY(),
                 cameraOffset.getRotation().getZ()
         );
+    }
+
+    public void saveAppliedCameraOffset() {
+        Preferences.setDouble(name + " Offset X", offset.getX());
+        Preferences.setDouble(name + " Offset Y", offset.getY());
+        Preferences.setDouble(name + " Offset Z", offset.getZ());
+        Preferences.setDouble(name + " Offset Roll", offset.getRotation().getX());
+        Preferences.setDouble(name + " Offset Pitch", offset.getRotation().getY());
+        Preferences.setDouble(name + " Offset Yaw", offset.getRotation().getZ());
+    }
+
+    public void loadCameraOffset() {
+        double x = Preferences.getDouble(name + " Offset X", offset.getX());
+        double y = Preferences.getDouble(name + " Offset Y", offset.getY());
+        double z = Preferences.getDouble(name + " Offset Z", offset.getZ());
+        double roll = Preferences.getDouble(name + " Offset Roll", offset.getRotation().getX());
+        double pitch = Preferences.getDouble(name + " Offset Pitch", offset.getRotation().getY());
+        double yaw = Preferences.getDouble(name + " Offset Yaw", offset.getRotation().getZ());
+
+        setCameraOffset(new Transform3d(new Translation3d(x, y, z), new Rotation3d(roll, pitch, yaw)));
     }
 
     public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}
