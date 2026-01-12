@@ -1,5 +1,6 @@
 package org.tahomarobotics.robot.vision;
 
+import java.time.OffsetTime;
 import java.util.Optional;
 
 import edu.wpi.first.math.Vector;
@@ -81,7 +82,21 @@ public class Limelight {
         Preferences.setDouble(name + " Offset Yaw", offset.getRotation().getZ());
     }
 
-    public void loadCameraOffset() {
+    public void applyEstimatedCameraOffset() {
+        double[] offsetArray = CameraMountEstimation.getEstimatedMountPose(name);
+
+        setCameraOffset(new Transform3d(
+            new Translation3d(offsetArray[0], offsetArray[1], offsetArray[2]), 
+            new Rotation3d(offsetArray[3], offsetArray[4], offsetArray[5])
+        ));
+    }
+
+    public void loadCameraOffset(Transform3d defaultOffset) {
+        if (!Preferences.containsKey(name + "Offset X")) {
+            org.tinylog.Logger.error("No offset found for " + name + ", switching to default.");
+            setCameraOffset(defaultOffset);
+        }
+
         double x = Preferences.getDouble(name + " Offset X", offset.getX());
         double y = Preferences.getDouble(name + " Offset Y", offset.getY());
         double z = Preferences.getDouble(name + " Offset Z", offset.getZ());

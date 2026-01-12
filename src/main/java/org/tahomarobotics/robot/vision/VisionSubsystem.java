@@ -50,10 +50,14 @@ public class VisionSubsystem extends AbstractSubsystem {
     }
 
     public void applyEstimatedCameraOffsets() {
-
+        for (Limelight limelight : limelights) {
+            limelight.applyEstimatedCameraOffset();
+        }
     }
 
     public void saveAppliedCameraOffsets() {
-
+        for (Limelight limelight : limelights) {
+            limelight.saveAppliedCameraOffset();
+        }
     }
 }
