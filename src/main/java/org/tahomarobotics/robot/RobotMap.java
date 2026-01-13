@@ -49,4 +49,6 @@ public final class RobotMap {
         public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {
         }
 
+        public static final int COLLECTOR_MOTOR = 5;
+        public static final int INDEXER_MOTOR = 5;
 }
