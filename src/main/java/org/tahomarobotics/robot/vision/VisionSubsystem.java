@@ -28,7 +28,7 @@ public class VisionSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         for (Limelight limelight : limelights) {
-            limelight.getEstimatedRobotPoseMegaTag2()
+            limelight.getEstimatedRobotPoseMegaTag1()
                 .ifPresent(positionMeasurement -> {
                     processVisionMeasurement(positionMeasurement);
                 }

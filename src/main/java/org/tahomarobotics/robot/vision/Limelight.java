@@ -27,7 +27,7 @@ public class Limelight {
 
     public Limelight(CameraConfiguration config) {
         this.name = config.name();
-        setCameraOffset(config.offset());
+        loadCameraOffset(config.offset());
     }
 
     public Optional<EstimatedRobotPose> getEstimatedRobotPoseMegaTag1() {
@@ -56,8 +56,36 @@ public class Limelight {
         return Optional.of(new EstimatedRobotPose(mt2, this, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS));
     }
 
+    /*
+     * This function outputs the position of the camera in the following coordinate system
+     * relative to the target:
+     * x - forward distance from target
+     * y - right-left distance from target (right from back of the target is positive)
+     * z - height
+     * 
+     * All of the rotation is relative to the target.
+     * 
+     */
     public Optional<Pose3d> getCameraPoseTargetSpace() {
-        return Optional.ofNullable(LimelightHelpers.getCameraPose3d_TargetSpace(name));
+        Pose3d cameraPoseTargetSpace = LimelightHelpers.getCameraPose3d_TargetSpace(name);
+        if (cameraPoseTargetSpace == null) {
+            return Optional.empty();
+        }
+
+        // Limelight reports camera pose in target space using:
+        // translation x = distance to right of tag, 
+        // translation y = height compared to tag, 
+        // translation z = distance in front of tag
+        // rotation x = pitch compared to tag
+        // rotation y = yaw compared to tag
+        // roation z = roll compared to tag
+        // so we need to convert from their coordinates to standard coordinates here.
+        Pose3d realCameraPose = new Pose3d(
+            new Translation3d(-cameraPoseTargetSpace.getZ(), cameraPoseTargetSpace.getX(), cameraPoseTargetSpace.getY()), 
+            new Rotation3d(cameraPoseTargetSpace.getRotation().getZ(), cameraPoseTargetSpace.getRotation().getX(), cameraPoseTargetSpace.getRotation().getY())
+        );
+
+        return Optional.of(realCameraPose);
     }
 
     public void setCameraOffset(Transform3d cameraOffset){
@@ -67,9 +95,9 @@ public class Limelight {
                 cameraOffset.getX(),
                 cameraOffset.getY(),
                 cameraOffset.getZ(),
-                cameraOffset.getRotation().getX(),
-                cameraOffset.getRotation().getY(),
-                cameraOffset.getRotation().getZ()
+                cameraOffset.getRotation().getMeasureX().in(Degrees),
+                cameraOffset.getRotation().getMeasureY().in(Degrees),
+                cameraOffset.getRotation().getMeasureZ().in(Degrees)
         );
     }
 
