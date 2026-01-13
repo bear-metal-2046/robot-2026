@@ -1,6 +1,5 @@
 package org.tahomarobotics.robot.vision;
 
-import java.time.OffsetTime;
 import java.util.Optional;
 
 import edu.wpi.first.math.Vector;
@@ -13,6 +12,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.Preferences;
 
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Meters;
 
 import org.tahomarobotics.robot.util.LimelightHelpers;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
@@ -92,9 +92,9 @@ public class Limelight {
         offset = cameraOffset;
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
-                cameraOffset.getX(),
-                cameraOffset.getY(),
-                cameraOffset.getZ(),
+                cameraOffset.getMeasureX().in(Meters),
+                cameraOffset.getMeasureY().in(Meters),
+                cameraOffset.getMeasureZ().in(Meters),
                 cameraOffset.getRotation().getMeasureX().in(Degrees),
                 cameraOffset.getRotation().getMeasureY().in(Degrees),
                 cameraOffset.getRotation().getMeasureZ().in(Degrees)
@@ -102,6 +102,7 @@ public class Limelight {
     }
 
     public void saveAppliedCameraOffset() {
+        // Saved in meters and radians
         Preferences.setDouble(name + " Offset X", offset.getX());
         Preferences.setDouble(name + " Offset Y", offset.getY());
         Preferences.setDouble(name + " Offset Z", offset.getZ());

@@ -73,7 +73,8 @@ public class CameraMountEstimation {
             double x = SmartDashboard.getNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
             double y = SmartDashboard.getNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
             double height = SmartDashboard.getNumber("Tag Height from Ground (Meters)", 0);
-            double h = SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
+            // Heading is 0 when facing the tag and goes up when rotating the robot counterclockwise from that position.
+            double h = SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 0);
 
             Pose2d actualChassisPose = new Pose2d(Meters.of(x), Meters.of(y), new Rotation2d(Degrees.of(h)));
 
