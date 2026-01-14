@@ -70,21 +70,21 @@ public class VisionSimulation extends AbstractSimulation {
         arena = Arena2026Rebuilt.getInstance();
         aprilTagSimulation = new VisionSystemSim("aprilTagSimulation");
         for (Limelight limelight : limelights) {
-            addAprilTagCamera(new PhotonCamera(limelight.getName()), limelight.config);
+            addAprilTagCamera(limelight);
         }
     }
 
     /**
      * add april-tag camera (photonVision) to sim
      */
-    private void addAprilTagCamera(PhotonCamera photonCamera, CameraConfiguration cameraConfig) {
+    private void addAprilTagCamera(Limelight limelight) {
         SimCameraProperties props = new SimCameraProperties();
         // TODO: SimConstants.OV9782_CAMERA_PROPERTIES
         props.setCalibration(1280, 720, Rotation2d.fromDegrees(120));
-        LimelightCameraSim cameraSim = new LimelightCameraSim(photonCamera.getName(), props, APRIL_TAG_LAYOUT);
+        LimelightCameraSim cameraSim = new LimelightCameraSim(limelight.getName(), props, APRIL_TAG_LAYOUT);
         cameraSim.enableProcessedStream(false);
         cameraSim.enableRawStream(false);
-        aprilTagSimulation.addCamera(cameraSim, cameraConfig.offset());
+        aprilTagSimulation.addCamera(cameraSim, limelight.config.offset());
     }
 
    /**
