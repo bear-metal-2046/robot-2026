@@ -25,7 +25,10 @@
 package org.tahomarobotics.robot;
 
 import org.tahomarobotics.robot.vision.Vision;
+
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.sim.Arena2025Reefscape;
 import org.tahomarobotics.robot.sim.Simulation;
 
@@ -45,6 +48,8 @@ public class RobotContainer implements AutoCloseable {
     
     public final Chassis chassis;
     public final Vision vision;
+    public final Collector collector;
+    public final Indexer indexer;
     
     final OI oi;
     final Simulation simulation;
@@ -52,6 +57,8 @@ public class RobotContainer implements AutoCloseable {
     public RobotContainer() {
         chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
+        collector = new Collector();
+        indexer = new Indexer();
         oi = new OI(this);
 
         simulation = Robot.isSimulation() ? 

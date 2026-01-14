@@ -25,6 +25,8 @@
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.indexer.Indexer;
 
 public class OI {
     
@@ -32,12 +34,19 @@ public class OI {
     
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Chassis chassis;
+    private final Collector collector;
+    private final Indexer indexer;
 
     public OI(RobotContainer robotContainer) {
     
         //DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
+        collector = robotContainer.collector;
+        indexer = robotContainer.indexer;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+
+        indexer.setDefaultCommand(indexer.dynamicPercentageControl(driverController::getLeftTriggerAxis));
+        collector.setDefaultCommand(collector.dynamicPercentageControl(driverController::getLeftTriggerAxis));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
     }
