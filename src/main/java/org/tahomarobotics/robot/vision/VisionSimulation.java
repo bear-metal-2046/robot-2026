@@ -34,8 +34,6 @@ import org.dyn4j.world.result.RaycastResult;
 import org.ironmaple.utils.mathutils.GeometryConvertor;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
-import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;

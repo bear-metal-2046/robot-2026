@@ -128,10 +128,12 @@ public class Arena2026Rebuilt extends SimulatedArena {
         }
     }
 
+    static {
+        SimulatedArena.overrideInstance(new Arena2026Rebuilt());
+    }
     private AbstractDriveTrainSimulation driveTrainSimulation = null;
     
     public static Arena2026Rebuilt getInstance() {
-        SimulatedArena.overrideInstance(new Arena2026Rebuilt());
         var arena = SimulatedArena.getInstance();
         assert(arena instanceof Arena2026Rebuilt);
         return (Arena2026Rebuilt) arena;
