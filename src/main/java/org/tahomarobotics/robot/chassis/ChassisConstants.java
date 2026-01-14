@@ -29,6 +29,8 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
@@ -61,7 +63,7 @@ public class ChassisConstants {
         public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
         public static final double COUPLING_GEAR_RATIO = 54d / 14d;
 
-        private static final Distance WHEEL_RADIUS = Inches.of(2d);
+        static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
@@ -86,6 +88,16 @@ public class ChassisConstants {
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
         public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
                         .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
+
+                        // TODO: Figure out how to actually implement drive kinematics
+        public static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        public static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+        public static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        public static final Translation2d BACK_RIGHT_POSITION  = new Translation2d(-HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+
+        static final Translation2d[] MODULE_POSITIONS = { FRONT_LEFT_POSITION, FRONT_RIGHT_POSITION, BACK_LEFT_POSITION, BACK_RIGHT_POSITION };
+        static final SwerveDriveKinematics SWERVE_KINEMATICS = new SwerveDriveKinematics(ChassisConstants.MODULE_POSITIONS);
+
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;

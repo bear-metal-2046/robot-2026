@@ -35,6 +35,7 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -226,6 +227,15 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
             module.getSteerMotor().getConfigurator().apply(cfg);
         }
     }
+
+    private Pose2d pose = new Pose2d();
+
+    public Pose2d getPose() {
+        return pose;
+    }
+
+
+
 
     // modules encoder config refresh
     //

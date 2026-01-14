@@ -27,17 +27,27 @@ import com.ctre.phoenix6.Utils;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
+import java.util.Arrays;
 import java.util.function.DoubleSupplier;
+import java.util.stream.IntStream;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.vision.VisionConstants;
 import org.tahomarobotics.robot.vision.Limelight.EstimatedRobotPose;
 
+import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -54,6 +64,12 @@ public class Chassis implements AutoCloseable {
 
     Chassis(ChassisSubsystem chassis) {
         this.chassis = chassis;
+
+RobotConfig config = RobotConfig.fromGUISettings();
+
+
+        AutoBuilder.configure(chassis::getPose, chassis::resetPose, chassis.getStateCopy().Speeds, driveRobotRelative(chassis.getStateCopy().Speeds), new PPHolonomicDriveController(
+            new PIDConstants(0), new PIDConstants(0)), config, false, this);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -72,6 +88,20 @@ public class Chassis implements AutoCloseable {
                         .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
 
     }
+        private SwerveModuleState[] getModuleStates() {
+        return Arrays.stream(modules).map(SwerveModule::getCurrentState).toArray(SwerveModuleState[]::new);
+    }
+
+
+    public void driveRobotRelative(ChassisSpeeds speeds) {
+        speeds = ChassisSpeeds.discretize(speeds,0.02);
+        SwerveModuleState[] moduleStates = ChassisConstants.SWERVE_KINEMATICS.toSwerveModuleStates(speeds);
+        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, ChassisConstants.MAX_LINEAR_VELOCITY);
+        // TODO: TRYING TO OUT HOW TO IMPLEMENT THIS
+        // IntStream.range(0, modules.length).forEach(i -> modules[i].setModuleState(moduleStates[i]));
+    }
+
+    
 
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
@@ -86,6 +116,9 @@ public class Chassis implements AutoCloseable {
     public void close() {
         chassis.close();
     }
+
+    private final SwerveModule[] modules;
+
 
 
     public ChassisSimulation getSimulation() {
