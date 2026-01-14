@@ -12,7 +12,7 @@ public class ShooterConstants {
 
     public static final double SHOOTER_GEAR_RATIO = 2/1;
 
-    static final TalonFXConfiguration shooterMotorConfig = new TalonFXConfiguration()
+    static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.Clockwise_Positive))
