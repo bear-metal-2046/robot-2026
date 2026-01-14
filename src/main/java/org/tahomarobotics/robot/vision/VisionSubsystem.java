@@ -14,6 +14,7 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     private final List<Limelight> limelights;
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
+    public final VisionSimulation simulation;
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer){
         this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA));
@@ -23,6 +24,8 @@ public class VisionSubsystem extends AbstractSubsystem {
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
         CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets, this::saveAppliedCameraOffsets);
+
+        this.simulation = new VisionSimulation(this.limelights);
     }
 
     @Override
@@ -59,5 +62,9 @@ public class VisionSubsystem extends AbstractSubsystem {
         for (Limelight limelight : limelights) {
             limelight.saveAppliedCameraOffset();
         }
+    }
+
+    public VisionSimulation getSimulation() {
+        return simulation;
     }
 }

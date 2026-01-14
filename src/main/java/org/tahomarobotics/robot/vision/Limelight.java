@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.Preferences;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 
-import org.tahomarobotics.robot.util.LimelightHelpers;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 public class Limelight {
@@ -28,6 +27,10 @@ public class Limelight {
     public Limelight(CameraConfiguration config) {
         this.name = config.name();
         loadCameraOffset(config.offset());
+    }
+
+    public CameraConfiguration getCameraConfiguration() {
+        return new CameraConfiguration(name, offset);
     }
 
     public Optional<EstimatedRobotPose> getEstimatedRobotPoseMegaTag1() {

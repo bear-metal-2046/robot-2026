@@ -34,6 +34,8 @@ import org.dyn4j.world.result.RaycastResult;
 import org.ironmaple.utils.mathutils.GeometryConvertor;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
+import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
+
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -76,13 +78,14 @@ public class VisionSimulation extends AbstractSimulation {
      * add april-tag camera (photonVision) to sim
      */
     private void addAprilTagCamera(Limelight limelight) {
+        CameraConfiguration config = limelight.getCameraConfiguration();
         SimCameraProperties props = new SimCameraProperties();
         // TODO: SimConstants.OV9782_CAMERA_PROPERTIES
         props.setCalibration(1280, 720, Rotation2d.fromDegrees(120));
         LimelightCameraSim cameraSim = new LimelightCameraSim(limelight.getName(), props, APRIL_TAG_LAYOUT);
         cameraSim.enableProcessedStream(false);
         cameraSim.enableRawStream(false);
-        aprilTagSimulation.addCamera(cameraSim, limelight.config.offset());
+        aprilTagSimulation.addCamera(cameraSim, config.offset());
     }
 
    /**

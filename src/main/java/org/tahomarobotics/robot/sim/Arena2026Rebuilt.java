@@ -55,6 +55,7 @@ public class Arena2026Rebuilt extends SimulatedArena {
         private static final double UPRIGHT_Y_LEN = Units.inchesToMeters(1.5);
         private static final double UPRIGHT_OFFSET_FROM_END_WALL = 1.06204;
         private static final double UPRIGHT_OFFSET_FROM_SIDE_WALL = 3.31524;
+        private static final double UPRIGHT_Y_SPACING = Units.inchesToMeters(33.75);
         
         private static final double TRENCH_WALL_Y_LEN = Units.inchesToMeters(12.0);
         private static final double TRENCH_WALL_X_LEN = Units.inchesToMeters(47.0);
@@ -88,13 +89,13 @@ public class Arena2026Rebuilt extends SimulatedArena {
             addRectangularObstacle(UPRIGHT_X_LEN, UPRIGHT_Y_LEN,
                 new Pose2d(UPRIGHT_OFFSET_FROM_END_WALL, UPRIGHT_OFFSET_FROM_SIDE_WALL, new Rotation2d()));
             addRectangularObstacle(UPRIGHT_X_LEN, UPRIGHT_Y_LEN,
-                new Pose2d(UPRIGHT_OFFSET_FROM_END_WALL, FIELD_Y_MAX - UPRIGHT_OFFSET_FROM_SIDE_WALL, new Rotation2d()));
+                new Pose2d(UPRIGHT_OFFSET_FROM_END_WALL, UPRIGHT_OFFSET_FROM_SIDE_WALL + UPRIGHT_Y_SPACING, new Rotation2d()));
 
             // red tower uprights
             addRectangularObstacle(UPRIGHT_X_LEN, UPRIGHT_Y_LEN,
-                new Pose2d(FIELD_X_MAX - UPRIGHT_OFFSET_FROM_END_WALL, UPRIGHT_OFFSET_FROM_SIDE_WALL, new Rotation2d()));
-            addRectangularObstacle(UPRIGHT_X_LEN, UPRIGHT_Y_LEN,
                 new Pose2d(FIELD_X_MAX - UPRIGHT_OFFSET_FROM_END_WALL, FIELD_Y_MAX - UPRIGHT_OFFSET_FROM_SIDE_WALL, new Rotation2d()));
+            addRectangularObstacle(UPRIGHT_X_LEN, UPRIGHT_Y_LEN,
+                new Pose2d(FIELD_X_MAX - UPRIGHT_OFFSET_FROM_END_WALL, FIELD_Y_MAX - UPRIGHT_OFFSET_FROM_SIDE_WALL - UPRIGHT_Y_SPACING, new Rotation2d()));
 
             // blue hub
             addRectangularObstacle(HUB_X_LEN, HUB_Y_LEN, 
