@@ -23,6 +23,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
     }
 
     public void setPercentageOutput(double percentageOutput) {
-        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", percentageOutput)));
+        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 0)));
     }
 }
