@@ -93,14 +93,6 @@ RobotConfig config = RobotConfig.fromGUISettings();
     }
 
 
-    public void driveRobotRelative(ChassisSpeeds speeds) {
-        speeds = ChassisSpeeds.discretize(speeds,0.02);
-        SwerveModuleState[] moduleStates = ChassisConstants.SWERVE_KINEMATICS.toSwerveModuleStates(speeds);
-        SwerveDriveKinematics.desaturateWheelSpeeds(moduleStates, ChassisConstants.MAX_LINEAR_VELOCITY);
-        // TODO: TRYING TO OUT HOW TO IMPLEMENT THIS
-        // IntStream.range(0, modules.length).forEach(i -> modules[i].setModuleState(moduleStates[i]));
-    }
-
     
 
     public Command alignSwerves(Trigger complete) {
