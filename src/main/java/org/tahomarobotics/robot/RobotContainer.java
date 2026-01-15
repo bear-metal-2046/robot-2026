@@ -51,7 +51,7 @@ public class RobotContainer implements AutoCloseable {
 
     public RobotContainer() {
         chassis = new Chassis();
-        vision = new Vision(chassis::addVisionPositionMeasurement);
+        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getRoll, chassis::getPitch);
         oi = new OI(this);
 
         simulation = Robot.isSimulation() ? 

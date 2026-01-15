@@ -1,6 +1,7 @@
 package org.tahomarobotics.robot.vision;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -22,10 +23,12 @@ public class Limelight {
     // --- Fields and Constants ---
     private final String name;
     private Transform3d offset;
+    Supplier<Angle> rollSupplier;
+    Supplier<Angle> pitchSupplier;
     // --- Constructor ---
 
 
-    public Limelight(CameraConfiguration config) {
+    public Limelight(CameraConfiguration config, Supplier<Angle> rollSupplier, Supplier<Angle> pitchSupplier) {
         this.name = config.name();
         loadCameraOffset(config.offset());
     }
@@ -46,7 +49,11 @@ public class Limelight {
         }
 
         Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
-        LimelightHelpers.SetRobotOrientation(name, yaw.in(Degrees), 0, 0, 0, 0, 0);
+        LimelightHelpers.SetRobotOrientation(name, 
+            yaw.in(Degrees), 0, 
+            pitchSupplier.get().in(Degrees), 0, 
+            rollSupplier.get().in(Degrees), 0
+        );
 
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
 

@@ -2,6 +2,8 @@ package org.tahomarobotics.robot.vision;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.TriConsumer;
@@ -9,17 +11,20 @@ import org.tahomarobotics.robot.util.TriConsumer;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.Angle;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
     private final List<Limelight> limelights;
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
+    Supplier<Angle> rollSupplier;
+    Supplier<Angle> pitchSupplier;
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer){
-        this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA));
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Angle> rollSupplier, Supplier<Angle> pitchSupplier){
+        this(visionMeasurementConsumer, rollSupplier, pitchSupplier, new Limelight(VisionConstants.TEST_CAMERA, rollSupplier, pitchSupplier));
     }
 
-    private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Limelight... limelights){
+    private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Angle> rollSupplier, Supplier<Angle> pitchSupplier, Limelight... limelights){
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
         CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets, this::saveAppliedCameraOffsets);
