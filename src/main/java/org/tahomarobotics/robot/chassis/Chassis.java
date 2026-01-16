@@ -56,6 +56,8 @@ import static edu.wpi.first.units.Units.*;
 
 public class Chassis implements AutoCloseable {
 
+    private final SwerveRequest.ApplyRobotSpeeds driveRobotRelative = new SwerveRequest.ApplyRobotSpeeds();
+
     private final ChassisSubsystem chassis;
 
     public Chassis() {
@@ -68,8 +70,13 @@ public class Chassis implements AutoCloseable {
 RobotConfig config = RobotConfig.fromGUISettings();
 
 
-        AutoBuilder.configure(chassis::getPose, chassis::resetPose, chassis.getStateCopy().Speeds, driveRobotRelative(chassis.getStateCopy().Speeds), new PPHolonomicDriveController(
-            new PIDConstants(0), new PIDConstants(0)), config, false, this);
+        AutoBuilder.configure(
+                () -> getPose(),
+                chassis::resetPose
+                () -> getModuleStates().
+                chassis.getStateCopy().Speeds,
+                (speeds, )
+
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {

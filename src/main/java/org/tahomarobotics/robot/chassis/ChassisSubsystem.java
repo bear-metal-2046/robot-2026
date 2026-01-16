@@ -60,7 +60,7 @@ import static edu.wpi.first.units.Units.*;
 
 public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
 
-    private final SwerveRequest.ApplyRobotSpeeds driveRobotRelative = new SwerveRequest.ApplyRobotSpeeds();
+
 
 
     private static final ModuleId[] MODULE_IDS = new ModuleId[] {
