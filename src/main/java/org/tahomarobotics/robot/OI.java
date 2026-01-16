@@ -23,8 +23,10 @@
  */
 
 package org.tahomarobotics.robot;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.indexer.Indexer;
 
 public class OI {
     
@@ -32,13 +34,17 @@ public class OI {
     
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Chassis chassis;
+    private final Indexer indexer;
 
     public OI(RobotContainer robotContainer) {
     
         //DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
+        indexer = robotContainer.indexer;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+        //toggles
+        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
     }
 }
