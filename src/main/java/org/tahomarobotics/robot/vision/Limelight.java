@@ -162,7 +162,7 @@ public class Limelight {
         Pose3d camera = robot.plus(offset);
 
         // lower camera to match advantage scope offset
-        camera = new Pose3d(camera.getX(), camera.getY(), camera.getZ() - ADVANTAGE_SCOPE_CAMERA_HEIGHT,
+        camera = new Pose3d(camera.getX(), camera.getY(), camera.getZ() - 0.5,
                 camera.getRotation());
         Logger.recordOutput("Vision/" + name + "/cameraPose", camera);
     }

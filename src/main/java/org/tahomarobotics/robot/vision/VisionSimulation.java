@@ -39,19 +39,13 @@ import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.networktables.DoubleEntry;
-import edu.wpi.first.networktables.IntegerEntry;
-import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.DoubleArrayPublisher;
 import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringEntry;
-
 import org.photonvision.PhotonCamera;
 import org.photonvision.simulation.*;
 import org.photonvision.targeting.PhotonPipelineResult;
-import org.photonvision.targeting.PhotonTrackedTarget;
 
 public class VisionSimulation extends AbstractSimulation {
 
@@ -70,6 +64,8 @@ public class VisionSimulation extends AbstractSimulation {
 
         arena = Arena2026Rebuilt.getInstance();
         aprilTagSimulation = new VisionSystemSim("aprilTagSimulation");
+        aprilTagSimulation.addAprilTags(APRIL_TAG_LAYOUT);
+        
         for (Limelight limelight : limelights) {
             addAprilTagCamera(limelight);
         }
@@ -178,37 +174,17 @@ public class VisionSimulation extends AbstractSimulation {
      * do more.
      */
     private static class LimelightCameraSim extends CameraSim {
-
-        private static final String CORAL = "coral";
-        private static final String ALGAE = "algae";
-        private final DoubleEntry yaw;
-        private final DoubleEntry pitch;
-        private final IntegerEntry targetVisible;
-        private final StringEntry targetClass;
+        
+        private final DoubleArrayPublisher megaTag1Publisher;
 
         public LimelightCameraSim(String name, SimCameraProperties prop, AprilTagFieldLayout tagLayout) {
             super(new PhotonCamera(name), prop, tagLayout);
 
             // set up the network table data based on the camera name
-            NetworkTable networkTable = NetworkTableInstance.getDefault().getTable(name);
-            yaw = networkTable.getDoubleTopic("tx").getEntry(0d);
-            pitch = networkTable.getDoubleTopic("ty").getEntry(0d);
-            targetVisible = networkTable.getIntegerTopic("tv").getEntry(0);
-            targetClass = networkTable.getStringTopic("tdclass").getEntry("");
-        }
-
-        /**
-         * publish target to network tables or clear visibility when null
-         */
-        private void publish(PhotonTrackedTarget target) {
-            if (target == null) {
-                targetVisible.set(0);
-                return;
-            }
-            targetVisible.set(1);
-            targetClass.set(target.fiducialId == FUEL_ID ? CORAL : ALGAE);
-            pitch.set(-target.getPitch());
-            yaw.set(-target.getYaw());
+            megaTag1Publisher = NetworkTableInstance.getDefault()
+                .getTable(name)
+                .getDoubleArrayTopic("botpose_wpiblue")
+                .publish();
         }
 
         /**
@@ -219,59 +195,58 @@ public class VisionSimulation extends AbstractSimulation {
         @Override
         public void submitProcessedFrame(PhotonPipelineResult result, long receiveTimestamp) {
 
-            // publish the first CORAL found
+            double[] raw;
+            
             if (result.hasTargets()) {
-                for (var target : result.getTargets()) {
-                    if (target.fiducialId == FUEL_ID) {
-                        publish(target);
-                        return;
-                    }
+
+                raw = new double[11 + 7 * result.getTargets().size()];
+
+                // publish 3d pose of robot, get from simulation
+                Pose3d pose = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
+                raw[0] = pose.getTranslation().getX();
+                raw[1] = pose.getTranslation().getY();
+                raw[2] = pose.getTranslation().getZ();
+                raw[3] = Units.radiansToDegrees(pose.getRotation().getX());
+                raw[4] = Units.radiansToDegrees(pose.getRotation().getY());
+                raw[5] = Units.radiansToDegrees(pose.getRotation().getZ());
+
+                // publish latency, tag count, span, dist and area
+                raw[6] = 0d; // latency
+                raw[7] = result.getTargets().size();
+                raw[8] = 0d; // span
+                raw[9] = 0d; // dist
+                raw[10] = 0d; // area
+
+                int j = 11;
+                var targets = result.getTargets();
+                for(int i = 0; i < targets.size(); i++) {
+                    var target = targets.get(i);
+                    raw[j++] = target.fiducialId;                           // id
+                    raw[j++] = Units.radiansToDegrees(-target.getYaw());    // txnc
+                    raw[j++] = Units.radiansToDegrees(-target.getPitch());  // tync
+                    raw[j++] = target.getArea();                            // ta
+                    raw[j++] = 0d;                                          // distToCamera
+                    raw[j++] = 0d;                                          // distToRobot
+                    raw[j++] = target.getPoseAmbiguity();                   // ambiguity
                 }
-            }
-            publish(null);
-        }
 
-        long heartbeatCounter = 0;
-        public void submitProcessedFrameOrig(PhotonPipelineResult result, long receiveTimestamp) {
-            ts.latencyMillisEntry.set(result.metadata.getLatencyMillis(), receiveTimestamp);
-
-            // Results are now dynamically sized, so let's guess 1024 bytes is big enough
-            ts.resultPublisher.set(result, 1024);
-
-            boolean hasTargets = result.hasTargets();
-            ts.hasTargetEntry.set(hasTargets, receiveTimestamp);
-            if (!hasTargets) {
-                ts.targetPitchEntry.set(0.0, receiveTimestamp);
-                ts.targetYawEntry.set(0.0, receiveTimestamp);
-                ts.targetAreaEntry.set(0.0, receiveTimestamp);
-                ts.targetPoseEntry.set(new Transform3d(), receiveTimestamp);
-                ts.targetSkewEntry.set(0.0, receiveTimestamp);
             } else {
-                var bestTarget = result.getBestTarget();
-
-                ts.targetPitchEntry.set(bestTarget.getPitch(), receiveTimestamp);
-                ts.targetYawEntry.set(bestTarget.getYaw(), receiveTimestamp);
-                ts.targetAreaEntry.set(bestTarget.getArea(), receiveTimestamp);
-                ts.targetSkewEntry.set(bestTarget.getSkew(), receiveTimestamp);
-
-                var transform = bestTarget.getBestCameraToTarget();
-                ts.targetPoseEntry.set(transform, receiveTimestamp);
+                // clear data
+                raw = new double[11];
+                raw[0] = 0d;
+                raw[1] = 0d;
+                raw[2] = 0d;
+                raw[3] = 0d;
+                raw[4] = 0d;
+                raw[5] = 0d;
+                raw[6] = 0d;
+                raw[7] = 0d;
+                raw[8] = 0d;
+                raw[9] = 0d;
+                raw[10] = 0d;
             }
 
-            ts.cameraIntrinsicsPublisher.set(prop.getIntrinsics().getData(), receiveTimestamp);
-            ts.cameraDistortionPublisher.set(prop.getDistCoeffs().getData(), receiveTimestamp);
-
-            ts.heartbeatPublisher.set(heartbeatCounter, receiveTimestamp);
-            heartbeatCounter += 1;
-        }
-
-        public void publishMT1() {
-
-            // 
-            // entryName: botpose_wpiblue
-            // key: tableName + "/botpose_wpiblue"
-
-
+            megaTag1Publisher.set(raw);
         }
     }
 }
