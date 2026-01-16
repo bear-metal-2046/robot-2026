@@ -41,13 +41,13 @@ public class VisionSubsystem extends AbstractSubsystem {
     }
 
     public void processVisionMeasurement(Limelight.EstimatedRobotPose pose) {
-        Logger.recordOutput("Vision/" + pose.camera().getName() + " Position", pose.poseEstimate().pose);
+        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Position", pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
         int[] tagIDs = Arrays.asList(pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/ " + pose.camera().getName() + " IDs Seen", tagIDs);
+        Logger.recordOutput("Vision/" + pose.camera().getName() + "/IDs Seen", tagIDs);
 
-        Logger.recordOutput("Vision/" + pose.camera().getName() + " Timestamp", pose.poseEstimate().timestampSeconds);
+        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Timestamp", pose.poseEstimate().timestampSeconds);
         visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
 
         CameraMountEstimation.estimateMountPositions(pose);

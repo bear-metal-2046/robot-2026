@@ -23,6 +23,7 @@
  */
 
 package org.tahomarobotics.robot;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.vision.Vision;
@@ -41,6 +42,9 @@ public class OI {
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+
+        SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
+        SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
     }
