@@ -40,9 +40,6 @@ public class VisionSubsystem extends AbstractSubsystem {
         }
     }
 
-//fxn to set pitch and roll to 0?
-    //basis to add pigeon roll/pitch measurements
-    //mt1 heading on disable, IMU on enable!!!
     public void processVisionMeasurement(Limelight.EstimatedRobotPose pose) {
         Logger.recordOutput("Vision/" + pose.camera().getName() + "/Position", pose.poseEstimate().pose);
 
