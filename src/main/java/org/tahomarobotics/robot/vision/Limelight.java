@@ -177,6 +177,10 @@ public class Limelight {
         Logger.recordOutput("Vision/" + name + "/ IMU Yaw (degrees)", data.Yaw);
     }
 
+    public void resetPitchAndRoll() {
+        LimelightHelpers.SetRobotOrientation(this.getName(), LimelightHelpers.getIMUData(this.getName()).robotYaw, 0.0, 0.0, 0.0, 0.0, 0.0);
+    }
+
     public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}
 
     public String getName() {

@@ -24,6 +24,7 @@
 
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.vision.Vision;
@@ -45,7 +46,8 @@ public class OI {
 
         SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
-
+        //likely temporary for testing. ideally pitch and roll would be zero on startup
+        SmartDashboard.putData("Reset Pitch and Roll", vision.resetPitchAndRoll());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
     }
 }

@@ -29,4 +29,8 @@ public class Vision {
     public Command useVisionHeading() {
         return Commands.runOnce(vision::useVisionHeading);
     }
+
+    public Command resetPitchAndRoll() {
+        return Commands.runOnce(vision::resetPitchAndRoll);
+    }
 }
