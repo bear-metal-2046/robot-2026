@@ -73,6 +73,7 @@ public class RobotContainer implements AutoCloseable {
                 chassis.getSimulation()
         ) : null;
 
+        chassis.init();
         autoChooser = AutoBuilder.buildAutoChooser();
         SmartDashboard.putData("Auto Chooser", autoChooser); 
     }
