@@ -25,6 +25,17 @@
 package org.tahomarobotics.robot;
 
 import org.tahomarobotics.robot.vision.Vision;
+
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.path.PathPlannerPath;
+
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2025Reefscape;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -48,6 +59,8 @@ public class RobotContainer implements AutoCloseable {
     
     final OI oi;
     final Simulation simulation;
+    private final SendableChooser<Command> autoChooser;
+
 
     public RobotContainer() {
         chassis = new Chassis();
@@ -59,10 +72,26 @@ public class RobotContainer implements AutoCloseable {
                 arena,
                 chassis.getSimulation()
         ) : null;
-        
+
+        autoChooser = AutoBuilder.buildAutoChooser();
+        SmartDashboard.putData("Auto Chooser", autoChooser); 
     }
 
     @Override
     public void close() {
     }
+
+    public Command getAutonomousCommand() {
+        try{
+            PathPlannerPath path = PathPlannerPath.fromPathFile("Line Path");
+        return AutoBuilder.followPath(path);
+        }
+    catch (Exception e)
+{
+        DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
+        return Commands.none();
+}}
+
+
+
 }

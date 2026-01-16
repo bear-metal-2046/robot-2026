@@ -23,31 +23,31 @@
  */
 package org.tahomarobotics.robot.chassis;
 
-import com.ctre.phoenix6.Utils;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-
-import java.io.IOException;
-
-import org.json.simple.parser.ParseException;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 
 import java.util.function.DoubleSupplier;
 
+import org.tinylog.Logger;
 
+import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.config.PIDConstants;
-import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathPlannerPath;
+
+import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.controller.HolonomicDriveController;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-
-import static edu.wpi.first.units.Units.*;
 
 public class Chassis implements AutoCloseable {
 
@@ -148,4 +148,22 @@ public class Chassis implements AutoCloseable {
         return FollowPathCommand.warmupCommand()
             .withName("chassis::pathPlannerWarmup");
     }
+
+    public Command followPathCommand(String pathName) {
+        try{
+            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            Logger.info("Running path: " + pathName);
+    return new FollowPathCommand(
+        path, 
+        chassis::getPose, 
+        () -> chassis.getStateCopy().Speeds, 
+        (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
+        new PPHolonomicDriveController(new PIDConstants(5.0,0.0,0.0), new PIDConstants(5.0,0.0,0.0)), ChassisConstants.PP_RobotConfig, () -> false, chassis);
+    }
+    catch (Exception e) {
+        DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
+        Logger.info("ERROR: " + e.getMessage(), e.getStackTrace());
+        return Commands.none();
+    }
+}
 }
