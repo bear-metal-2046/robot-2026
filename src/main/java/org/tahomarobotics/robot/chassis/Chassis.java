@@ -24,12 +24,8 @@
 package org.tahomarobotics.robot.chassis;
 
 import com.ctre.phoenix6.Utils;
-import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -39,20 +35,15 @@ import java.io.IOException;
 import org.json.simple.parser.ParseException;
 
 import java.util.function.DoubleSupplier;
-import java.util.stream.IntStream;
 
-import org.littletonrobotics.junction.Logger;
-import org.tahomarobotics.robot.vision.VisionConstants;
-import org.tahomarobotics.robot.vision.Limelight.EstimatedRobotPose;
 
-import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -72,23 +63,18 @@ public class Chassis implements AutoCloseable {
         this.chassis = chassis;
 
         // Load robot config from the PathPlanner GUI settings.
-        RobotConfig config;
-        try {
-            config = RobotConfig.fromGUISettings();
-        } catch (IOException | ParseException e) {
-            throw new RuntimeException("Failed to load RobotConfig from GUI settings", e);
-        }
+        
 
         // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
         AutoBuilder.configure(
                 chassis::getPose,
                 chassis::resetPose,
-                chassis.getStateCopy().Speeds,
+                () -> chassis.getStateCopy().Speeds,
                 (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
                 new PPHolonomicDriveController(new PIDConstants(0), new PIDConstants(0)),
-                config,
-                false,
-                this);
+                ChassisConstants.PP_RobotConfig,
+                () -> false,
+                chassis);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -152,5 +138,14 @@ public class Chassis implements AutoCloseable {
         return Commands.runOnce(() -> chassis.setPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
+    }
+
+    public void init() {
+        pathPlannerWarmup().schedule();
+    }
+
+    private Command pathPlannerWarmup() {
+        return FollowPathCommand.warmupCommand()
+            .withName("chassis::pathPlannerWarmup");
     }
 }

@@ -28,6 +28,8 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.RobotConfig;
 
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
@@ -49,7 +51,6 @@ import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tinylog.Logger;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -65,6 +66,8 @@ public class ChassisConstants {
 
         static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
+
+        static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555); // TODO: PLACEHOLDER VALUE
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
         private static final SwerveModuleConstants.ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
@@ -89,7 +92,7 @@ public class ChassisConstants {
         public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
                         .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
 
-                        // TODO: Figure out how to actually implement drive kinematics
+        //TODO: Translation2ds and Swerve Kinematics are all placeholder values required for RobotConfig
         public static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
         public static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
         public static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
@@ -97,7 +100,6 @@ public class ChassisConstants {
 
         static final Translation2d[] MODULE_POSITIONS = { FRONT_LEFT_POSITION, FRONT_RIGHT_POSITION, BACK_LEFT_POSITION, BACK_RIGHT_POSITION };
         static final SwerveDriveKinematics SWERVE_KINEMATICS = new SwerveDriveKinematics(ChassisConstants.MODULE_POSITIONS);
-
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
@@ -112,7 +114,9 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
+        static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80; // TODO: PLACEHOLDER VALUE
 
+        
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
                         .withKI(0)
@@ -185,6 +189,8 @@ public class ChassisConstants {
                 return swerveModuleConfig;
         }
 
+        
+
         public static final String getModuleOffKey(ModuleId id) {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
         }
@@ -229,4 +235,18 @@ public class ChassisConstants {
                                                 WHEEL_COF))
                                 .withBumperSize(BUMPER_SIZE, BUMPER_SIZE);
         }
+
+        public static final RobotConfig PP_RobotConfig = new RobotConfig(
+                ROBOT_MASS,
+                ROBOT_MOI,
+                new ModuleConfig(
+                        WHEEL_RADIUS, 
+                        MAX_LINEAR_VELOCITY, 
+                        WHEEL_COF, 
+                        DRIVE_MOTOR, 
+                        DRIVE_GEAR_RATIO, 
+                        Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
+                        1),
+                        MODULE_POSITIONS
+                );
 }
