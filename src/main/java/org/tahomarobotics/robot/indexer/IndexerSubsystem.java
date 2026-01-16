@@ -13,7 +13,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR;
+import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_VOLTAGE_DASHBOARD_KEY;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.SET_VOLTAGE_DEFAULT;
 
@@ -27,7 +27,7 @@ public class IndexerSubsystem implements Subsystem {
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     IndexerSubsystem() {
-        indexerMotor = new TalonFX(INDEXER_MOTOR);
+        indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
         SmartDashboard.putNumber(INDEXER_VOLTAGE_DASHBOARD_KEY,SET_VOLTAGE_DEFAULT.in(Volts));
 
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
@@ -52,8 +52,8 @@ public class IndexerSubsystem implements Subsystem {
     @Override
     public void periodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal);
-        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
+        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValueAsDouble());
+        Logger.recordOutput("Indexer/Voltage", voltageSignal.getValueAsDouble());
     }
 
 

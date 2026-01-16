@@ -41,9 +41,9 @@ public class OI {
     public OI(RobotContainer robotContainer) {
     
         //DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
-        chassis = robotContainer.chassis;
-        indexer = robotContainer.indexer;
-        shooter = robotContainer.shooter;
+        this.chassis = robotContainer.chassis;
+        this.indexer = robotContainer.indexer;
+        this.shooter = robotContainer.shooter;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
         shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
 
