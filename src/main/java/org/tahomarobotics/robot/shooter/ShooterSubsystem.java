@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap;
+import org.tahomarobotics.robot.chassis.ChassisConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
@@ -27,6 +28,7 @@ public class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         SmartDashboard.putNumber("Shooter max voltage (0-12v)", 4d);
+        RobustConfigurator.tryConfigureTalonFX("Shooter motor", shooterMotor, createShooterMotorConfig);
     }
     @Override
     public void subsystemPeriodic() {

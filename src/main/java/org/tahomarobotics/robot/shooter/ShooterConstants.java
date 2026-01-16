@@ -7,9 +7,6 @@ import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.Voltage;
 
 public class ShooterConstants {
-
-    public static final int MOTOR_ID = 0;
-
     public static final double SHOOTER_GEAR_RATIO = 2/1;
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
@@ -17,7 +14,7 @@ public class ShooterConstants {
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.Clockwise_Positive))
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO/1)
+                    .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
             );
 
 }
