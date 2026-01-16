@@ -34,7 +34,10 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-import java.util.Arrays;
+import java.io.IOException;
+
+import org.json.simple.parser.ParseException;
+
 import java.util.function.DoubleSupplier;
 import java.util.stream.IntStream;
 
@@ -44,6 +47,7 @@ import org.tahomarobotics.robot.vision.Limelight.EstimatedRobotPose;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
@@ -58,6 +62,8 @@ public class Chassis implements AutoCloseable {
 
     private final ChassisSubsystem chassis;
 
+    private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+
     public Chassis() {
         this(new ChassisSubsystem());
     }
@@ -65,11 +71,24 @@ public class Chassis implements AutoCloseable {
     Chassis(ChassisSubsystem chassis) {
         this.chassis = chassis;
 
-RobotConfig config = RobotConfig.fromGUISettings();
+        // Load robot config from the PathPlanner GUI settings.
+        RobotConfig config;
+        try {
+            config = RobotConfig.fromGUISettings();
+        } catch (IOException | ParseException e) {
+            throw new RuntimeException("Failed to load RobotConfig from GUI settings", e);
+        }
 
-
-        AutoBuilder.configure(chassis::getPose, chassis::resetPose, chassis.getStateCopy().Speeds, driveRobotRelative(chassis.getStateCopy().Speeds), new PPHolonomicDriveController(
-            new PIDConstants(0), new PIDConstants(0)), config, false, this);
+        // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
+        AutoBuilder.configure(
+                chassis::getPose,
+                chassis::resetPose,
+                () -> chassis.getStateCopy().Speeds,
+                (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
+                new PPHolonomicDriveController(new PIDConstants(0), new PIDConstants(0)),
+                config,
+                false,
+                this);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -88,12 +107,9 @@ RobotConfig config = RobotConfig.fromGUISettings();
                         .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
 
     }
-        private SwerveModuleState[] getModuleStates() {
-        return Arrays.stream(modules).map(SwerveModule::getCurrentState).toArray(SwerveModuleState[]::new);
-    }
 
 
-    
+
 
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
@@ -109,7 +125,6 @@ RobotConfig config = RobotConfig.fromGUISettings();
         chassis.close();
     }
 
-    private final SwerveModule[] modules;
 
 
 
@@ -119,8 +134,8 @@ RobotConfig config = RobotConfig.fromGUISettings();
 
     public void addVisionPositionMeasurement(Pose2d pose, double timestampSeconds, Vector<N3> stdDevs) {
         chassis.setVisionMeasurementStdDevs(stdDevs);
-        // Time in Networktables (where the position estimation time comes from) is recorded in FPGA time, 
-        // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here. 
+        // Time in Networktables (where the position estimation time comes from) is recorded in FPGA time,
+        // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here.
         // See https://www.chiefdelphi.com/t/ctre-swerve-addvisionmeasurment-having-no-effect/482024/5
         chassis.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
     }
