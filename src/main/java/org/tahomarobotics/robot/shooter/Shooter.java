@@ -18,7 +18,7 @@ public class Shooter implements AutoCloseable{
     }
 
     public Command percentageControl (DoubleSupplier percentageInput) {
-        return Commands.run(() -> {
+        return shooter.run(() -> {
             shooter.setPercentControl(percentageInput.getAsDouble());
         });
     }
