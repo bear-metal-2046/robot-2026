@@ -60,8 +60,6 @@ import static edu.wpi.first.units.Units.*;
 
 public class Chassis implements AutoCloseable {
 
-    private final SwerveRequest.ApplyRobotSpeeds driveRobotRelative = new SwerveRequest.ApplyRobotSpeeds();
-
     private final ChassisSubsystem chassis;
 
     private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
@@ -81,27 +79,16 @@ public class Chassis implements AutoCloseable {
             throw new RuntimeException("Failed to load RobotConfig from GUI settings", e);
         }
 
-<<<<<<< HEAD
         // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
         AutoBuilder.configure(
                 chassis::getPose,
                 chassis::resetPose,
-                () -> chassis.getStateCopy().Speeds,
+                chassis.getStateCopy().Speeds,
                 (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
                 new PPHolonomicDriveController(new PIDConstants(0), new PIDConstants(0)),
                 config,
                 false,
                 this);
-=======
-
-        AutoBuilder.configure(
-                () -> getPose(),
-                chassis::resetPose
-                () -> getModuleStates().
-                chassis.getStateCopy().Speeds,
-                (speeds, )
-
->>>>>>> ef42c9ebe8926da7e7d74939c3da9600ee978813
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
