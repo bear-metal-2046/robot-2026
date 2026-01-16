@@ -39,6 +39,7 @@ import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.DoubleEntry;
@@ -55,7 +56,7 @@ import org.photonvision.targeting.PhotonTrackedTarget;
 public class VisionSimulation extends AbstractSimulation {
 
     private static final int FUEL_ID = -20;
-    
+
     private static final double FUEL_RADIUS = Units.inchesToMeters(5.91) / 2.0;
     private static final double APRIL_TAG_THICKNESS = 0.01;
 
@@ -88,7 +89,7 @@ public class VisionSimulation extends AbstractSimulation {
         aprilTagSimulation.addCamera(cameraSim, config.offset());
     }
 
-   /**
+    /**
      * update and process vision targets
      */
     @Override
@@ -97,11 +98,14 @@ public class VisionSimulation extends AbstractSimulation {
         aprilTagSimulation.update(arena.getRobotPose());
     }
 
-    
-    /**-----------------------------------------------------------------------------------------------------------
-     * CameraSim extends the PhotonCameraSim to take into account obstruction on the field.  Since
-     * MapleSim is a 2D physics' engine, a little trigonometry can determine if it can see over the reef or under
-     * the stacked algae.  Initial obstruction are found by ray casting the 2d outlines on the floor.
+    /**
+     * -----------------------------------------------------------------------------------------------------------
+     * CameraSim extends the PhotonCameraSim to take into account obstruction on the
+     * field. Since
+     * MapleSim is a 2D physics' engine, a little trigonometry can determine if it
+     * can see over the reef or under
+     * the stacked algae. Initial obstruction are found by ray casting the 2d
+     * outlines on the floor.
      */
     private static class CameraSim extends PhotonCameraSim {
         private final World<Body> world;
@@ -117,7 +121,8 @@ public class VisionSimulation extends AbstractSimulation {
         }
 
         /**
-         * This function uses an extended MapleSim arena since the original didn't expose the physics' engine.
+         * This function uses an extended MapleSim arena since the original didn't
+         * expose the physics' engine.
          */
         private boolean isObstructionFree(Pose3d camPose, VisionTargetSim target) {
             Translation2d cam = camPose.toPose2d().getTranslation();
@@ -151,7 +156,8 @@ public class VisionSimulation extends AbstractSimulation {
                     // now check if it wouldn't be blocked at different elevation
                     if (target.fiducialID > 0 && target.getPose().getZ() > 0.4) {
                         // non-reef april-tags
-                        double heightAtObstruction = (target.getPose().getZ() - camPose.getZ()) / distanceToTarget * rayDistance + camPose.getZ();
+                        double heightAtObstruction = (target.getPose().getZ() - camPose.getZ()) / distanceToTarget
+                                * rayDistance + camPose.getZ();
                         if (heightAtObstruction > 99d) { // TODO: should make real or remove
                             return true;
                         }
@@ -160,18 +166,18 @@ public class VisionSimulation extends AbstractSimulation {
                 }
             }
 
-
             return true;
         }
     }
 
-    /**-----------------------------------------------------------------------------------------------------------
-     * Limelight only has a helper class and definitely not a simulation.  This is
-     * a limelight simulation based on PhotonCameraSim. This does coral detection but could
+    /**
+     * -----------------------------------------------------------------------------------------------------------
+     * Limelight only has a helper class and definitely not a simulation. This is
+     * a limelight simulation based on PhotonCameraSim. This does coral detection
+     * but could
      * do more.
      */
     private static class LimelightCameraSim extends CameraSim {
-
 
         private static final String CORAL = "coral";
         private static final String ALGAE = "algae";
@@ -205,9 +211,8 @@ public class VisionSimulation extends AbstractSimulation {
             yaw.set(-target.getYaw());
         }
 
-
         /**
-         * Overridden to publish limelight data associated with object detection.  The
+         * Overridden to publish limelight data associated with object detection. The
          * objects are filter down to coral object by have a special fiducial ID which
          * were tagged when the coral targets were added to the simulation.
          */
@@ -224,6 +229,49 @@ public class VisionSimulation extends AbstractSimulation {
                 }
             }
             publish(null);
+        }
+
+        long heartbeatCounter = 0;
+        public void submitProcessedFrameOrig(PhotonPipelineResult result, long receiveTimestamp) {
+            ts.latencyMillisEntry.set(result.metadata.getLatencyMillis(), receiveTimestamp);
+
+            // Results are now dynamically sized, so let's guess 1024 bytes is big enough
+            ts.resultPublisher.set(result, 1024);
+
+            boolean hasTargets = result.hasTargets();
+            ts.hasTargetEntry.set(hasTargets, receiveTimestamp);
+            if (!hasTargets) {
+                ts.targetPitchEntry.set(0.0, receiveTimestamp);
+                ts.targetYawEntry.set(0.0, receiveTimestamp);
+                ts.targetAreaEntry.set(0.0, receiveTimestamp);
+                ts.targetPoseEntry.set(new Transform3d(), receiveTimestamp);
+                ts.targetSkewEntry.set(0.0, receiveTimestamp);
+            } else {
+                var bestTarget = result.getBestTarget();
+
+                ts.targetPitchEntry.set(bestTarget.getPitch(), receiveTimestamp);
+                ts.targetYawEntry.set(bestTarget.getYaw(), receiveTimestamp);
+                ts.targetAreaEntry.set(bestTarget.getArea(), receiveTimestamp);
+                ts.targetSkewEntry.set(bestTarget.getSkew(), receiveTimestamp);
+
+                var transform = bestTarget.getBestCameraToTarget();
+                ts.targetPoseEntry.set(transform, receiveTimestamp);
+            }
+
+            ts.cameraIntrinsicsPublisher.set(prop.getIntrinsics().getData(), receiveTimestamp);
+            ts.cameraDistortionPublisher.set(prop.getDistCoeffs().getData(), receiveTimestamp);
+
+            ts.heartbeatPublisher.set(heartbeatCounter, receiveTimestamp);
+            heartbeatCounter += 1;
+        }
+
+        public void publishMT1() {
+
+            // 
+            // entryName: botpose_wpiblue
+            // key: tableName + "/botpose_wpiblue"
+
+
         }
     }
 }

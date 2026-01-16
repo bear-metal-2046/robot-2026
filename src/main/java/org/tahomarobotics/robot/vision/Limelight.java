@@ -1,5 +1,7 @@
 package org.tahomarobotics.robot.vision;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import edu.wpi.first.math.Vector;
@@ -14,15 +16,19 @@ import edu.wpi.first.wpilibj.Preferences;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 
+import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 public class Limelight {
+
+    // advantage scope places the camera 1/2 meter above ground
+    public static final double ADVANTAGE_SCOPE_CAMERA_HEIGHT = 0.5;
 
     // --- Fields and Constants ---
     private final String name;
     private Transform3d offset;
     // --- Constructor ---
-
 
     public Limelight(CameraConfiguration config) {
         this.name = config.name();
@@ -60,10 +66,12 @@ public class Limelight {
     }
 
     /*
-     * This function outputs the position of the camera in the following coordinate system
+     * This function outputs the position of the camera in the following coordinate
+     * system
      * relative to the target:
      * x - forward distance from target
-     * y - right-left distance from target (right from back of the target is positive)
+     * y - right-left distance from target (right from back of the target is
+     * positive)
      * z - height
      * 
      * All of the rotation is relative to the target.
@@ -76,22 +84,23 @@ public class Limelight {
         }
 
         // Limelight reports camera pose in target space using:
-        // translation x = distance to right of tag, 
-        // translation y = height compared to tag, 
+        // translation x = distance to right of tag,
+        // translation y = height compared to tag,
         // translation z = distance in front of tag
         // rotation x = pitch compared to tag
         // rotation y = yaw compared to tag
         // roation z = roll compared to tag
         // so we need to convert from their coordinates to standard coordinates here.
         Pose3d realCameraPose = new Pose3d(
-            new Translation3d(-cameraPoseTargetSpace.getZ(), cameraPoseTargetSpace.getX(), cameraPoseTargetSpace.getY()), 
-            new Rotation3d(cameraPoseTargetSpace.getRotation().getZ(), cameraPoseTargetSpace.getRotation().getX(), cameraPoseTargetSpace.getRotation().getY())
-        );
+                new Translation3d(-cameraPoseTargetSpace.getZ(), cameraPoseTargetSpace.getX(),
+                        cameraPoseTargetSpace.getY()),
+                new Rotation3d(cameraPoseTargetSpace.getRotation().getZ(), cameraPoseTargetSpace.getRotation().getX(),
+                        cameraPoseTargetSpace.getRotation().getY()));
 
         return Optional.of(realCameraPose);
     }
 
-    public void setCameraOffset(Transform3d cameraOffset){
+    public void setCameraOffset(Transform3d cameraOffset) {
         offset = cameraOffset;
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
@@ -100,8 +109,7 @@ public class Limelight {
                 cameraOffset.getMeasureZ().in(Meters),
                 cameraOffset.getRotation().getMeasureX().in(Degrees),
                 cameraOffset.getRotation().getMeasureY().in(Degrees),
-                cameraOffset.getRotation().getMeasureZ().in(Degrees)
-        );
+                cameraOffset.getRotation().getMeasureZ().in(Degrees));
     }
 
     public void saveAppliedCameraOffset() {
@@ -118,9 +126,8 @@ public class Limelight {
         double[] offsetArray = CameraMountEstimation.getEstimatedMountPose(name);
 
         setCameraOffset(new Transform3d(
-            new Translation3d(offsetArray[0], offsetArray[1], offsetArray[2]), 
-            new Rotation3d(offsetArray[3], offsetArray[4], offsetArray[5])
-        ));
+                new Translation3d(offsetArray[0], offsetArray[1], offsetArray[2]),
+                new Rotation3d(offsetArray[3], offsetArray[4], offsetArray[5])));
     }
 
     public void loadCameraOffset(Transform3d defaultOffset) {
@@ -139,9 +146,36 @@ public class Limelight {
         setCameraOffset(new Transform3d(new Translation3d(x, y, z), new Rotation3d(roll, pitch, yaw)));
     }
 
-    public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}
+    public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {
+    }
 
     public String getName() {
         return name;
     }
+
+    public void publishCameraPose() {
+
+        // time = null return current robot pose
+        Pose3d robot = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
+
+        // add the camera offsets
+        Pose3d camera = robot.plus(offset);
+
+        // lower camera to match advantage scope offset
+        camera = new Pose3d(camera.getX(), camera.getY(), camera.getZ() - ADVANTAGE_SCOPE_CAMERA_HEIGHT,
+                camera.getRotation());
+        Logger.recordOutput("Vision/" + name + "/cameraPose", camera);
+    }
+
+    public void publishTargets(EstimatedRobotPose estPose) {
+
+        List<Pose3d> targets = Arrays.stream(estPose.poseEstimate.rawFiducials)
+            .map(t -> VisionConstants.APRIL_TAG_LAYOUT.getTagPose(t.id))
+            .filter(Optional::isPresent)
+            .map(Optional::get)
+            .toList();
+
+        Logger.recordOutput("Vision/" + name + "/targets", targets.toArray(Pose3d[]::new));
+    }
+
 }
