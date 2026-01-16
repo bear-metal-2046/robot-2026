@@ -23,15 +23,11 @@
  */
 package org.tahomarobotics.robot.chassis;
 
-import com.ctre.phoenix6.BaseStatusSignal;
-import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.StatusSignalCollection;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.jni.StatusSignalJNI;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
@@ -49,8 +45,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import static org.tahomarobotics.robot.RobotMap.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
@@ -72,9 +66,6 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
 
-    private final StatusSignal<Angle> gyroPitch;
-    private final StatusSignal<Angle> gyroRoll;
-
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
                 ChassisConstants.getModuleConfig(FRONT_LEFT_MODULE),
@@ -91,10 +82,6 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         super(driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(getPigeon2(), getModules()) : null;
-
-        gyroPitch = getPigeon2().getAccumGyroX();
-        gyroRoll = getPigeon2().getAccumGyroY();
-
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
         // SmartDashboard.putNumber("Steer kD", 0);
@@ -130,10 +117,6 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
-
-        Logger.recordOutput("Drive/Roll", gyroRoll.getValue());
-        Logger.recordOutput("Drive/Pitch", gyroPitch.getValue());
-        BaseStatusSignal.refreshAll(gyroRoll, gyroPitch);
     }
 
     public ChassisSimulation getSimulation() {
@@ -242,14 +225,6 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : getModules()) {
             module.getSteerMotor().getConfigurator().apply(cfg);
         }
-    }
-
-    public Angle getRoll() {
-        return gyroRoll.getValue();
-    }
-
-    public Angle getPitch() {
-        return gyroPitch.getValue();
     }
 
     // modules encoder config refresh

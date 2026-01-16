@@ -28,7 +28,6 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
@@ -103,14 +102,6 @@ public class Chassis implements AutoCloseable {
 
     public Pose2d getPose() {
         return chassis.getStateCopy().Pose;
-    }
-
-    public Angle getRoll() {
-        return chassis.getRoll();
-    }
-
-    public Angle getPitch() {
-        return chassis.getPitch();
     }
 
     /**
