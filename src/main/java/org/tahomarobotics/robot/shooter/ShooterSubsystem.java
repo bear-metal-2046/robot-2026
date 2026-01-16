@@ -31,7 +31,7 @@ public class ShooterSubsystem extends AbstractSubsystem {
     private static final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
-    private static final TalonFX shooterMotor = new TalonFX(RobotMap.SHOOTER_MOTOR);
+    private static final TalonFX shooterMotor = new TalonFX(RobotMap.SHOOTER_MOTOR_ID);
 
     ShooterSubsystem() {
         //SmartDashboard.putNumber(SHOOTER_VOLTAGE_DASHBOARD_KEY, 4d);
