@@ -9,6 +9,8 @@ import org.tahomarobotics.robot.util.TriConsumer;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
@@ -28,6 +30,8 @@ public class VisionSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         for (Limelight limelight : limelights) {
+            limelight.cameraPeriodic();
+
             limelight.getEstimatedRobotPoseMegaTag1()
                 .ifPresent(positionMeasurement -> {
                     processVisionMeasurement(positionMeasurement);
@@ -47,6 +51,18 @@ public class VisionSubsystem extends AbstractSubsystem {
         visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
 
         CameraMountEstimation.estimateMountPositions(pose);
+    }
+
+    public void useVisionHeading() {
+        for (Limelight limelight : limelights) {
+            limelight.useVisionHeading();
+        }
+    }
+
+    public void useIMUHeading() {
+        for (Limelight limelight : limelights) {
+            limelight.useIMUHeading();
+        }
     }
 
     public void applyEstimatedCameraOffsets() {
