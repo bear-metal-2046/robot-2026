@@ -39,6 +39,7 @@ public final class RobotMap {
 
         public static final int INDEXER_MOTOR = 6;
         public static final int SHOOTER_MOTOR = 7;
+        public static final int SHOOTER_MOTOR = 67;
         public static final String CANBUS_NAME = "CANivore";
 
         public static final int PIGEON = 0;
