@@ -45,13 +45,15 @@ public class OI {
         this.indexer = robotContainer.indexer;
         this.shooter = robotContainer.shooter;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
-        shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
+        //shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
+        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
+
         //toggles
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(),indexer.isOff()));
-        indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
-                indexer.setPercentageControl(driverController::getRightTriggerAxis));
+        //indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
+        //        indexer.setPercentageControl(driverController::getRightTriggerAxis));
     }
 }

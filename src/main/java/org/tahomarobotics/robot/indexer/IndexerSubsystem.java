@@ -6,6 +6,7 @@ import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Subsystem;
@@ -21,24 +22,33 @@ public class IndexerSubsystem implements Subsystem {
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
+    private final StatusSignal<Current> currentSignal;
 
     private Voltage voltageRequest = SET_VOLTAGE_DEFAULT;
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     IndexerSubsystem() {
         indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
-        SmartDashboard.putNumber(INDEXER_VOLTAGE_DASHBOARD_KEY,SET_VOLTAGE_DEFAULT.in(Volts));
-        SmartDashboard.putBoolean(INDEXER_PERCENT_TOGGLE_KEY,false);
+        SmartDashboard.putNumber(INDEXER_VOLTAGE_DASHBOARD_KEY, SET_VOLTAGE_DEFAULT.in(Volts));
+        SmartDashboard.putNumber(INDEXER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM));
+        SmartDashboard.putBoolean(INDEXER_RPM_TOGGLE_KEY, true);
+        //SmartDashboard.putBoolean(INDEXER_PERCENT_TOGGLE_KEY,false);
+
 
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
 
         voltageSignal = indexerMotor.getMotorVoltage();
         velocitySignal = indexerMotor.getVelocity();
+        currentSignal = indexerMotor.getTorqueCurrent();
     }
 
     void setVoltage(Voltage voltage) {
         voltageRequest = voltage;
         indexerMotor.setVoltage(voltageRequest.in(Volts));
+    }
+
+    void setAngularVelocity(AngularVelocity angularVelocity) {
+        indexerMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
     void stopMotor() {
@@ -51,9 +61,10 @@ public class IndexerSubsystem implements Subsystem {
 
     @Override
     public void periodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal);
+        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
         Logger.recordOutput("Indexer/Velocity", velocitySignal.getValueAsDouble());
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValueAsDouble());
+        Logger.recordOutput("Indexer/Current", currentSignal.getValueAsDouble());
     }
 
 
