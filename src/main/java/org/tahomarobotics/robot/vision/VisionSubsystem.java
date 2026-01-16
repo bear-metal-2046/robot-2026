@@ -14,25 +14,38 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     private final List<Limelight> limelights;
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
+    public final VisionSimulation simulation;
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer){
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer) {
         this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA));
     }
 
-    private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Limelight... limelights){
+    private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
+            Limelight... limelights) {
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
-        CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets, this::saveAppliedCameraOffsets);
+        CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets,
+                this::saveAppliedCameraOffsets);
+
+        this.simulation = new VisionSimulation(this.limelights);
     }
 
     @Override
     public void subsystemPeriodic() {
         for (Limelight limelight : limelights) {
-            limelight.getEstimatedRobotPoseMegaTag1()
-                .ifPresent(positionMeasurement -> {
-                    processVisionMeasurement(positionMeasurement);
-                }
-            );
+
+            limelight.publishCameraPose();
+
+            var estimatedPose = limelight.getEstimatedRobotPoseMegaTag1();
+            if (estimatedPose.isPresent()) {
+                var p = estimatedPose.get();
+                limelight.publishTargets(p);
+                processVisionMeasurement(p);
+            }
+
+            estimatedPose.ifPresent(positionMeasurement -> {
+                
+            });
         }
     }
 
@@ -40,11 +53,13 @@ public class VisionSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Vision/" + pose.camera().getName() + " Position", pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
-        int[] tagIDs = Arrays.asList(pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        int[] tagIDs = Arrays.asList(pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id)
+                .toArray();
         Logger.recordOutput("Vision/ " + pose.camera().getName() + " IDs Seen", tagIDs);
 
         Logger.recordOutput("Vision/" + pose.camera().getName() + " Timestamp", pose.poseEstimate().timestampSeconds);
-        visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+        visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds,
+                VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
 
         CameraMountEstimation.estimateMountPositions(pose);
     }
@@ -59,5 +74,9 @@ public class VisionSubsystem extends AbstractSubsystem {
         for (Limelight limelight : limelights) {
             limelight.saveAppliedCameraOffset();
         }
+    }
+
+    public VisionSimulation getSimulation() {
+        return simulation;
     }
 }
