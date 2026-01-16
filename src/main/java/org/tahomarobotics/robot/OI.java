@@ -48,7 +48,10 @@ public class OI {
         shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+
         //toggles
-        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
+        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(),indexer.isOff()));
+        indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
+                indexer.setPercentageControl(driverController::getRightTriggerAxis));
     }
 }

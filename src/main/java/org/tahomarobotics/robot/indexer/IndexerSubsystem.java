@@ -14,8 +14,7 @@ import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
-import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_VOLTAGE_DASHBOARD_KEY;
-import static org.tahomarobotics.robot.indexer.IndexerConstants.SET_VOLTAGE_DEFAULT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
 
 public class IndexerSubsystem implements Subsystem {
     private final TalonFX indexerMotor;
@@ -29,6 +28,7 @@ public class IndexerSubsystem implements Subsystem {
     IndexerSubsystem() {
         indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
         SmartDashboard.putNumber(INDEXER_VOLTAGE_DASHBOARD_KEY,SET_VOLTAGE_DEFAULT.in(Volts));
+        SmartDashboard.putBoolean(INDEXER_PERCENT_TOGGLE_KEY,false);
 
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
 

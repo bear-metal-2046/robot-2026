@@ -34,7 +34,8 @@ public class ShooterSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
     }
 
-    public void setPercentControl(double setPercentage) {
+    public void
+    setPercentControl(double setPercentage) {
         shooterMotor.setControl(voltOut.withOutput(setPercentage * SmartDashboard.getNumber("Shooter max voltage (0-12v)" , 0d)));
     }
 
