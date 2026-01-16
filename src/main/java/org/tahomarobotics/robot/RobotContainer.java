@@ -24,6 +24,7 @@
 
 package org.tahomarobotics.robot;
 
+import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2025Reefscape;
@@ -44,6 +45,7 @@ public class RobotContainer implements AutoCloseable {
 
     
     public final Chassis chassis;
+    public final Shooter shooter;
     public final Vision vision;
     
     final OI oi;
@@ -51,6 +53,7 @@ public class RobotContainer implements AutoCloseable {
 
     public RobotContainer() {
         chassis = new Chassis();
+        shooter = new Shooter();
         vision = new Vision(chassis::addVisionPositionMeasurement);
         oi = new OI(this);
 
