@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Bear Metal
+ * Copyright (c) 2026 Bear Metal
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -37,7 +37,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 import org.tahomarobotics.robot.chassis.Chassis;
-import org.tahomarobotics.robot.sim.Arena2025Reefscape;
+import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 
 
@@ -51,9 +51,8 @@ public class RobotContainer implements AutoCloseable {
     // must be created first here this needs to override the instance provided
     // by since org.ironmaple.simulation.SimulatedArena.getInstance() is used
     // some of MapleSim
-    private final Arena2025Reefscape arena = Robot.isSimulation() ? org.tahomarobotics.robot.sim.Arena2025Reefscape.getInstance() : null;
+    private final Arena2026Rebuilt arena = Robot.isSimulation() ? Arena2026Rebuilt.getInstance() : null;
 
-    
     public final Chassis chassis;
     public final Vision vision;
     
@@ -67,10 +66,9 @@ public class RobotContainer implements AutoCloseable {
         vision = new Vision(chassis::addVisionPositionMeasurement);
         oi = new OI(this);
 
-        simulation = Robot.isSimulation() ? 
-        new Simulation(
-                arena,
-                chassis.getSimulation()
+        simulation = Robot.isSimulation() ? new Simulation(arena,
+                chassis.getSimulation(),
+                vision.getSimulation()
         ) : null;
 
         chassis.init();

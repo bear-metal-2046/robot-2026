@@ -116,7 +116,7 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80; // TODO: PLACEHOLDER VALUE
 
-        
+
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
                         .withKI(0)
@@ -189,7 +189,7 @@ public class ChassisConstants {
                 return swerveModuleConfig;
         }
 
-        
+
 
         public static final String getModuleOffKey(ModuleId id) {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
@@ -240,11 +240,11 @@ public class ChassisConstants {
                 ROBOT_MASS,
                 ROBOT_MOI,
                 new ModuleConfig(
-                        WHEEL_RADIUS, 
-                        MAX_LINEAR_VELOCITY, 
-                        WHEEL_COF, 
-                        DRIVE_MOTOR, 
-                        DRIVE_GEAR_RATIO, 
+                        WHEEL_RADIUS,
+                        MAX_LINEAR_VELOCITY,
+                        WHEEL_COF,
+                        DRIVE_MOTOR,
+                        DRIVE_GEAR_RATIO,
                         Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
                         1),
                         MODULE_POSITIONS

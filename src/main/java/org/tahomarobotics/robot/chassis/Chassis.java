@@ -46,6 +46,11 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+
+import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -63,7 +68,7 @@ public class Chassis implements AutoCloseable {
         this.chassis = chassis;
 
         // Load robot config from the PathPlanner GUI settings.
-        
+
 
         // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
         AutoBuilder.configure(
@@ -154,9 +159,9 @@ public class Chassis implements AutoCloseable {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
             Logger.info("Running path: " + pathName);
     return new FollowPathCommand(
-        path, 
-        chassis::getPose, 
-        () -> chassis.getStateCopy().Speeds, 
+        path,
+        chassis::getPose,
+        () -> chassis.getStateCopy().Speeds,
         (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
         new PPHolonomicDriveController(new PIDConstants(5.0,0.0,0.0), new PIDConstants(5.0,0.0,0.0)), ChassisConstants.PP_RobotConfig, () -> false, chassis);
     }
