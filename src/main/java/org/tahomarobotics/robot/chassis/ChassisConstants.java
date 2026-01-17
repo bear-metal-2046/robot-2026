@@ -64,7 +64,7 @@ public class ChassisConstants {
         public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
         public static final double COUPLING_GEAR_RATIO = 54d / 14d;
 
-        static final Distance WHEEL_RADIUS = Inches.of(2d);
+        private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555); // TODO: PLACEHOLDER VALUE
@@ -93,10 +93,10 @@ public class ChassisConstants {
                         .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
 
         //TODO: Translation2ds and Swerve Kinematics are all placeholder values required for RobotConfig
-        public static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
-        public static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
-        public static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
-        public static final Translation2d BACK_RIGHT_POSITION  = new Translation2d(-HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d BACK_RIGHT_POSITION  = new Translation2d(-HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
 
         private static final Translation2d[] MODULE_POSITIONS = { FRONT_LEFT_POSITION, FRONT_RIGHT_POSITION, BACK_LEFT_POSITION, BACK_RIGHT_POSITION };
         private static final SwerveDriveKinematics SWERVE_KINEMATICS = new SwerveDriveKinematics(ChassisConstants.MODULE_POSITIONS);
