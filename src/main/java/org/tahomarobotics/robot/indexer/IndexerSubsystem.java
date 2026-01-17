@@ -40,7 +40,7 @@ public class IndexerSubsystem extends AbstractSubsystem {
 
         voltageSignal = indexerMotor.getMotorVoltage();
         velocitySignal = indexerMotor.getVelocity();
-        currentSignal = indexerMotor.getTorqueCurrent();
+        currentSignal = indexerMotor.getSupplyCurrent();
     }
 
     void setVoltage(Voltage voltage) {
@@ -54,10 +54,6 @@ public class IndexerSubsystem extends AbstractSubsystem {
 
     void stopMotor() {
         indexerMotor.stopMotor();
-    }
-
-    ControlRequest getMotorControlRequest() {
-        return indexerMotor.getAppliedControl();
     }
 
     @Override

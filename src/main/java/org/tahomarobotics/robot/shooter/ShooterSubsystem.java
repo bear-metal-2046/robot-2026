@@ -33,10 +33,10 @@ public class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> currentSignal;
     private final StatusSignal<Voltage> voltageSignal;
 
-    private static final VoltageOut voltOut = new VoltageOut(0d);
+    private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
-    private static final TalonFX shooterMotor = new TalonFX(RobotMap.SHOOTER_MOTOR_ID);
+    private final TalonFX shooterMotor = new TalonFX(RobotMap.SHOOTER_MOTOR_ID);
 
     ShooterSubsystem() {
         //SmartDashboard.putNumber(SHOOTER_VOLTAGE_DASHBOARD_KEY, 4d);
@@ -50,10 +50,11 @@ public class ShooterSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber("Shooter kV", 0);
         SmartDashboard.putNumber("Shooter kA", 0);
 
-        SmartDashboard.putData("apply shooter pid 👿", Commands.runOnce(() -> {
+        SmartDashboard.putData("apply shooter pid", Commands.runOnce(() -> {
+            org.tinylog.Logger.info("Applying shooter PID...");
             Slot0Configs shooterSlotConfig = new Slot0Configs();
 
-            shooterSlotConfig.kP = SmartDashboard.getNumber("Shooter kP", 0);
+            shooterSlotConfig.kP = SmartDashboard.getNumber("Shooter kP", 1);
             shooterSlotConfig.kI = SmartDashboard.getNumber("Shooter kI", 0);
             shooterSlotConfig.kD = SmartDashboard.getNumber("Shooter kD", 0);
             shooterSlotConfig.kS = SmartDashboard.getNumber("Shooter kS", 0);
@@ -82,6 +83,7 @@ public class ShooterSubsystem extends AbstractSubsystem {
     //}
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
+        Logger.recordOutput("Shooter/Requested Velocity", angularVelocity);
         shooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -89,16 +91,13 @@ public class ShooterSubsystem extends AbstractSubsystem {
         shooterMotor.stopMotor();
     }
 
-    ControlRequest getMotorControlRequest() {
-        return shooterMotor.getAppliedControl();
-    }
-
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(velocitySignal, currentSignal);
+        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
         Logger.recordOutput("Shooter/Velocity", velocitySignal.getValueAsDouble());
         Logger.recordOutput("Shooter/Current", currentSignal.getValueAsDouble());
         Logger.recordOutput("Shooter/Voltage", voltageSignal.getValueAsDouble());
+        Logger.recordOutput("Shooter/Control Request", shooterMotor.getAppliedControl().getName());
     }
 
     public final SysIdRoutine shooterSysid =

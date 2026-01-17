@@ -16,7 +16,8 @@ import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 public class Shooter implements AutoCloseable{
 
     private final ShooterSubsystem shooter;
-    private final Trigger shooterOff;
+    private boolean shooterOff = true;
+    private final Trigger shooterOffTrigger;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -24,13 +25,13 @@ public class Shooter implements AutoCloseable{
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-        shooterOff = new Trigger(()-> !(shooter.getMotorControlRequest() instanceof NeutralOut));
+        shooterOffTrigger = new Trigger(() -> shooterOff);
     }
 
     public Command turnOn(){
-        System.out.println("turn on called");
         return shooter.runOnce(()->
         {
+            shooterOff = false;
             System.out.println("turning shooter on" + SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM)));
             shooter.setAngularVelocity(
                 RPM.of(SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM))));
@@ -40,6 +41,7 @@ public class Shooter implements AutoCloseable{
     public Command turnOff(){
         System.out.println("turning off");
         return shooter.runOnce(() -> {
+            shooterOff = true;
             shooter.stopMotor();
         });
     }
@@ -57,7 +59,7 @@ public class Shooter implements AutoCloseable{
     }
 
     public Trigger isOff() {
-        return shooterOff;
+        return shooterOffTrigger;
     }
     //sysid
     public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {

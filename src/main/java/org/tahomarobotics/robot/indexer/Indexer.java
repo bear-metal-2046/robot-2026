@@ -13,7 +13,8 @@ import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
 public class Indexer {
     private final IndexerSubsystem indexer;
 
-    private final Trigger indexerOff;
+    private final Trigger indexerOffTrigger;
+    private boolean indexerOff = true;
     private final Trigger RPMControlEnabled;
     //private final Trigger percentageControlEnabled;
 
@@ -24,7 +25,7 @@ public class Indexer {
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
 
-        indexerOff = new Trigger(()-> !(indexer.getMotorControlRequest() instanceof NeutralOut));
+        indexerOffTrigger = new Trigger(()-> indexerOff);
         RPMControlEnabled = new Trigger(() -> SmartDashboard.getBoolean(INDEXER_RPM_DASHBOARD_KEY,true));
         //percentageControlEnabled = new Trigger(()->SmartDashboard.getBoolean(INDEXER_PERCENT_TOGGLE_KEY,false));
     }
@@ -42,14 +43,15 @@ public class Indexer {
                         Volts.of(SmartDashboard.getNumber(INDEXER_VOLTAGE_DASHBOARD_KEY,SET_VOLTAGE_DEFAULT.in(Volts))))),
                 indexer.runOnce(()->indexer.setAngularVelocity(
                         RPM.of(SmartDashboard.getNumber(INDEXER_RPM_DASHBOARD_KEY,SET_RPM_DEFAULT.in(RPM))))),
-                RPMControlEnabled);
+                RPMControlEnabled.negate())
+            .andThen(Commands.runOnce(() -> indexerOff = false));
     }
     public Command turnOff(){
-        return indexer.runOnce(indexer::stopMotor);
+        return indexer.runOnce(indexer::stopMotor).andThen(Commands.runOnce(() -> indexerOff = true));
     }
 
     public Trigger isOff() {
-        return indexerOff;
+        return indexerOffTrigger;
     }
 
     //public Trigger percentageControlEnabled() {
