@@ -5,17 +5,20 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static edu.wpi.first.units.Units.RPM;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
+
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 public class Indexer {
     private final IndexerSubsystem indexer;
 
     private final Trigger indexerOffTrigger;
     private boolean indexerOff = true;
-    private final Trigger RPMControlEnabled;
     //private final Trigger percentageControlEnabled;
 
     public Indexer() {
@@ -26,7 +29,6 @@ public class Indexer {
         this.indexer = indexerSubsystem;
 
         indexerOffTrigger = new Trigger(()-> indexerOff);
-        RPMControlEnabled = new Trigger(() -> SmartDashboard.getBoolean(INDEXER_RPM_DASHBOARD_KEY,true));
         //percentageControlEnabled = new Trigger(()->SmartDashboard.getBoolean(INDEXER_PERCENT_TOGGLE_KEY,false));
     }
 
@@ -39,19 +41,35 @@ public class Indexer {
     //}
 
     public Command turnOn(){
-        return Commands.either(indexer.runOnce(()->indexer.setVoltage(
-                        Volts.of(SmartDashboard.getNumber(INDEXER_VOLTAGE_DASHBOARD_KEY,SET_VOLTAGE_DEFAULT.in(Volts))))),
-                indexer.runOnce(()->indexer.setAngularVelocity(
-                        RPM.of(SmartDashboard.getNumber(INDEXER_RPM_DASHBOARD_KEY,SET_RPM_DEFAULT.in(RPM))))),
-                RPMControlEnabled.negate())
-            .andThen(Commands.runOnce(() -> indexerOff = false));
+        return indexer.runOnce(()->
+        {
+            indexer.setAngularVelocity(INDEX_SPEED);
+            // indexer.setAngularVelocity(
+            //     RotationsPerSecond.of(SmartDashboard.getNumber(ShooterConstants.SHOOTER_RPS_DASHBOARD_KEY, 0))
+            //         .times(ShooterConstants.SHOOTER_WHEEL_RADIUS.div(IndexerConstants.INDEXER_WHEEL_RADIUS)));
+            indexerOff = false;
+        });
     }
+
     public Command turnOff(){
-        return indexer.runOnce(indexer::stopMotor).andThen(Commands.runOnce(() -> indexerOff = true));
+        return indexer.runOnce(()->
+        {
+            indexer.stopMotor();
+            indexerOff = true;
+        });
     }
 
     public Trigger isOff() {
         return indexerOffTrigger;
+    }
+
+    //sysid
+    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return indexer.indexerSysid.quasistatic(direction);
+    }
+
+    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+        return indexer.indexerSysid.dynamic(direction);
     }
 
     //public Trigger percentageControlEnabled() {

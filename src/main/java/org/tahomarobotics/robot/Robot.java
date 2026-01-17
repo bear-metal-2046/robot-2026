@@ -98,6 +98,11 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
+    public void testInit() {
+        robotContainer.oi.initSysId();
+    }
+
+    @Override
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
         robotContainer.simulation.init();

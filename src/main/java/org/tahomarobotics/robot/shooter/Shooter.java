@@ -7,10 +7,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import java.util.function.DoubleSupplier;
 
 import static edu.wpi.first.units.Units.RPM;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
 public class Shooter implements AutoCloseable{
@@ -32,20 +34,16 @@ public class Shooter implements AutoCloseable{
         return shooter.runOnce(()->
         {
             shooterOff = false;
-            System.out.println("turning shooter on" + SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM)));
-            shooter.setAngularVelocity(
-                RPM.of(SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM))));
+            shooter.setAngularVelocity(RotationsPerSecond.of(SmartDashboard.getNumber(SHOOTER_RPS_DASHBOARD_KEY, 0)));
         });
     }
 
     public Command turnOff(){
-        System.out.println("turning off");
         return shooter.runOnce(() -> {
             shooterOff = true;
             shooter.stopMotor();
         });
     }
-
 
 
     //public Command percentageControl (DoubleSupplier percentageInput) {
@@ -68,14 +66,6 @@ public class Shooter implements AutoCloseable{
 
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {
         return shooter.shooterSysid.dynamic(direction);
-    }
-
-    public Command signalLoggerStart() {
-        return Commands.runOnce(SignalLogger::start);
-    }
-
-    public Command signalLoggerStop() {
-        return Commands.runOnce(SignalLogger::stop);
     }
 
     public void close() {

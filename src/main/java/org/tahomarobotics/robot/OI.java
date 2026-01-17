@@ -23,12 +23,15 @@
  */
 
 package org.tahomarobotics.robot;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.shooter.Shooter;
+
+import com.ctre.phoenix6.SignalLogger;
 
 public class OI {
     
@@ -45,7 +48,7 @@ public class OI {
         this.chassis = robotContainer.chassis;
         this.indexer = robotContainer.indexer;
         this.shooter = robotContainer.shooter;
-        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+        // chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
         //shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
@@ -57,13 +60,25 @@ public class OI {
         //indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
         //        indexer.setPercentageControl(driverController::getRightTriggerAxis));
 
-        //sysid
-        driverController.y().onTrue(shooter.signalLoggerStart());
-        driverController.x().onTrue(shooter.signalLoggerStop());
+        
+    }
 
-        driverController.leftBumper().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-        driverController.leftTrigger().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-        driverController.rightBumper().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kForward));
-        driverController.rightTrigger().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+    public Command signalLoggerStart() {
+        return Commands.runOnce(SignalLogger::start);
+    }
+
+    public Command signalLoggerStop() {
+        return Commands.runOnce(SignalLogger::stop);
+    }
+
+    public void initSysId() {
+        //sysid
+        driverController.y().onTrue(signalLoggerStart());
+        driverController.x().onTrue(signalLoggerStop());
+
+        driverController.povRight().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        driverController.povLeft().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+        driverController.povUp().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kForward));
+        driverController.povDown().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     }
 }
