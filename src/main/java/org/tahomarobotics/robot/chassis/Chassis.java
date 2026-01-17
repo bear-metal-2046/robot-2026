@@ -136,7 +136,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Pose2d getPose() {
-        return chassis.getStateCopy().Pose;
+        return chassis.getState().Pose;
     }
 
     /**
@@ -162,6 +162,8 @@ public class Chassis implements AutoCloseable {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
             Logger.info("Running path: " + pathName);
+            chassis.resetPose(path.getStartingHolonomicPose().get());
+
             return new FollowPathCommand(
                     path,
                     chassis::getPose,
