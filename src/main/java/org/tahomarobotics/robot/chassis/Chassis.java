@@ -87,7 +87,7 @@ public class Chassis implements AutoCloseable {
                                 .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                                 .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
                                 .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())),
-                new PPHolonomicDriveController(new PIDConstants(0), new PIDConstants(0)),
+                new PPHolonomicDriveController(new PIDConstants(10), new PIDConstants(7)),
                 ChassisConstants.PP_RobotConfig,
                 () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
                 chassis);
@@ -169,10 +169,10 @@ public class Chassis implements AutoCloseable {
             Pose2d startingPose = path.getStartingHolonomicPose().get();
             if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
                 startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
-            }
-;
+            };
 
             chassis.resetPose(startingPose);
+
 
             return new FollowPathCommand(
                     path,
