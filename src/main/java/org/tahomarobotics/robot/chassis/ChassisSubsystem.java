@@ -29,8 +29,10 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.*;
+import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -123,8 +125,9 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
     /**
      * Resets the robot pose along with simulated pose
      */
-    public void setPose(Pose2d pose) {
+    public void resetPose(Pose2d pose) {
         super.resetPose(pose);
+
 
         if (Robot.isSimulation()) {
             simulation.setPose(pose);
@@ -227,13 +230,13 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         }
     }
 
-    private Pose2d pose = new Pose2d();
-
     public Pose2d getPose() {
-        return pose;
+        return getState().Pose;
     }
 
-
+public ChassisSpeeds getSpeeds() {
+        return getState().Speeds;
+}
 
 
 

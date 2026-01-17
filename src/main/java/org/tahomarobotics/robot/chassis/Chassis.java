@@ -26,8 +26,11 @@ package org.tahomarobotics.robot.chassis;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 
+import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
 import com.ctre.phoenix6.Utils;
@@ -74,11 +77,15 @@ public class Chassis implements AutoCloseable {
         AutoBuilder.configure(
                 chassis::getPose,
                 chassis::resetPose,
-                () -> chassis.getStateCopy().Speeds,
-                (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
+                chassis::getSpeeds,
+                (speeds, feedforwards) ->
+                        chassis.setControl(applyRobotSpeeds
+                                .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+                                .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+                                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())),
                 new PPHolonomicDriveController(new PIDConstants(0), new PIDConstants(0)),
                 ChassisConstants.PP_RobotConfig,
-                () -> false,
+                () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
                 chassis);
     }
 
@@ -100,23 +107,20 @@ public class Chassis implements AutoCloseable {
     }
 
 
-
-
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
                 chassis::initAlign,
-                () -> {},
+                () -> {
+                },
                 chassis.finishAlign(),
                 complete,
                 chassis)
-            .ignoringDisable(true);
+                .ignoringDisable(true);
     }
 
     public void close() {
         chassis.close();
     }
-
-
 
 
     public ChassisSimulation getSimulation() {
@@ -140,35 +144,37 @@ public class Chassis implements AutoCloseable {
      * starting point on the field
      */
     public Command resetRobotPose(Pose2d pose) {
-        return Commands.runOnce(() -> chassis.setPose(pose))
+        return Commands.runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
     }
 
     public void init() {
-        pathPlannerWarmup().schedule();
+        CommandScheduler.getInstance().schedule(pathPlannerWarmup());
     }
 
     private Command pathPlannerWarmup() {
         return FollowPathCommand.warmupCommand()
-            .withName("chassis::pathPlannerWarmup");
+                .withName("chassis::pathPlannerWarmup");
     }
 
     public Command followPathCommand(String pathName) {
-        try{
+        try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
             Logger.info("Running path: " + pathName);
-    return new FollowPathCommand(
-        path,
-        chassis::getPose,
-        () -> chassis.getStateCopy().Speeds,
-        (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
-        new PPHolonomicDriveController(new PIDConstants(5.0,0.0,0.0), new PIDConstants(5.0,0.0,0.0)), ChassisConstants.PP_RobotConfig, () -> false, chassis);
+            return new FollowPathCommand(
+                    path,
+                    chassis::getPose,
+                    chassis::getSpeeds,
+                    (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
+                    new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
+                    ChassisConstants.PP_RobotConfig,
+                    () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                    chassis);
+        } catch (Exception e) {
+            DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
+            Logger.info("ERROR: " + e.getMessage(), e.getStackTrace());
+            return Commands.none();
+        }
     }
-    catch (Exception e) {
-        DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
-        Logger.info("ERROR: " + e.getMessage(), e.getStackTrace());
-        return Commands.none();
-    }
-}
 }
