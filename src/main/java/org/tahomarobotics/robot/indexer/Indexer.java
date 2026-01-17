@@ -10,7 +10,7 @@ import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.Volts;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
 
-public class Indexer  {
+public class Indexer {
     private final IndexerSubsystem indexer;
 
     private final Trigger indexerOff;

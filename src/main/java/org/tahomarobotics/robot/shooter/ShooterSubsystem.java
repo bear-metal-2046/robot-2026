@@ -1,7 +1,9 @@
 package org.tahomarobotics.robot.shooter;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -11,6 +13,8 @@ import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.motorcontrol.Talon;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap;
@@ -27,6 +31,7 @@ import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 public class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
+    private final StatusSignal<Voltage> voltageSignal;
 
     private static final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
@@ -38,10 +43,39 @@ public class ShooterSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM));
         RobustConfigurator.tryConfigureTalonFX("Shooter motor", shooterMotor, createShooterMotorConfig);
 
-        velocitySignal = shooterMotor.getVelocity();
-        currentSignal = shooterMotor.getTorqueCurrent();
+        SmartDashboard.putNumber("Shooter kP", 0);
+        SmartDashboard.putNumber("Shooter kI", 0);
+        SmartDashboard.putNumber("Shooter kD", 0);
+        SmartDashboard.putNumber("Shooter kS", 0);
+        SmartDashboard.putNumber("Shooter kV", 0);
+        SmartDashboard.putNumber("Shooter kA", 0);
 
+        SmartDashboard.putData("apply shooter pid 👿", Commands.runOnce(() -> {
+            Slot0Configs shooterSlotConfig = new Slot0Configs();
+
+            shooterSlotConfig.kP = SmartDashboard.getNumber("Shooter kP", 0);
+            shooterSlotConfig.kI = SmartDashboard.getNumber("Shooter kI", 0);
+            shooterSlotConfig.kD = SmartDashboard.getNumber("Shooter kD", 0);
+            shooterSlotConfig.kS = SmartDashboard.getNumber("Shooter kS", 0);
+            shooterSlotConfig.kV = SmartDashboard.getNumber("Shooter kV", 0);
+            shooterSlotConfig.kA = SmartDashboard.getNumber("Shooter kA", 0);
+
+            shooterMotor.getConfigurator().apply(shooterSlotConfig);
+        }));
+
+        velocitySignal = shooterMotor.getVelocity();
+        currentSignal = shooterMotor.getSupplyCurrent();
+        voltageSignal = shooterMotor.getMotorVoltage();
+
+
+        BaseStatusSignal.setUpdateFrequencyForAll(
+                250,
+                shooterMotor.getVelocity(),
+                shooterMotor.getPosition(),
+                shooterMotor.getMotorVoltage());
     }
+
+
 
     //public void setPercentControl(double setPercentage) {
     //    shooterMotor.setControl(voltOut.withOutput(setPercentage * SmartDashboard.getNumber(SHOOTER_VOLTAGE_DASHBOARD_KEY , 0d)));
@@ -64,5 +98,22 @@ public class ShooterSubsystem extends AbstractSubsystem {
         BaseStatusSignal.refreshAll(velocitySignal, currentSignal);
         Logger.recordOutput("Shooter/Velocity", velocitySignal.getValueAsDouble());
         Logger.recordOutput("Shooter/Current", currentSignal.getValueAsDouble());
+        Logger.recordOutput("Shooter/Voltage", voltageSignal.getValueAsDouble());
     }
+
+    public final SysIdRoutine shooterSysid =
+            new SysIdRoutine(
+                    new SysIdRoutine.Config(
+                            null,        // Use default ramp ratLogger.addDataReceiver(new NT4Publisher());e (1 V/s)
+                            Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                            null,        // Use default timeout (10 s)
+                            // Log state with Phoenix SignalLogger class
+                            (state) -> SignalLogger.writeString("state", state.toString())
+                    ),
+                    new SysIdRoutine.Mechanism(
+                            (volts) -> shooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                            null,
+                            this
+                    )
+            );
 }

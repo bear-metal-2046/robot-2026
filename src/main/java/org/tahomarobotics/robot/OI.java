@@ -25,6 +25,7 @@
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.shooter.Shooter;
@@ -55,5 +56,14 @@ public class OI {
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(),indexer.isOff()));
         //indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
         //        indexer.setPercentageControl(driverController::getRightTriggerAxis));
+
+        //sysid
+        driverController.y().onTrue(shooter.signalLoggerStart());
+        driverController.x().onTrue(shooter.signalLoggerStop());
+
+        driverController.leftBumper().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        driverController.leftTrigger().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+        driverController.rightBumper().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kForward));
+        driverController.rightTrigger().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     }
 }

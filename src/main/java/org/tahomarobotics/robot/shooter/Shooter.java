@@ -1,17 +1,17 @@
 package org.tahomarobotics.robot.shooter;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.controls.NeutralOut;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import java.util.function.DoubleSupplier;
 
 import static edu.wpi.first.units.Units.RPM;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
-
-
 
 public class Shooter implements AutoCloseable{
 
@@ -28,13 +28,23 @@ public class Shooter implements AutoCloseable{
     }
 
     public Command turnOn(){
-        return shooter.runOnce(()->shooter.setAngularVelocity(
-                RPM.of(SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM)))));
+        System.out.println("turn on called");
+        return shooter.runOnce(()->
+        {
+            System.out.println("turning shooter on" + SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM)));
+            shooter.setAngularVelocity(
+                RPM.of(SmartDashboard.getNumber(SHOOTER_RPM_DASHBOARD_KEY, SET_RPM_DEFAULT.in(RPM))));
+        });
     }
 
     public Command turnOff(){
-        return shooter.runOnce(shooter::stopMotor);
+        System.out.println("turning off");
+        return shooter.runOnce(() -> {
+            shooter.stopMotor();
+        });
     }
+
+
 
     //public Command percentageControl (DoubleSupplier percentageInput) {
     //    return shooter.run(() -> {
@@ -48,6 +58,22 @@ public class Shooter implements AutoCloseable{
 
     public Trigger isOff() {
         return shooterOff;
+    }
+    //sysid
+    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return shooter.shooterSysid.quasistatic(direction);
+    }
+
+    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+        return shooter.shooterSysid.dynamic(direction);
+    }
+
+    public Command signalLoggerStart() {
+        return Commands.runOnce(SignalLogger::start);
+    }
+
+    public Command signalLoggerStop() {
+        return Commands.runOnce(SignalLogger::stop);
     }
 
     public void close() {
