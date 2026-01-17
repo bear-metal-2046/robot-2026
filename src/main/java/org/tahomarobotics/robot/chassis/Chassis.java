@@ -29,7 +29,11 @@ import static edu.wpi.first.units.Units.RadiansPerSecond;
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
+import com.pathplanner.lib.util.FlippingUtil;
+import com.pathplanner.lib.util.GeometryUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.proto.Geometry2D;
+import edu.wpi.first.math.proto.Geometry3D;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
@@ -162,7 +166,13 @@ public class Chassis implements AutoCloseable {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
             Logger.info("Running path: " + pathName);
-            chassis.resetPose(path.getStartingHolonomicPose().get());
+            Pose2d startingPose = path.getStartingHolonomicPose().get();
+            if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+                startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
+            }
+;
+
+            chassis.resetPose(startingPose);
 
             return new FollowPathCommand(
                     path,
