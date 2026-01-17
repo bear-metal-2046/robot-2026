@@ -25,15 +25,11 @@ package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
-
-import java.util.Optional;
+import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 
 import com.pathplanner.lib.util.FlippingUtil;
-import com.pathplanner.lib.util.GeometryUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.proto.Geometry2D;
-import edu.wpi.first.math.proto.Geometry3D;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
@@ -47,23 +43,18 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
 
 import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.controller.HolonomicDriveController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-import java.util.function.DoubleSupplier;
-
-import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class Chassis implements AutoCloseable {
 
-    private final ChassisSubsystem chassis;
+    final ChassisSubsystem chassis;
 
     private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
 
@@ -73,9 +64,6 @@ public class Chassis implements AutoCloseable {
 
     Chassis(ChassisSubsystem chassis) {
         this.chassis = chassis;
-
-        // Load robot config from the PathPlanner GUI settings.
-
 
         // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
         AutoBuilder.configure(
@@ -148,7 +136,7 @@ public class Chassis implements AutoCloseable {
      * starting point on the field
      */
     public Command resetRobotPose(Pose2d pose) {
-        return Commands.runOnce(() -> chassis.resetPose(pose))
+        return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
     }
@@ -162,19 +150,19 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-    public Command followPathCommand(String pathName) {
+    public Command  pathCommand(String pathName) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
-            Logger.info("Running path: " + pathName);
-            Pose2d startingPose = path.getStartingHolonomicPose().get();
-            if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
-                startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
-            };
-
-            chassis.resetPose(startingPose);
-
-
-            return new FollowPathCommand(
+            return Commands.runOnce(() -> resetPoseCommand(path))
+                    .andThen(followPathCommand(path));
+        } catch (Exception e) {
+            Logger.error("Failed to load path: " + pathName, e);
+            return Commands.waitSeconds(0.1);
+        }
+    }
+    public Command followPathCommand(PathPlannerPath path) {
+        Logger.info("Running path: " + path.name);
+        return new FollowPathCommand(
                     path,
                     chassis::getPose,
                     chassis::getSpeeds,
@@ -183,10 +171,18 @@ public class Chassis implements AutoCloseable {
                     ChassisConstants.PP_RobotConfig,
                     () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
                     chassis);
-        } catch (Exception e) {
-            DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
-            Logger.info("ERROR: " + e.getMessage(), e.getStackTrace());
-            return Commands.none();
-        }
+    }
+
+
+    public Command resetPoseCommand(PathPlannerPath path) {
+        Pose2d startingPose;
+        Logger.info("Resetting Starting Point: " + path.name);
+               startingPose = path.getStartingHolonomicPose().get();
+               if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+                   startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
+               };
+        Pose2d finalStartingPose = startingPose;
+        Logger.info(finalStartingPose);
+        return runOnce(() -> chassis.resetPose(finalStartingPose));
     }
 }

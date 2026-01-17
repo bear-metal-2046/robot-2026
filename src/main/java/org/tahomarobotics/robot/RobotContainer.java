@@ -24,23 +24,12 @@
 
 package org.tahomarobotics.robot;
 
-import com.pathplanner.lib.commands.PathPlannerAuto;
+import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.vision.Vision;
-
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.auto.NamedCommands;
-import com.pathplanner.lib.path.PathPlannerPath;
-
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
-import org.tinylog.Logger;
 
 
 /**
@@ -60,25 +49,19 @@ public class RobotContainer implements AutoCloseable {
     
     final OI oi;
     final Simulation simulation;
-    final SendableChooser<Command> autoChooser;
-
+    final Autonomous auto;
 
     public RobotContainer() {
         chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
         oi = new OI(this);
+        auto = new Autonomous(this);
 
         simulation = Robot.isSimulation() ? new Simulation(arena,
                 chassis.getSimulation(),
                 vision.getSimulation()
         ) : null;
 
-        chassis.init();
-        autoChooser = AutoBuilder.buildAutoChooser();
-        Logger.info("Autochooser built!");
-        autoChooser.setDefaultOption("Line Path", chassis.followPathCommand("Line Path"));
-        SmartDashboard.putData("Auto Chooser", autoChooser);
-        Logger.info("Autochooser published to SmartDashboard.");
     }
 
     @Override
@@ -86,14 +69,4 @@ public class RobotContainer implements AutoCloseable {
 
     }
 
-    public Command getAutonomousCommand() {
-        Command selected = autoChooser.getSelected();
-        Logger.info("Choosing autonomous command: {}", selected);
-        if (selected == null) {
-            Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
-            DriverStation.reportError("ERROR: CANNOT FIND AUTONOMOUS COMMAND!", false);
-            return Commands.none();
-        }
-        return selected;
-    }
 }
