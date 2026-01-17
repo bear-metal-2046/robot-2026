@@ -46,7 +46,7 @@ public class OI {
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         indexer.setDefaultCommand(indexer.dynamicPercentageControl(driverController::getLeftTriggerAxis));
-        collector.setDefaultCommand(collector.dynamicPercentageControl(driverController::getLeftTriggerAxis));
+        collector.setDefaultCommand(collector.dynamicPercentageControl(driverController::getRightTriggerAxis));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
     }

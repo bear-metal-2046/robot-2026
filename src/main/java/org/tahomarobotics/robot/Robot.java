@@ -98,7 +98,7 @@ public class Robot extends LoggedRobot {
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
         robotContainer.simulation.init();
-        robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE).schedule();
+        CommandScheduler.getInstance().schedule(robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE));
     }
 
     @Override

@@ -1,5 +1,7 @@
 package org.tahomarobotics.robot.collector;
 
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.signals.InvertedValue;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
@@ -15,6 +17,10 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
     CollectorSubsystem() {
         SmartDashboard.putNumber("Collector Maximum Voltage (0v-12v)", 4);
+        MotorOutputConfigs motorConfigs = new MotorOutputConfigs();
+        motorConfigs.Inverted = InvertedValue.Clockwise_Positive;
+        collectorMotor.getConfigurator().apply(motorConfigs);
+
     }
 
     @Override
@@ -23,6 +29,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
     }
 
     public void setPercentageOutput(double percentageOutput) {
-        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 0)));
+        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 6)));
     }
 }

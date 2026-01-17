@@ -23,6 +23,6 @@ public class IndexerSubsystem extends AbstractSubsystem {
     }
 
     public void setPercentageOutput(double percentageOutput) {
-        indexerMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Indexer Maximum Voltage (0v-12v)", percentageOutput)));
+        indexerMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Indexer Maximum Voltage (0v-12v)", 6)));
     }
 }
