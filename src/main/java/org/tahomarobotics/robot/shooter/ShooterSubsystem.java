@@ -94,10 +94,9 @@ public class ShooterSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Shooter/Velocity", velocitySignal.getValueAsDouble());
-        Logger.recordOutput("Shooter/Current", currentSignal.getValueAsDouble());
-        Logger.recordOutput("Shooter/Voltage", voltageSignal.getValueAsDouble());
-        Logger.recordOutput("Shooter/Control Request", shooterMotor.getAppliedControl().getName());
+        Logger.recordOutput("Shooter/Velocity", velocitySignal.getValue());
+        Logger.recordOutput("Shooter/Current", currentSignal.getValue());
+        Logger.recordOutput("Shooter/Voltage", voltageSignal.getValue());
     }
 
     public final SysIdRoutine shooterSysid =
