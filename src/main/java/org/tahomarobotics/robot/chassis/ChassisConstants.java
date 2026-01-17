@@ -64,7 +64,7 @@ public class ChassisConstants {
         public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
         public static final double COUPLING_GEAR_RATIO = 54d / 14d;
 
-        static final Distance WHEEL_RADIUS = Inches.of(2d);
+        private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555); // TODO: PLACEHOLDER VALUE
