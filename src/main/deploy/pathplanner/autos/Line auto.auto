@@ -9,6 +9,18 @@
           "data": {
             "pathName": "Line Path"
           }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Example Path"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Line Path"
+          }
         }
       ]
     }

@@ -24,6 +24,7 @@
 
 package org.tahomarobotics.robot;
 
+import com.pathplanner.lib.commands.PathPlannerAuto;
 import org.tahomarobotics.robot.vision.Vision;
 
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -39,6 +40,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
+import org.tinylog.Logger;
 
 
 /**
@@ -73,17 +75,22 @@ public class RobotContainer implements AutoCloseable {
 
         chassis.init();
         autoChooser = AutoBuilder.buildAutoChooser();
+        Logger.info("Autochooser built!");
         autoChooser.setDefaultOption("Line Path", chassis.followPathCommand("Line Path"));
-        SmartDashboard.putData("Auto Chooser", autoChooser); 
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+        Logger.info("Autochooser published to SmartDashboard.");
     }
 
     @Override
     public void close() {
+
     }
 
     public Command getAutonomousCommand() {
         Command selected = autoChooser.getSelected();
+        Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
+            Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
             DriverStation.reportError("ERROR: CANNOT FIND AUTONOMOUS COMMAND!", false);
             return Commands.none();
         }
