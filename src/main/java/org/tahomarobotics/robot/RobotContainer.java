@@ -24,6 +24,8 @@
 
 package org.tahomarobotics.robot;
 
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
@@ -44,12 +46,16 @@ public class RobotContainer implements AutoCloseable {
 
     public final Chassis chassis;
     public final Vision vision;
+    public final Hopper hopper;
+    public final Collector collector;
     
     final OI oi;
     final Simulation simulation;
 
     public RobotContainer() {
         chassis = new Chassis();
+        hopper = new Hopper();
+        collector = new Collector();
         vision = new Vision(chassis::addVisionPositionMeasurement);
         oi = new OI(this);
 

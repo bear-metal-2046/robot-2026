@@ -25,20 +25,28 @@
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.hopper.Hopper;
 
 public class OI {
     
     private static final int DRIVER_CONTROLLER_INDEX = 0;
     
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
+    private final Collector collector;
+    private final Hopper hopper;
     private final Chassis chassis;
 
     public OI(RobotContainer robotContainer) {
     
         //DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
+        hopper = robotContainer.hopper;
+        collector = robotContainer.collector;
         chassis = robotContainer.chassis;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+
+
     }
 }
