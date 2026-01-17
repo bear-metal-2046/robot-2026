@@ -64,9 +64,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-    String pathName = "Line Path";
-    CommandScheduler.getInstance().schedule(robotContainer.chassis.followPathCommand(pathName));
-    org.tinylog.Logger.info("Following path: " + pathName);
+        if (robotContainer.getAutonomousCommand() != null) {
+            CommandScheduler.getInstance().schedule(robotContainer.getAutonomousCommand());
+        }
     }
 
     @Override

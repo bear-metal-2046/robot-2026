@@ -58,7 +58,7 @@ public class RobotContainer implements AutoCloseable {
     
     final OI oi;
     final Simulation simulation;
-    private final SendableChooser<Command> autoChooser;
+    final SendableChooser<Command> autoChooser;
 
 
     public RobotContainer() {
@@ -73,6 +73,7 @@ public class RobotContainer implements AutoCloseable {
 
         chassis.init();
         autoChooser = AutoBuilder.buildAutoChooser();
+        autoChooser.setDefaultOption("Line Path", chassis.followPathCommand("Line Path"));
         SmartDashboard.putData("Auto Chooser", autoChooser); 
     }
 
@@ -81,16 +82,11 @@ public class RobotContainer implements AutoCloseable {
     }
 
     public Command getAutonomousCommand() {
-        try{
-            PathPlannerPath path = PathPlannerPath.fromPathFile("Line Path");
-        return AutoBuilder.followPath(path);
+        Command selected = autoChooser.getSelected();
+        if (selected == null) {
+            DriverStation.reportError("ERROR: CANNOT FIND AUTONOMOUS COMMAND!", false);
+            return Commands.none();
         }
-    catch (Exception e)
-{
-        DriverStation.reportError("ERROR: " + e.getMessage(), e.getStackTrace());
-        return Commands.none();
-}}
-
-
-
+        return selected;
+    }
 }
