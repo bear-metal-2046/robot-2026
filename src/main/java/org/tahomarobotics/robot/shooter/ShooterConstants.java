@@ -3,12 +3,9 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Voltage;
-
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Inches;
@@ -20,7 +17,6 @@ public class ShooterConstants {
     static final AngularVelocity FIRING_VELOCITY = RotationsPerSecond.of(60);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
-    static final String SHOOTER_VOLTAGE_DASHBOARD_KEY = "Shooter Max Voltage";
     public static final String SHOOTER_RPS_DASHBOARD_KEY = "Shooter RPS";
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()

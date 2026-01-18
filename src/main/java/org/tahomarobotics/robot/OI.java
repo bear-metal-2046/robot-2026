@@ -48,17 +48,19 @@ public class OI {
         this.chassis = robotContainer.chassis;
         this.indexer = robotContainer.indexer;
         this.shooter = robotContainer.shooter;
-        // chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
-        //shooter.setDefaultCommand(shooter.percentageControl(driverController::getRightTriggerAxis));
 
+        // Drive LS - Translation, Drive RS X Axis - Rotation
+        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+
+        // Drive Start - Begin Swerve Align TODO: Change before comp
+        // Drive Back - Finish Swerve Align TODO: Change before comp
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
+        // Drive A - Toggle Shooter
         driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
 
-        //toggles
+        // Drive B - Toggle Indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(),indexer.isOff()));
-        //indexer.isOff().negate().and(indexer.percentageControlEnabled()).toggleOnTrue(
-        //        indexer.setPercentageControl(driverController::getRightTriggerAxis));
 
         
     }
@@ -71,11 +73,17 @@ public class OI {
         return Commands.runOnce(SignalLogger::stop);
     }
 
+    /*
+     * Called in Robot::testInit, this binds controller inputs to SysID routines
+     */
     public void initSysId() {
-        //sysid
+        // Drive Y - Start Phoenix Signal Logger
         driverController.y().onTrue(signalLoggerStart());
+
+        // Drive X: Stop Phoenix Signal Logger
         driverController.x().onTrue(signalLoggerStop());
 
+        // Drive D-Pad - SysID routines
         driverController.povRight().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
         driverController.povLeft().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
         driverController.povUp().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kForward));
