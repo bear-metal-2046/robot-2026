@@ -11,15 +11,15 @@ body:
     validations:
       required: true
   - type: input
-    id: parent_feature
-    attributes:
-      label: Parent Feature
-      description: Link to the parent feature issue (e.g., #456).
-  - type: input
     id: estimate
     attributes:
       label: Time Estimate
       description: Max 2 days (e.g., "1-2 hours").
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+      description: Date that this project is expected to be completed on.
   - type: textarea
     id: acceptance_criteria
     attributes:

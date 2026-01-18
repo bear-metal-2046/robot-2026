@@ -1,7 +1,7 @@
 
 plugins {
     id("java")
-    id("edu.wpi.first.GradleRIO") version "2026.1.1"
+    id("edu.wpi.first.GradleRIO") version "2026.2.1"
     id("idea")
 }
 
@@ -52,7 +52,7 @@ wpi.java.debugJni = false
 
 // Set this to true to enable desktop support.
 //noinspection GroovyUnusedAssignment
-def includeDesktopSupport = false
+def includeDesktopSupport = true
 
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
