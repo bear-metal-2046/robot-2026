@@ -22,13 +22,16 @@ public class VisionSubsystem extends AbstractSubsystem {
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Limelight... limelights){
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
+        CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets, this::saveAppliedCameraOffsets);
     }
 
     @Override
     public void subsystemPeriodic() {
         for (Limelight limelight : limelights) {
-            limelight.getEstimatedRobotPoseMegaTag2()
-                .ifPresent(positionMeasurement -> processVisionMeasurement(positionMeasurement)
+            limelight.getEstimatedRobotPoseMegaTag1()
+                .ifPresent(positionMeasurement -> {
+                    processVisionMeasurement(positionMeasurement);
+                }
             );
         }
     }
@@ -42,5 +45,19 @@ public class VisionSubsystem extends AbstractSubsystem {
 
         Logger.recordOutput("Vision/" + pose.camera().getName() + " Timestamp", pose.poseEstimate().timestampSeconds);
         visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+
+        CameraMountEstimation.estimateMountPositions(pose);
+    }
+
+    public void applyEstimatedCameraOffsets() {
+        for (Limelight limelight : limelights) {
+            limelight.applyEstimatedCameraOffset();
+        }
+    }
+
+    public void saveAppliedCameraOffsets() {
+        for (Limelight limelight : limelights) {
+            limelight.saveAppliedCameraOffset();
+        }
     }
 }

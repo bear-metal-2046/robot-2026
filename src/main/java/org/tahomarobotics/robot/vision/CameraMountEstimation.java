@@ -1,0 +1,121 @@
+/*
+ * Copyright 2025 Tahoma Robotics
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+
+package org.tahomarobotics.robot.vision;
+
+import edu.wpi.first.math.geometry.*;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import org.tahomarobotics.robot.util.LimelightHelpers;
+import org.tinylog.Logger;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Meters;
+
+public class CameraMountEstimation {
+    private static final HashMap<String, double[]> mountPositions = new HashMap<>();
+
+    // Whether to estimate the next AprilTag update from each camera.
+    private static final Map<String, Boolean> estimate =
+                Stream.of(VisionConstants.TEST_CAMERA.name())
+                        .collect(Collectors.toMap(s -> s, $ -> false));
+
+    public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
+        // Initialize all of our inputs on SmartDashboard
+        Logger.info(estimate);
+        SmartDashboard.putData(
+                "Estimate Camera Positions", Commands.runOnce(() -> estimate.replaceAll((n, v) -> true)).ignoringDisable(true)
+        );
+
+        SmartDashboard.putData(
+                "Update Camera Positions", Commands.runOnce(applyEstimatedCameraOffsets).ignoringDisable(true)
+        );
+
+        SmartDashboard.putData(
+            "Save Camera Positions", Commands.runOnce(saveAppliedCameraOffsets).ignoringDisable(true)
+        );
+
+        SmartDashboard.putNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
+        SmartDashboard.putNumber("Tag Height from Ground (Meters)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
+    }
+
+    public static void estimateMountPositions(Limelight.EstimatedRobotPose estimatedRobotPose) {
+        if (estimate.getOrDefault(estimatedRobotPose.camera().getName(), false)) {
+            double x = SmartDashboard.getNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
+            double y = SmartDashboard.getNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
+            double height = SmartDashboard.getNumber("Tag Height from Ground (Meters)", 0);
+            // Heading is 0 when facing the tag and goes up when rotating the robot counterclockwise from that position.
+            double h = SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 0);
+
+            Pose2d actualChassisPose = new Pose2d(Meters.of(x), Meters.of(y), new Rotation2d(Degrees.of(h)));
+
+            // Get the camera position relative to the target or output an error message if none is found.
+            Pose3d cameraPose = estimatedRobotPose.camera().getCameraPoseTargetSpace().orElseGet(
+                () -> {
+                    org.tinylog.Logger.error("CAMERA MOUNT ESTIMATION DID NOT FIND A TARGET. These estimations will not be valid.");
+                    return new Pose3d();
+                }
+            );
+
+            // Account for tag height in camera pose
+            cameraPose = new Pose3d(cameraPose.getX(), cameraPose.getY(), cameraPose.getZ() + height, cameraPose.getRotation());
+
+            Logger.info(cameraPose);
+            Logger.info(actualChassisPose);
+
+            // Subtract the target-to-camera pose from the actual target-to-chassis pose to get the expected camera-to-chassis transform
+            Transform3d cameraToRobotTransform = cameraPose.minus(new Pose3d(actualChassisPose));
+
+            // Decompose the transformation into its components
+            Translation3d t = cameraToRobotTransform.getTranslation();
+            Rotation3d r = cameraToRobotTransform.getRotation();
+
+            // Publish the results to our mount positions HashMap
+            mountPositions.put(
+                    estimatedRobotPose.camera().getName(), new double[]{
+                            t.getX(),
+                            t.getY(),
+                            t.getZ(),
+                            r.getX(),
+                            r.getY(),
+                            r.getZ()}
+            );
+            
+            // Mark the mount estimation for this camera as complete.
+            estimate.put(estimatedRobotPose.camera().getName(), false);
+        }
+    }
+
+    public static double[] getEstimatedMountPose(String cameraName) {
+        return mountPositions.get(cameraName);
+    }
+}
