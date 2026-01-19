@@ -40,20 +40,23 @@ public class Simulation {
     private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
+    private final GamePieceSimulation gamePieceSimulation;
 
     public Simulation(
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
-        VisionSimulation visionSimulation) {
+            VisionSimulation visionSimulation,
+            GamePieceSimulation gamePieceSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
+        this.gamePieceSimulation = gamePieceSimulation;
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
         simNotifier = new Notifier(this::update);
-        
+
     }
 
     public void init() {
@@ -78,6 +81,7 @@ public class Simulation {
     public void simulationPeriodic() {
         chassisSimulation.simulationPeriodic();
         visionSimulation.simulationPeriodic();
+        gamePieceSimulation.simulationPeriodic();
     }
 
 }
