@@ -41,6 +41,7 @@ public class VisionConstants {
 
     public static CameraConfiguration TEST_CAMERA;
 
+    // Default offsets
     static {
         TEST_CAMERA = new CameraConfiguration(
                 "limelight",
