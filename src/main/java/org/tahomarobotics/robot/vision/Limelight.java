@@ -106,7 +106,7 @@ public class Limelight {
         offset = cameraOffset;
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
-                cameraOffset.getMeasureX().in(Meters),
+                -cameraOffset.getMeasureX().in(Meters),
                 cameraOffset.getMeasureY().in(Meters),
                 cameraOffset.getMeasureZ().in(Meters),
                 cameraOffset.getRotation().getMeasureX().in(Degrees),
