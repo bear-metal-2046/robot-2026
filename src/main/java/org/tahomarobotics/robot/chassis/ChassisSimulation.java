@@ -29,9 +29,9 @@ import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
 import org.ironmaple.simulation.motorsims.SimulatedBattery;
 import org.ironmaple.simulation.motorsims.SimulatedMotorController;
-import org.tahomarobotics.robot.sim.Arena2025Reefscape;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
+import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -43,16 +43,13 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.ctre.phoenix6.swerve.SwerveModule;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.units.measure.Angle;
-import static edu.wpi.first.units.Units.*;
 
 public class ChassisSimulation extends AbstractSimulation {
 
     private final ChassisReference DRIVE_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_ENCODER_ORIENTATION = ChassisReference.CounterClockwise_Positive;
-    private final Angle MAGNETIC_OFFSET = Degrees.zero();
-
+    
     private final Pigeon2SimState gyroSimState;
     private final SwerveDriveSimulation driveSimulation;
     private final GyroSimulation gyroSimulation;
@@ -61,7 +58,7 @@ public class ChassisSimulation extends AbstractSimulation {
         super("Chassis Simulation");
 
         driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
-        Arena2025Reefscape.getInstance().setSwerveDriveSimulation(driveSimulation);
+        Arena2026Rebuilt.getInstance().setDriveTrainSimulation(driveSimulation);
 
         SwerveModuleSimulation[] moduleSimulations = driveSimulation.getModules();
         for (int i = 0; i < moduleSimulations.length; i++) {

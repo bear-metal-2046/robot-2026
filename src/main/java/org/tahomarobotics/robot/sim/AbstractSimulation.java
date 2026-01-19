@@ -26,13 +26,13 @@ package org.tahomarobotics.robot.sim;
 
 public abstract class AbstractSimulation {
 
-    private final String name;
+    public final String name;
 
     public AbstractSimulation (String name) {
         this.name = name;
     }
 
-    public abstract void update();
+    public void update() {}
 
     public abstract void simulationPeriodic();
 
