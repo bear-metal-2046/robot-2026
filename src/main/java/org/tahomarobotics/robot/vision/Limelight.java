@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.Preferences;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -159,8 +160,8 @@ public class Limelight {
         Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
         LimelightHelpers.SetRobotOrientation(name, 
             yaw.in(Degrees), 0, 
-            pitchSupplier.get().in(Degrees), 0, 
-            rollSupplier.get().in(Degrees), 0
+            0, 0, 
+            0, 0
         );
     }
 
@@ -172,13 +173,9 @@ public class Limelight {
         Logger.recordOutput("Vision/" + name + "/ Using Vision Heading?", usingVisionHeading);
         
         IMUData data = LimelightHelpers.getIMUData(name);
-        Logger.recordOutput("Vision/" + name + "/ IMU Roll (degrees)", data.Roll);
-        Logger.recordOutput("Vision/" + name + "/ IMU Pitch (degrees)", data.Pitch);
-        Logger.recordOutput("Vision/" + name + "/ IMU Yaw (degrees)", data.Yaw);
-    }
-
-    public void resetPitchAndRoll() {
-        LimelightHelpers.SetRobotOrientation(this.getName(), LimelightHelpers.getIMUData(this.getName()).robotYaw, 0.0, 0.0, 0.0, 0.0, 0.0);
+        Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/ IMU Yaw", Degrees.of(data.Yaw).in(Radians));
     }
 
     public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}

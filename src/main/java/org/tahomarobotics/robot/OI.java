@@ -46,8 +46,6 @@ public class OI {
 
         SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
-        //likely temporary for testing. ideally pitch and roll would be zero on startup
-        SmartDashboard.putData("Reset Pitch and Roll", vision.resetPitchAndRoll());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
     }
 }

@@ -76,10 +76,4 @@ public class VisionSubsystem extends AbstractSubsystem {
             limelight.saveAppliedCameraOffset();
         }
     }
-
-    public void resetPitchAndRoll() {
-        for (Limelight limelight : limelights) {
-            limelight.resetPitchAndRoll();
-        }
-    }
 }
