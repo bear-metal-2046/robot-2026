@@ -110,11 +110,19 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::resetRobotPose");
     }
 
-    public SysIdRoutine getDriveSysId() {
-        return chassis.driveSysID;
+    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.quasistatic(direction);
     }
 
-    public SysIdRoutine getSteerSysId() {
-        return chassis.steerSysID;
+    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.dynamic(direction);
+    }
+
+    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.quasistatic(direction);
+    }
+
+    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.dynamic(direction);
     }
 }
