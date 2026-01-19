@@ -25,22 +25,29 @@ package org.tahomarobotics.robot.vision;
 
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
 
 import static edu.wpi.first.units.Units.Inches;
-import java.io.IOException;
+import static edu.wpi.first.units.Units.Radians;
+
+import org.photonvision.simulation.SimCameraProperties;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
+
 import static edu.wpi.first.units.Units.Degrees;
 
 public class VisionConstants {
 
     public static CameraConfiguration TEST_CAMERA;
 
+    // Default offsets
     static {
         TEST_CAMERA = new CameraConfiguration(
                 "limelight",
@@ -69,18 +76,18 @@ public class VisionConstants {
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999,99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
 
-    // TODO: replace with actual layout for 2026 Rebuilt from Wpilib
-    public static final String kResourcePath = "/apriltags/2026-rebuilt.json";
-    
-    public static AprilTagFieldLayout loadLayout() {
-        try {
-            // This loads from inside the internal JAR resource
-            return AprilTagFieldLayout.loadFromResource(kResourcePath);
-        } catch (IOException e) {
-            System.err.println("Could not load AprilTag layout: " + e.getMessage());
-            return null;
-        }
-    }
+    public static AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
-    public static AprilTagFieldLayout APRIL_TAG_LAYOUT = loadLayout();
+    private static final int HORIZONTAL_RESOLUTION = 1280;
+    private static final int VERTICAL_RESOLUTION = 800;
+
+    public static final Angle HORIZONTAL_FOV = Degrees.of(82.0);
+    public static final Angle VERTICAL_FOV = Degrees.of(56.2);
+    public static final Angle DIAGONAL_FOV = Radians.of(
+        2d * Math.atan(Math.hypot(Math.tan(HORIZONTAL_FOV.in(Radians) / 2d), Math.tan(VERTICAL_FOV.in(Radians) / 2d)))
+    );
+
+    public static final SimCameraProperties LL4_1280_800 = new SimCameraProperties()
+        .setCalibration(HORIZONTAL_RESOLUTION, VERTICAL_RESOLUTION, 
+            Rotation2d.fromRadians(DIAGONAL_FOV.in(Radians)));
 }

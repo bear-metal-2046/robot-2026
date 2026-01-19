@@ -76,10 +76,7 @@ public class VisionSimulation extends AbstractSimulation {
      */
     private void addAprilTagCamera(Limelight limelight) {
         CameraConfiguration config = limelight.getCameraConfiguration();
-        SimCameraProperties props = new SimCameraProperties();
-        // TODO: SimConstants.OV9782_CAMERA_PROPERTIES
-        props.setCalibration(1280, 720, Rotation2d.fromDegrees(120));
-        LimelightCameraSim cameraSim = new LimelightCameraSim(limelight.getName(), props, APRIL_TAG_LAYOUT);
+        LimelightCameraSim cameraSim = new LimelightCameraSim(limelight.getName(), VisionConstants.LL4_1280_800, APRIL_TAG_LAYOUT);
         cameraSim.enableProcessedStream(false);
         cameraSim.enableRawStream(false);
         aprilTagSimulation.addCamera(cameraSim, config.offset());
@@ -154,7 +151,7 @@ public class VisionSimulation extends AbstractSimulation {
                         // non-reef april-tags
                         double heightAtObstruction = (target.getPose().getZ() - camPose.getZ()) / distanceToTarget
                                 * rayDistance + camPose.getZ();
-                        if (heightAtObstruction > 99d) { // TODO: should make real or remove
+                        if (heightAtObstruction > 99d) { 
                             return true;
                         }
                     }
