@@ -23,6 +23,7 @@
  */
 
 package org.tahomarobotics.robot;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -39,7 +40,7 @@ public class OI {
 
     public OI(RobotContainer robotContainer) {
     
-        //DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
+        DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
@@ -47,5 +48,7 @@ public class OI {
         SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+
+        driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
 }
