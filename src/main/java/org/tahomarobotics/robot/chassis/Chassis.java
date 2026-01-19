@@ -100,10 +100,6 @@ public class Chassis implements AutoCloseable {
         chassis.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
-    public Pose2d getPose() {
-        return chassis.getStateCopy().Pose;
-    }
-
     /**
      * returns a reset pose command where an auto can initialize it position at the
      * starting point on the field
