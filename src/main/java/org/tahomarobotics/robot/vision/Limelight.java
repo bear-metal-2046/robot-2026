@@ -20,8 +20,7 @@ import static edu.wpi.first.units.Units.Radians;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.tahomarobotics.robot.util.LimelightHelpers;
-import org.tahomarobotics.robot.util.LimelightHelpers.IMUData;
+import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 public class Limelight {
@@ -181,7 +180,7 @@ public class Limelight {
 
         Logger.recordOutput("Vision/" + name + "/ Using Vision Heading?", usingVisionHeading);
         
-        IMUData data = LimelightHelpers.getIMUData(name);
+        LimelightHelpers.IMUData data = LimelightHelpers.getIMUData(name);
         Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
         Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));
         Logger.recordOutput("Vision/" + name + "/ IMU Yaw", Degrees.of(data.Yaw).in(Radians));

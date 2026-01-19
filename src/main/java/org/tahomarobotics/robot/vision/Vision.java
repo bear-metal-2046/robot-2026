@@ -49,6 +49,8 @@ public class Vision {
 
     public Command useVisionHeading() {
         return Commands.runOnce(vision::useVisionHeading);
+    }
+    
     public VisionSimulation getSimulation() {
         return vision.getSimulation();
     }

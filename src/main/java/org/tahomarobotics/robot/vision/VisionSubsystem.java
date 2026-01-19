@@ -3,6 +3,7 @@ package org.tahomarobotics.robot.vision;
 import java.util.Arrays;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.TriConsumer;
 
@@ -29,7 +30,7 @@ public class VisionSubsystem extends AbstractSubsystem {
         CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets,
                 this::saveAppliedCameraOffsets);
 
-        this.simulation = new VisionSimulation(this.limelights);
+        this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
     }
 
     @Override
@@ -43,18 +44,16 @@ public class VisionSubsystem extends AbstractSubsystem {
                 }
             );
 
-            limelight.publishCameraPose();
+            if (Robot.isSimulation()) {
+                limelight.publishCameraPose();
 
-            var estimatedPose = limelight.getEstimatedRobotPoseMegaTag1();
-            if (estimatedPose.isPresent()) {
-                var p = estimatedPose.get();
-                limelight.publishTargets(p);
-                processVisionMeasurement(p);
+                var estimatedPose = limelight.getEstimatedRobotPoseMegaTag1();
+                if (estimatedPose.isPresent()) {
+                    var p = estimatedPose.get();
+                    limelight.publishTargets(p);
+                    processVisionMeasurement(p);
+                }
             }
-
-            estimatedPose.ifPresent(positionMeasurement -> {
-                
-            });
         }
     }
 
