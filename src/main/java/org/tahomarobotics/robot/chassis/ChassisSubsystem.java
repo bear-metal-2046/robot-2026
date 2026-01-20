@@ -29,6 +29,9 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.*;
+import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
+import com.pathplanner.lib.util.DriveFeedforwards;
+
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -58,6 +61,7 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
 
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
+    private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -204,6 +208,14 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         for (var module = 0; module < getModules().length; module++) {
             getModule(module).getSteerMotor().setNeutralMode(NeutralModeValue.Brake);
         }
+    }
+
+    public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+        org.littletonrobotics.junction.Logger.recordOutput("Auto Speeds", ChassisSpeeds.fromRobotRelativeSpeeds(speeds, getState().Pose.getRotation()));
+            setControl(applyRobotSpeeds
+                    .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+                    .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
     }
 
     public Angle[] getAndSetOffset(Angle[] newOffsets) {

@@ -58,8 +58,6 @@ public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
 
-    private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
-
     public Chassis() {
         this(new ChassisSubsystem());
     }
@@ -72,12 +70,7 @@ public class Chassis implements AutoCloseable {
                 chassis::getPose,
                 chassis::dummy,
                 chassis::getSpeeds,
-                (speeds, feedforwards) -> {
-                        chassis.setControl(applyRobotSpeeds
-                                .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
-                                .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
-                },
+                chassis::autoDrive,
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
                 () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
@@ -95,9 +88,9 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
+                        .withVelocityX(forward.getAsDouble() * maxSpeed)
+                        .withVelocityY(strafe.getAsDouble() * maxSpeed)
+                        .withRotationalRate(rotate.getAsDouble() * maxRotateRate))));
 
     }
 
@@ -178,7 +171,7 @@ public class Chassis implements AutoCloseable {
                     path,
                     chassis::getPose,
                     chassis::getSpeeds,
-                    (speeds, feedforwards) -> chassis.setControl(applyRobotSpeeds.withSpeeds(speeds)),
+                    chassis::autoDrive,
                     new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
                     () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,

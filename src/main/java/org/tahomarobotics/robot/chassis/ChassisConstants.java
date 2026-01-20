@@ -247,5 +247,5 @@ public class ChassisConstants {
                         DRIVE_GEAR_RATIO,
                         Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
                         1),
-                MODULE_POSITIONS);
+                        MODULE_POSITIONS);
 }

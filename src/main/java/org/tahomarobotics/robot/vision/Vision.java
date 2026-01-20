@@ -44,11 +44,11 @@ public class Vision {
     }
 
     public Command useIMUHeading() {
-        return Commands.runOnce(vision::useIMUHeading);
+        return Commands.runOnce(vision::useIMUHeading).ignoringDisable(true);
     }
 
     public Command useVisionHeading() {
-        return Commands.runOnce(vision::useVisionHeading);
+        return Commands.runOnce(vision::useVisionHeading).ignoringDisable(true);
     }
     
     public VisionSimulation getSimulation() {
