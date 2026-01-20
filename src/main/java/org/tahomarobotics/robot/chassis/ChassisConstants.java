@@ -29,6 +29,7 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 
 import edu.wpi.first.math.geometry.Translation2d;
@@ -98,6 +99,9 @@ public class ChassisConstants {
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
+
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(7);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)

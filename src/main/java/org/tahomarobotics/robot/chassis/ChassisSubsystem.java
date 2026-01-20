@@ -49,9 +49,6 @@ import static edu.wpi.first.units.Units.*;
 
 public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
 
-
-
-
     private static final ModuleId[] MODULE_IDS = new ModuleId[] {
             FRONT_LEFT_MODULE,
             FRONT_RIGHT_MODULE,
@@ -133,8 +130,10 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         }
     }
 
-
-
+    // Used to prevent PathPlanner resetting our pose when we start a path.
+    // Instead, we reset our pose when the path is selected and then use vision 
+    // to find our real pose.
+    public void dummy(Pose2d pose) {}
 
     Angle[] oldOffsets = new Angle[getModules().length];
     private final static Angle[] ZERO_OFFSETS = new Angle[] {
@@ -233,7 +232,7 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         return getState().Pose;
     }
 
-public ChassisSpeeds getSpeeds() {
+    public ChassisSpeeds getSpeeds() {
         return getState().Speeds;
 }
 

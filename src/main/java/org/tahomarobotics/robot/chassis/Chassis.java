@@ -68,14 +68,14 @@ public class Chassis implements AutoCloseable {
         // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
         AutoBuilder.configure(
                 chassis::getPose,
-                chassis::resetPose,
+                chassis::dummy,
                 chassis::getSpeeds,
                 (speeds, feedforwards) ->
                         chassis.setControl(applyRobotSpeeds
                                 .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                                 .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
                                 .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())),
-                new PPHolonomicDriveController(new PIDConstants(10), new PIDConstants(7)),
+                new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
                 () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
                 chassis);
