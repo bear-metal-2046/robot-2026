@@ -15,11 +15,17 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
+import org.dyn4j.collision.Filter;
 import org.dyn4j.geometry.Rectangle;
 import org.dyn4j.geometry.Vector2;
 import org.ironmaple.simulation.IntakeSimulation;
 
 public class CollectorIntakeSimulation extends AbstractSimulation {
+
+    public static final Filter COLLECTOR_INTAKE_FILTER = new Filter() {
+        @Override
+        public boolean isAllowed(Filter filter) { return true; }
+    };
 
     private static final String FUEL = RebuiltFuelOnField.REBUILT_FUEL_INFO.type();
     private static final Distance FUEL_SIZE = RebuiltFuelOnField.REBUILT_FUEL_INFO.gamePieceHeight();
@@ -54,6 +60,7 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
         collectorFullWidth = IntakeSimulation.OverTheBumperIntake(
             FUEL, driveTrainSimulation, COLLECTOR_WIDTH, COLLECTOR_EXTENSION, 
             IntakeSide.FRONT, 0);
+        collectorFullWidth.setFilter(COLLECTOR_INTAKE_FILTER);
 
 
         // segmented collector intakes that collect fuel
@@ -70,6 +77,7 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
                 driveTrainSimulation,
                 intakeRectangle,
                 1);
+            intakeSimulations[i].setFilter(COLLECTOR_INTAKE_FILTER);
         }
     }
 
