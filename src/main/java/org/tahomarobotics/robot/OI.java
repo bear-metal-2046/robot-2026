@@ -50,5 +50,7 @@ public class OI {
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+
+        driverController.rightBumper().onTrue(Commands.runOnce(() -> robotContainer.simulation.fireShooter()));
     }
 }

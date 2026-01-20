@@ -29,6 +29,9 @@ import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
+
+import java.util.function.BooleanSupplier;
+
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Notifier;
 
@@ -42,6 +45,7 @@ public class Simulation {
     private final VisionSimulation visionSimulation;
     private final GamePieceSimulation gamePieceSimulation;
     private final CollectorIntakeSimulation collectorIntakeSimulation;
+    private final ShooterSimulation shooterSimulation;
 
     public Simulation(
             SimulatedArena arena,
@@ -54,6 +58,7 @@ public class Simulation {
         this.visionSimulation = visionSimulation;
         this.gamePieceSimulation = gamePieceSimulation;
         this.collectorIntakeSimulation = new CollectorIntakeSimulation();
+        this.shooterSimulation = new ShooterSimulation();
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
@@ -85,6 +90,11 @@ public class Simulation {
         visionSimulation.simulationPeriodic();
         gamePieceSimulation.simulationPeriodic();
         collectorIntakeSimulation.simulationPeriodic();
+        shooterSimulation.simulationPeriodic();
+    }
+
+    public void fireShooter() {
+        shooterSimulation.shoot();
     }
 
 }
