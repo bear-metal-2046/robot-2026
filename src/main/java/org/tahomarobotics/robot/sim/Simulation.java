@@ -41,6 +41,7 @@ public class Simulation {
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
     private final GamePieceSimulation gamePieceSimulation;
+    private final CollectorIntakeSimulation collectorIntakeSimulation;
 
     public Simulation(
             SimulatedArena arena,
@@ -52,6 +53,7 @@ public class Simulation {
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
         this.gamePieceSimulation = gamePieceSimulation;
+        this.collectorIntakeSimulation = new CollectorIntakeSimulation();
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
@@ -74,7 +76,7 @@ public class Simulation {
         arena.simulationPeriodic();
         chassisSimulation.update();
     }
-
+        
     /**
      * Called periodically during simulation mode.
      */
@@ -82,6 +84,7 @@ public class Simulation {
         chassisSimulation.simulationPeriodic();
         visionSimulation.simulationPeriodic();
         gamePieceSimulation.simulationPeriodic();
+        collectorIntakeSimulation.simulationPeriodic();
     }
 
 }

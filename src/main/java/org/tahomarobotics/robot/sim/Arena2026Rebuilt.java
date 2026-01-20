@@ -73,6 +73,11 @@ public class Arena2026Rebuilt extends org.ironmaple.simulation.seasonspecific.re
         return this.physicsWorld;
     }
 
+    public AbstractDriveTrainSimulation getDriveTrainSimulation() {
+        assert(driveTrainSimulation != null);
+        return driveTrainSimulation;
+    }
+
 
 
 }

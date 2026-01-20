@@ -1,0 +1,126 @@
+package org.tahomarobotics.robot.sim;
+
+import org.ironmaple.simulation.IntakeSimulation.IntakeSide;
+import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
+import org.tahomarobotics.robot.chassis.ChassisConstants;
+
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.LinearVelocity;
+
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import org.dyn4j.geometry.Rectangle;
+import org.dyn4j.geometry.Vector2;
+import org.ironmaple.simulation.IntakeSimulation;
+
+public class CollectorIntakeSimulation extends AbstractSimulation {
+
+    private static final String FUEL = RebuiltFuelOnField.REBUILT_FUEL_INFO.type();
+    private static final Distance FUEL_SIZE = RebuiltFuelOnField.REBUILT_FUEL_INFO.gamePieceHeight();
+    private static final Distance COLLECTOR_WIDTH = ChassisConstants.BUMPER_SIZE.times(0.90);
+    private static final Distance COLLECTOR_EXTENSION  = Inches.of(9.0);
+    private static final LinearVelocity MIN_COLLECTOR_VELOCITY = MetersPerSecond.of(0.1);
+    private static final int NUMBER_OF_FUEL_COLLECTOR_SEGMENTS = (int) (COLLECTOR_WIDTH.in(Meters) / FUEL_SIZE.in(Meters) + 0.5);
+    private static final Distance FUEL_COLLECTOR_SEGMENT_WIDTH = COLLECTOR_WIDTH.div(NUMBER_OF_FUEL_COLLECTOR_SEGMENTS);
+
+    private final IntakeSimulation collectorFullWidth;
+    private final IntakeSimulation[] intakeSimulations = new IntakeSimulation[NUMBER_OF_FUEL_COLLECTOR_SEGMENTS];
+
+    private final BooleanSupplier isCollectorDeployed;
+    private final Supplier<LinearVelocity> collectorVelocity;
+    
+    public CollectorIntakeSimulation() {
+        this(() -> true, () -> MetersPerSecond.of(1.0));
+    }
+
+    public CollectorIntakeSimulation(BooleanSupplier isCollectorDeployed, Supplier<LinearVelocity> collectorVelocity) {
+        super(CollectorIntakeSimulation.class.getSimpleName());
+        
+        this.isCollectorDeployed = isCollectorDeployed;
+        this.collectorVelocity = collectorVelocity;
+
+
+        Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
+        AbstractDriveTrainSimulation driveTrainSimulation = arena.getDriveTrainSimulation();
+
+
+        // full-width collector intake that only pushes fuel, no collection
+        collectorFullWidth = IntakeSimulation.OverTheBumperIntake(
+            FUEL, driveTrainSimulation, COLLECTOR_WIDTH, COLLECTOR_EXTENSION, 
+            IntakeSide.FRONT, 0);
+
+
+        // segmented collector intakes that collect fuel
+        for (int i = 0; i < NUMBER_OF_FUEL_COLLECTOR_SEGMENTS; i++) {
+            final Rectangle intakeRectangle = new Rectangle(FUEL_COLLECTOR_SEGMENT_WIDTH.in(Meters), COLLECTOR_EXTENSION.in(Meters));
+            intakeRectangle.rotate(Math.toRadians(90));
+            // translate forward (+x) half the width of bumper plus half the collector extension
+            double x = driveTrainSimulation.config.bumperLengthX.in(Meters) / 2 + COLLECTOR_EXTENSION.in(Meters) / 2 - 0.01;
+            // translate sideways (+y) to position each segment starting half the collector width
+            double y = -COLLECTOR_WIDTH.in(Meters) / 2 + FUEL_COLLECTOR_SEGMENT_WIDTH.in(Meters) / 2 + i * FUEL_COLLECTOR_SEGMENT_WIDTH.in(Meters);
+            intakeRectangle.translate(new Vector2(x, y));
+            intakeSimulations[i] = new IntakeSimulation(
+                FUEL, 
+                driveTrainSimulation,
+                intakeRectangle,
+                1);
+        }
+    }
+
+    private void collectFuel() {
+        collectorFullWidth.stopIntake(); // stops pushing fuel
+        for (IntakeSimulation intakeSimulation : intakeSimulations) {
+            intakeSimulation.startIntake(); // starts collecting fuel
+        }
+    }
+    
+
+    private void deployCollectorOnly() {
+        collectorFullWidth.startIntake();  // pushes fuel
+        for (IntakeSimulation intakeSimulation : intakeSimulations) {
+            intakeSimulation.stopIntake(); // doesn't collect fuel
+        }
+    }
+
+
+    private void retractCollector() {
+        collectorFullWidth.stopIntake(); // stops pushing fuel
+        for (IntakeSimulation intakeSimulation : intakeSimulations) {
+            intakeSimulation.stopIntake(); // stops collecting fuel
+        }
+
+    } 
+    
+
+    @Override
+    public void simulationPeriodic() {
+
+        // mode the intakes
+        if (isCollectorDeployed.getAsBoolean()) {
+            // check collector velocity
+            if (collectorVelocity.get().gt(MIN_COLLECTOR_VELOCITY)) {
+                collectFuel();
+            } else {
+                deployCollectorOnly();
+            }
+        } else {
+            retractCollector();
+        }
+
+        for (IntakeSimulation intakeSimulation : intakeSimulations) {
+            if (intakeSimulation.obtainGamePieceFromIntake()) {
+                Vector2 gamePiecePosition = intakeSimulation.getShape().getCenter();
+
+                System.out.println("Obtained game piece at position: " + gamePiecePosition);
+                // Do something with the obtained game piece
+            }
+        }
+    }
+
+}
