@@ -15,7 +15,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
 import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
 import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
@@ -31,7 +31,7 @@ public class HopperSubsystem extends AbstractSubsystem {
 
     HopperSubsystem() {
         hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
-        SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RadiansPerSecond));
+        SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
 
 
         RobustConfigurator.tryConfigureTalonFX("hopperMotor",hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
