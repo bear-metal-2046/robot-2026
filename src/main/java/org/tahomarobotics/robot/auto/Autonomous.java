@@ -12,7 +12,7 @@ import org.tinylog.Logger;
 
 public class Autonomous {
 
-    final SendableChooser<Command> autoChooser;
+    final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
     private final Chassis chassis;
 
@@ -20,12 +20,9 @@ public class Autonomous {
 
         chassis = container.chassis;
 
-        autoChooser = AutoBuilder.buildAutoChooser();
-        Logger.info("Autochooser built!");
-        autoChooser.setDefaultOption("Line Path", chassis.pathCommand("Line Path"));
+        autoChooser.addOption("1 Meter Line", chassis.pathCommand("1 Meter Line"));
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Autochooser published to SmartDashboard.");
-
     }
 
     public Command getAutonomousCommand() {

@@ -44,7 +44,9 @@ import com.pathplanner.lib.path.PathPlannerPath;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.trajectory.Trajectory;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -70,11 +72,12 @@ public class Chassis implements AutoCloseable {
                 chassis::getPose,
                 chassis::dummy,
                 chassis::getSpeeds,
-                (speeds, feedforwards) ->
+                (speeds, feedforwards) -> {
                         chassis.setControl(applyRobotSpeeds
                                 .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                                 .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())),
+                                .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
+                },
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
                 () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
@@ -150,19 +153,28 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-    public Command  pathCommand(String pathName) {
+    public Command pathCommand(String pathName) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
-            return Commands.runOnce(() -> resetPoseCommand(path))
-                    .andThen(followPathCommand(path));
+            return followPathCommand(path);
+            // return resetPoseCommand(path)
+            //         .andThen(followPathCommand(path));
         } catch (Exception e) {
-            Logger.error("Failed to load path: " + pathName, e);
+            Logger.error("Failed to load path: " + pathName + " with error {}", e);
             return Commands.waitSeconds(0.1);
         }
     }
+
     public Command followPathCommand(PathPlannerPath path) {
-        Logger.info("Running path: " + path.name);
-        return new FollowPathCommand(
+        Logger.info("Compiling path: " + path.name);
+        return Commands.runOnce(() -> {
+            // Log starting position, target end position, and all points along the path.
+            Logger.info("Running path: " + path.name);
+            org.littletonrobotics.junction.Logger.recordOutput("Path Points", Translation2d.struct, path.getAllPathPoints().stream().map(point -> point.position).toArray(Translation2d[]::new));
+            org.littletonrobotics.junction.Logger.recordOutput("Path Starting Pose", path.getStartingHolonomicPose().orElseThrow());
+            org.littletonrobotics.junction.Logger.recordOutput("Path Ending Pose", new Pose2d(path.getAllPathPoints().get(path.getAllPathPoints().size() - 1).position, path.getGoalEndState().rotation()));
+        })
+        .andThen(new FollowPathCommand(
                     path,
                     chassis::getPose,
                     chassis::getSpeeds,
@@ -170,7 +182,7 @@ public class Chassis implements AutoCloseable {
                     new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
                     () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
-                    chassis);
+                    chassis));
     }
 
 
