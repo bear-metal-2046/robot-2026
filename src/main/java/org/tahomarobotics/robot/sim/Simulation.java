@@ -52,9 +52,9 @@ public class Simulation {
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
-        this.collectorIntakeSimulation = new CollectorIntakeSimulation();
         this.shooterSimulation = new ShooterSimulation();
         this.hopperSimulation = new HopperSimulation();
+        this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);

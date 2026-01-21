@@ -129,8 +129,10 @@ public class HopperSimulation extends AbstractSimulation {
         for (PhysicsRigidBody fuel : fuelBodies) {
             Vector3f location = fuel.getPhysicsLocation(null);
             if (hopperSpillageBoundingBox.contains(location)) {
+                // Fuel is within the hopper spillage bounding box (add to poses list)
                 poses.add(getFuelPose(location, robotPose3d));
             } else {
+                // Fuel has escaped the hopper spillage bounding box (add to escaped fuel list)
                 escapedFuel.add(fuel);
             }
         }
@@ -334,19 +336,35 @@ public class HopperSimulation extends AbstractSimulation {
     /**
      * Adds a fuel game piece to the hopper at the specified location.
      *
-     * @param location the starting location for the fuel in robot-relative coordinates
+     * @param location the starting location for the fuel in hopper coordinates
      * @return the PhysicsRigidBody representing the fuel
      */
-    public PhysicsRigidBody addFuel(Translation3d location) {
+    private PhysicsRigidBody addFuel(Vector3f location) {
         SphereCollisionShape fuelShape = new SphereCollisionShape(FUEL_RADIUS);
         PhysicsRigidBody fuel = new PhysicsRigidBody(fuelShape, FUEL_MASS);
-        fuel.setPhysicsLocation(new Vector3f(
-                (float) location.getX(),
-                (float) location.getY(),
-                (float) location.getZ()));
+        fuel.setPhysicsLocation(location);
         physicsSpace.addCollisionObject(fuel);
         fuelBodies.add(fuel);
         return fuel;
+    }
+
+    /**
+     * Adds a fuel game piece to the hopper from a field-relative pose (maple-sim coordinates).
+     * Transforms the pose from field coordinates to hopper coordinates using the robot's current pose.
+     *
+     * @param fieldPosition the fuel position in field coordinates (from maple-sim)
+     */
+    public void addFuel(Translation3d robotRelative) {
+
+        // Convert from robot coordinates (X forward, Y left, Z up) to hopper coordinates (Z forward, X right, Y up)
+        // Robot X -> Hopper Z, Robot Y -> Hopper -X, Robot Z -> Hopper Y
+        Vector3f hopperLocation = new Vector3f(
+                (float) -robotRelative.getY(),  // robot Y (left) -> hopper -X (right)
+                (float) robotRelative.getZ(),   // robot Z (up) -> hopper Y (up)
+                (float) robotRelative.getX()    // robot X (forward) -> hopper Z (forward)
+        );
+
+        addFuel(hopperLocation);
     }
 
     /**
@@ -364,7 +382,7 @@ public class HopperSimulation extends AbstractSimulation {
 
         // Add 8 new fuel game pieces at random positions within the hopper
         for (int i = 0; i < 8; i++) {
-            Translation3d center = new Translation3d(RANDOM.nextFloat(-0.2f, 0.2f), TOP_PLANE_HEIGHT, CENTER_Z);
+            Vector3f center = new Vector3f(RANDOM.nextFloat(-0.2f, 0.2f), TOP_PLANE_HEIGHT, CENTER_Z);
             addFuel(center);
         }
     }

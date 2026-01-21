@@ -28,6 +28,7 @@ import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
 import org.tahomarobotics.robot.chassis.ChassisConstants;
 
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
 
@@ -63,13 +64,16 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
 
     private final BooleanSupplier isCollectorDeployed;
     private final Supplier<LinearVelocity> collectorVelocity;
-    
-    public CollectorIntakeSimulation() {
-        this(() -> true, () -> MetersPerSecond.of(1.0));
+    private final HopperSimulation hopperSimulation;
+
+    public CollectorIntakeSimulation(HopperSimulation hopperSimulation) {
+        this(hopperSimulation, () -> true, () -> MetersPerSecond.of(1.0));
     }
 
-    public CollectorIntakeSimulation(BooleanSupplier isCollectorDeployed, Supplier<LinearVelocity> collectorVelocity) {
+    public CollectorIntakeSimulation(HopperSimulation hopperSimulation,BooleanSupplier isCollectorDeployed, Supplier<LinearVelocity> collectorVelocity) {
         super(CollectorIntakeSimulation.class.getSimpleName());
+        
+        this.hopperSimulation = hopperSimulation;
         
         this.isCollectorDeployed = isCollectorDeployed;
         this.collectorVelocity = collectorVelocity;
@@ -149,7 +153,10 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
                 Vector2 gamePiecePosition = intakeSimulation.getShape().getCenter();
 
                 System.out.println("Obtained game piece at position: " + gamePiecePosition);
-                // Do something with the obtained game piece
+                hopperSimulation.addFuel(new Translation3d(
+                    0d, 
+                    gamePiecePosition.y, 
+                    0.3));
             }
         }
     }
