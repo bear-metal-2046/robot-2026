@@ -23,6 +23,7 @@
  */
 
 package org.tahomarobotics.robot;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.Collector;
@@ -46,6 +47,9 @@ public class OI {
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+
+        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
+        driverController.y().onTrue(Commands.either(collector.turnOn(),collector.turnOff(),collector.isOff()));
 
 
     }
