@@ -31,12 +31,10 @@ import org.tahomarobotics.robot.vision.VisionSimulation;
 import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.Notifier;
 
 public class Simulation {
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
-    private final Notifier simNotifier;
 
     private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
@@ -61,12 +59,6 @@ public class Simulation {
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
-        simNotifier = new Notifier(this::update);
-
-    }
-
-    public void init() {
-        simNotifier.startPeriodic(SIM_LOOP_PERIOD.in(Seconds));
     }
 
     public void resetFieldForAuto() {
@@ -75,23 +67,23 @@ public class Simulation {
     }
 
     /**
-     * High rate simulation update loop.
-     */
-    private void update() {
-        arena.simulationPeriodic();
-        chassisSimulation.update();
-    }
-        
-    /**
      * Called periodically during simulation mode.
      */
-    public void simulationPeriodic() {
-        chassisSimulation.simulationPeriodic();
-        visionSimulation.simulationPeriodic();
-        collectorIntakeSimulation.simulationPeriodic();
-        shooterSimulation.simulationPeriodic();
-        hopperSimulation.simulationPeriodic();
-        gamePieceSimulation.simulationPeriodic();
+    public void simulationPeriodic(int subFrame) {
+        
+        // 500 Hz
+        arena.simulationPeriodic();
+        chassisSimulation.update();
+            
+        // 50 Hz
+        if (subFrame == 0) {
+            chassisSimulation.simulationPeriodic();
+            visionSimulation.simulationPeriodic();
+            collectorIntakeSimulation.simulationPeriodic();
+            shooterSimulation.simulationPeriodic();
+            hopperSimulation.simulationPeriodic();
+            gamePieceSimulation.simulationPeriodic();
+        }
     }
 
     public void fireShooter() {
