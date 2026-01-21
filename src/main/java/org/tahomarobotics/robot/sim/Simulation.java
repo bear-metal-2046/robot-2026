@@ -30,8 +30,6 @@ import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
 
-import java.util.function.BooleanSupplier;
-
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.Notifier;
 
@@ -46,19 +44,20 @@ public class Simulation {
     private final GamePieceSimulation gamePieceSimulation;
     private final CollectorIntakeSimulation collectorIntakeSimulation;
     private final ShooterSimulation shooterSimulation;
+    private final HopperSimulation hopperSimulation;
 
     public Simulation(
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
-            VisionSimulation visionSimulation,
-            GamePieceSimulation gamePieceSimulation) {
+            VisionSimulation visionSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
-        this.gamePieceSimulation = gamePieceSimulation;
         this.collectorIntakeSimulation = new CollectorIntakeSimulation();
         this.shooterSimulation = new ShooterSimulation();
+        this.hopperSimulation = new HopperSimulation();
+        this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
@@ -72,6 +71,7 @@ public class Simulation {
 
     public void resetFieldForAuto() {
         arena.resetFieldForAuto();
+        hopperSimulation.initializeHopperForAuto();
     }
 
     /**
@@ -88,9 +88,10 @@ public class Simulation {
     public void simulationPeriodic() {
         chassisSimulation.simulationPeriodic();
         visionSimulation.simulationPeriodic();
-        gamePieceSimulation.simulationPeriodic();
         collectorIntakeSimulation.simulationPeriodic();
         shooterSimulation.simulationPeriodic();
+        hopperSimulation.simulationPeriodic();
+        gamePieceSimulation.simulationPeriodic();
     }
 
     public void fireShooter() {

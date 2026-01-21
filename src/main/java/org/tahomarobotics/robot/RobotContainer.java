@@ -29,7 +29,6 @@ import org.tahomarobotics.robot.vision.Vision;
 
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
-import org.tahomarobotics.robot.sim.GamePieceSimulation;
 import org.tahomarobotics.robot.sim.Simulation;
 
 
@@ -61,8 +60,7 @@ public class RobotContainer implements AutoCloseable {
         simulation = Robot.isSimulation() ? new Simulation(
                 arena,
                 chassis.getSimulation(),
-                vision.getSimulation(), 
-                new GamePieceSimulation()
+                vision.getSimulation()
         ) : null;
 
     }

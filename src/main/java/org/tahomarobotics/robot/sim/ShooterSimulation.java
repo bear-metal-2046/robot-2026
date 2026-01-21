@@ -40,7 +40,6 @@ public class ShooterSimulation extends AbstractSimulation {
 
     private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
     private final Supplier<LinearVelocity> shooterVelocity;
-    private final Supplier<LinearVelocity> feederVelocity;
     private final Supplier<Angle> shooterAngle;
     private final Translation2d shooterPositionOnRobot;
     private final Distance initialHeight;
@@ -69,7 +68,6 @@ public class ShooterSimulation extends AbstractSimulation {
 
         super(ShooterSimulation.class.getSimpleName());
         this.shooterVelocity = shooterVelocity;
-        this.feederVelocity = feederVelocity;
         this.shooterAngle = shooterAngle;
 
         this.shooterPositionOnRobot = new Translation2d(Inches.of(10), Inches.of(0));
