@@ -36,15 +36,15 @@ public class Collector {
     }
 
     public Command sysIdQuasistaticForward() {
-        return HopperSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kForward);
+        return CollectorSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kForward);
     }
 
     public Command sysIdQuasistaticReverse() {
-        return HopperSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kReverse);
+        return CollectorSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kReverse);
     }
 
     public Command sysIdDynamicForward() {
-        return HopperSubsystem.getSysIdRoutine().dynamic(SysIdRoutine.Direction.kForward);
+        return CollectorSubsystem.getSysIdRoutine().dynamic(SysIdRoutine.Direction.kForward);
     }
 
     public Command sysIdDynamicReverse() {
