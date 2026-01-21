@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.sim;
 
+import com.jme3.bounding.BoundingBox;
 import com.jme3.bullet.PhysicsSpace;
 import com.jme3.bullet.collision.shapes.BoxCollisionShape;
 import com.jme3.bullet.collision.shapes.SphereCollisionShape;
@@ -33,16 +34,29 @@ import com.jme3.system.NativeLibraryLoader;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.Units;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Simulation of the hopper fuel interactions. This uses a different physics engine 
+ * than the rest of the robot simulation.  Coordinates +Z is forward, +Y is up and +X is right.
+ */
 public class HopperSimulation extends AbstractSimulation {
 
     // Load native Bullet physics library before any physics objects are created
@@ -60,8 +74,8 @@ public class HopperSimulation extends AbstractSimulation {
     private static final float WALL_THICKNESS = 0.003f;
 
     // Fuel game piece properties
-    private static final float FUEL_RADIUS = (float) Inches.of(5.91).in(Units.Meters) / 2f;
-    private static final float FUEL_MASS = 0.235f;  // kg (approximate mass of a foam ball)
+    private static final float FUEL_RADIUS = 0.150f / 2f; // meters
+    private static final float FUEL_MASS = 0.215f;  // kg 
 
     // Derived positions
     private static final float FRONT_WALL_Z = BACK_WALL_Z + LENGTH;  // +0.068m (toward front of robot)
@@ -77,6 +91,10 @@ public class HopperSimulation extends AbstractSimulation {
     private final List<PhysicsRigidBody> fuelBodies = new ArrayList<>();
 
     private final static Random RANDOM = new Random();
+    private final static float POLYCARBONATE_FRICTION = 0.3f;
+
+    private final BoundingBox hopperSpillageBoundingBox;
+    private List<Pose3d> hopperFuelPoses = Collections.emptyList();
 
     public HopperSimulation() {
         super(HopperSimulation.class.getSimpleName());
@@ -85,63 +103,236 @@ public class HopperSimulation extends AbstractSimulation {
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
         physicsSpace.setGravity(new Vector3f(0f, -9.81f, 0f));
 
-        createFloorAndWalls();
+        // create surfaces of the hopper
+        physicsSpace.addCollisionObject(createHopperFloor());
+        physicsSpace.addCollisionObject(createHopperFrontWall());
+        physicsSpace.addCollisionObject(createHopperBackWall());
+        physicsSpace.addCollisionObject(createHopperSideWall(true));
+        physicsSpace.addCollisionObject(createHopperSideWall(false));
+
+        // create bounding box for fuel spillage
+        hopperSpillageBoundingBox = createHopperSpillageBoundingBox();
+
+
     }
 
-    private void createFloorAndWalls() {
-        // Calculate floor dimensions accounting for slope
-        float floorLength = LENGTH / (float) Math.cos(FLOOR_SLOPE_ANGLE);
-        float floorCenterY = (FRONT_FLOOR_Y + BACK_FLOOR_Y) / 2f;
+    /**
+     * Periodically updates the simulation.
+     */
+    @Override
+    public void simulationPeriodic() {
+        // Step the physics simulation (20ms timestep for 50Hz update rate)
+        physicsSpace.update(0.02f);
 
-        // Create sloped floor
+        // Get robot pose for coordinate transformation
+        Pose3d robotPose3d = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
+        
+        // Check for fuel that has escaped the hopper bounding box and build poses list
+        List<PhysicsRigidBody> escapedFuel = new ArrayList<>();
+        List<Pose3d> poses = new ArrayList<>();
+        for (PhysicsRigidBody fuel : fuelBodies) {
+            Vector3f location = fuel.getPhysicsLocation(null);
+            if (hopperSpillageBoundingBox.contains(location)) {
+                poses.add(getFuelPose(location, robotPose3d));
+            } else {
+                escapedFuel.add(fuel);
+            }
+        }
+        // available for display
+        hopperFuelPoses = Collections.unmodifiableList(poses);
+
+        // Remove escaped fuel from hopper and add back to maple-sim
+        for (PhysicsRigidBody fuel : escapedFuel) {
+            // add back to field
+            Arena2026Rebuilt.getInstance().addGamePieceProjectile(convert2FuelOnFly(fuel, robotPose3d));
+            // remove from hopper simulation
+            physicsSpace.removeCollisionObject(fuel);
+            fuelBodies.remove(fuel);
+        }
+    }
+
+    private Pose3d getFuelPose(Vector3f fuelLocation, Pose3d robotPose3d) {
+        // Convert from hopper coordinates to robot coordinates
+        Translation3d robotRelative = new Translation3d(fuelLocation.z, -fuelLocation.x, fuelLocation.y);
+
+        // Transform to field coordinates: rotate by robot heading, then add robot position
+        return new Pose3d(robotPose3d.getTranslation().plus(robotRelative.rotateBy(robotPose3d.getRotation())), new Rotation3d());
+    }
+
+    /**
+     * Adds escaped fuel back to maple-sim as an on-the-fly game piece.
+     * The fuel is placed at its current field position with its current velocity.
+     *
+     * @param fuel the physics body of the escaped fuel
+     */
+    private RebuiltFuelOnFly convert2FuelOnFly(PhysicsRigidBody fuel, Pose3d robotPose3d) {
+
+        // Convert from hopper coordinates to robot coordinates
+        Vector3f hopperLocation = fuel.getPhysicsLocation(null);
+        Translation3d robotRelative = new Translation3d(hopperLocation.z, -hopperLocation.x, hopperLocation.y);
+        Translation3d fieldPosition = robotPose3d.getTranslation().plus(robotRelative.rotateBy(robotPose3d.getRotation()));
+
+        // Convert velocity from hopper to robot coordinates, then to field coordinates
+        Vector3f hopperVelocity = fuel.getLinearVelocity(null);
+        Translation3d robotRelativeVelocity = new Translation3d(hopperVelocity.z, -hopperVelocity.x, hopperVelocity.y);
+        Translation3d fieldVelocity = robotRelativeVelocity.rotateBy(robotPose3d.getRotation());
+
+        // Create the on-the-fly fuel projectile
+        // Use field 2D position, zero offset from robot, and the vertical velocity component
+        Translation2d fieldPosition2d = new Translation2d(fieldPosition.getX(), fieldPosition.getY());
+        double horizontalSpeed = Math.hypot(fieldVelocity.getX(), fieldVelocity.getY());
+        double verticalSpeed = fieldVelocity.getZ();
+        double launchAngle = Math.atan2(verticalSpeed, horizontalSpeed);
+
+        // Ensure fuel is not placed below the floor
+        double height = Math.max(fieldPosition.getZ(), FUEL_RADIUS);
+
+        return new RebuiltFuelOnFly(
+            fieldPosition2d,
+            new Translation2d(), // no offset, already at field position
+            new ChassisSpeeds(), // no chassis contribution
+            new Rotation2d(Math.atan2(fieldVelocity.getY(), fieldVelocity.getX())), // direction of travel
+            Meters.of(height), // height (clamped to floor)
+            MetersPerSecond.of(Math.hypot(horizontalSpeed, verticalSpeed)), // total speed
+            Degrees.of(Math.toDegrees(launchAngle)) // launch angle
+        );
+    }
+
+
+    /**
+     * Creates a bounding box representing the volume in which fuel can spill from the hopper.
+     * This is not a collision object and is used for detecting fuel spillage.  The height of
+     * the bounding box extends from the floor to well above the rim of the hopper.
+     * 
+     * @return the bounding box for fuel spillage
+     */
+    private BoundingBox createHopperSpillageBoundingBox() {
+        return new BoundingBox(new Vector3f(
+            // center from left to right
+            0f, 
+            // halfway up the top plane
+            TOP_PLANE_HEIGHT, 
+            // center from front to back
+            CENTER_Z), 
+            // hopper width
+            WIDTH, 
+            // hopper height
+            TOP_PLANE_HEIGHT * 2f, 
+            // hopper length
+            LENGTH);
+    }
+    /**
+     * creates a rigid body for the floor and adds it to the physics space given the defined slope and dimensions
+     */
+    private PhysicsRigidBody createHopperFloor() {
+        
+        // Create the box shape for the floor
         BoxCollisionShape floorShape = new BoxCollisionShape(
-                WIDTH / 2f, WALL_THICKNESS / 2f, floorLength / 2f);
+            // width of the hopper
+            WIDTH / 2f, 
+            // thickness of the material
+            WALL_THICKNESS / 2f, 
+            // length of the floor adjusted for slope
+            LENGTH / (float) Math.cos(FLOOR_SLOPE_ANGLE) / 2f 
+        );
+        
+        // Create the rigid body for the floor (polycarbonate friction)
         PhysicsRigidBody floor = new PhysicsRigidBody(floorShape, 0f);
-        floor.setPhysicsLocation(new Vector3f(0f, floorCenterY, CENTER_Z));
-        // Rotate floor around X axis to create slope (positive rotation tilts back up)
-        Quaternion floorRotation = new Quaternion();
-        floorRotation.fromAngles(FLOOR_SLOPE_ANGLE, 0f, 0f);
-        floor.setPhysicsRotation(floorRotation);
-        floor.setFriction(0.3f);
-        physicsSpace.addCollisionObject(floor);
+        floor.setFriction(POLYCARBONATE_FRICTION);
 
-        // Side walls (+X and -X) - these need to be tall enough and follow the slope
-        // Use the taller front wall height for full coverage
-        float sideWallHeight = FRONT_WALL_HEIGHT;
-        float sideWallCenterY = FRONT_FLOOR_Y + sideWallHeight / 2f;
-
-        BoxCollisionShape sideWallShape = new BoxCollisionShape(
-                WALL_THICKNESS / 2f, sideWallHeight / 2f, LENGTH / 2f);
-
-        // Wall along +X edge (right side)
-        PhysicsRigidBody wallXPos = new PhysicsRigidBody(sideWallShape, 0f);
-        wallXPos.setPhysicsLocation(new Vector3f(WIDTH / 2f, sideWallCenterY, CENTER_Z));
-        physicsSpace.addCollisionObject(wallXPos);
-
-        // Wall along -X edge (left side)
-        PhysicsRigidBody wallXNeg = new PhysicsRigidBody(sideWallShape, 0f);
-        wallXNeg.setPhysicsLocation(new Vector3f(-WIDTH / 2f, sideWallCenterY, CENTER_Z));
-        physicsSpace.addCollisionObject(wallXNeg);
-
-        // Front wall (at -Z, taller)
-        BoxCollisionShape frontWallShape = new BoxCollisionShape(
-                WIDTH / 2f, FRONT_WALL_HEIGHT / 2f, WALL_THICKNESS / 2f);
-        PhysicsRigidBody frontWall = new PhysicsRigidBody(frontWallShape, 0f);
-        float frontWallCenterY = FRONT_FLOOR_Y + FRONT_WALL_HEIGHT / 2f;
-        frontWall.setPhysicsLocation(new Vector3f(0f, frontWallCenterY, FRONT_WALL_Z));
-        physicsSpace.addCollisionObject(frontWall);
-
-        // Back wall (at +Z, shorter)
-        BoxCollisionShape backWallShape = new BoxCollisionShape(
-                WIDTH / 2f, BACK_WALL_HEIGHT / 2f, WALL_THICKNESS / 2f);
-        PhysicsRigidBody backWall = new PhysicsRigidBody(backWallShape, 0f);
-        float backWallCenterY = BACK_FLOOR_Y + BACK_WALL_HEIGHT / 2f;
-        backWall.setPhysicsLocation(new Vector3f(0f, backWallCenterY, BACK_WALL_Z));
-        physicsSpace.addCollisionObject(backWall);
+        // Set the position and slope of the floor
+        floor.setPhysicsLocation(new Vector3f(
+            // center position
+            0f, 
+            // centered half way between front and back floor
+            (FRONT_FLOOR_Y + BACK_FLOOR_Y) / 2f, 
+            // centered between front and back walls
+            CENTER_Z));
+        floor.setPhysicsRotation(new Quaternion().fromAngles(FLOOR_SLOPE_ANGLE, 0f, 0f));
+        
+        return floor;
     }
 
-    public PhysicsSpace getPhysicsSpace() {
-        return physicsSpace;
+    private PhysicsRigidBody createHopperFrontWall() {
+
+        // Create the box shape for the front wall
+        BoxCollisionShape frontWallShape = new BoxCollisionShape(
+            // width of the front wall
+            WIDTH / 2f, 
+            // height of the front wall
+            FRONT_WALL_HEIGHT / 2f, 
+            // thickness of the front wall
+            WALL_THICKNESS / 2f);
+
+        // Create the rigid body for the front wall
+        PhysicsRigidBody frontWall = new PhysicsRigidBody(frontWallShape, 0f);
+        frontWall.setFriction(POLYCARBONATE_FRICTION);
+
+        // Set the position of the front wall
+        frontWall.setPhysicsLocation(new Vector3f(
+            // center position
+            0f, 
+            // centered half way between floor and top of wall
+            FRONT_FLOOR_Y + FRONT_WALL_HEIGHT / 2f, 
+            // just forward of center of robot
+            FRONT_WALL_Z));
+
+        return frontWall;
+    }
+
+    private PhysicsRigidBody createHopperBackWall() {
+        
+        // create the box shape for the back wall
+        BoxCollisionShape backWallShape = new BoxCollisionShape(
+            // width of the back wall
+            WIDTH / 2f, 
+            // height of the back wall
+            BACK_WALL_HEIGHT / 2f,
+            // thickness of the back wall
+            WALL_THICKNESS / 2f);
+
+        // Create the rigid body for the back wall
+        PhysicsRigidBody backWall = new PhysicsRigidBody(backWallShape, 0f);
+        backWall.setFriction(POLYCARBONATE_FRICTION);
+
+        // Set the position of the back wall
+        backWall.setPhysicsLocation(new Vector3f(
+            // center position
+            0f, 
+            // centered half way between floor and top of wall
+            BACK_FLOOR_Y + BACK_WALL_HEIGHT / 2f,
+            // all the way back
+            BACK_WALL_Z));
+
+        return backWall;
+    }
+
+    private PhysicsRigidBody createHopperSideWall(boolean isRightSide) {
+
+        // Create the box shape for the side wall
+        BoxCollisionShape sideWallShape = new BoxCollisionShape(
+            // thickness of the side wall
+            WALL_THICKNESS / 2f, 
+            // height of the side wall
+            FRONT_WALL_HEIGHT / 2f, 
+            // length of the side wall
+            LENGTH / 2f);
+
+        // Create the rigid body for the side wall
+        PhysicsRigidBody sideWall = new PhysicsRigidBody(sideWallShape, 0f);
+        sideWall.setFriction(POLYCARBONATE_FRICTION);
+
+        // set the position of the side wall
+        sideWall.setPhysicsLocation(new Vector3f(
+            // left or right of center
+            isRightSide ? WIDTH / 2f : -WIDTH / 2f, 
+            // centered half way between floor and top of wall
+            FRONT_FLOOR_Y + FRONT_WALL_HEIGHT / 2f,
+            // centered between front and back walls
+            CENTER_Z));
+
+        return sideWall;
+
     }
 
     /**
@@ -167,7 +358,16 @@ public class HopperSimulation extends AbstractSimulation {
      */
     public void initializeHopperForAuto() {
         
-        for (int i = 0; i < 16; i++) {
+        // Remove existing fuel game pieces from the physics space
+        /*
+        for (PhysicsRigidBody fuel : fuelBodies) {
+            physicsSpace.removeCollisionObject(fuel);
+        }
+        fuelBodies.clear();
+        */
+
+        // Add 8 new fuel game pieces at random positions within the hopper
+        for (int i = 0; i < 8; i++) {
             Translation3d center = new Translation3d(RANDOM.nextFloat(-0.2f, 0.2f), TOP_PLANE_HEIGHT, CENTER_Z);
             addFuel(center);
         }
@@ -176,31 +376,11 @@ public class HopperSimulation extends AbstractSimulation {
     /**
      * Gets the poses of all fuel game pieces in the hopper, transformed to field coordinates.
      *
-     * @return list of Pose3d representing each fuel's current position and orientation in field space
+     * @return immutable list of Pose3d representing each fuel's current position and orientation in field space
      */
     public List<Pose3d> getHopperFuel() {
-        Pose2d robotPose = Arena2026Rebuilt.getInstance().getRobotPose();
-        Pose3d robotPose3d = new Pose3d(robotPose);
-
-        List<Pose3d> poses = new ArrayList<>();
-        for (PhysicsRigidBody fuel : fuelBodies) {
-            Vector3f location = fuel.getPhysicsLocation(null);
-
-            // Convert from hopper coordinates to robot coordinates
-            // Hopper: X = left/right, Y = up, Z = front/back
-            // Robot: X = forward, Y = left, Z = up
-            Translation3d robotRelative = new Translation3d(location.z, -location.x, location.y);
-
-            // Transform to field coordinates: rotate by robot heading, then add robot position
-            poses.add(new Pose3d(robotPose3d.getTranslation().plus(robotRelative.rotateBy(robotPose3d.getRotation())), new Rotation3d()));
-        }
-        return poses;
+        return hopperFuelPoses;
     }
 
-    @Override
-    public void simulationPeriodic() {
-        // Step the physics simulation (20ms timestep for 50Hz update rate)
-        physicsSpace.update(0.02f);
-    }
 
 }
