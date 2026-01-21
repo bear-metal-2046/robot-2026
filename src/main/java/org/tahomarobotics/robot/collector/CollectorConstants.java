@@ -29,7 +29,7 @@ public class CollectorConstants {
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    //MODIFY LATER:
+                    //TODO: Clockwise_Positive is a placeholder, find the real direction
                     .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
