@@ -15,7 +15,7 @@ public class HopperConstants {
     static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
-    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max RPM";
+    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max Rotations Per Second";
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
