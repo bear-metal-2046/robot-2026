@@ -103,6 +103,7 @@ public class HopperSubsystem extends AbstractSubsystem {
 
     public static SysIdRoutine getSysIdRoutine() {
         return sysIdRoutine;
+    }
 
         @Override
         public void subsystemPeriodic() {
@@ -114,4 +115,3 @@ public class HopperSubsystem extends AbstractSubsystem {
 
 
     }
-}

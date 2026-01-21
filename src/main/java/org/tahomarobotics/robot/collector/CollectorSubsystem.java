@@ -1,16 +1,19 @@
 package org.tahomarobotics.robot.collector;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
@@ -21,15 +24,20 @@ import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX collectorMotor;
+    private final VoltageOut voltageOut;
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
+    static SysIdRoutine sysIdRoutine;
+
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     CollectorSubsystem() {
         collectorMotor = new TalonFX(COLLECTOR_MOTOR_ID);
+        voltageOut = new VoltageOut(0.0);
+
         SmartDashboard.putNumber(COLLECTOR_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RadiansPerSecond));
 
 
@@ -59,6 +67,21 @@ public class CollectorSubsystem extends AbstractSubsystem {
         voltageSignal = collectorMotor.getMotorVoltage();
         velocitySignal = collectorMotor.getVelocity();
         currentSignal = collectorMotor.getSupplyCurrent();
+
+        sysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(
+                        null,
+                        Volts.of(4),
+                        //this 4 is what the phoenix 6 docs had, IKD how to do sysID
+                        null,
+                        state -> SignalLogger.writeString("State", state.toString())
+                ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> collectorMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+
+        );
     }
 
 
@@ -71,9 +94,14 @@ public class CollectorSubsystem extends AbstractSubsystem {
         collectorMotor.stopMotor();
     }
 
+    public static SysIdRoutine getSysIdRoutine() {
+        return sysIdRoutine;
+    }
+
     ControlRequest getControlRequest() {
         return collectorMotor.getAppliedControl();
     }
+
 
     @Override
     public void subsystemPeriodic() {
