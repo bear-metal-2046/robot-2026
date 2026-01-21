@@ -26,13 +26,13 @@ package org.tahomarobotics.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.tahomarobotics.robot.util.CommandLogger;
+import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
 public class Robot extends LoggedRobot {
@@ -106,6 +106,9 @@ public class Robot extends LoggedRobot {
     }
 
     public static void main(String... args) {
+        // Determine which robot this code is running on before any configs are built.
+        org.tinylog.Logger.info("Selected RobotIdentity: {}", Identity.detectRobotIdentity());
+
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
