@@ -59,7 +59,7 @@ public class Collector {
         return collector.runOnce(collector::stopMotor);
     }
 
-    public Command dynamicPercentageControl(DoubleSupplier speedPercentage) {
+    public Command dynamicVelocityControl(DoubleSupplier speedPercentage) {
         return collector.run(() -> collector.setAngularVelocity(MAX_ANGULAR_VELOCITY.times(speedPercentage.getAsDouble())));
     }
 

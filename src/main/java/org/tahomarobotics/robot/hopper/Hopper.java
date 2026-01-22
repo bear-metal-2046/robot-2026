@@ -65,7 +65,7 @@ public class Hopper {
 
     public Command turnOff(){
         return hopper.runOnce(() -> {hopper.stopMotor();
-            isOff = false;
+            isOff = true;
         });
     }
 
