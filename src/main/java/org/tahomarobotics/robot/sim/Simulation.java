@@ -31,6 +31,8 @@ import org.tahomarobotics.robot.vision.VisionSimulation;
 import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 
 public class Simulation {
 
@@ -52,8 +54,8 @@ public class Simulation {
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
-        this.shooterSimulation = new ShooterSimulation();
         this.hopperSimulation = new HopperSimulation();
+        this.shooterSimulation = new ShooterSimulation(hopperSimulation);
         this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
@@ -80,14 +82,17 @@ public class Simulation {
             chassisSimulation.simulationPeriodic();
             visionSimulation.simulationPeriodic();
             collectorIntakeSimulation.simulationPeriodic();
-            shooterSimulation.simulationPeriodic();
+            // Hopper must update before shooter so ghost object overlaps are current
             hopperSimulation.simulationPeriodic();
+            shooterSimulation.simulationPeriodic();
             gamePieceSimulation.simulationPeriodic();
         }
     }
 
-    public void fireShooter() {
-        shooterSimulation.shoot();
+    public Command fireShooter() {
+        return Commands.runEnd(
+            () -> shooterSimulation.shoot(true), 
+            () -> shooterSimulation.shoot(false));
     }
 
 }

@@ -51,6 +51,6 @@ public class OI {
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
 
-        driverController.rightBumper().onTrue(Commands.runOnce(() -> robotContainer.simulation.fireShooter()));
+        driverController.rightBumper().whileTrue(robotContainer.simulation.fireShooter());
     }
 }

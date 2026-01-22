@@ -38,69 +38,102 @@ import edu.wpi.first.units.measure.LinearVelocity;
 
 public class ShooterSimulation extends AbstractSimulation {
 
+    public enum ShooterPosition {
+        LEFT(Inches.of(6)),
+        CENTER(Inches.of(0)),
+        RIGHT(Inches.of(-6));
+
+        private final Distance lateralOffset;
+
+        ShooterPosition(Distance lateralOffset) {
+            this.lateralOffset = lateralOffset;
+        }
+
+        public Distance getLateralOffset() {
+            return lateralOffset;
+        }
+    }
+
     private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
+    private final HopperSimulation hopperSimulation;
     private final Supplier<LinearVelocity> shooterVelocity;
     private final Supplier<Angle> shooterAngle;
-    private final Translation2d shooterPositionOnRobot;
+    private final Distance shooterForwardOffset;
     private final Distance initialHeight;
 
     private static final LinearVelocity DEFAULT_SHOOTER_VELOCITY = MetersPerSecond.of(
         RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
 
-    private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = MetersPerSecond.of(0);
+    private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = DEFAULT_SHOOTER_VELOCITY.div(2d);
 
     private static final Angle DEFAULT_SHOOTER_ANGLE = Degrees.of(65);
 
-    public boolean hasFuel = false;
+    private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
 
-    public ShooterSimulation() {
-        this(
-            () -> DEFAULT_SHOOTER_VELOCITY,
+    public ShooterSimulation(HopperSimulation hopperSimulation) {
+        this(hopperSimulation,
+            () -> shooterVelocityValue,
             () -> DEFAULT_FEEDER_VELOCITY,
             () -> DEFAULT_SHOOTER_ANGLE
         );
     }
 
     public ShooterSimulation(
-        Supplier<LinearVelocity> shooterVelocity, 
-        Supplier<LinearVelocity> feederVelocity, 
+        HopperSimulation hopperSimulation,
+        Supplier<LinearVelocity> shooterVelocity,
+        Supplier<LinearVelocity> feederVelocity,
         Supplier<Angle> shooterAngle) {
 
         super(ShooterSimulation.class.getSimpleName());
         this.shooterVelocity = shooterVelocity;
         this.shooterAngle = shooterAngle;
+        this.hopperSimulation = hopperSimulation;
 
-        this.shooterPositionOnRobot = new Translation2d(Inches.of(10), Inches.of(0));
+        this.shooterForwardOffset = Inches.of(10);
         this.initialHeight = Inches.of(18);
     }
 
     @Override
     public void simulationPeriodic() {
-     
-        if (hasFuel) {
+        if (shooterVelocity.get().in(MetersPerSecond) <= 0) {
+            return;
+        }
 
-            hasFuel = false;
-            
-            Translation2d robotPosition = arena.getRobotPose().getTranslation();
-            Rotation2d shooterFacing = arena.getRobotPose().getRotation();
-            LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
-
-            RebuiltFuelOnFly fuel = new RebuiltFuelOnFly(
-                robotPosition,
-                shooterPositionOnRobot,
-                new ChassisSpeeds(),
-                shooterFacing,
-                initialHeight,
-                launchingSpeed,
-                shooterAngle.get()) {
-            };
-            arena.addGamePieceProjectile(fuel);
-
+        for (ShooterPosition position : ShooterPosition.values()) {
+            if (hopperSimulation.obtainFuel(position)) {
+                shootFromPosition(position);
+                break;
+            }
         }
     }
 
-    public void shoot() {
-        hasFuel = true;
+    private void shootFromPosition(ShooterPosition position) {
+        Translation2d robotPosition = arena.getRobotPose().getTranslation();
+        Rotation2d shooterFacing = arena.getRobotPose().getRotation();
+        LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
+
+        Translation2d shooterPositionOnRobot = new Translation2d(
+            shooterForwardOffset,
+            position.getLateralOffset()
+        );
+
+        RebuiltFuelOnFly fuel = new RebuiltFuelOnFly(
+            robotPosition,
+            shooterPositionOnRobot,
+            new ChassisSpeeds(),
+            shooterFacing,
+            initialHeight,
+            launchingSpeed,
+            shooterAngle.get());
+        arena.addGamePieceProjectile(fuel);
+    }
+
+    public void shoot(boolean enable) {
+        if (enable) {
+            shooterVelocityValue = DEFAULT_SHOOTER_VELOCITY;
+        } else {
+            shooterVelocityValue = MetersPerSecond.of(0d);
+        }
     }
     
 }

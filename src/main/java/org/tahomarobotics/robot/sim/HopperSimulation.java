@@ -25,6 +25,9 @@ package org.tahomarobotics.robot.sim;
 
 import com.jme3.bounding.BoundingBox;
 import com.jme3.bullet.PhysicsSpace;
+import com.jme3.bullet.collision.PhysicsCollisionEvent;
+import com.jme3.bullet.collision.PhysicsCollisionListener;
+import com.jme3.bullet.collision.PhysicsCollisionObject;
 import com.jme3.bullet.collision.shapes.BoxCollisionShape;
 import com.jme3.bullet.collision.shapes.SphereCollisionShape;
 import com.jme3.bullet.objects.PhysicsRigidBody;
@@ -43,10 +46,14 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
+import org.tahomarobotics.robot.sim.ShooterSimulation.ShooterPosition;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 
 /**
@@ -79,6 +86,11 @@ public class HopperSimulation extends AbstractSimulation {
     private static final float FRONT_FLOOR_Y = TOP_PLANE_HEIGHT - FRONT_WALL_HEIGHT;  // 0.159m
     private static final float BACK_FLOOR_Y = TOP_PLANE_HEIGHT - BACK_WALL_HEIGHT;    // 0.270m
 
+    // Sensor dimensions - three sensors on the front wall (left, center, right)
+    private static final float SENSOR_WIDTH = 0.05f;
+    private static final float SENSOR_HEIGHT = 0.05f;  // tall enough to detect fuel
+    private static final float SENSOR_DEPTH = 0.01f;   // extends back into hopper to detect contact
+
     // Floor slope angle (tilted up toward back)
     private static final float FLOOR_SLOPE_ANGLE = (float) Math.atan2(
             BACK_FLOOR_Y - FRONT_FLOOR_Y, LENGTH);
@@ -87,10 +99,28 @@ public class HopperSimulation extends AbstractSimulation {
     private final List<PhysicsRigidBody> fuelBodies = new ArrayList<>();
 
     private final static Random RANDOM = new Random();
-    private final static float POLYCARBONATE_FRICTION = 0.3f;
+    private final static float POLYCARBONATE_FRICTION = 0.08f;
+
+    private static final int GROUP_GHOST  = 1 << 1; // 0x2
+    private static final int GROUP_SPHERE = 1 << 2; // 0x4
+    private static final int GROUP_HOPPER = 1 << 3; // 0x8
 
     private final BoundingBox hopperSpillageBoundingBox;
     private List<Pose3d> hopperFuelPoses = Collections.emptyList();
+
+    // Sensors on the front wall for detecting fuel at each shooter position
+    private final Map<ShooterPosition, Optional<Fuel>> sensors = new EnumMap<>(ShooterPosition.class);
+    private int count = 0;
+
+    private enum TagType {
+        SHOOTER,
+        FUEL,
+        HOPPER
+    }
+
+    private record Fuel(PhysicsRigidBody body, int id) {}
+    private record Tag(TagType type, Object id) {}
+
 
     public HopperSimulation() {
         super(HopperSimulation.class.getSimpleName());
@@ -109,7 +139,94 @@ public class HopperSimulation extends AbstractSimulation {
         // create bounding box for fuel spillage
         hopperSpillageBoundingBox = createHopperSpillageBoundingBox();
 
+        // create sensors on the front wall for detecting fuel
+        for (ShooterPosition position : ShooterPosition.values()) {
+            PhysicsRigidBody sensor = createFrontWallSensor(position);
+            sensors.put(position, Optional.empty());
+            physicsSpace.addCollisionObject(sensor);
+        }
 
+        physicsSpace.addCollisionListener(new PhysicsCollisionListener() {
+
+            @Override
+            public void collision(PhysicsCollisionEvent event) {
+                PhysicsCollisionObject bodyA = event.getObjectA();
+                PhysicsCollisionObject bodyB = event.getObjectB();
+
+
+                Tag tagA = bodyA.getUserObject() instanceof Tag ? (Tag) bodyA.getUserObject() : null;
+                Tag tagB = bodyB.getUserObject() instanceof Tag ? (Tag) bodyB.getUserObject() : null;
+
+                // Skip events that do not involve our tagged objects
+                if (tagA == null || tagB == null) {
+                    return;
+                }
+
+                if (tagA.type() == TagType.SHOOTER && tagB.type() == TagType.FUEL) {
+                    ShooterPosition position = (ShooterPosition) tagA.id();
+                    Fuel fuel = (Fuel) tagB.id();
+                    sensors.put(position, Optional.of(fuel));
+                    System.out.println("Fuel detected at shooter position: " + position);
+                    System.out.println("Fuel ID: " + fuel.id());
+                    
+                } else if (tagB.type() == TagType.SHOOTER && tagA.type() == TagType.FUEL) {
+                    ShooterPosition position = (ShooterPosition) tagB.id();
+                    Fuel fuel = (Fuel) tagA.id();
+                    sensors.put(position, Optional.of(fuel));
+                    System.out.println("Fuel detected at shooter position: " + position);
+                    System.out.println("Fuel ID: " + fuel.id());
+                }
+            }
+            
+        });
+    }
+
+    /**
+     * Creates a ghost object sensor on the front wall for the specified shooter position.
+     * The sensor detects when fuel is in contact with it.
+     */
+    private PhysicsRigidBody createFrontWallSensor(ShooterPosition position) {
+        BoxCollisionShape shape = new BoxCollisionShape(
+            SENSOR_WIDTH / 2f,
+            SENSOR_HEIGHT / 2f,
+            SENSOR_DEPTH / 2f
+        );
+
+        // Use a static rigid body with contact response disabled so Bullet reports collisions
+        PhysicsRigidBody sensor = new PhysicsRigidBody(shape, 0f);
+        sensor.setContactResponse(false);
+        sensor.setUserObject(new Tag(TagType.SHOOTER, position));
+        sensor.setCollisionGroup(GROUP_GHOST);
+        sensor.setCollideWithGroups(GROUP_SPHERE);
+            
+        // Calculate X position based on shooter position
+        // Hopper X axis: -X is left (robot +Y), +X is right (robot -Y)
+        // Each sensor is centered in its third of the hopper width
+        // LEFT sensor: center of left third at -WIDTH/3
+        // CENTER sensor: center at 0
+        // RIGHT sensor: center of right third at +WIDTH/3
+        float xPosition;
+        switch (position) {
+            case LEFT:
+                xPosition = -WIDTH / 3f;
+                break;
+            case CENTER:
+                xPosition = 0f;
+                break;
+            case RIGHT:
+                xPosition = WIDTH / 3f;
+                break;
+            default:
+                xPosition = 0f;
+        }
+
+        sensor.setPhysicsLocation(new Vector3f(
+            xPosition,
+            FRONT_FLOOR_Y + FUEL_RADIUS,
+            FRONT_WALL_Z - SENSOR_DEPTH
+        ));
+
+        return sensor;
     }
 
     /**
@@ -119,6 +236,8 @@ public class HopperSimulation extends AbstractSimulation {
     public void simulationPeriodic() {
         // Step the physics simulation (20ms timestep for 50Hz update rate)
         physicsSpace.update(0.02f);
+        // Manually stepped space needs explicit event distribution for collision listeners
+        physicsSpace.distributeEvents();
 
         // Get robot pose for coordinate transformation
         Pose3d robotPose3d = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
@@ -225,7 +344,7 @@ public class HopperSimulation extends AbstractSimulation {
     private PhysicsRigidBody createHopperFloor() {
         
         // Create the box shape for the floor
-        BoxCollisionShape floorShape = new BoxCollisionShape(
+        BoxCollisionShape shape = new BoxCollisionShape(
             // width of the hopper
             WIDTH / 2f, 
             // thickness of the material
@@ -235,26 +354,31 @@ public class HopperSimulation extends AbstractSimulation {
         );
         
         // Create the rigid body for the floor (polycarbonate friction)
-        PhysicsRigidBody floor = new PhysicsRigidBody(floorShape, 0f);
-        floor.setFriction(POLYCARBONATE_FRICTION);
+        PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
+        body.setFriction(POLYCARBONATE_FRICTION);
+        body.setRollingFriction(0.01f);
+        body.setRestitution(0.05f);
+        body.setUserObject(new Tag(TagType.HOPPER, "Floor"));
+        body.setCollisionGroup(GROUP_HOPPER);
+        body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position and slope of the floor
-        floor.setPhysicsLocation(new Vector3f(
+        body.setPhysicsLocation(new Vector3f(
             // center position
             0f, 
             // centered half way between front and back floor
             (FRONT_FLOOR_Y + BACK_FLOOR_Y) / 2f, 
             // centered between front and back walls
             CENTER_Z));
-        floor.setPhysicsRotation(new Quaternion().fromAngles(FLOOR_SLOPE_ANGLE, 0f, 0f));
+        body.setPhysicsRotation(new Quaternion().fromAngles(FLOOR_SLOPE_ANGLE, 0f, 0f));
         
-        return floor;
+        return body;
     }
 
     private PhysicsRigidBody createHopperFrontWall() {
 
         // Create the box shape for the front wall
-        BoxCollisionShape frontWallShape = new BoxCollisionShape(
+        BoxCollisionShape shape = new BoxCollisionShape(
             // width of the front wall
             WIDTH / 2f, 
             // height of the front wall
@@ -263,11 +387,15 @@ public class HopperSimulation extends AbstractSimulation {
             WALL_THICKNESS / 2f);
 
         // Create the rigid body for the front wall
-        PhysicsRigidBody frontWall = new PhysicsRigidBody(frontWallShape, 0f);
-        frontWall.setFriction(POLYCARBONATE_FRICTION);
+        PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
+        body.setFriction(POLYCARBONATE_FRICTION);
+        body.setRestitution(0.05f);
+        body.setUserObject(new Tag(TagType.HOPPER, "FrontWall"));
+        body.setCollisionGroup(GROUP_HOPPER);
+        body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position of the front wall
-        frontWall.setPhysicsLocation(new Vector3f(
+        body.setPhysicsLocation(new Vector3f(
             // center position
             0f, 
             // centered half way between floor and top of wall
@@ -275,13 +403,13 @@ public class HopperSimulation extends AbstractSimulation {
             // just forward of center of robot
             FRONT_WALL_Z));
 
-        return frontWall;
+        return body;
     }
 
     private PhysicsRigidBody createHopperBackWall() {
         
         // create the box shape for the back wall
-        BoxCollisionShape backWallShape = new BoxCollisionShape(
+        BoxCollisionShape shape = new BoxCollisionShape(
             // width of the back wall
             WIDTH / 2f, 
             // height of the back wall
@@ -290,11 +418,15 @@ public class HopperSimulation extends AbstractSimulation {
             WALL_THICKNESS / 2f);
 
         // Create the rigid body for the back wall
-        PhysicsRigidBody backWall = new PhysicsRigidBody(backWallShape, 0f);
-        backWall.setFriction(POLYCARBONATE_FRICTION);
+        PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
+        body.setFriction(POLYCARBONATE_FRICTION);
+        body.setRestitution(0.05f);
+        body.setUserObject(new Tag(TagType.HOPPER, "BackWall"));
+        body.setCollisionGroup(GROUP_HOPPER);
+        body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position of the back wall
-        backWall.setPhysicsLocation(new Vector3f(
+        body.setPhysicsLocation(new Vector3f(
             // center position
             0f, 
             // centered half way between floor and top of wall
@@ -302,13 +434,13 @@ public class HopperSimulation extends AbstractSimulation {
             // all the way back
             BACK_WALL_Z));
 
-        return backWall;
+        return body;
     }
 
     private PhysicsRigidBody createHopperSideWall(boolean isRightSide) {
 
         // Create the box shape for the side wall
-        BoxCollisionShape sideWallShape = new BoxCollisionShape(
+        BoxCollisionShape shape = new BoxCollisionShape(
             // thickness of the side wall
             WALL_THICKNESS / 2f, 
             // height of the side wall
@@ -317,11 +449,15 @@ public class HopperSimulation extends AbstractSimulation {
             LENGTH / 2f);
 
         // Create the rigid body for the side wall
-        PhysicsRigidBody sideWall = new PhysicsRigidBody(sideWallShape, 0f);
-        sideWall.setFriction(POLYCARBONATE_FRICTION);
+        PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
+        body.setFriction(POLYCARBONATE_FRICTION);
+        body.setRestitution(0.05f);
+        body.setUserObject(new Tag(TagType.HOPPER, isRightSide ? "RightSideWall" : "LeftSideWall"));
+        body.setCollisionGroup(GROUP_HOPPER);
+        body.setCollideWithGroups(GROUP_SPHERE);
 
         // set the position of the side wall
-        sideWall.setPhysicsLocation(new Vector3f(
+        body.setPhysicsLocation(new Vector3f(
             // left or right of center
             isRightSide ? WIDTH / 2f : -WIDTH / 2f, 
             // centered half way between floor and top of wall
@@ -329,7 +465,7 @@ public class HopperSimulation extends AbstractSimulation {
             // centered between front and back walls
             CENTER_Z));
 
-        return sideWall;
+        return body;
 
     }
 
@@ -340,12 +476,22 @@ public class HopperSimulation extends AbstractSimulation {
      * @return the PhysicsRigidBody representing the fuel
      */
     private PhysicsRigidBody addFuel(Vector3f location) {
-        SphereCollisionShape fuelShape = new SphereCollisionShape(FUEL_RADIUS);
-        PhysicsRigidBody fuel = new PhysicsRigidBody(fuelShape, FUEL_MASS);
-        fuel.setPhysicsLocation(location);
-        physicsSpace.addCollisionObject(fuel);
-        fuelBodies.add(fuel);
-        return fuel;
+        SphereCollisionShape shape = new SphereCollisionShape(FUEL_RADIUS);
+        PhysicsRigidBody body = new PhysicsRigidBody(shape, FUEL_MASS);
+        body.setPhysicsLocation(location);
+        body.setUserObject(new Tag(TagType.FUEL, new Fuel(body, count++)));
+        body.setCollisionGroup(GROUP_SPHERE);
+        body.setCollideWithGroups(GROUP_GHOST | GROUP_HOPPER | GROUP_SPHERE);
+        // Bias fuel to roll and settle instead of sticking
+        body.setFriction(0.08f);
+        body.setRollingFriction(0.005f);
+        body.setRestitution(0.03f);
+        body.setDamping(0.05f, 0.1f);
+        body.setSleepingThresholds(0.04f, 0.04f);
+
+        physicsSpace.addCollisionObject(body);
+        fuelBodies.add(body);
+        return body;
     }
 
     /**
@@ -373,12 +519,12 @@ public class HopperSimulation extends AbstractSimulation {
     public void initializeHopperForAuto() {
         
         // Remove existing fuel game pieces from the physics space
-        /*
+        
         for (PhysicsRigidBody fuel : fuelBodies) {
             physicsSpace.removeCollisionObject(fuel);
         }
         fuelBodies.clear();
-        */
+        
 
         // Add 8 new fuel game pieces at random positions within the hopper
         for (int i = 0; i < 8; i++) {
@@ -396,5 +542,25 @@ public class HopperSimulation extends AbstractSimulation {
         return hopperFuelPoses;
     }
 
+    /**
+     * Attempts to obtain fuel from the specified shooter position.
+     * If fuel is in contact with the sensor at that position, it is removed from the hopper.
+     *
+     * @param position the shooter position to obtain fuel from
+     * @return true if fuel was successfully obtained and removed, false if no fuel was detected
+     */
+    public boolean obtainFuel(ShooterPosition position) {
 
+        Optional<Fuel> fuelOpt = sensors.get(position);
+        if (fuelOpt.isPresent()) {
+            Fuel fuel = fuelOpt.get();
+            physicsSpace.removeCollisionObject(fuel.body);
+            fuelBodies.remove(fuel.body);
+            sensors.put(position, Optional.empty());
+            return true;
+        }
+        return false;
+    }
+
+    
 }
