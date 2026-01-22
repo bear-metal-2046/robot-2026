@@ -46,7 +46,7 @@ public class ShooterSimulation extends AbstractSimulation {
         RIGHT(Inches.of(-6));
 
         public final Distance lateralOffset;
-        public Time lastShotTime = Microseconds.of(RobotController.getFPGATime()); 
+        public Time lastShotTime = Microseconds.of(RobotController.getFPGATime());
 
         ShooterPosition(Distance lateralOffset) {
             this.lateralOffset = lateralOffset;
@@ -61,7 +61,7 @@ public class ShooterSimulation extends AbstractSimulation {
     private final Distance initialHeight;
 
     private static final LinearVelocity DEFAULT_SHOOTER_VELOCITY = MetersPerSecond.of(
-        RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
+            RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
 
     private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = DEFAULT_SHOOTER_VELOCITY.div(2d);
 
@@ -72,17 +72,16 @@ public class ShooterSimulation extends AbstractSimulation {
 
     public ShooterSimulation(HopperSimulation hopperSimulation) {
         this(hopperSimulation,
-            () -> shooterVelocityValue,
-            () -> DEFAULT_FEEDER_VELOCITY,
-            () -> DEFAULT_SHOOTER_ANGLE
-        );
+                () -> shooterVelocityValue,
+                () -> DEFAULT_FEEDER_VELOCITY,
+                () -> DEFAULT_SHOOTER_ANGLE);
     }
 
     public ShooterSimulation(
-        HopperSimulation hopperSimulation,
-        Supplier<LinearVelocity> shooterVelocity,
-        Supplier<LinearVelocity> feederVelocity,
-        Supplier<Angle> shooterAngle) {
+            HopperSimulation hopperSimulation,
+            Supplier<LinearVelocity> shooterVelocity,
+            Supplier<LinearVelocity> feederVelocity,
+            Supplier<Angle> shooterAngle) {
 
         super(ShooterSimulation.class.getSimpleName());
         this.shooterVelocity = shooterVelocity;
@@ -118,18 +117,17 @@ public class ShooterSimulation extends AbstractSimulation {
         LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
 
         Translation2d shooterPositionOnRobot = new Translation2d(
-            shooterForwardOffset,
-            position.lateralOffset
-        );
+                shooterForwardOffset,
+                position.lateralOffset);
 
         RebuiltFuelOnFly fuel = new RebuiltFuelOnFly(
-            robotPosition,
-            shooterPositionOnRobot,
-            new ChassisSpeeds(),
-            shooterFacing,
-            initialHeight,
-            launchingSpeed,
-            shooterAngle.get());
+                robotPosition,
+                shooterPositionOnRobot,
+                new ChassisSpeeds(),
+                shooterFacing,
+                initialHeight,
+                launchingSpeed,
+                shooterAngle.get());
         arena.addGamePieceProjectile(fuel);
     }
 
@@ -140,5 +138,5 @@ public class ShooterSimulation extends AbstractSimulation {
             shooterVelocityValue = MetersPerSecond.of(0d);
         }
     }
-    
+
 }

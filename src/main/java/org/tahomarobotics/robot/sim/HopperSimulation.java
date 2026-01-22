@@ -544,7 +544,7 @@ public class HopperSimulation extends AbstractSimulation {
     public List<Pose3d> getHopperFuel() {
         int count = fuelBodies.size();
         if (lastCount != count) {
-            System.out.println("Fuel count changed: -> " + count);
+            Logger.info("Fuel count changed: -> " + count);
             lastCount = count;
         }
         
