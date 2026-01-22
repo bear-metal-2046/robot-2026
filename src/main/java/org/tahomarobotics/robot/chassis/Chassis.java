@@ -149,7 +149,7 @@ public class Chassis implements AutoCloseable {
     public Command pathCommand(String pathName) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
-            return followPathCommand(path);
+            return AutoBuilder.followPath(path);
             // return resetPoseCommand(path)
             //         .andThen(followPathCommand(path));
         } catch (Exception e) {
@@ -172,7 +172,7 @@ public class Chassis implements AutoCloseable {
                     chassis::getPose,
                     chassis::getSpeeds,
                     chassis::autoDrive,
-                    new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(5.0, 0.0, 0.0)),
+                    new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
                     () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
                     chassis));

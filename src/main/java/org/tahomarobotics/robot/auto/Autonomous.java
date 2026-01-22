@@ -21,6 +21,7 @@ public class Autonomous {
         chassis = container.chassis;
 
         autoChooser.addOption("1 Meter Line", chassis.pathCommand("1 Meter Line"));
+        autoChooser.addOption("Reverse 1 Meter Line", chassis.pathCommand("Reverse 1 Meter Line"));
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Autochooser published to SmartDashboard.");
     }
