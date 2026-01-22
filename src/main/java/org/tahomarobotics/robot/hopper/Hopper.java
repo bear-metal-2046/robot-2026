@@ -70,7 +70,7 @@ public class Hopper {
     }
 
     public Trigger isOff() {
-        return isOff;
+        return isOffTrigger;
     }
 
 }
