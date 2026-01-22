@@ -53,8 +53,9 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
 
     private static final String FUEL = RebuiltFuelOnField.REBUILT_FUEL_INFO.type();
     private static final Distance FUEL_SIZE = RebuiltFuelOnField.REBUILT_FUEL_INFO.gamePieceHeight();
-    private static final Distance COLLECTOR_WIDTH = ChassisConstants.BUMPER_SIZE.times(0.90);
-    private static final Distance COLLECTOR_EXTENSION  = Inches.of(9.0);
+    private static final Distance BUMPER_THICKNESS = Inches.of(5);
+    private static final Distance COLLECTOR_WIDTH = ChassisConstants.BUMPER_SIZE.minus(BUMPER_THICKNESS.times(2));
+    private static final Distance COLLECTOR_EXTENSION  = Inches.of(3.0);
     private static final LinearVelocity MIN_COLLECTOR_VELOCITY = MetersPerSecond.of(0.1);
     private static final int NUMBER_OF_FUEL_COLLECTOR_SEGMENTS = (int) (COLLECTOR_WIDTH.in(Meters) / FUEL_SIZE.in(Meters) + 0.5);
     private static final Distance FUEL_COLLECTOR_SEGMENT_WIDTH = COLLECTOR_WIDTH.div(NUMBER_OF_FUEL_COLLECTOR_SEGMENTS);
@@ -153,10 +154,7 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
                 Vector2 gamePiecePosition = intakeSimulation.getShape().getCenter();
 
                 System.out.println("Obtained game piece at position: " + gamePiecePosition);
-                hopperSimulation.addFuel(new Translation3d(
-                    0d, 
-                    gamePiecePosition.y, 
-                    0.3));
+                hopperSimulation.addFuelFromCollector((float)gamePiecePosition.y);            
             }
         }
     }

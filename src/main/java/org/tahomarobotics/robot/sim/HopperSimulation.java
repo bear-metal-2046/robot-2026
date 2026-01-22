@@ -47,6 +47,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.tahomarobotics.robot.sim.ShooterSimulation.ShooterPosition;
+import org.tinylog.Logger;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,7 +56,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.util.Random;
 
 /**
  * Simulation of the hopper fuel interactions. This uses a different physics engine 
@@ -97,9 +97,8 @@ public class HopperSimulation extends AbstractSimulation {
             BACK_FLOOR_Y - FRONT_FLOOR_Y, LENGTH);
 
     private final PhysicsSpace physicsSpace;
-    private final List<PhysicsRigidBody> fuelBodies = new ArrayList<>();
+    private final List<Fuel> fuelBodies = new ArrayList<>();
 
-    private final static Random RANDOM = new Random();
     private final static float POLYCARBONATE_FRICTION = 0.08f;
 
     private static final int GROUP_GHOST  = 1 << 1; // 0x2
@@ -250,10 +249,10 @@ public class HopperSimulation extends AbstractSimulation {
         Pose3d robotPose3d = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
         
         // Check for fuel that has escaped the hopper bounding box and build poses list
-        List<PhysicsRigidBody> escapedFuel = new ArrayList<>();
+        List<Fuel> escapedFuel = new ArrayList<>();
         List<Pose3d> poses = new ArrayList<>();
-        for (PhysicsRigidBody fuel : fuelBodies) {
-            Vector3f location = fuel.getPhysicsLocation(null);
+        for (Fuel fuel : fuelBodies) {
+            Vector3f location = fuel.body().getPhysicsLocation(null);
             if (hopperSpillageBoundingBox.contains(location)) {
                 // Fuel is within the hopper spillage bounding box (add to poses list)
                 poses.add(getFuelPose(location, robotPose3d));
@@ -266,12 +265,12 @@ public class HopperSimulation extends AbstractSimulation {
         hopperFuelPoses = Collections.unmodifiableList(poses);
 
         // Remove escaped fuel from hopper and add back to maple-sim
-        for (PhysicsRigidBody fuel : escapedFuel) {
+        for (Fuel fuel : escapedFuel) {
             // add back to field
-            Arena2026Rebuilt.getInstance().addGamePieceProjectile(convert2FuelOnFly(fuel, robotPose3d));
+            Arena2026Rebuilt.getInstance().addGamePieceProjectile(convert2FuelOnFly(fuel.body(), robotPose3d));
             // remove from hopper simulation
-            physicsSpace.removeCollisionObject(fuel);
-            fuelBodies.remove(fuel);
+            removeFuel(fuel);
+            
         }
     }
 
@@ -482,11 +481,12 @@ public class HopperSimulation extends AbstractSimulation {
      * @param location the starting location for the fuel in hopper coordinates
      * @return the PhysicsRigidBody representing the fuel
      */
-    private PhysicsRigidBody addFuel(Vector3f location) {
+    private void addFuel(Vector3f location) {
         SphereCollisionShape shape = new SphereCollisionShape(FUEL_RADIUS);
         PhysicsRigidBody body = new PhysicsRigidBody(shape, FUEL_MASS);
         body.setPhysicsLocation(location);
-        body.setUserObject(new Tag(TagType.FUEL, new Fuel(body, count++)));
+        Fuel fuel = new Fuel(body, count++);
+        body.setUserObject(new Tag(TagType.FUEL, fuel));
         body.setCollisionGroup(GROUP_SPHERE);
         body.setCollideWithGroups(GROUP_GHOST | GROUP_HOPPER | GROUP_SPHERE);
         // Bias fuel to roll and settle instead of sticking
@@ -495,10 +495,9 @@ public class HopperSimulation extends AbstractSimulation {
         body.setRestitution(0.03f);
         body.setDamping(0.05f, 0.1f);
         body.setSleepingThresholds(0.04f, 0.04f);
-
+        Logger.info("Added fuel with ID " + count);
         physicsSpace.addCollisionObject(body);
-        fuelBodies.add(body);
-        return body;
+        fuelBodies.add(fuel);
     }
 
     /**
@@ -527,17 +526,13 @@ public class HopperSimulation extends AbstractSimulation {
         
         // Remove existing fuel game pieces from the physics space
         
-        for (PhysicsRigidBody fuel : fuelBodies) {
-            physicsSpace.removeCollisionObject(fuel);
+        for (Fuel fuel : new ArrayList<>(fuelBodies)) {
+            removeFuel(fuel);
         }
-        fuelBodies.clear();
         
 
-        // Add 8 new fuel game pieces at random positions within the hopper
-        for (int i = 0; i < 8; i++) {
-            Vector3f center = new Vector3f(RANDOM.nextFloat(-0.2f, 0.2f), TOP_PLANE_HEIGHT, CENTER_Z);
-            addFuel(center);
-        }
+        // Add 8 new fuel game pieces at precise positions within the hopper
+        handFeedFuel(8);
     }
 
     int lastCount = 0;
@@ -567,11 +562,94 @@ public class HopperSimulation extends AbstractSimulation {
 
         Fuel fuel = sensors.get(position).poll();
         if (fuel != null) {
-            physicsSpace.removeCollisionObject(fuel.body);
-            fuelBodies.remove(fuel.body);
+            Logger.info("Obtained fuel from shooter position: " + position + " fuel ID " + fuel.id);
+            removeFuel(fuel);
             return true;
         }
         return false;
+    }
+
+    public void addFuelFromCollector(float centerOffset) {
+        addFuel(new Vector3f(
+            // horizontal offset from center (collector funnels down by 75%)
+            -centerOffset * 0.75f, 
+            // vertical above floor
+            0.36f,
+            // back from center to avoid sensors
+            -0.02f));
+    }
+
+   
+    /**
+     * Hand-feeds fuel into the hopper by placing them in precise positions to avoid spillage.
+     * Places fuel in a grid pattern: 3 in front row, 3 in back row, then 2 stacked on top.
+     *
+     * @param count number of fuel to add (up to 8)
+     */
+    public void handFeedFuel(int count) {
+        // Spacing between fuel centers (slightly more than diameter for settling)
+        float xSpacing = FUEL_RADIUS * 2.1f;
+        float zSpacing = FUEL_RADIUS * 2.1f;
+
+        // Bottom layer positions (6 fuel in 2 rows of 3)
+        float[][] bottomPositions = {
+            // Front row (3 fuel) - closer to front wall
+            {-xSpacing, FRONT_WALL_Z - FUEL_RADIUS - 0.02f},
+            {0f, FRONT_WALL_Z - FUEL_RADIUS - 0.02f},
+            {xSpacing, FRONT_WALL_Z - FUEL_RADIUS - 0.02f},
+            // Back row (3 fuel) - behind front row
+            {-xSpacing, FRONT_WALL_Z - FUEL_RADIUS - 0.02f - zSpacing},
+            {0f, FRONT_WALL_Z - FUEL_RADIUS - 0.02f - zSpacing},
+            {xSpacing, FRONT_WALL_Z - FUEL_RADIUS - 0.02f - zSpacing},
+        };
+
+        // Top layer positions (2 fuel nestled between bottom layer)
+        float[][] topPositions = {
+            {-xSpacing / 2f, FRONT_WALL_Z - FUEL_RADIUS - 0.02f - zSpacing / 2f},
+            {xSpacing / 2f, FRONT_WALL_Z - FUEL_RADIUS - 0.02f - zSpacing / 2f},
+        };
+
+        // Height for bottom layer (resting on floor)
+        float bottomY = FRONT_FLOOR_Y + FUEL_RADIUS + 0.01f;
+        // Height for top layer (resting on bottom layer)
+        float topY = bottomY + FUEL_RADIUS * 1.7f;
+
+        for (int i = 0; i < count && i < 8; i++) {
+            float x, z, y;
+            if (i < 6) {
+                // Bottom layer
+                x = bottomPositions[i][0];
+                z = bottomPositions[i][1];
+                y = bottomY;
+            } else {
+                // Top layer
+                x = topPositions[i - 6][0];
+                z = topPositions[i - 6][1];
+                y = topY;
+            }
+
+            addFuel(new Vector3f(x, y, z));
+        }
+    }
+
+    private boolean removeFuel(Fuel fuel) {
+
+        // Remove from all sensor queues that may contain this fuel
+        for (ShooterPosition position : ShooterPosition.values()) {
+            sensors.get(position).removeIf(f -> f.id() == fuel.id());
+        }
+
+        if (physicsSpace.contains(fuel.body)) {
+            physicsSpace.removeCollisionObject(fuel.body);
+        } else {
+            Logger.warn("fuel not in physics space, fuel ID " + fuel.id);
+        }
+        if (!fuelBodies.remove(fuel)) {
+            Logger.warn("fuel not in fuelBodies, fuel ID " + fuel.id);
+            return false;
+        }
+        Logger.info("Removed fuel, fuel ID " + fuel.id);
+        return true;
     }
 
     
