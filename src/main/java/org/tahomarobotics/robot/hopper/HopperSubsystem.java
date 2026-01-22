@@ -18,8 +18,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
+import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
 import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
 import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
@@ -73,9 +72,8 @@ public class HopperSubsystem extends AbstractSubsystem {
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
-                        null,
+                        Volts.of(1).per(Second),
                         Volts.of(4),
-                        //this 4 is what the phoenix 6 docs had, IKD how to do sysID
                         null,
                         state -> SignalLogger.writeString("State", state.toString())
                 ),

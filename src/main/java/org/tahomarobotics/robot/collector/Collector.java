@@ -5,9 +5,9 @@ import com.ctre.phoenix6.controls.NeutralOut;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import org.tahomarobotics.robot.hopper.HopperSubsystem;
+
+import java.util.function.DoubleSupplier;
 
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
@@ -15,16 +15,12 @@ import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 public class Collector {
     private final CollectorSubsystem collector;
 
-    private final Trigger isOff;
-
     public Collector() {
         this(new CollectorSubsystem());
     }
 
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
-
-        isOff = new Trigger(() -> !(collector.getControlRequest() instanceof NeutralOut));
     }
 
 
@@ -63,8 +59,12 @@ public class Collector {
         return collector.runOnce(collector::stopMotor);
     }
 
-    public Trigger isOff() {
-        return isOff;
+    public Command dynamicPercentageControl(DoubleSupplier speedPercentage) {
+        return collector.run(() -> collector.setPercentageOutput(speedPercentage.getAsDouble()));
+    }
+
+    public void setDefaultCommand(Command defaultCommand) {
+        collector.setDefaultCommand(defaultCommand);
     }
 
 }

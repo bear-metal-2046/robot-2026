@@ -30,6 +30,9 @@ public class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
+    private static final VoltageOut voltControl = new VoltageOut(0);
+
+
     static SysIdRoutine sysIdRoutine;
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
@@ -70,9 +73,8 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
-                        null,
+                        Volts.of(1).per(Second),
                         Volts.of(4),
-                        //this 4 is what the phoenix 6 docs had, IKD how to do sysID
                         null,
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
@@ -100,6 +102,10 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
     ControlRequest getControlRequest() {
         return collectorMotor.getAppliedControl();
+    }
+
+    public void setPercentageOutput(double percentageOutput) {
+        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 6)));
     }
 
 
