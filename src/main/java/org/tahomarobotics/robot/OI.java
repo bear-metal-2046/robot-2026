@@ -29,25 +29,34 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.vision.Vision;
+import org.tahomarobotics.robot.shooter.Shooter;
 
 public class OI {
-    
+
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-    
+
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Chassis chassis;
     private final Vision vision;
+    private final Shooter shooter;
+
 
     public OI(RobotContainer robotContainer) {
-    
+
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
+        shooter = robotContainer.shooter;
+        indexer = robotContainer.indexer;
+
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+
+        // toggle shooter
+        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
