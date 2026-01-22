@@ -47,7 +47,6 @@ public class OI {
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         shooter = robotContainer.shooter;
-        indexer = robotContainer.indexer;
 
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
