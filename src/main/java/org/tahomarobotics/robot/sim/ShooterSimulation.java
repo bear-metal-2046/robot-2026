@@ -32,9 +32,13 @@ import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.units.Measure;
+import edu.wpi.first.units.TimeUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj.RobotController;
 
 public class ShooterSimulation extends AbstractSimulation {
 
@@ -43,14 +47,11 @@ public class ShooterSimulation extends AbstractSimulation {
         CENTER(Inches.of(0)),
         RIGHT(Inches.of(-6));
 
-        private final Distance lateralOffset;
+        public final Distance lateralOffset;
+        public Time lastShotTime = Microseconds.of(RobotController.getFPGATime()); 
 
         ShooterPosition(Distance lateralOffset) {
             this.lateralOffset = lateralOffset;
-        }
-
-        public Distance getLateralOffset() {
-            return lateralOffset;
         }
     }
 
@@ -67,6 +68,7 @@ public class ShooterSimulation extends AbstractSimulation {
     private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = DEFAULT_SHOOTER_VELOCITY.div(2d);
 
     private static final Angle DEFAULT_SHOOTER_ANGLE = Degrees.of(65);
+    private static final Time INDEXING_DELAY = Milliseconds.of(75);
 
     private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
 
@@ -100,7 +102,12 @@ public class ShooterSimulation extends AbstractSimulation {
         }
 
         for (ShooterPosition position : ShooterPosition.values()) {
-            if (hopperSimulation.obtainFuel(position)) {
+            Time current = Microseconds.of(RobotController.getFPGATime());
+            Time deltaTime = current.minus(position.lastShotTime);
+
+            // will not ask for fuel if the indexing delay has not passed
+            if (deltaTime.gte(INDEXING_DELAY) && hopperSimulation.obtainFuel(position)) {
+                position.lastShotTime = current;
                 shootFromPosition(position);
                 break;
             }
@@ -114,7 +121,7 @@ public class ShooterSimulation extends AbstractSimulation {
 
         Translation2d shooterPositionOnRobot = new Translation2d(
             shooterForwardOffset,
-            position.getLateralOffset()
+            position.lateralOffset
         );
 
         RebuiltFuelOnFly fuel = new RebuiltFuelOnFly(

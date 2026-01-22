@@ -48,12 +48,13 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.tahomarobotics.robot.sim.ShooterSimulation.ShooterPosition;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Queue;
 import java.util.Random;
 
 /**
@@ -108,8 +109,8 @@ public class HopperSimulation extends AbstractSimulation {
     private final BoundingBox hopperSpillageBoundingBox;
     private List<Pose3d> hopperFuelPoses = Collections.emptyList();
 
-    // Sensors on the front wall for detecting fuel at each shooter position
-    private final Map<ShooterPosition, Optional<Fuel>> sensors = new EnumMap<>(ShooterPosition.class);
+    // Sensors on the front wall for detecting fuel at each shooter position (FIFO queues)
+    private final Map<ShooterPosition, Queue<Fuel>> sensors = new EnumMap<>(ShooterPosition.class);
     private int count = 0;
 
     private enum TagType {
@@ -142,7 +143,7 @@ public class HopperSimulation extends AbstractSimulation {
         // create sensors on the front wall for detecting fuel
         for (ShooterPosition position : ShooterPosition.values()) {
             PhysicsRigidBody sensor = createFrontWallSensor(position);
-            sensors.put(position, Optional.empty());
+            sensors.put(position, new ArrayDeque<>());
             physicsSpace.addCollisionObject(sensor);
         }
 
@@ -165,22 +166,28 @@ public class HopperSimulation extends AbstractSimulation {
                 if (tagA.type() == TagType.SHOOTER && tagB.type() == TagType.FUEL) {
                     ShooterPosition position = (ShooterPosition) tagA.id();
                     Fuel fuel = (Fuel) tagB.id();
-                    sensors.put(position, Optional.of(fuel));
-                    System.out.println("Fuel detected at shooter position: " + position);
-                    System.out.println("Fuel ID: " + fuel.id());
+                    addSensedFuel(position, fuel);
                     
                 } else if (tagB.type() == TagType.SHOOTER && tagA.type() == TagType.FUEL) {
                     ShooterPosition position = (ShooterPosition) tagB.id();
                     Fuel fuel = (Fuel) tagA.id();
-                    sensors.put(position, Optional.of(fuel));
-                    System.out.println("Fuel detected at shooter position: " + position);
-                    System.out.println("Fuel ID: " + fuel.id());
+                    addSensedFuel(position, fuel);
                 }
             }
             
         });
     }
 
+    private void addSensedFuel(ShooterPosition position, Fuel fuel) {
+        // Check if this fuel is already queued in any sensor
+        for (ShooterPosition pos : ShooterPosition.values()) {
+            if (sensors.get(pos).stream().anyMatch(f -> f.id() == fuel.id())) {
+                return;
+            }
+        }
+
+        sensors.get(position).add(fuel);
+    }
     /**
      * Creates a ghost object sensor on the front wall for the specified shooter position.
      * The sensor detects when fuel is in contact with it.
@@ -208,13 +215,13 @@ public class HopperSimulation extends AbstractSimulation {
         float xPosition;
         switch (position) {
             case LEFT:
-                xPosition = -WIDTH / 3f;
+                xPosition = -FUEL_RADIUS * 2f;
                 break;
             case CENTER:
                 xPosition = 0f;
                 break;
             case RIGHT:
-                xPosition = WIDTH / 3f;
+                xPosition = FUEL_RADIUS * 2f;
                 break;
             default:
                 xPosition = 0f;
@@ -222,7 +229,7 @@ public class HopperSimulation extends AbstractSimulation {
 
         sensor.setPhysicsLocation(new Vector3f(
             xPosition,
-            FRONT_FLOOR_Y + FUEL_RADIUS,
+            FRONT_FLOOR_Y + 0.096f,
             FRONT_WALL_Z - SENSOR_DEPTH
         ));
 
@@ -533,12 +540,19 @@ public class HopperSimulation extends AbstractSimulation {
         }
     }
 
+    int lastCount = 0;
     /**
      * Gets the poses of all fuel game pieces in the hopper, transformed to field coordinates.
      *
      * @return immutable list of Pose3d representing each fuel's current position and orientation in field space
      */
     public List<Pose3d> getHopperFuel() {
+        int count = fuelBodies.size();
+        if (lastCount != count) {
+            System.out.println("Fuel count changed: -> " + count);
+            lastCount = count;
+        }
+        
         return hopperFuelPoses;
     }
 
@@ -551,12 +565,10 @@ public class HopperSimulation extends AbstractSimulation {
      */
     public boolean obtainFuel(ShooterPosition position) {
 
-        Optional<Fuel> fuelOpt = sensors.get(position);
-        if (fuelOpt.isPresent()) {
-            Fuel fuel = fuelOpt.get();
+        Fuel fuel = sensors.get(position).poll();
+        if (fuel != null) {
             physicsSpace.removeCollisionObject(fuel.body);
             fuelBodies.remove(fuel.body);
-            sensors.put(position, Optional.empty());
             return true;
         }
         return false;
