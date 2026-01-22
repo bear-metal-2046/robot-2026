@@ -50,7 +50,8 @@ public class HopperSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber("hopper kS", 0);
         SmartDashboard.putNumber("hopper kV", 0);
         SmartDashboard.putNumber("hopper kA", 0);
-
+        //fyi, putting a command into SmartDashboard turns it into a button
+        //that runs said command
         SmartDashboard.putData("apply hopper pid", Commands.runOnce(() -> {
             org.tinylog.Logger.info("Applying hopper PID...");
             Slot0Configs hopperSlotConfig = new Slot0Configs();

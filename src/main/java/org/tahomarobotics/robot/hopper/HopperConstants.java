@@ -10,12 +10,12 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class HopperConstants {
-    //change gear rato later
+    //TODO: change gear rato later
     static final double HOPPER_GEAR_RATIO = 1d / 1d;
     static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
-    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max RPM";
+    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max Rotations Per Second";
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -29,7 +29,7 @@ public class HopperConstants {
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    //MODIFY LATER:
+                    //TODO: Clockwise_Positive is a placeholder, find the real direction
                     .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
