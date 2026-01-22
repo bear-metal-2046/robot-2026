@@ -26,7 +26,7 @@ public class Hopper {
     public Hopper(HopperSubsystem hopperSubsystem) {
         this.hopper = hopperSubsystem;
 
-        isOffTrigger = new Trigger(() -> !(isOff));
+        isOffTrigger = new Trigger(() -> isOff);
     }
 
     public Command sysIdQuasistaticForward() {

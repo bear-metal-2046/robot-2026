@@ -60,7 +60,7 @@ public class Collector {
     }
 
     public Command dynamicPercentageControl(DoubleSupplier speedPercentage) {
-        return collector.run(() -> collector.setPercentageOutput(speedPercentage.getAsDouble()));
+        return collector.run(() -> collector.setAngularVelocity(MAX_ANGULAR_VELOCITY.times(speedPercentage.getAsDouble())));
     }
 
     public void setDefaultCommand(Command defaultCommand) {
