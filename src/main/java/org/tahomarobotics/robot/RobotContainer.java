@@ -28,11 +28,13 @@ import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.vision.Vision;
-
+import org.tinylog.Logger;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.GamePieceSimulation;
 import org.tahomarobotics.robot.sim.Simulation;
+import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 
 
 /**
@@ -58,8 +60,15 @@ public class RobotContainer implements AutoCloseable {
 
     public RobotContainer() {
         chassis = new Chassis();
-        hopper = new Hopper();
-        collector = new Collector();
+        if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
+            hopper = new Hopper();
+            collector = new Collector();
+        } else {
+            Logger.info("Disabling collector and hopper because the current robot is " + Identity.getIdentity());
+            hopper = null;
+            collector = null;
+        }
+
         vision = new Vision(chassis::addVisionPositionMeasurement);
         oi = new OI(this);
         auto = new Autonomous(this);

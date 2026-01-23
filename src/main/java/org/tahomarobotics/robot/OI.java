@@ -31,6 +31,8 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.hopper.Hopper;
+import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import org.tahomarobotics.robot.vision.Vision;
 
 public class OI {
@@ -44,7 +46,6 @@ public class OI {
     private final Vision vision;
 
     public OI(RobotContainer robotContainer) {
-    
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         hopper = robotContainer.hopper;
         collector = robotContainer.collector;
@@ -56,8 +57,10 @@ public class OI {
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
-        collector.setDefaultCommand(collector.dynamicPercentageControl(driverController::getLeftTriggerAxis));
+        if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
+            driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
+            collector.setDefaultCommand(collector.dynamicVelocityControl(driverController::getLeftTriggerAxis));
+        }
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
