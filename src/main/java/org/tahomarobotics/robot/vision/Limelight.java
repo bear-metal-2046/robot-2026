@@ -3,6 +3,7 @@ package org.tahomarobotics.robot.vision;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -15,7 +16,9 @@ import edu.wpi.first.wpilibj.Preferences;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
 
+import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
@@ -28,6 +31,10 @@ public class Limelight {
     // --- Fields and Constants ---
     private final String name;
     private Transform3d offset;
+    Supplier<Angle> rollSupplier;
+    Supplier<Angle> pitchSupplier;
+
+    private boolean usingVisionHeading;
     // --- Constructor ---
 
     public Limelight(CameraConfiguration config) {
@@ -49,20 +56,26 @@ public class Limelight {
     }
 
     public Optional<EstimatedRobotPose> getEstimatedRobotPoseMegaTag2() {
-        Optional<EstimatedRobotPose> mt1 = getEstimatedRobotPoseMegaTag1();
-        if (!mt1.isPresent()) {
-            return Optional.empty();
-        }
-
-        Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
-        LimelightHelpers.SetRobotOrientation(name, yaw.in(Degrees), 0, 0, 0, 0, 0);
-
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(name);
 
         if (mt2 == null || mt2.tagCount <= 0) {
             return Optional.empty();
         }
         return Optional.of(new EstimatedRobotPose(mt2, this, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS));
+    }
+
+    public void useIMUHeading() {
+        // See https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization-megatag2#using-limelight-4s-built-in-imu-with-imumode_set--setimumode
+        // for Limelight IMU modes.
+
+        // Ignores LimelightHelpers::SetRobotOrientation
+        LimelightHelpers.SetIMUMode(name, 2);
+        usingVisionHeading = false;
+    }
+
+    public void useVisionHeading() {
+        LimelightHelpers.SetIMUMode(name, 1);
+        usingVisionHeading = true;
     }
 
     /*
@@ -104,7 +117,7 @@ public class Limelight {
         offset = cameraOffset;
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
-                cameraOffset.getMeasureX().in(Meters),
+                -cameraOffset.getMeasureX().in(Meters),
                 cameraOffset.getMeasureY().in(Meters),
                 cameraOffset.getMeasureZ().in(Meters),
                 cameraOffset.getRotation().getMeasureX().in(Degrees),
@@ -146,8 +159,34 @@ public class Limelight {
         setCameraOffset(new Transform3d(new Translation3d(x, y, z), new Rotation3d(roll, pitch, yaw)));
     }
 
-    public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {
+    private void seedHeading() {
+        Optional<EstimatedRobotPose> mt1 = getEstimatedRobotPoseMegaTag1();
+        if (!mt1.isPresent()) {
+            return;
+        }
+
+        Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
+        LimelightHelpers.SetRobotOrientation(name, 
+            yaw.in(Degrees), 0, 
+            0, 0, 
+            0, 0
+        );
     }
+
+    public void cameraPeriodic() {
+        if (usingVisionHeading) {
+            seedHeading();
+        }
+
+        Logger.recordOutput("Vision/" + name + "/ Using Vision Heading?", usingVisionHeading);
+        
+        LimelightHelpers.IMUData data = LimelightHelpers.getIMUData(name);
+        Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/ IMU Yaw", Degrees.of(data.Yaw).in(Radians));
+    }
+
+    public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}
 
     public String getName() {
         return name;

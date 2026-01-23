@@ -28,12 +28,13 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import com.ctre.phoenix6.swerve.SwerveDrivetrain;
-import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
-import com.ctre.phoenix6.swerve.SwerveModule;
-import com.ctre.phoenix6.swerve.SwerveModuleConstants;
+import com.ctre.phoenix6.swerve.*;
+import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
+import com.pathplanner.lib.util.DriveFeedforwards;
+
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -43,7 +44,6 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
 import static org.tahomarobotics.robot.RobotMap.*;
 
 import java.util.function.Consumer;
-
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
@@ -61,6 +61,7 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
 
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
+    private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -76,6 +77,8 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
             SwerveDrivetrainConstants drivetrainConstants,
             SwerveModuleConstants<?, ?, ?>... modules) {
         super(driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
+
+
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(getPigeon2(), getModules()) : null;
         // SmartDashboard.putNumber("Steer kP", 0);
@@ -122,13 +125,20 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
     /**
      * Resets the robot pose along with simulated pose
      */
-    public void setPose(Pose2d pose) {
+    public void resetPose(Pose2d pose) {
         super.resetPose(pose);
+
 
         if (Robot.isSimulation()) {
             simulation.setPose(pose);
         }
     }
+
+    /* Used to prevent PathPlanner resetting our pose when we start a path.
+     * Instead, we reset our pose when the path is selected and then use vision 
+     * to find our real pose.
+     */
+    public void dummy(Pose2d pose) {}
 
     Angle[] oldOffsets = new Angle[getModules().length];
     private final static Angle[] ZERO_OFFSETS = new Angle[] {
@@ -200,6 +210,14 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         }
     }
 
+    public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+        org.littletonrobotics.junction.Logger.recordOutput("Auto Speeds", ChassisSpeeds.fromRobotRelativeSpeeds(speeds, getState().Pose.getRotation()));
+            setControl(applyRobotSpeeds
+                    .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+                    .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
+    }
+
     public Angle[] getAndSetOffset(Angle[] newOffsets) {
         MagnetSensorConfigs cfg = new MagnetSensorConfigs();
         int moduleCount = getModules().length;
@@ -222,6 +240,17 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
             module.getSteerMotor().getConfigurator().apply(cfg);
         }
     }
+
+    public Pose2d getPose() {
+        return getState().Pose;
+    }
+
+    public ChassisSpeeds getSpeeds() {
+        return getState().Speeds;
+}
+
+
+
 
     // modules encoder config refresh
     //

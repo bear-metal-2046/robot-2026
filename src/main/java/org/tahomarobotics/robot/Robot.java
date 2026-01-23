@@ -32,6 +32,7 @@ import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.tahomarobotics.robot.util.CommandLogger;
+import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
 public class Robot extends LoggedRobot {
@@ -54,7 +55,11 @@ public class Robot extends LoggedRobot {
 
         // logs the duration of commands that finish or get interrupted
         CommandLogger.install();
+    }
 
+    @Override
+    public void robotInit() {
+        robotContainer.chassis.init();
     }
 
     @Override
@@ -64,7 +69,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-
+        if (robotContainer.auto.getAutonomousCommand() != null) {
+            CommandScheduler.getInstance().schedule(robotContainer.auto.getAutonomousCommand());
+        }
     }
 
     @Override
@@ -106,6 +113,9 @@ public class Robot extends LoggedRobot {
     }
 
     public static void main(String... args) {
+        // Determine which robot this code is running on before any configs are built.
+        org.tinylog.Logger.info("Selected RobotIdentity: {}", Identity.getIdentity());
+
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }

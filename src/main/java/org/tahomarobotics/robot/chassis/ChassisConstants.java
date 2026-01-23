@@ -28,7 +28,11 @@ import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
 
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
@@ -47,6 +51,7 @@ import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tinylog.Logger;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
 
@@ -61,6 +66,8 @@ public class ChassisConstants {
 
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
+
+        private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555); // TODO: PLACEHOLDER VALUE
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
         private static final SwerveModuleConstants.ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
@@ -93,11 +100,15 @@ public class ChassisConstants {
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(0);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(0);
+
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
+        private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80; // TODO: PLACEHOLDER VALUE
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
@@ -145,7 +156,8 @@ public class ChassisConstants {
                         BACK_LEFT_MODULE, HALF_TRACK_WIDTH,
                         BACK_RIGHT_MODULE, HALF_TRACK_WIDTH.unaryMinus());
 
-        private static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(ModuleId moduleId, Angle steerOffset) {
+        private static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(
+                        ModuleId moduleId, Angle steerOffset) {
 
                 var swerveModuleConfig = MODULE_CONSTANTS_FACTORY.createModuleConstants(moduleId.steerId(),
                                 moduleId.driveId(),
@@ -175,14 +187,13 @@ public class ChassisConstants {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
         }
 
-        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(ModuleId moduleId) {
-            if (!Preferences.containsKey(getModuleOffKey(moduleId))) {
-                Logger.warn("Module " + moduleId.moduleName() + " offset not defined, setting to 0");
-            }
-            return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0)));
+        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(
+                        ModuleId moduleId) {
+                if (!Preferences.containsKey(getModuleOffKey(moduleId))) {
+                        Logger.warn("Module " + moduleId.moduleName() + " offset not defined, setting to 0");
+                }
+                return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0)));
         }
-
-
 
         // ---------------------------------------------------------------------------------------
         // simulation defined constants and configuration
@@ -215,4 +226,26 @@ public class ChassisConstants {
                                                 WHEEL_COF))
                                 .withBumperSize(BUMPER_SIZE, BUMPER_SIZE);
         }
+
+        // ---------------------------------------------------------------------------------------
+        // PathPlanner configuration
+        // ---------------------------------------------------------------------------------------
+        private static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d BACK_RIGHT_POSITION  = new Translation2d(-HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
+        private static final Translation2d[] MODULE_POSITIONS   = { FRONT_LEFT_POSITION, FRONT_RIGHT_POSITION, BACK_LEFT_POSITION, BACK_RIGHT_POSITION };
+        
+        public static final RobotConfig PP_RobotConfig = new RobotConfig(
+                ROBOT_MASS,
+                ROBOT_MOI,
+                new ModuleConfig(
+                        WHEEL_RADIUS,
+                        MAX_LINEAR_VELOCITY,
+                        WHEEL_COF,
+                        DRIVE_MOTOR,
+                        DRIVE_GEAR_RATIO,
+                        Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
+                        1),
+                        MODULE_POSITIONS);
 }
