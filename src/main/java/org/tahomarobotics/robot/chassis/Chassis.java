@@ -152,6 +152,8 @@ public class Chassis implements AutoCloseable {
 
     public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
         return chassis.steerSysID.dynamic(direction);
+    }
+
     public void init() {
         CommandScheduler.getInstance().schedule(pathPlannerWarmup());
     }
