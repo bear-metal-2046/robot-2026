@@ -5,6 +5,7 @@ import java.util.Enumeration;
 import java.util.Locale;
 
 public final class Identity {
+    private static RobotIdentity identity;
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
@@ -28,23 +29,31 @@ public final class Identity {
     private Identity() {}
 
     /** Detect identity by comparing NIC MACs against the enum's MAC strings. */
-    public static RobotIdentity detectRobotIdentity() {
-        try {
-            Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
-            while (e.hasMoreElements()) {
-                byte[] mac = e.nextElement().getHardwareAddress();
-                if (mac == null || mac.length == 0) continue;
+    public static RobotIdentity getIdentity() {
+        if (identity == null) {
+            org.tinylog.Logger.info("Checking for robot identity...");
+            try {
+                Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
+                while (e.hasMoreElements()) {
+                    byte[] mac = e.nextElement().getHardwareAddress();
+                    if (mac == null || mac.length == 0) continue;
 
-                String macStr = formatMac(mac);
-                for (RobotIdentity id : RobotIdentity.values()) {
-                    if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
-                        return id;
+                    String macStr = formatMac(mac);
+                    for (RobotIdentity id : RobotIdentity.values()) {
+                        if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
+                            identity = id;
+                            return id;
+                        }
                     }
                 }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
+
+            identity = RobotIdentity.COMP_BOT;
+            return RobotIdentity.COMP_BOT;
+        } else {
+            return identity;
         }
-        return RobotIdentity.COMP_BOT;
     }
 
     private static String formatMac(byte[] mac) {
