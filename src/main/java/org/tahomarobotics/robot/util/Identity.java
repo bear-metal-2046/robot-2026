@@ -8,9 +8,7 @@ public final class Identity {
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
-        ROBOT_1(),
-        ROBOT_2(),
-        ROBOT_3(),
+        CAMERA_BOT("00:80:2F:33:04:F9"),
         UNKNOWN();
 
         final String[] macs;
