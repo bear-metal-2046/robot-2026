@@ -7,7 +7,8 @@ import java.util.Enumeration;
 import java.util.Locale;
 
 public final class Identity {
-    private static RobotIdentity identity;
+
+    public static RobotIdentity identity = getIdentity();
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
@@ -31,7 +32,7 @@ public final class Identity {
     private Identity() {}
 
     /** Detect identity by comparing NIC MACs against the enum's MAC strings. */
-    public static RobotIdentity getIdentity() {
+    private static RobotIdentity getIdentity() {
         if (identity == null) {
             org.tinylog.Logger.info("Checking for robot identity...");
             try {

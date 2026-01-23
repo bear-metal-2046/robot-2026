@@ -107,7 +107,7 @@ public class Robot extends LoggedRobot {
 
     public static void main(String... args) {
         // Determine which robot this code is running on before any configs are built.
-        org.tinylog.Logger.info("Selected RobotIdentity: {}", Identity.getIdentity());
+        org.tinylog.Logger.info("Selected RobotIdentity: {}", Identity.identity);
 
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
