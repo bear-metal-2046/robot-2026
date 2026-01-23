@@ -23,26 +23,41 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
+import java.util.function.DoubleSupplier;
+
+import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.tinylog.Logger;
+
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathPlannerPath;
+
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.trajectory.Trajectory;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-import java.util.function.DoubleSupplier;
-
-import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-import static edu.wpi.first.units.Units.*;
-
 public class Chassis implements AutoCloseable {
 
-    private final ChassisSubsystem chassis;
+    final ChassisSubsystem chassis;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -50,6 +65,17 @@ public class Chassis implements AutoCloseable {
 
     Chassis(ChassisSubsystem chassis) {
         this.chassis = chassis;
+
+        // PathPlanner expects suppliers/consumers; don't call these methods eagerly.
+        AutoBuilder.configure(
+                chassis::getPose,
+                chassis::dummy,
+                chassis::getSpeeds,
+                chassis::autoDrive,
+                new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
+                ChassisConstants.PP_RobotConfig,
+                () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                chassis);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -63,20 +89,22 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
+                        .withVelocityX(forward.getAsDouble() * maxSpeed)
+                        .withVelocityY(strafe.getAsDouble() * maxSpeed)
+                        .withRotationalRate(rotate.getAsDouble() * maxRotateRate))));
 
     }
+
 
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
                 chassis::initAlign,
-                () -> {},
+                () -> {
+                },
                 chassis.finishAlign(),
                 complete,
                 chassis)
-            .ignoringDisable(true);
+                .ignoringDisable(true);
     }
 
     public void close() {
@@ -90,10 +118,14 @@ public class Chassis implements AutoCloseable {
 
     public void addVisionPositionMeasurement(Pose2d pose, double timestampSeconds, Vector<N3> stdDevs) {
         chassis.setVisionMeasurementStdDevs(stdDevs);
-        // Time in Networktables (where the position estimation time comes from) is recorded in FPGA time, 
-        // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here. 
+        // Time in Networktables (where the position estimation time comes from) is recorded in FPGA time,
+        // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here.
         // See https://www.chiefdelphi.com/t/ctre-swerve-addvisionmeasurment-having-no-effect/482024/5
         chassis.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
+    }
+
+    public Pose2d getPose() {
+        return chassis.getState().Pose;
     }
 
     /**
@@ -101,7 +133,7 @@ public class Chassis implements AutoCloseable {
      * starting point on the field
      */
     public Command resetRobotPose(Pose2d pose) {
-        return Commands.runOnce(() -> chassis.setPose(pose))
+        return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
     }
@@ -120,5 +152,57 @@ public class Chassis implements AutoCloseable {
 
     public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
         return chassis.steerSysID.dynamic(direction);
+    public void init() {
+        CommandScheduler.getInstance().schedule(pathPlannerWarmup());
+    }
+
+    private Command pathPlannerWarmup() {
+        return FollowPathCommand.warmupCommand()
+                .withName("chassis::pathPlannerWarmup");
+    }
+
+    public Command pathCommand(String pathName) {
+        try {
+            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            return AutoBuilder.followPath(path);
+            // return resetPoseCommand(path)
+            //         .andThen(followPathCommand(path));
+        } catch (Exception e) {
+            Logger.error("Failed to load path: " + pathName + " with error {}", e);
+            return Commands.waitSeconds(0.1);
+        }
+    }
+
+    public Command followPathCommand(PathPlannerPath path) {
+        Logger.info("Compiling path: " + path.name);
+        return Commands.runOnce(() -> {
+            // Log starting position, target end position, and all points along the path.
+            Logger.info("Running path: " + path.name);
+            org.littletonrobotics.junction.Logger.recordOutput("Path Points", Translation2d.struct, path.getAllPathPoints().stream().map(point -> point.position).toArray(Translation2d[]::new));
+            org.littletonrobotics.junction.Logger.recordOutput("Path Starting Pose", path.getStartingHolonomicPose().orElseThrow());
+            org.littletonrobotics.junction.Logger.recordOutput("Path Ending Pose", new Pose2d(path.getAllPathPoints().get(path.getAllPathPoints().size() - 1).position, path.getGoalEndState().rotation()));
+        })
+        .andThen(new FollowPathCommand(
+                    path,
+                    chassis::getPose,
+                    chassis::getSpeeds,
+                    chassis::autoDrive,
+                    new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
+                    ChassisConstants.PP_RobotConfig,
+                    () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                    chassis));
+    }
+
+
+    public Command resetPoseCommand(PathPlannerPath path) {
+        Pose2d startingPose;
+        Logger.info("Resetting Starting Point: " + path.name);
+               startingPose = path.getStartingHolonomicPose().get();
+               if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+                   startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
+               };
+        Pose2d finalStartingPose = startingPose;
+        Logger.info(finalStartingPose);
+        return runOnce(() -> chassis.resetPose(finalStartingPose));
     }
 }
