@@ -8,8 +8,8 @@ public final class Identity {
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
-        CAMERA_BOT("00:80:2F:33:04:F9"),
-        UNKNOWN();
+        COMP_BOT(),
+        CAMERA_BOT("00:80:2F:33:04:F9");
 
         final String[] macs;
 
@@ -37,14 +37,14 @@ public final class Identity {
 
                 String macStr = formatMac(mac);
                 for (RobotIdentity id : RobotIdentity.values()) {
-                    if (id != RobotIdentity.UNKNOWN && id.matches(macStr)) {
+                    if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
                         return id;
                     }
                 }
             }
         } catch (Exception ignored) {
         }
-        return RobotIdentity.UNKNOWN;
+        return RobotIdentity.COMP_BOT;
     }
 
     private static String formatMac(byte[] mac) {
