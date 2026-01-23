@@ -1,5 +1,7 @@
 package org.tahomarobotics.robot.util;
 
+import org.tinylog.Logger;
+
 import java.net.NetworkInterface;
 import java.util.Enumeration;
 import java.util.Locale;
@@ -47,6 +49,7 @@ public final class Identity {
                     }
                 }
             } catch (Exception ignored) {
+                Logger.error("Couldn't find Robot Identity");
             }
 
             identity = RobotIdentity.COMP_BOT;
@@ -59,7 +62,9 @@ public final class Identity {
     private static String formatMac(byte[] mac) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < mac.length; i++) {
-            sb.append(String.format(Locale.ROOT, "%s%02X", i == 0 ? "" : ":", mac[i]));
+            sb.append(String.format(Locale.ROOT, "%s%02X", i == 0
+                    ? ""
+                    : ":", mac[i]));
         }
         return sb.toString();
     }
