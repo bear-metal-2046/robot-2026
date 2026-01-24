@@ -84,12 +84,12 @@ public class OI {
     }
 
     public void initSysId() {
-        driverController.rightBumper().onTrue(Commands.runOnce(() -> SignalLogger.start()));
-        driverController.leftBumper().onTrue(Commands.runOnce(() -> SignalLogger.stop()));
+        driverController.rightBumper().onTrue(Commands.runOnce(() -> SignalLogger.start()).ignoringDisable(true));
+        driverController.leftBumper().onTrue(Commands.runOnce(() -> SignalLogger.stop()).ignoringDisable(true));
 
-        driverController.povLeft().onTrue(hopper.sysIdQuasistaticReverse());
-        driverController.povRight().onTrue(hopper.sysIdQuasistaticForward());
-        driverController.povLeft().onTrue(hopper.sysIdDynamicReverse());
-        driverController.povRight().onTrue(hopper.sysIdDynamicForward());
+        driverController.povLeft().whileTrue(hopper.sysIdQuasistaticReverse());
+        driverController.povRight().whileTrue(hopper.sysIdQuasistaticForward());
+        driverController.povUp().whileTrue(hopper.sysIdDynamicReverse());
+        driverController.povDown().whileTrue(hopper.sysIdDynamicForward());
     }
 }

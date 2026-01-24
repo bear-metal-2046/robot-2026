@@ -16,6 +16,7 @@ public class Hopper {
     private final HopperSubsystem hopper;
 
     private final Trigger isOffTrigger;
+    private boolean isOff;
 
     public Hopper() {
         this(new HopperSubsystem());
@@ -24,7 +25,7 @@ public class Hopper {
     public Hopper(HopperSubsystem hopperSubsystem) {
         this.hopper = hopperSubsystem;
 
-        isOffTrigger = new Trigger(() -> hopper.getControlRequest() instanceof NeutralOut);
+        isOffTrigger = new Trigger(() -> isOff);
     }
 
     public Command sysIdQuasistaticForward() {
@@ -57,11 +58,14 @@ public class Hopper {
         return hopper.runOnce(()->{hopper.setAngularVelocity(
                 RotationsPerSecond.of(SmartDashboard.getNumber(
                         HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY,SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond))));
+                isOff = false;
         });
     }
 
     public Command turnOff(){
-        return hopper.runOnce(() -> {hopper.stopMotor();
+        return hopper.runOnce(() -> {
+                hopper.stopMotor();
+                isOff = true;
         });
     }
 

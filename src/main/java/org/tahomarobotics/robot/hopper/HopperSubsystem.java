@@ -25,7 +25,7 @@ import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCI
 
 public class HopperSubsystem extends AbstractSubsystem {
     private final TalonFX hopperMotor;
-    private final VoltageOut voltageOut;
+    private final VoltageOut voltageOut = new VoltageOut(0.0);
 
     static SysIdRoutine sysIdRoutine;
 
@@ -37,7 +37,6 @@ public class HopperSubsystem extends AbstractSubsystem {
 
     HopperSubsystem() {
         hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
-        voltageOut = new VoltageOut(0.0);
 
         SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
 
