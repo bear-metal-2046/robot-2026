@@ -42,7 +42,7 @@ public class OI {
     private static final int DRIVER_CONTROLLER_INDEX = 0;
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
-    private final Collector collector;
+    //private final Collector collector;
     private final Hopper hopper;
     private final Chassis chassis;
     private final Vision vision;
@@ -54,7 +54,7 @@ public class OI {
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         hopper = robotContainer.hopper;
-        collector = robotContainer.collector;
+        //collector = robotContainer.collector;
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         shooter = robotContainer.shooter;
@@ -68,7 +68,7 @@ public class OI {
 
         if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
             driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
-            collector.setDefaultCommand(collector.dynamicVelocityControl(driverController::getLeftTriggerAxis));
+            //collector.setDefaultCommand(collector.dynamicVelocityControl(driverController::getLeftTriggerAxis));
         }
 
         // toggle shooter
