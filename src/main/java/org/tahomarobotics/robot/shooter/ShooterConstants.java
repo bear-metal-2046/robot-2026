@@ -29,7 +29,7 @@ public class ShooterConstants {
                             .withKA(0.0090763)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
-                    .withInverted(InvertedValue.Clockwise_Positive)
+                    .withInverted(InvertedValue.CounterClockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_VELOCITY)
                     .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
