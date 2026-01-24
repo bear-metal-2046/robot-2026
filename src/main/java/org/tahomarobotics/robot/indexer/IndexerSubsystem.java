@@ -3,6 +3,7 @@ package org.tahomarobotics.robot.indexer;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -56,6 +57,10 @@ public class IndexerSubsystem extends AbstractSubsystem {
     void stopMotor() {
         Logger.recordOutput("Indexer/Requested Velocity", RotationsPerSecond.of(0));
         indexerMotor.stopMotor();
+    }
+
+    ControlRequest getControlRequest() {
+        return indexerMotor.getAppliedControl();
     }
 
     @Override

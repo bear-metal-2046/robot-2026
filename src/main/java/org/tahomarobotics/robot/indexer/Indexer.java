@@ -1,5 +1,6 @@
 package org.tahomarobotics.robot.indexer;
 
+import com.ctre.phoenix6.controls.NeutralOut;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -10,7 +11,6 @@ public class Indexer {
     private final IndexerSubsystem indexer;
 
     private final Trigger indexerOffTrigger;
-    private boolean indexerOff = true;
 
     public Indexer() {
         this(new IndexerSubsystem());
@@ -19,14 +19,13 @@ public class Indexer {
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
 
-        indexerOffTrigger = new Trigger(()-> indexerOff);
+        indexerOffTrigger = new Trigger(()-> indexer.getControlRequest() instanceof NeutralOut);
     }
 
     public Command turnOn(){
         return indexer.runOnce(()->
         {
             indexer.setAngularVelocity(INDEX_SPEED);
-            indexerOff = false;
         });
     }
 
@@ -34,7 +33,6 @@ public class Indexer {
         return indexer.runOnce(()->
         {
             indexer.stopMotor();
-            indexerOff = true;
         });
     }
 
