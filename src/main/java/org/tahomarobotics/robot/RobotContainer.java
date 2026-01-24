@@ -64,7 +64,8 @@ public class RobotContainer implements AutoCloseable {
         chassis = new Chassis();
         if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
             hopper = new Hopper();
-            collector = new Collector();
+            //collector = new Collector(); keep null until collector is built
+            collector = null;
         } else {
             Logger.info("Disabling collector and hopper because the current robot is " + Identity.getIdentity());
             hopper = null;
