@@ -51,11 +51,11 @@ public class OI {
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
 
-    public void bindSysIDRoutine() {
+    public void bindSysIDButtons() {
         SysIdRoutine routine = SysIDChooser.getChosenRoutine();
-        driverController.start().and(driverController.x().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward))));
-        driverController.start().and(driverController.y().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse))));
-        driverController.back().and(driverController.x().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward))));
-        driverController.back().and(driverController.y().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse))));
+        driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
+        driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
+        driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));
+        driverController.povRight().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward)));
     }
 }

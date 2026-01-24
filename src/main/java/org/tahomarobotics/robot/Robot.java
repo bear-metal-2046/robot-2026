@@ -108,7 +108,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        robotContainer.oi.bindSysIDRoutine();
+        robotContainer.oi.bindSysIDButtons();
     }
 
     @Override
