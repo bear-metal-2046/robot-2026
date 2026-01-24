@@ -36,7 +36,6 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.*;
-import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
 import com.pathplanner.lib.util.DriveFeedforwards;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -296,16 +295,4 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         return getState().Speeds;
 }
 
-
-
-
-    // modules encoder config refresh
-    //
-    //
-    // public void newOffsets() {
-    // for (var module : getModules()) {
-    // Preferences.setDouble(module+ "Offset",
-    // module.getCurrentState().angle.getDegrees() * -1);
-    //
-    // }
 }
