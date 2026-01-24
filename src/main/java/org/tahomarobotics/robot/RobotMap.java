@@ -37,10 +37,10 @@ package org.tahomarobotics.robot;
  */
 public final class RobotMap {
 
-        public static final int INDEXER_MOTOR_ID = 6;
+        public static final int INDEXER_MOTOR_ID = 8;
 
-        public static final int RIGHT_SHOOTER_MOTOR_ID = 7;
-        public static final int LEFT_SHOOTER_MOTOR_ID = 67;
+        public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
+        public static final int LEFT_SHOOTER_MOTOR_ID = 7;
 
 
 
