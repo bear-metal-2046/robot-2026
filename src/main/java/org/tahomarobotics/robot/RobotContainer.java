@@ -27,6 +27,7 @@ package org.tahomarobotics.robot;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.auto.Autonomous;
+import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tinylog.Logger;
 import org.tahomarobotics.robot.chassis.Chassis;
@@ -53,10 +54,11 @@ public class RobotContainer implements AutoCloseable {
     public final Vision vision;
     public final Hopper hopper;
     public final Collector collector;
-    
+
     final OI oi;
     final Simulation simulation;
     final Autonomous auto;
+    public Shooter shooter;
 
     public RobotContainer() {
         chassis = new Chassis();
@@ -70,6 +72,7 @@ public class RobotContainer implements AutoCloseable {
         }
 
         vision = new Vision(chassis::addVisionPositionMeasurement);
+        shooter = new Shooter();
         oi = new OI(this);
         auto = new Autonomous(this);
 

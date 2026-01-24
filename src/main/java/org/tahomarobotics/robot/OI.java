@@ -34,23 +34,29 @@ import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import org.tahomarobotics.robot.vision.Vision;
+import org.tahomarobotics.robot.shooter.Shooter;
 
 public class OI {
-    
+
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-    
+
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Collector collector;
     private final Hopper hopper;
     private final Chassis chassis;
     private final Vision vision;
+    private final Shooter shooter;
+
 
     public OI(RobotContainer robotContainer) {
+
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         hopper = robotContainer.hopper;
         collector = robotContainer.collector;
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
+        shooter = robotContainer.shooter;
+
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
@@ -61,6 +67,9 @@ public class OI {
             driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
             collector.setDefaultCommand(collector.dynamicVelocityControl(driverController::getLeftTriggerAxis));
         }
+
+        // toggle shooter
+        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
