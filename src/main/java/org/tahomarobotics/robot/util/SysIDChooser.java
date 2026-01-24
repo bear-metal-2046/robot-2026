@@ -7,12 +7,11 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 public abstract class SysIDChooser {
     private static final SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
 
-    static void addRoutine(String name, SysIdRoutine routine) {
+    public static void register(String name, SysIdRoutine routine) {
         sendableChooser.addOption(name, routine);
-        //Post the updated choose to SmartDashboard (might put like 12 choosers on SmartDashboard?)
-        SmartDashboard.putData(sendableChooser);
+        SmartDashboard.putData("Sys ID Chooser", sendableChooser);
     }
-    static SysIdRoutine getChosenRoutine() {
+    public static SysIdRoutine getChosenRoutine() {
         return sendableChooser.getSelected();
     }
 }

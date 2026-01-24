@@ -26,7 +26,9 @@ package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.vision.Vision;
 
 public class OI {
@@ -47,5 +49,13 @@ public class OI {
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+    }
+
+    public void bindSysIDRoutine() {
+        SysIdRoutine routine = SysIDChooser.getChosenRoutine();
+        driverController.start().and(driverController.x().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward))));
+        driverController.start().and(driverController.y().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse))));
+        driverController.back().and(driverController.x().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward))));
+        driverController.back().and(driverController.y().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse))));
     }
 }
