@@ -31,6 +31,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.hopper.Hopper;
+import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import org.tahomarobotics.robot.vision.Vision;
@@ -46,6 +47,7 @@ public class OI {
     private final Chassis chassis;
     private final Vision vision;
     private final Shooter shooter;
+    private final Indexer indexer;
 
 
     public OI(RobotContainer robotContainer) {
@@ -56,6 +58,7 @@ public class OI {
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         shooter = robotContainer.shooter;
+        indexer = robotContainer.indexer;
 
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 

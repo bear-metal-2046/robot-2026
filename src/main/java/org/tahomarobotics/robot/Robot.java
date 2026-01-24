@@ -97,10 +97,6 @@ public class Robot extends LoggedRobot {
         // no need for this other than removing console printouts
     }
 
-    @Override
-    public void testInit() {
-        robotContainer.oi.initSysId();
-    }
 
     @Override
     public void simulationInit() {
