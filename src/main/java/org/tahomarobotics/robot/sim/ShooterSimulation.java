@@ -93,7 +93,12 @@ public class ShooterSimulation extends AbstractSimulation {
     }
 
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+
+        if (subFrame != 0) {
+            return;
+        }
+
         if (shooterVelocity.get().in(MetersPerSecond) <= 0) {
             return;
         }

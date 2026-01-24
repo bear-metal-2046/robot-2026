@@ -137,7 +137,11 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
     }
 
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+
+        if (subFrame != 0) {
+            return;
+        }
 
         // mode the intakes
         if (isCollectorDeployed.getAsBoolean()) {

@@ -239,7 +239,12 @@ public class HopperSimulation extends AbstractSimulation {
      * Periodically updates the simulation.
      */
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+
+        if (subFrame != 0) {
+            return;
+        }
+        
         // Step the physics simulation (20ms timestep for 50Hz update rate)
         physicsSpace.update(0.02f);
         // Manually stepped space needs explicit event distribution for collision listeners

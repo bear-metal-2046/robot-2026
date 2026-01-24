@@ -90,7 +90,11 @@ public class VisionSimulation extends AbstractSimulation {
      * update and process vision targets
      */
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+        if (subFrame != 0) {
+            return;
+        }  
+        
         // update and process targets
         aprilTagSimulation.update(arena.getRobotPose());
     }

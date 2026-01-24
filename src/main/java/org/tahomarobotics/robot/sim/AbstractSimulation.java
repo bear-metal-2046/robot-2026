@@ -32,8 +32,11 @@ public abstract class AbstractSimulation {
         this.name = name;
     }
 
-    public void update() {}
-
-    public abstract void simulationPeriodic();
+    /**
+     * Called periodically during simulation at 500Hz divided into 10 sub-frames.
+     * If 50Hz is needed, just use every 10th sub-frame at frame 0.
+     * @param subFrame
+     */
+    public void simulationPeriodic(int subFrame) {};
 
 }

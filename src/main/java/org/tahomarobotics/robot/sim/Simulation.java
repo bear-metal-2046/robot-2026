@@ -33,6 +33,7 @@ import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class Simulation {
 
@@ -69,30 +70,29 @@ public class Simulation {
     }
 
     /**
-     * Called periodically during simulation mode.
+     * Called periodically during simulation mode at 500Hz divided into 10 sub-frames.
+     * @param subFrame The current sub-frame (0-9)
      */
     public void simulationPeriodic(int subFrame) {
         
-        // 500 Hz
         arena.simulationPeriodic();
-        chassisSimulation.update();
-            
-        // 50 Hz
-        if (subFrame == 0) {
-            chassisSimulation.simulationPeriodic();
-            visionSimulation.simulationPeriodic();
-            collectorIntakeSimulation.simulationPeriodic();
-            // Hopper must update before shooter so ghost object overlaps are current
-            hopperSimulation.simulationPeriodic();
-            shooterSimulation.simulationPeriodic();
-            gamePieceSimulation.simulationPeriodic();
-        }
+        chassisSimulation.simulationPeriodic(subFrame);
+        chassisSimulation.simulationPeriodic(subFrame);
+        visionSimulation.simulationPeriodic(subFrame);
+        collectorIntakeSimulation.simulationPeriodic(subFrame);
+        hopperSimulation.simulationPeriodic(subFrame);
+        shooterSimulation.simulationPeriodic(subFrame);
+        gamePieceSimulation.simulationPeriodic(subFrame);
     }
 
-    public Command fireShooter() {
+    private Command fireShooter() {
         return Commands.runEnd(
             () -> shooterSimulation.shoot(true), 
             () -> shooterSimulation.shoot(false));
     }
 
+    public void bindControls(CommandXboxController driverController) {
+        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
+        driverController.rightBumper().whileTrue(fireShooter());
+    }
 }

@@ -25,7 +25,6 @@
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.vision.Vision;
@@ -49,8 +48,10 @@ public class OI {
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
-        driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
 
-        driverController.rightBumper().whileTrue(robotContainer.simulation.fireShooter());
+        if (Robot.isSimulation()) {
+            robotContainer.simulation.bindControls(driverController);
+        }
     }
 }
+

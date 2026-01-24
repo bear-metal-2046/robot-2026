@@ -22,7 +22,11 @@ public class GamePieceSimulation extends AbstractSimulation {
     }
 
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+
+        if (subFrame != 0) {
+            return;
+        }
 
         List<Pose3d> fuels = SimulatedArena.getInstance().getGamePiecesByType(FUEL_TYPE).stream().map(GamePiece::getPose3d).collect(Collectors.toList());
         fuels.addAll(hopperFuel.get());
