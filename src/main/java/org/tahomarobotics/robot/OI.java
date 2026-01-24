@@ -73,6 +73,10 @@ public class OI {
 
         // toggle shooter
         driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
+        //toggle indexer
+        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
+        //toggle hopper
+        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
 
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
     }
