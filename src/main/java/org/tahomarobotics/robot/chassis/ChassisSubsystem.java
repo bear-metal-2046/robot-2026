@@ -249,16 +249,4 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         return getState().Speeds;
 }
 
-
-
-
-    // modules encoder config refresh
-    //
-    //
-    // public void newOffsets() {
-    // for (var module : getModules()) {
-    // Preferences.setDouble(module+ "Offset",
-    // module.getCurrentState().angle.getDegrees() * -1);
-    //
-    // }
 }

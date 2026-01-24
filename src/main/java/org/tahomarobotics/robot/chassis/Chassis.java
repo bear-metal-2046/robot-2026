@@ -88,9 +88,9 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(rotate.getAsDouble() * maxRotateRate))));
+                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
 
     }
 
