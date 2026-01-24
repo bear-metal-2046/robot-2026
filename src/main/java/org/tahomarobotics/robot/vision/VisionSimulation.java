@@ -173,6 +173,7 @@ public class VisionSimulation extends AbstractSimulation {
     private static class LimelightCameraSim extends CameraSim {
         
         private final DoubleArrayPublisher megaTag1Publisher;
+        private final DoubleArrayPublisher megaTag2Publisher;
 
         public LimelightCameraSim(String name, SimCameraProperties prop, AprilTagFieldLayout tagLayout) {
             super(new PhotonCamera(name), prop, tagLayout);
@@ -181,6 +182,11 @@ public class VisionSimulation extends AbstractSimulation {
             megaTag1Publisher = NetworkTableInstance.getDefault()
                 .getTable(name)
                 .getDoubleArrayTopic("botpose_wpiblue")
+                .publish();
+
+            megaTag2Publisher = NetworkTableInstance.getDefault()
+                .getTable(name)
+                .getDoubleArrayTopic("botpose_orb_wpiblue")
                 .publish();
         }
 
@@ -244,6 +250,7 @@ public class VisionSimulation extends AbstractSimulation {
             }
 
             megaTag1Publisher.set(raw);
+            megaTag2Publisher.set(raw);
         }
     }
 }
