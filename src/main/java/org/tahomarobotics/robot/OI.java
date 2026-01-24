@@ -35,6 +35,9 @@ import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import org.tahomarobotics.robot.vision.Vision;
+
+import com.ctre.phoenix6.SignalLogger;
+
 import org.tahomarobotics.robot.shooter.Shooter;
 
 public class OI {
@@ -42,7 +45,7 @@ public class OI {
     private static final int DRIVER_CONTROLLER_INDEX = 0;
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
-    //private final Collector collector;
+    private final Collector collector;
     private final Hopper hopper;
     private final Chassis chassis;
     private final Vision vision;
@@ -54,7 +57,7 @@ public class OI {
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         hopper = robotContainer.hopper;
-        //collector = robotContainer.collector;
+        collector = robotContainer.collector;
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         shooter = robotContainer.shooter;
@@ -66,18 +69,27 @@ public class OI {
         SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
-        if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
-            driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(),hopper.isOff()));
-            //collector.setDefaultCommand(collector.dynamicVelocityControl(driverController::getLeftTriggerAxis));
+        if (Identity.getIdentity() == RobotIdentity.CAMERA_BOT) {
+            org.tinylog.Logger.info("Not binding hopper, shooter, or indexer commands because identity is " + Identity.getIdentity());
+        } else {
+            // toggle shooter
+            driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
+            //toggle indexer
+            driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
+            //toggle hopper
+            driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
         }
 
-        // toggle shooter
-        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
-        //toggle indexer
-        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
-        //toggle hopper
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
-
         driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+    }
+
+    public void initSysId() {
+        driverController.rightBumper().onTrue(Commands.runOnce(() -> SignalLogger.start()));
+        driverController.leftBumper().onTrue(Commands.runOnce(() -> SignalLogger.stop()));
+
+        driverController.povLeft().onTrue(hopper.sysIdQuasistaticReverse());
+        driverController.povRight().onTrue(hopper.sysIdQuasistaticForward());
+        driverController.povLeft().onTrue(hopper.sysIdDynamicReverse());
+        driverController.povRight().onTrue(hopper.sysIdDynamicForward());
     }
 }

@@ -11,7 +11,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class HopperConstants {
     //TODO: change gear rato later
-    static final double HOPPER_GEAR_RATIO = 1d / 1d;
+    static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
     static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);

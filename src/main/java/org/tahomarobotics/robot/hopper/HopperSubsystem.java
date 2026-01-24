@@ -56,12 +56,12 @@ public class HopperSubsystem extends AbstractSubsystem {
             org.tinylog.Logger.info("Applying hopper PID...");
             Slot0Configs hopperSlotConfig = new Slot0Configs();
 
-            hopperSlotConfig.kP = SmartDashboard.getNumber("Hopper kP", 0);
-            hopperSlotConfig.kI = SmartDashboard.getNumber("Hopper kI", 0);
-            hopperSlotConfig.kD = SmartDashboard.getNumber("Hopper kD", 0);
-            hopperSlotConfig.kS = SmartDashboard.getNumber("Hopper kS", 0);
-            hopperSlotConfig.kV = SmartDashboard.getNumber("Hopper kV", 0);
-            hopperSlotConfig.kA = SmartDashboard.getNumber("Hopper kA", 0);
+            hopperSlotConfig.kP = SmartDashboard.getNumber("hopper kP", 0);
+            hopperSlotConfig.kI = SmartDashboard.getNumber("hopper kI", 0);
+            hopperSlotConfig.kD = SmartDashboard.getNumber("hopper kD", 0);
+            hopperSlotConfig.kS = SmartDashboard.getNumber("hopper kS", 0);
+            hopperSlotConfig.kV = SmartDashboard.getNumber("hopper kV", 0);
+            hopperSlotConfig.kA = SmartDashboard.getNumber("hopper kA", 0);
 
             hopperMotor.getConfigurator().apply(hopperSlotConfig);
         }));
@@ -79,7 +79,7 @@ public class HopperSubsystem extends AbstractSubsystem {
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts)),
                         null,
                         this)
 
@@ -104,13 +104,13 @@ public class HopperSubsystem extends AbstractSubsystem {
         return sysIdRoutine;
     }
 
-        @Override
-        public void subsystemPeriodic() {
-            BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-            Logger.recordOutput("hopper/Velocity", velocitySignal.getValue());
-            Logger.recordOutput("hopper/Voltage", voltageSignal.getValue());
-            Logger.recordOutput("hopper/Current", currentSignal.getValue());
-        }
+    @Override
+    public void subsystemPeriodic() {
+        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
+        Logger.recordOutput("hopper/Velocity", velocitySignal.getValue());
+        Logger.recordOutput("hopper/Voltage", voltageSignal.getValue());
+        Logger.recordOutput("hopper/Current", currentSignal.getValue());
+    }
 
 
     }

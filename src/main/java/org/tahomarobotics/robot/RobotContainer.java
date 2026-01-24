@@ -63,21 +63,29 @@ public class RobotContainer implements AutoCloseable {
     public Shooter shooter;
 
     public RobotContainer() {
+        switch (Identity.getIdentity()) {
+            case CAMERA_BOT -> {
+                indexer = null;
+                collector = null;
+                hopper = null;
+                shooter = null;
+            }
+            case ALPHA_BOT -> {
+                indexer = new Indexer();
+                shooter = new Shooter();
+                hopper = new Hopper();
+                collector = null;
+            }
+            default -> {
+                indexer = new Indexer();
+                shooter = new Shooter();
+                hopper = new Hopper();
+                collector = new Collector();
+            }
+        }
+
         chassis = new Chassis();
-//        if (Identity.getIdentity() != RobotIdentity.CAMERA_BOT) {
-//            hopper = new Hopper();
-//            //collector = new Collector(); keep null until collector is built
-//            collector = null;
-//        } else {
-//            Logger.info("Disabling collector and hopper because the current robot is " + Identity.getIdentity());
-//            hopper = null;
-//            collector = null;
-//        }
-        hopper = new Hopper();
-        collector = null;
         vision = new Vision(chassis::addVisionPositionMeasurement);
-        shooter = new Shooter();
-        indexer = new Indexer();
         oi = new OI(this);
         auto = new Autonomous(this);
 
