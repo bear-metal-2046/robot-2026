@@ -43,7 +43,7 @@ public class ShooterSubsystem extends AbstractSubsystem {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
 
-        leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+        leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
 
         // right motor status signals
@@ -98,7 +98,7 @@ public class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue());
+        Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
