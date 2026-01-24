@@ -15,8 +15,6 @@ import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCI
 public class Hopper {
     private final HopperSubsystem hopper;
 
-    private boolean isOff;
-
     private final Trigger isOffTrigger;
 
     public Hopper() {
@@ -26,7 +24,7 @@ public class Hopper {
     public Hopper(HopperSubsystem hopperSubsystem) {
         this.hopper = hopperSubsystem;
 
-        isOffTrigger = new Trigger(() -> isOff);
+        isOffTrigger = new Trigger(() -> hopper.getControlRequest() instanceof NeutralOut);
     }
 
     public Command sysIdQuasistaticForward() {
@@ -59,13 +57,11 @@ public class Hopper {
         return hopper.runOnce(()->{hopper.setAngularVelocity(
                 RotationsPerSecond.of(SmartDashboard.getNumber(
                         HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY,SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond))));
-            isOff = false;
         });
     }
 
     public Command turnOff(){
         return hopper.runOnce(() -> {hopper.stopMotor();
-            isOff = true;
         });
     }
 
