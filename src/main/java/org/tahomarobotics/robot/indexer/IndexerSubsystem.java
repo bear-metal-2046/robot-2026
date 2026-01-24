@@ -31,8 +31,6 @@ public class IndexerSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
-    static SysIdRoutine sysIdRoutine;
-
     private final VoltageOut voltageOut = new VoltageOut(0.0);
 
     IndexerSubsystem() {
@@ -53,41 +51,6 @@ public class IndexerSubsystem extends AbstractSubsystem {
                 velocitySignal,
                 currentSignal,
                 indexerMotor.getPosition());
-        SmartDashboard.putNumber("indexer kP", 0);
-        SmartDashboard.putNumber("indexer kI", 0);
-        SmartDashboard.putNumber("indexer kD", 0);
-        SmartDashboard.putNumber("indexer kS", 0);
-        SmartDashboard.putNumber("indexer kV", 0);
-        SmartDashboard.putNumber("indexer kA", 0);
-        //fyi, putting a command into SmartDashboard turns it into a button
-        //that runs said command
-        SmartDashboard.putData("apply indexer PID", Commands.runOnce(() -> {
-            org.tinylog.Logger.info("Applying indexer PID...");
-            Slot0Configs IndexerSlotConfig = new Slot0Configs();
-
-            IndexerSlotConfig.kP = SmartDashboard.getNumber("indexer kP", 0);
-            IndexerSlotConfig.kI = SmartDashboard.getNumber("indexer kI", 0);
-            IndexerSlotConfig.kD = SmartDashboard.getNumber("indexer kD", 0);
-            IndexerSlotConfig.kS = SmartDashboard.getNumber("indexer kS", 0);
-            IndexerSlotConfig.kV = SmartDashboard.getNumber("indexer kV", 0);
-            IndexerSlotConfig.kA = SmartDashboard.getNumber("indexer kA", 0);
-
-            indexerMotor.getConfigurator().apply(IndexerSlotConfig);
-
-            sysIdRoutine = new SysIdRoutine(
-                    new SysIdRoutine.Config(
-                            Volts.of(1).per(Second),
-                            Volts.of(4),
-                            null,
-                            state -> SignalLogger.writeString("State", state.toString())
-                    ),
-                    new SysIdRoutine.Mechanism(
-                            (volts) -> indexerMotor.setControl(voltageOut.withOutput(volts)),
-                            null,
-                            this)
-
-            );
-        }));
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {

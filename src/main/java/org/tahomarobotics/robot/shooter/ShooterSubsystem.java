@@ -52,42 +52,6 @@ public class ShooterSubsystem extends AbstractSubsystem {
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
-//        SmartDashboard.putNumber("shooter kP", 0);
-//        SmartDashboard.putNumber("shooter kI", 0);
-//        SmartDashboard.putNumber("shooter kD", 0);
-//        SmartDashboard.putNumber("shooter kS", 0);
-//        SmartDashboard.putNumber("shooter kV", 0);
-//        SmartDashboard.putNumber("shooter kA", 0);
-//        //fyi, putting a command into SmartDashboard turns it into a button
-//        //that runs said command
-//        SmartDashboard.putData("apply shooter PID", Commands.runOnce(() -> {
-//            org.tinylog.Logger.info("Applying shooter PID...");
-//            Slot0Configs shooterSlotConfig = new Slot0Configs();
-//
-//            shooterSlotConfig.kP = SmartDashboard.getNumber("shooter kP", 0);
-//            shooterSlotConfig.kI = SmartDashboard.getNumber("shooter kI", 0);
-//            shooterSlotConfig.kD = SmartDashboard.getNumber("shooter kD", 0);
-//            shooterSlotConfig.kS = SmartDashboard.getNumber("shooter kS", 0);
-//            shooterSlotConfig.kV = SmartDashboard.getNumber("shooter kV", 0);
-//            shooterSlotConfig.kA = SmartDashboard.getNumber("shooter kA", 0);
-//
-//            rightShooterMotor.getConfigurator().apply(shooterSlotConfig);
-//
-//            sysIdRoutine = new SysIdRoutine(
-//                    new SysIdRoutine.Config(
-//                            Volts.of(1).per(Second),
-//                            Volts.of(4),
-//                            null,
-//                            state -> SignalLogger.writeString("State", state.toString())
-//                    ),
-//                    new SysIdRoutine.Mechanism(
-//                            (volts) -> leftShooterMotor.setControl(voltageOut.withOutput(volts)),
-//                            null,
-//                            this)
-//
-//            );
-//        }));
-
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
         rightCurrent = rightShooterMotor.getSupplyCurrent();

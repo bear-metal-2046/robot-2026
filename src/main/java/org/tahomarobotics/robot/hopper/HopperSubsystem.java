@@ -3,7 +3,6 @@ package org.tahomarobotics.robot.hopper;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -12,7 +11,6 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -27,7 +25,7 @@ public class HopperSubsystem extends AbstractSubsystem {
     private final TalonFX hopperMotor;
     private final VoltageOut voltageOut = new VoltageOut(0.0);
 
-    static SysIdRoutine sysIdRoutine;
+    static SysIdRoutine hopperSysID;
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -43,34 +41,12 @@ public class HopperSubsystem extends AbstractSubsystem {
 
         RobustConfigurator.tryConfigureTalonFX("hopperMotor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
 
-//        SmartDashboard.putNumber("hopper kP", 0);
-//        SmartDashboard.putNumber("hopper kI", 0);
-//        SmartDashboard.putNumber("hopper kD", 0);
-//        SmartDashboard.putNumber("hopper kS", 0);
-//        SmartDashboard.putNumber("hopper kV", 0);
-//        SmartDashboard.putNumber("hopper kA", 0);
-//        //fyi, putting a command into SmartDashboard turns it into a button
-//        //that runs said command
-//        SmartDashboard.putData("apply hopper pid", Commands.runOnce(() -> {
-//            org.tinylog.Logger.info("Applying hopper PID...");
-//            Slot0Configs hopperSlotConfig = new Slot0Configs();
-//
-//            hopperSlotConfig.kP = SmartDashboard.getNumber("hopper kP", 0);
-//            hopperSlotConfig.kI = SmartDashboard.getNumber("hopper kI", 0);
-//            hopperSlotConfig.kD = SmartDashboard.getNumber("hopper kD", 0);
-//            hopperSlotConfig.kS = SmartDashboard.getNumber("hopper kS", 0);
-//            hopperSlotConfig.kV = SmartDashboard.getNumber("hopper kV", 0);
-//            hopperSlotConfig.kA = SmartDashboard.getNumber("hopper kA", 0);
-//
-//            hopperMotor.getConfigurator().apply(hopperSlotConfig);
-//        }));
-
         voltageSignal = hopperMotor.getMotorVoltage();
         velocitySignal = hopperMotor.getVelocity();
         currentSignal = hopperMotor.getSupplyCurrent();
 
 
-        sysIdRoutine = new SysIdRoutine(
+        hopperSysID = new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
@@ -99,8 +75,8 @@ public class HopperSubsystem extends AbstractSubsystem {
         return hopperMotor.getAppliedControl();
     }
 
-    public static SysIdRoutine getSysIdRoutine() {
-        return sysIdRoutine;
+    public static SysIdRoutine getHopperSysID() {
+        return hopperSysID;
     }
 
     @Override
