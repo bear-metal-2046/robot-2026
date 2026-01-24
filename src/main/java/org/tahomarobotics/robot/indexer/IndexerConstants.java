@@ -12,6 +12,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Inches;
 
 public class IndexerConstants {
+    //TODO change gear ratio to current
     static final double INDEXER_GEAR_RATIO = 36d / 12d;
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
@@ -31,7 +32,7 @@ public class IndexerConstants {
                            .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.CounterClockwise_Positive))
+                    .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                     .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
