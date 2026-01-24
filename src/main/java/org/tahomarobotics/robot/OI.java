@@ -85,8 +85,8 @@ public class OI {
     }
 
     public void initSysId() {
-        driverController.rightBumper().onTrue(Commands.runOnce(() -> SignalLogger.start()).ignoringDisable(true));
-        driverController.leftBumper().onTrue(Commands.runOnce(() -> SignalLogger.stop()).ignoringDisable(true));
+        driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
+        driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
 
         driverController.povLeft().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
         driverController.povRight().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
