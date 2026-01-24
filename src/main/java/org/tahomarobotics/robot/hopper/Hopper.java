@@ -16,7 +16,7 @@ public class Hopper {
     private final HopperSubsystem hopper;
 
     private final Trigger isOffTrigger;
-    private boolean isOff;
+    private boolean isOff = true;
 
     public Hopper() {
         this(new HopperSubsystem());
