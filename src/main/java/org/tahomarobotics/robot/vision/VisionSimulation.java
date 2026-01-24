@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.vision;
 
+import java.util.Arrays;
 import java.util.List;
 import org.dyn4j.dynamics.Body;
 import org.dyn4j.dynamics.BodyFixture;
@@ -172,7 +173,12 @@ public class VisionSimulation extends AbstractSimulation {
      */
     private static class LimelightCameraSim extends CameraSim {
         
+        private static final int START_OF_RAW_FIDUCIALS_IN_ARRAY = 11;
+        private static final int TOTAL_ELEMENTS_PER_FIDUCIAL = 7;
+
         private final DoubleArrayPublisher megaTag1Publisher;
+        private final DoubleArrayPublisher megaTag2Publisher;
+        private final DoubleArrayPublisher rawFiducialsPublisher;
 
         public LimelightCameraSim(String name, SimCameraProperties prop, AprilTagFieldLayout tagLayout) {
             super(new PhotonCamera(name), prop, tagLayout);
@@ -181,6 +187,16 @@ public class VisionSimulation extends AbstractSimulation {
             megaTag1Publisher = NetworkTableInstance.getDefault()
                 .getTable(name)
                 .getDoubleArrayTopic("botpose_wpiblue")
+                .publish();
+
+            megaTag2Publisher = NetworkTableInstance.getDefault()
+                .getTable(name)
+                .getDoubleArrayTopic("botpose_orb_wpiblue")
+                .publish();
+
+            rawFiducialsPublisher = NetworkTableInstance.getDefault()
+                .getTable(name)
+                .getDoubleArrayTopic("rawfiducials")
                 .publish();
         }
 
@@ -196,7 +212,7 @@ public class VisionSimulation extends AbstractSimulation {
             
             if (result.hasTargets()) {
 
-                raw = new double[11 + 7 * result.getTargets().size()];
+                raw = new double[START_OF_RAW_FIDUCIALS_IN_ARRAY + TOTAL_ELEMENTS_PER_FIDUCIAL * result.getTargets().size()];
 
                 // publish 3d pose of robot, get from simulation
                 Pose3d pose = new Pose3d(Arena2026Rebuilt.getInstance().getRobotPose());
@@ -214,7 +230,7 @@ public class VisionSimulation extends AbstractSimulation {
                 raw[9] = 0d; // dist
                 raw[10] = 0d; // area
 
-                int j = 11;
+                int j = START_OF_RAW_FIDUCIALS_IN_ARRAY;
                 var targets = result.getTargets();
                 for(int i = 0; i < targets.size(); i++) {
                     var target = targets.get(i);
@@ -229,7 +245,7 @@ public class VisionSimulation extends AbstractSimulation {
 
             } else {
                 // clear data
-                raw = new double[11];
+                raw = new double[START_OF_RAW_FIDUCIALS_IN_ARRAY];
                 raw[0] = 0d;
                 raw[1] = 0d;
                 raw[2] = 0d;
@@ -244,6 +260,8 @@ public class VisionSimulation extends AbstractSimulation {
             }
 
             megaTag1Publisher.set(raw);
+            megaTag2Publisher.set(raw);
+            rawFiducialsPublisher.set(Arrays.copyOfRange(raw, START_OF_RAW_FIDUCIALS_IN_ARRAY, raw.length));
         }
     }
 }
