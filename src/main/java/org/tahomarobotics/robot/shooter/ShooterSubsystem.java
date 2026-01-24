@@ -3,6 +3,7 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -10,6 +11,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -45,6 +47,27 @@ public class ShooterSubsystem extends AbstractSubsystem {
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
+        SmartDashboard.putNumber("shooter kP", 0);
+        SmartDashboard.putNumber("shooter kI", 0);
+        SmartDashboard.putNumber("shooter kD", 0);
+        SmartDashboard.putNumber("shooter kS", 0);
+        SmartDashboard.putNumber("shooter kV", 0);
+        SmartDashboard.putNumber("shooter kA", 0);
+        //fyi, putting a command into SmartDashboard turns it into a button
+        //that runs said command
+        SmartDashboard.putData("apply hopper pid", Commands.runOnce(() -> {
+            org.tinylog.Logger.info("Applying hopper PID...");
+            Slot0Configs shooterSlotConfig = new Slot0Configs();
+
+            shooterSlotConfig.kP = SmartDashboard.getNumber("shooter kP", 0);
+            shooterSlotConfig.kI = SmartDashboard.getNumber("shooter kI", 0);
+            shooterSlotConfig.kD = SmartDashboard.getNumber("shooter kD", 0);
+            shooterSlotConfig.kS = SmartDashboard.getNumber("shooter kS", 0);
+            shooterSlotConfig.kV = SmartDashboard.getNumber("shooter kV", 0);
+            shooterSlotConfig.kA = SmartDashboard.getNumber("shooter kA", 0);
+
+            rightShooterMotor.getConfigurator().apply(shooterSlotConfig);
+        }));
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();

@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.hopper.Hopper;
@@ -87,9 +88,9 @@ public class OI {
         driverController.rightBumper().onTrue(Commands.runOnce(() -> SignalLogger.start()).ignoringDisable(true));
         driverController.leftBumper().onTrue(Commands.runOnce(() -> SignalLogger.stop()).ignoringDisable(true));
 
-        driverController.povLeft().whileTrue(hopper.sysIdQuasistaticReverse());
-        driverController.povRight().whileTrue(hopper.sysIdQuasistaticForward());
-        driverController.povUp().whileTrue(hopper.sysIdDynamicReverse());
-        driverController.povDown().whileTrue(hopper.sysIdDynamicForward());
+        driverController.povLeft().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+        driverController.povRight().whileTrue(shooter.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        driverController.povUp().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+        driverController.povDown().whileTrue(shooter.sysIdDynamic(SysIdRoutine.Direction.kForward));
     }
 }
