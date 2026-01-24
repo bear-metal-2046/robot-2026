@@ -66,14 +66,9 @@ public class RobotContainer implements AutoCloseable {
 
         // Create operator interface
         oi = new OI(this);
-        auto = new Autonomous(this);
 
         // Create autonomous
-        
-
-        
-        
-        
+        auto = new Autonomous(this);
     }
 
     @Override
