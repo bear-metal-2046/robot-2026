@@ -31,6 +31,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
@@ -42,6 +43,8 @@ public class Robot extends LoggedRobot {
     private final RobotContainer robotContainer;
 
     Robot() {
+        Logger.addDataReceiver(new NT4Publisher());
+
         this.robotContainer = new RobotContainer();
        
         if (Robot.isSimulation()) {
@@ -50,7 +53,7 @@ public class Robot extends LoggedRobot {
         }
 
         // initialize AdvantageScope publishing
-        Logger.addDataReceiver(new NT4Publisher());
+        Logger.addDataReceiver(new WPILOGWriter("/u/logs"));
         Logger.start();
 
         // logs the duration of commands that finish or get interrupted
@@ -92,6 +95,11 @@ public class Robot extends LoggedRobot {
     @Override
     public void disabledPeriodic() {
         // no need for this other than removing console printouts
+    }
+
+    @Override
+    public void testInit() {
+        robotContainer.oi.initSysId();
     }
 
     @Override
