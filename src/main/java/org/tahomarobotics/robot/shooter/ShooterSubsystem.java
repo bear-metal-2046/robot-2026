@@ -27,6 +27,11 @@ public class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> rightCurrent;
     private final StatusSignal<Voltage> rightVoltage;
 
+    static SysIdRoutine sysIdRoutine;
+
+    private final VoltageOut voltageOut = new VoltageOut(0.0);
+
+
 
     private final StatusSignal<AngularVelocity> leftVelocity;
     private final StatusSignal<Current> leftCurrent;
@@ -67,6 +72,20 @@ public class ShooterSubsystem extends AbstractSubsystem {
             shooterSlotConfig.kA = SmartDashboard.getNumber("shooter kA", 0);
 
             rightShooterMotor.getConfigurator().apply(shooterSlotConfig);
+
+            sysIdRoutine = new SysIdRoutine(
+                    new SysIdRoutine.Config(
+                            Volts.of(1).per(Second),
+                            Volts.of(4),
+                            null,
+                            state -> SignalLogger.writeString("State", state.toString())
+                    ),
+                    new SysIdRoutine.Mechanism(
+                            (volts) -> leftShooterMotor.setControl(voltageOut.withOutput(volts)),
+                            null,
+                            this)
+
+            );
         }));
 
         // right motor status signals
