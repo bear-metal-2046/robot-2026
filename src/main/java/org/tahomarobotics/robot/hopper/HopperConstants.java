@@ -29,8 +29,7 @@ public class HopperConstants {
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    //TODO: Clockwise_Positive is a placeholder, find the real direction
-                    .withInverted(InvertedValue.Clockwise_Positive))
+                    .withInverted(InvertedValue.CounterClockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                     .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
