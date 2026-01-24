@@ -60,8 +60,8 @@ public class ShooterSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber("shooter kA", 0);
         //fyi, putting a command into SmartDashboard turns it into a button
         //that runs said command
-        SmartDashboard.putData("apply hopper pid", Commands.runOnce(() -> {
-            org.tinylog.Logger.info("Applying hopper PID...");
+        SmartDashboard.putData("apply shooter PID", Commands.runOnce(() -> {
+            org.tinylog.Logger.info("Applying shooter PID...");
             Slot0Configs shooterSlotConfig = new Slot0Configs();
 
             shooterSlotConfig.kP = SmartDashboard.getNumber("shooter kP", 0);
