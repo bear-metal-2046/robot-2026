@@ -3,12 +3,15 @@ package org.tahomarobotics.robot.indexer;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import org.littletonrobotics.junction.Logger;
@@ -28,6 +31,10 @@ public class IndexerSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    static SysIdRoutine sysIdRoutine;
+
+    private final VoltageOut voltageOut = new VoltageOut(0.0);
+
     IndexerSubsystem() {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
@@ -46,6 +53,41 @@ public class IndexerSubsystem extends AbstractSubsystem {
                 velocitySignal,
                 currentSignal,
                 indexerMotor.getPosition());
+        SmartDashboard.putNumber("indexer kP", 0);
+        SmartDashboard.putNumber("indexer kI", 0);
+        SmartDashboard.putNumber("indexer kD", 0);
+        SmartDashboard.putNumber("indexer kS", 0);
+        SmartDashboard.putNumber("indexer kV", 0);
+        SmartDashboard.putNumber("indexer kA", 0);
+        //fyi, putting a command into SmartDashboard turns it into a button
+        //that runs said command
+        SmartDashboard.putData("apply indexer PID", Commands.runOnce(() -> {
+            org.tinylog.Logger.info("Applying indexer PID...");
+            Slot0Configs IndexerSlotConfig = new Slot0Configs();
+
+            IndexerSlotConfig.kP = SmartDashboard.getNumber("indexer kP", 0);
+            IndexerSlotConfig.kI = SmartDashboard.getNumber("indexer kI", 0);
+            IndexerSlotConfig.kD = SmartDashboard.getNumber("indexer kD", 0);
+            IndexerSlotConfig.kS = SmartDashboard.getNumber("indexer kS", 0);
+            IndexerSlotConfig.kV = SmartDashboard.getNumber("indexer kV", 0);
+            IndexerSlotConfig.kA = SmartDashboard.getNumber("indexer kA", 0);
+
+            indexerMotor.getConfigurator().apply(IndexerSlotConfig);
+
+            sysIdRoutine = new SysIdRoutine(
+                    new SysIdRoutine.Config(
+                            Volts.of(1).per(Second),
+                            Volts.of(4),
+                            null,
+                            state -> SignalLogger.writeString("State", state.toString())
+                    ),
+                    new SysIdRoutine.Mechanism(
+                            (volts) -> indexerMotor.setControl(voltageOut.withOutput(volts)),
+                            null,
+                            this)
+
+            );
+        }));
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
