@@ -63,7 +63,7 @@ public class HopperSubsystem extends AbstractSubsystem {
 
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
-        Logger.recordOutput("hopper/Requested Velocity", angularVelocity);
+        Logger.recordOutput("Hopper/Requested Velocity", angularVelocity);
         hopperMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -82,9 +82,9 @@ public class HopperSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("hopper/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("hopper/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("hopper/Current", currentSignal.getValue());
+        Logger.recordOutput("Hopper/Velocity", velocitySignal.getValue());
+        Logger.recordOutput("Hopper/Voltage", voltageSignal.getValue());
+        Logger.recordOutput("Hopper/Current", currentSignal.getValue());
     }
 
 
