@@ -18,7 +18,7 @@ public abstract class SysIDChooser {
         return sendableChooser.getSelected();
     }
 
-    public static void setOnChange(Consumer listener) {
+    public static void setOnChange(Consumer<SysIdRoutine> listener) {
         sendableChooser.onChange(listener);
     }
 }
