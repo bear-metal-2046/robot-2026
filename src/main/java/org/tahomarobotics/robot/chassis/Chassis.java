@@ -29,7 +29,6 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 
 import com.pathplanner.lib.util.FlippingUtil;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
@@ -46,13 +45,13 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.trajectory.Trajectory;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public class Chassis implements AutoCloseable {
 
@@ -88,9 +87,9 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(rotate.getAsDouble() * maxRotateRate))));
+                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
 
     }
 
@@ -135,6 +134,22 @@ public class Chassis implements AutoCloseable {
         return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
+    }
+
+    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.quasistatic(direction);
+    }
+
+    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.dynamic(direction);
+    }
+
+    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.quasistatic(direction);
+    }
+
+    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.dynamic(direction);
     }
 
     public void init() {

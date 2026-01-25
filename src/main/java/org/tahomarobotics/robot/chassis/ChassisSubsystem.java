@@ -23,24 +23,34 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveModule;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants;
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.*;
-import com.ctre.phoenix6.swerve.utility.WheelForceCalculator.Feedforwards;
 import com.pathplanner.lib.util.DriveFeedforwards;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+
 import static org.tahomarobotics.robot.RobotMap.*;
 
 import java.util.function.Consumer;
@@ -241,6 +251,42 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         }
     }
 
+    // SysID
+
+    private final SwerveRequest.SysIdSwerveTranslation sysIdTranslation = new SwerveRequest.SysIdSwerveTranslation();
+    private final SwerveRequest.SysIdSwerveSteerGains sysIdSteer = new SwerveRequest.SysIdSwerveSteerGains();
+
+    private void driveVoltageControl(Voltage volts) {
+        setControl(sysIdTranslation.withVolts(volts));
+    }
+
+    private void steerVoltageControl(Voltage volts) {
+        setControl(sysIdSteer.withVolts(volts));
+    }
+
+    public SysIdRoutine steerSysID = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            Volts.of(1).per(Second), 
+            Volts.of(4), 
+            Seconds.of(10),
+            state -> SignalLogger.writeString("state", state.toString())), 
+        new SysIdRoutine.Mechanism(
+            this::steerVoltageControl,
+            null,
+            this)
+    );
+
+    public SysIdRoutine driveSysID = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            Volts.of(1).per(Second), 
+            Volts.of(4), 
+            Seconds.of(10),
+            state -> SignalLogger.writeString("state", state.toString())), 
+        new SysIdRoutine.Mechanism(
+            this::driveVoltageControl,
+            null,
+            this)
+    );
     public Pose2d getPose() {
         return getState().Pose;
     }
@@ -249,16 +295,4 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
         return getState().Speeds;
 }
 
-
-
-
-    // modules encoder config refresh
-    //
-    //
-    // public void newOffsets() {
-    // for (var module : getModules()) {
-    // Preferences.setDouble(module+ "Offset",
-    // module.getCurrentState().angle.getDegrees() * -1);
-    //
-    // }
 }

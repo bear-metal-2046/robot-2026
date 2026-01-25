@@ -25,7 +25,6 @@
 package org.tahomarobotics.robot;
 
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -61,8 +60,6 @@ public class OI {
 
 //        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
-        SmartDashboard.putData("Seed Vision Heading", vision.useVisionHeading());
-        SmartDashboard.putData("Stop Seeding Vision Heading", vision.useIMUHeading());
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         // toggle shooter
