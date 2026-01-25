@@ -104,17 +104,15 @@ public class ChassisSimulation extends AbstractSimulation {
     }
 
     @Override
-    public void update() {
+    public void simulationPeriodic(int subFrame) {
 
        // update gyro angle
         gyroSimState.setRawYaw(gyroSimulation.getGyroReading().getDegrees());
         gyroSimState.setAngularVelocityZ(gyroSimulation.getMeasuredAngularVelocity());
 
-    }
-
-    @Override
-    public void simulationPeriodic() {
-        Logger.recordOutput("Sim/RobotPosition", driveSimulation.getSimulatedDriveTrainPose());
+        if (subFrame == 0) {
+            Logger.recordOutput("Sim/RobotPosition", driveSimulation.getSimulatedDriveTrainPose());
+        }
     }
 
     /**

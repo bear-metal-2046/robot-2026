@@ -29,59 +29,70 @@ import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
+
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.Notifier;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class Simulation {
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
-    private final Notifier simNotifier;
 
     private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
     private final GamePieceSimulation gamePieceSimulation;
+    private final CollectorIntakeSimulation collectorIntakeSimulation;
+    private final ShooterSimulation shooterSimulation;
+    private final HopperSimulation hopperSimulation;
 
     public Simulation(
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
-            VisionSimulation visionSimulation,
-            GamePieceSimulation gamePieceSimulation) {
+            VisionSimulation visionSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
-        this.gamePieceSimulation = gamePieceSimulation;
+        this.hopperSimulation = new HopperSimulation();
+        this.shooterSimulation = new ShooterSimulation(hopperSimulation);
+        this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
+        this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
-        simNotifier = new Notifier(this::update);
-
-    }
-
-    public void init() {
-        simNotifier.startPeriodic(SIM_LOOP_PERIOD.in(Seconds));
     }
 
     public void resetFieldForAuto() {
         arena.resetFieldForAuto();
+        hopperSimulation.initializeHopperForAuto();
     }
 
     /**
-     * High rate simulation update loop.
+     * Called periodically during simulation mode at 500Hz divided into 10 sub-frames.
+     * @param subFrame The current sub-frame (0-9)
      */
-    private void update() {
+    public void simulationPeriodic(int subFrame) {
+        
         arena.simulationPeriodic();
-        chassisSimulation.update();
+        chassisSimulation.simulationPeriodic(subFrame);
+        chassisSimulation.simulationPeriodic(subFrame);
+        visionSimulation.simulationPeriodic(subFrame);
+        collectorIntakeSimulation.simulationPeriodic(subFrame);
+        hopperSimulation.simulationPeriodic(subFrame);
+        shooterSimulation.simulationPeriodic(subFrame);
+        gamePieceSimulation.simulationPeriodic(subFrame);
     }
 
-    /**
-     * Called periodically during simulation mode.
-     */
-    public void simulationPeriodic() {
-        chassisSimulation.simulationPeriodic();
-        visionSimulation.simulationPeriodic();
-        gamePieceSimulation.simulationPeriodic();
+    private Command fireShooter() {
+        return Commands.runEnd(
+            () -> shooterSimulation.shoot(true), 
+            () -> shooterSimulation.shoot(false));
     }
 
+    public void bindControls(CommandXboxController driverController) {
+        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
+        driverController.rightBumper().whileTrue(fireShooter());
+    }
 }

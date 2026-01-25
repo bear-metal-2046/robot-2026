@@ -24,6 +24,7 @@
 
 package org.tahomarobotics.robot;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import org.tahomarobotics.robot.chassis.Chassis;
@@ -46,6 +47,10 @@ public class OI {
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
-        driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+
+        if (Robot.isSimulation()) {
+            robotContainer.simulation.bindControls(driverController);
+        }
     }
 }
+
