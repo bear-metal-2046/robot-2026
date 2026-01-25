@@ -36,7 +36,6 @@ import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
 
-import java.util.List;
 
 public class Robot extends LoggedRobot {
 
@@ -112,14 +111,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-
-        CommandScheduler scheduler = CommandScheduler.getInstance();
-
+    clearBindings();
         SysIDChooser.setOnChange((routine) -> {
-            robotContainer.vision.removeDefaultCommand();
-            robotContainer.chassis.removeDefaultCommand();
-            scheduler.getActiveButtonLoop().clear();
-            scheduler.cancelAll();
+            clearBindings();
             robotContainer.oi.bindSysIDButtons();
         });
     }
@@ -137,4 +131,13 @@ public class Robot extends LoggedRobot {
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
+
+    public void clearBindings() {
+        CommandScheduler scheduler = CommandScheduler.getInstance();
+        robotContainer.vision.removeDefaultCommand();
+        robotContainer.chassis.removeDefaultCommand();
+        scheduler.getActiveButtonLoop().clear();
+        scheduler.cancelAll();
+    }
+
 }

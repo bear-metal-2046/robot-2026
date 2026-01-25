@@ -32,7 +32,6 @@ import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.GamePieceSimulation;
 import org.tahomarobotics.robot.sim.Simulation;
 
-import java.util.List;
 
 
 /**

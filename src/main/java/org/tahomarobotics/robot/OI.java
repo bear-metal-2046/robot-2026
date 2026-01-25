@@ -31,7 +31,6 @@ import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.vision.Vision;
 
-import java.util.List;
 
 public class OI {
 
