@@ -109,7 +109,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        SysIDChooser.setOnChange((parameter) -> {robotContainer.oi.bindSysIDButtons();});
+        SysIDChooser.setOnChange((parameter) -> robotContainer.oi.bindSysIDButtons());
     }
 
     @Override
