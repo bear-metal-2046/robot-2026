@@ -9,7 +9,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
-public class Shooter {
+public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 
     private boolean shooterOff = true;
@@ -50,14 +50,6 @@ public class Shooter {
     // SysID Routines
     public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
         return shooter.shooterSysid.quasistatic(direction);
-    }
-
-    Command signalLoggerStart() {
-        return Commands.runOnce(SignalLogger::start);
-    }
-
-    Command signalLoggerStop() {
-        return Commands.runOnce(SignalLogger::stop);
     }
 
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {

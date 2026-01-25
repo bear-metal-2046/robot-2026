@@ -8,7 +8,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
 
-public class Indexer {
+public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
 
     private final Trigger indexerOffTrigger;
@@ -52,13 +52,5 @@ public class Indexer {
 
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {
         return indexer.indexerSysid.dynamic(direction);
-    }
-
-    Command signalLoggerStart() {
-        return Commands.runOnce(SignalLogger::start);
-    }
-
-    Command signalLoggerStop() {
-        return Commands.runOnce(SignalLogger::stop);
     }
 }

@@ -11,7 +11,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
 import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
 
-public class Hopper {
+public class Hopper implements HopperIF{
     private final HopperSubsystem hopper;
 
     private final Trigger isOffTrigger;
@@ -42,16 +42,6 @@ public class Hopper {
     public Command sysIdDynamicReverse() {
         return HopperSubsystem.getHopperSysID().dynamic(SysIdRoutine.Direction.kReverse);
     }
-
-    Command signalLoggerStart() {
-        return Commands.runOnce(SignalLogger::start);
-    }
-
-    Command signalLoggerStop() {
-        return Commands.runOnce(SignalLogger::stop);
-    }
-
-
 
     public Command turnOn(){
         return hopper.runOnce(()->{hopper.setAngularVelocity(

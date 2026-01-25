@@ -1,7 +1,6 @@
 package org.tahomarobotics.robot.collector;
 
 import com.ctre.phoenix6.SignalLogger;
-import com.ctre.phoenix6.controls.NeutralOut;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -12,7 +11,7 @@ import java.util.function.DoubleSupplier;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
-public class Collector {
+public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
 
     public Collector() {
