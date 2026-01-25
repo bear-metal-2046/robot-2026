@@ -30,6 +30,7 @@ import java.util.function.DoubleSupplier;
 
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tinylog.Logger;
 
 import com.ctre.phoenix6.Utils;

@@ -57,6 +57,7 @@ import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -91,6 +92,8 @@ public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcode
 
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(getPigeon2(), getModules()) : null;
+        SysIDChooser.register("Chassis Drive", driveSysID);
+        SysIDChooser.register("Chassis Steer", steerSysID);
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
         // SmartDashboard.putNumber("Steer kD", 0);

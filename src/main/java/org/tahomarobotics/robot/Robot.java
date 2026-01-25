@@ -33,6 +33,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
 
 public class Robot extends LoggedRobot {
@@ -108,7 +109,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        robotContainer.oi.bindSysIDButtons();
+        SysIDChooser.setOnChange((parameter) -> {robotContainer.oi.bindSysIDButtons();});
     }
 
     @Override
