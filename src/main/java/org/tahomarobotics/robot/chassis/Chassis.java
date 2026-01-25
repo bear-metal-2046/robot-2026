@@ -206,4 +206,8 @@ public class Chassis implements AutoCloseable {
         Logger.info(finalStartingPose);
         return runOnce(() -> chassis.resetPose(finalStartingPose));
     }
+
+    public Command removeDefaultCommand() {
+        return Commands.runOnce(chassis::removeDefaultCommand);
+    }
 }

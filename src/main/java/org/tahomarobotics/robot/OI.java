@@ -23,7 +23,6 @@
  */
 
 package org.tahomarobotics.robot;
-import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -32,16 +31,19 @@ import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.vision.Vision;
 
+import java.util.List;
+
 public class OI {
-    
+
+
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-    
+
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Chassis chassis;
     private final Vision vision;
 
     public OI(RobotContainer robotContainer) {
-    
+
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
@@ -54,8 +56,6 @@ public class OI {
 
     public void bindSysIDButtons() {
         SysIdRoutine routine = SysIDChooser.getChosenRoutine();
-        driverController.leftTrigger().onTrue(Commands.runOnce(SignalLogger::start));
-        driverController.rightTrigger().onTrue(Commands.runOnce(SignalLogger::stop));
         driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
         driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
         driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));

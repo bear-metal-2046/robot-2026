@@ -36,6 +36,8 @@ import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
 
+import java.util.List;
+
 public class Robot extends LoggedRobot {
 
     public static final Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
@@ -44,7 +46,8 @@ public class Robot extends LoggedRobot {
 
     Robot() {
         this.robotContainer = new RobotContainer();
-       
+
+
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
@@ -109,7 +112,16 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        SysIDChooser.setOnChange((routine) -> robotContainer.oi.bindSysIDButtons());
+
+        CommandScheduler scheduler = CommandScheduler.getInstance();
+
+        SysIDChooser.setOnChange((routine) -> {
+            robotContainer.vision.removeDefaultCommand();
+            robotContainer.chassis.removeDefaultCommand();
+            scheduler.getActiveButtonLoop().clear();
+            scheduler.cancelAll();
+            robotContainer.oi.bindSysIDButtons();
+        });
     }
 
     @Override
