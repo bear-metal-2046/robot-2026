@@ -51,6 +51,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public class Chassis implements AutoCloseable {
 
@@ -133,6 +134,22 @@ public class Chassis implements AutoCloseable {
         return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
+    }
+
+    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.quasistatic(direction);
+    }
+
+    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.driveSysID.dynamic(direction);
+    }
+
+    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.quasistatic(direction);
+    }
+
+    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
+        return chassis.steerSysID.dynamic(direction);
     }
 
     public void init() {

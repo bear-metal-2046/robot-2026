@@ -10,6 +10,9 @@ import org.tahomarobotics.robot.util.TriConsumer;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
@@ -29,6 +32,9 @@ public class VisionSubsystem extends AbstractSubsystem {
                 this::saveAppliedCameraOffsets);
 
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
+
+        SmartDashboard.putData("Seed Vision Heading", Commands.runOnce(this::useVisionHeading));
+        SmartDashboard.putData("Stop Seeding Vision Heading", Commands.runOnce(this::useIMUHeading));
     }
 
     @Override
