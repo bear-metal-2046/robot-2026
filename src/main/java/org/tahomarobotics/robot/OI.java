@@ -64,16 +64,9 @@ public class OI {
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
 
-//        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+       chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
-
-        // toggle shooter
-        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
-        //toggle indexer
-        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
-        //toggle hopper
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
 
         // toggle shooter
         driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
