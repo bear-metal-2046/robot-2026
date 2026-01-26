@@ -48,9 +48,9 @@ public class Robot extends LoggedRobot {
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
 
     Robot() {
-        Logger.addDataReceiver(new NT4Publisher());
-
         super(Robot.isSimulation() ? 0.002 : 0.02);
+
+        Logger.addDataReceiver(new NT4Publisher());
 
         this.robotContainer = new RobotContainer();
 
@@ -107,11 +107,6 @@ public class Robot extends LoggedRobot {
     @Override
     public void teleopPeriodic() {
         // no need for this other than removing console printouts
-    }
-
-    @Override
-    public void testInit() {
-        robotContainer.oi.initSysId();
     }
 
     @Override
