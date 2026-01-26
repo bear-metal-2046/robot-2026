@@ -23,8 +23,6 @@
  */
 package org.tahomarobotics.robot.indexer;
 
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -84,7 +82,7 @@ public class Indexer implements IndexerIF {
                 angularVelocitySupplier.get()),
                 indexer::stopMotor,
                 indexer);
-        };
+        }
 
     public Trigger isOff() {
         return indexerOffTrigger;
