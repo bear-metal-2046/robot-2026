@@ -111,10 +111,8 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        clearBindings();
         robotContainer.oi.bindSysIDButtons();
         SysIDChooser.setOnChange((routine) -> {
-            clearBindings();
             robotContainer.oi.bindSysIDButtons();
         });
     }
@@ -133,12 +131,6 @@ public class Robot extends LoggedRobot {
         RobotBase.startRobot(Robot::new);
     }
 
-    public void clearBindings() {
-        CommandScheduler scheduler = CommandScheduler.getInstance();
-        robotContainer.vision.removeDefaultCommand();
-        robotContainer.chassis.removeDefaultCommand();
-        scheduler.getActiveButtonLoop().clear();
-        scheduler.cancelAll();
-    }
+
 
 }
