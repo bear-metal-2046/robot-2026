@@ -17,5 +17,13 @@ public interface IndexerIF {
         return new Trigger(() -> false);
     }
 
+    default Command setIndexerSpeed(java.util.function.DoubleSupplier speed) {
+        return Commands.none();
+    }
+
+    default Command setIndexerSpeed(double speed) {
+        return Commands.none();
+    }
+
     default void removeDefaultCommand() {}
 }

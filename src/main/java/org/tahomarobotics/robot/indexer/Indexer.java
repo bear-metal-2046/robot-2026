@@ -45,14 +45,17 @@ public class Indexer implements IndexerIF {
         });
     }
 
+    //Double supplier for Dynamic indexer speed control
     public Command setIndexerSpeed(DoubleSupplier speed) {
         return runAtVelocity(() -> RotationsPerSecond.of(speed.getAsDouble()));
         }
 
+        //overloaded for static indexer speed control
     public Command setIndexerSpeed(double speed) {
         return runAtVelocity(()-> RotationsPerSecond.of(speed));
     }
 
+    //runs the indexer at a supplied angular velocity
     public Command runAtVelocity(Supplier<AngularVelocity> angularVelocitySupplier) {
         return Commands.runEnd(() -> indexer.setAngularVelocity(
                 angularVelocitySupplier.get()),
