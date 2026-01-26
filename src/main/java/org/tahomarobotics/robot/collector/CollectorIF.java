@@ -5,15 +5,15 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import java.util.function.DoubleSupplier;
 
 public interface CollectorIF {
-    default Command turnOn(){
+    default Command collect(){
         return Commands.none();
     }
 
-    default Command turnOff(){
+    default Command eject(){
         return Commands.none();
     }
 
-    default Command dynamicVelocityControl(DoubleSupplier speedPercentage) {
+    default Command disableRollers(){
         return Commands.none();
     }
 

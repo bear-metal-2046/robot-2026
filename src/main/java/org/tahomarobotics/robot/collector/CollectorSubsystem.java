@@ -31,8 +31,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
-    private static final VoltageOut voltControl = new VoltageOut(0);
-
 
     static SysIdRoutine sysIdRoutine;
 
@@ -42,15 +40,13 @@ public class CollectorSubsystem extends AbstractSubsystem {
         collectorMotor = new TalonFX(COLLECTOR_MOTOR_ID);
         voltageOut = new VoltageOut(0.0);
 
-        SmartDashboard.putNumber(COLLECTOR_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
-
-        SysIDChooser.register("Collector Rollers", sysIdRoutine);
-
         RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
 
         voltageSignal = collectorMotor.getMotorVoltage();
         velocitySignal = collectorMotor.getVelocity();
         currentSignal = collectorMotor.getSupplyCurrent();
+
+        SysIDChooser.register("Collector Rollers", sysIdRoutine);
 
         sysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
@@ -77,16 +73,12 @@ public class CollectorSubsystem extends AbstractSubsystem {
         collectorMotor.stopMotor();
     }
 
-    public static SysIdRoutine getSysIdRoutine() {
-        return sysIdRoutine;
-    }
-
     ControlRequest getControlRequest() {
         return collectorMotor.getAppliedControl();
     }
 
-    public void setPercentageOutput(double percentageOutput) {
-        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 6)));
+    StatusSignal<Voltage> getVoltageSignal() {
+        return voltageSignal;
     }
 
 

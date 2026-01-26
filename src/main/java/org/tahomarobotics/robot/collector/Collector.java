@@ -21,29 +21,16 @@ public class Collector implements CollectorIF {
         this.collector = collectorSubsystem;
     }
 
-
-    public Command turnOn(){
-        return collector.runOnce(()->collector.setAngularVelocity(
-                RotationsPerSecond.of(SmartDashboard.getNumber(
-                        COLLECTOR_ANGULAR_VELOCITY_DASHBOARD_KEY,SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond)))));
-
+    public Command collect(){
+        return collector.runOnce(()->collector.setAngularVelocity(COLLECTING_SPEED));
     }
 
-
-    Command signalLoggerStart() {
-        return Commands.runOnce(SignalLogger::start);
+    public Command eject(){
+        return collector.runOnce(()->collector.setAngularVelocity(EJECTING_SPEED));
     }
 
-    Command signalLoggerStop() {
-        return Commands.runOnce(SignalLogger::stop);
-    }
-
-    public Command turnOff(){
+    public Command disableRollers(){
         return collector.runOnce(collector::stopMotor);
-    }
-
-    public Command dynamicVelocityControl(DoubleSupplier speedPercentage) {
-        return collector.run(() -> collector.setAngularVelocity(MAX_ANGULAR_VELOCITY.times(speedPercentage.getAsDouble())));
     }
 
     public void setDefaultCommand(Command defaultCommand) {
