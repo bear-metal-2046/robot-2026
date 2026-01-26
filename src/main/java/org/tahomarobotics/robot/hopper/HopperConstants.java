@@ -11,10 +11,11 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
-    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(90);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
-    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max Rotations Per Second";
+
+    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(70);
+    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-70);
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
