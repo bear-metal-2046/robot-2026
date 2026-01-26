@@ -23,23 +23,30 @@
  */
 
 package org.tahomarobotics.robot;
+
+import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.vision.Vision;
 
+
 public class OI {
-    
+
+
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-    
+
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final Chassis chassis;
     private final Vision vision;
 
     public OI(RobotContainer robotContainer) {
-    
+
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
@@ -51,6 +58,25 @@ public class OI {
         if (Robot.isSimulation()) {
             robotContainer.simulation.bindControls(driverController);
         }
+    }
+
+    public void bindSysIDButtons() {
+        clearBindings();
+        SysIdRoutine routine = SysIDChooser.getChosenRoutine();
+        driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
+        driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
+        driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
+        driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
+        driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));
+        driverController.povRight().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward)));
+    }
+
+    public void clearBindings() {
+        CommandScheduler scheduler = CommandScheduler.getInstance();
+        vision.removeDefaultCommand();
+        chassis.removeDefaultCommand();
+        scheduler.getActiveButtonLoop().clear();
+        scheduler.cancelAll();
     }
 }
 

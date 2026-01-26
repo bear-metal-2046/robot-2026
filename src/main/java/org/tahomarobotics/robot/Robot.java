@@ -33,7 +33,9 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
+
 
 public class Robot extends LoggedRobot {
 
@@ -48,7 +50,8 @@ public class Robot extends LoggedRobot {
         super(Robot.isSimulation() ? 0.002 : 0.02);
 
         this.robotContainer = new RobotContainer();
-       
+
+
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
@@ -120,6 +123,14 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
+    public void testInit() {
+        robotContainer.oi.bindSysIDButtons();
+        SysIDChooser.setOnChange((routine) -> {
+            robotContainer.oi.bindSysIDButtons();
+        });
+    }
+
+    @Override
     public void close() {
         super.close();
         robotContainer.close();
@@ -132,4 +143,7 @@ public class Robot extends LoggedRobot {
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
+
+
+
 }
