@@ -57,14 +57,14 @@ public class OI {
 
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
-    collector = robotContainer.collector;
+        collector = robotContainer.collector;
         hopper = robotContainer.hopper;
         chassis = robotContainer.chassis;
         vision = robotContainer.vision;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
 
-       chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
