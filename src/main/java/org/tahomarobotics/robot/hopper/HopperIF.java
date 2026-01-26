@@ -5,16 +5,27 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface HopperIF {
-    default Command turnOn() {
+    default Command index() {
         return Commands.none();
     }
 
-    default Command turnOff() {
+    default Command eject() {
         return Commands.none();
     }
 
-    default Trigger isOff() {
-        // Stubbed Trigger: returns false by default to match Commands.none() stubs above.
+    default Command disable() {
+        return Commands.none();
+    }
+
+    default Trigger isIndexing() {
+        return new Trigger(() -> false);
+    }
+
+    default Trigger isEjecting() {
+        return new Trigger(() -> false);
+    }
+
+    default Trigger isDisabled() {
         return new Trigger(() -> false);
     }
 
