@@ -26,6 +26,7 @@ package org.tahomarobotics.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -53,7 +54,10 @@ public class OI {
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
-        driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+
+        if (Robot.isSimulation()) {
+            robotContainer.simulation.bindControls(driverController);
+        }
     }
 
     public void bindSysIDButtons() {
@@ -75,3 +79,4 @@ public class OI {
         scheduler.cancelAll();
     }
 }
+

@@ -43,7 +43,12 @@ public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
 
+    private static final int SUB_FRAMES_PER_FRAME = 10;
+    private int subFrame = SUB_FRAMES_PER_FRAME - 1;
+
     Robot() {
+        super(Robot.isSimulation() ? 0.002 : 0.02);
+
         this.robotContainer = new RobotContainer();
 
 
@@ -67,6 +72,15 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void robotPeriodic() {
+
+        // downsample high-frequency simulation updates
+        if (Robot.isSimulation()) {
+            subFrame = ++subFrame % SUB_FRAMES_PER_FRAME;
+            if (subFrame != 0) {
+                return;
+            }
+        }
+
         CommandScheduler.getInstance().run();
     }
 
@@ -100,13 +114,12 @@ public class Robot extends LoggedRobot {
     @Override
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
-        robotContainer.simulation.init();
         CommandScheduler.getInstance().schedule(robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE));
     }
 
     @Override
     public void simulationPeriodic() {
-        robotContainer.simulation.simulationPeriodic();
+        robotContainer.simulation.simulationPeriodic(subFrame);
     }
 
     @Override
