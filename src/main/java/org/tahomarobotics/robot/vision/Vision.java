@@ -50,8 +50,8 @@ public class Vision {
         return Commands.runOnce(vision::useVisionHeading).ignoringDisable(true);
     }
 
-    public Command removeDefaultCommand() {
-        return Commands.runOnce(vision::removeDefaultCommand);
+    public void removeDefaultCommand() {
+        vision.removeDefaultCommand();
     }
     
     public VisionSimulation getSimulation() {

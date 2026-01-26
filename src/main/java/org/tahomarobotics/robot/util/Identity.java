@@ -37,11 +37,13 @@ public final class Identity {
             org.tinylog.Logger.info("Checking for robot identity...");
             try {
                 Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
+                Logger.info("Mac adresses:");
                 while (e.hasMoreElements()) {
                     byte[] mac = e.nextElement().getHardwareAddress();
                     if (mac == null || mac.length == 0) continue;
 
                     String macStr = formatMac(mac);
+                    Logger.info(macStr);
                     for (RobotIdentity id : RobotIdentity.values()) {
                         if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
                             identity = id;

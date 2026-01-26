@@ -24,13 +24,20 @@
 
 package org.tahomarobotics.robot;
 
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.hopper.Hopper;
+import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.auto.Autonomous;
+import org.tahomarobotics.robot.indexer.Indexer;
+import org.tahomarobotics.robot.indexer.IndexerIF;
+import org.tahomarobotics.robot.shooter.Shooter;
+import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
-
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
-
+import org.tahomarobotics.robot.util.Identity;
 
 
 /**
@@ -47,14 +54,37 @@ public class RobotContainer implements AutoCloseable {
 
     public final Chassis chassis;
     public final Vision vision;
-    
+    public final HopperIF hopper;
+    public final CollectorIF collector;
+    public final IndexerIF indexer;
+
     final OI oi;
     final Simulation simulation;
     final Autonomous auto;
+    public ShooterIF shooter;
 
     public RobotContainer() {
+        switch (Identity.getIdentity()) {
+            case CAMERA_BOT -> {
+                indexer = new IndexerIF() {};
+                collector = new CollectorIF() {};
+                hopper = new HopperIF() {};
+                shooter = new ShooterIF() {};
+            }
+            case ALPHA_BOT -> {
+                indexer = new Indexer();
+                shooter = new Shooter();
+                hopper = new Hopper();
+                collector = new CollectorIF() {};
+            }
+            default -> {
+                indexer = new Indexer();
+                shooter = new Shooter();
+                hopper = new Hopper();
+                collector = new Collector();
+            }
+        }
 
-        // Create subsystems
         chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
 
