@@ -25,6 +25,8 @@ package org.tahomarobotics.robot.vision;
 
 import java.util.Arrays;
 import java.util.List;
+
+import org.dyn4j.collision.Filter;
 import org.dyn4j.dynamics.Body;
 import org.dyn4j.dynamics.BodyFixture;
 import org.dyn4j.geometry.Ray;
@@ -35,6 +37,7 @@ import org.dyn4j.world.result.RaycastResult;
 import org.ironmaple.utils.mathutils.GeometryConvertor;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
+import org.tahomarobotics.robot.sim.CollectorIntakeSimulation;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
@@ -87,7 +90,11 @@ public class VisionSimulation extends AbstractSimulation {
      * update and process vision targets
      */
     @Override
-    public void simulationPeriodic() {
+    public void simulationPeriodic(int subFrame) {
+        if (subFrame != 0) {
+            return;
+        }  
+        
         // update and process targets
         aprilTagSimulation.update(arena.getRobotPose());
     }
@@ -134,7 +141,13 @@ public class VisionSimulation extends AbstractSimulation {
             // create a Ray starting from camera in the direction of the target
             Vector2 start = GeometryConvertor.toDyn4jVector2(cam);
             Vector2 direction = new Vector2(angleToTarget.getCos(), angleToTarget.getSin());
-            DetectFilter<Body, BodyFixture> filter = new DetectFilter<>(false, false, null);
+            Filter excludeIntakeFilter = new Filter() {
+                @Override
+                public boolean isAllowed(Filter filter) {
+                    return filter != CollectorIntakeSimulation.COLLECTOR_INTAKE_FILTER;
+                }
+            };
+            DetectFilter<Body, BodyFixture> filter = new DetectFilter<>(false, false, excludeIntakeFilter);
             Ray ray = new Ray(start, direction);
 
             // This ray should always return a distance since the field is a rectangle

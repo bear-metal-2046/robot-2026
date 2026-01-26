@@ -204,7 +204,7 @@ public class ChassisConstants {
         private static final Mass CHASSIS_MASS = Pounds.of(50.0);
         private static final Mass ROBOT_MASS = CHASSIS_MASS.plus(BATTERY_MASS).plus(BUMPER_MASS);
 
-        private static final Distance BUMPER_SIZE = Inches.of(34.086);
+        public static final Distance BUMPER_SIZE = Inches.of(34.086);
         private static final MomentOfInertia STEER_INERTIA = KilogramSquareMeters.of(0.05);
         private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.25);
         private static final Voltage STEER_FRICTION_VOLTAGE = Volts.of(0.25);

@@ -24,23 +24,30 @@
 
 package org.tahomarobotics.robot;
 
+
+import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.vision.Vision;
 
 import com.ctre.phoenix6.SignalLogger;
 
 import org.tahomarobotics.robot.shooter.ShooterIF;
 
+
 public class OI {
 
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-
+    
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final HopperIF hopper;
     private final Chassis chassis;
@@ -50,6 +57,7 @@ public class OI {
 
 
     public OI(RobotContainer robotContainer) {
+
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         hopper = robotContainer.hopper;
@@ -69,16 +77,36 @@ public class OI {
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
 
-        driverController.back().onTrue(Commands.runOnce(() -> robotContainer.simulation.resetFieldForAuto()));
+        // toggle shooter
+        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
+        //toggle indexer
+        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
+        //toggle hopper
+        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
+
+
+        if (Robot.isSimulation()) {
+            robotContainer.simulation.bindControls(driverController);
+        }
     }
 
-    public void initSysId() {
-        driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start).ignoringDisable(true));
-        driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop).ignoringDisable(true));
+    public void bindSysIDButtons() {
+        clearBindings();
+        SysIdRoutine routine = SysIDChooser.getChosenRoutine();
+        driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
+        driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
+        driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
+        driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
+        driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));
+        driverController.povRight().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward)));
+    }
 
-        driverController.povLeft().whileTrue(indexer.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-        driverController.povRight().whileTrue(indexer.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-        driverController.povUp().whileTrue(indexer.sysIdDynamic(SysIdRoutine.Direction.kReverse));
-        driverController.povDown().whileTrue(indexer.sysIdDynamic(SysIdRoutine.Direction.kForward));
+    public void clearBindings() {
+        CommandScheduler scheduler = CommandScheduler.getInstance();
+        vision.removeDefaultCommand();
+        chassis.removeDefaultCommand();
+        scheduler.getActiveButtonLoop().clear();
+        scheduler.cancelAll();
     }
 }
+

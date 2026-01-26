@@ -34,7 +34,9 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
+
 
 public class Robot extends LoggedRobot {
 
@@ -42,11 +44,17 @@ public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
 
+    private static final int SUB_FRAMES_PER_FRAME = 10;
+    private int subFrame = SUB_FRAMES_PER_FRAME - 1;
+
     Robot() {
         Logger.addDataReceiver(new NT4Publisher());
 
+        super(Robot.isSimulation() ? 0.002 : 0.02);
+
         this.robotContainer = new RobotContainer();
-       
+
+
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
@@ -67,6 +75,15 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void robotPeriodic() {
+
+        // downsample high-frequency simulation updates
+        if (Robot.isSimulation()) {
+            subFrame = ++subFrame % SUB_FRAMES_PER_FRAME;
+            if (subFrame != 0) {
+                return;
+            }
+        }
+
         CommandScheduler.getInstance().run();
     }
 
@@ -106,13 +123,20 @@ public class Robot extends LoggedRobot {
     @Override
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
-        robotContainer.simulation.init();
         CommandScheduler.getInstance().schedule(robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE));
     }
 
     @Override
     public void simulationPeriodic() {
-        robotContainer.simulation.simulationPeriodic();
+        robotContainer.simulation.simulationPeriodic(subFrame);
+    }
+
+    @Override
+    public void testInit() {
+        robotContainer.oi.bindSysIDButtons();
+        SysIDChooser.setOnChange((routine) -> {
+            robotContainer.oi.bindSysIDButtons();
+        });
     }
 
     @Override
@@ -128,4 +152,7 @@ public class Robot extends LoggedRobot {
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
+
+
+
 }
