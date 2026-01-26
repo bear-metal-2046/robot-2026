@@ -111,7 +111,8 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-    clearBindings();
+        clearBindings();
+        robotContainer.oi.bindSysIDButtons();
         SysIDChooser.setOnChange((routine) -> {
             clearBindings();
             robotContainer.oi.bindSysIDButtons();

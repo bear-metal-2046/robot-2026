@@ -23,6 +23,7 @@
  */
 
 package org.tahomarobotics.robot;
+import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -55,6 +56,8 @@ public class OI {
 
     public void bindSysIDButtons() {
         SysIdRoutine routine = SysIDChooser.getChosenRoutine();
+        driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
+        driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
         driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
         driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
         driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));
