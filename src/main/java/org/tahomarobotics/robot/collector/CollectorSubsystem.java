@@ -3,7 +3,6 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -11,8 +10,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -26,10 +23,13 @@ import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 public class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX collectorMotor;
     private final VoltageOut voltageOut;
+    private RollerState currentState = RollerState.IDLE;
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
+
+
 
 
     static SysIdRoutine sysIdRoutine;
@@ -65,11 +65,14 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
+        //positive velocities set the state to collecting, negative set it to ejecting
+        currentState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
         Logger.recordOutput("collector/Requested Velocity", angularVelocity);
         collectorMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
     void stopMotor() {
+        currentState = RollerState.IDLE;
         collectorMotor.stopMotor();
     }
 
@@ -77,14 +80,15 @@ public class CollectorSubsystem extends AbstractSubsystem {
         return collectorMotor.getAppliedControl();
     }
 
-    StatusSignal<Voltage> getVoltageSignal() {
-        return voltageSignal;
+    RollerState getCurrentState() {
+        return currentState;
     }
 
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
+        Logger.recordOutput("collector/State", currentState);
         Logger.recordOutput("collector/Velocity", velocitySignal.getValue());
         Logger.recordOutput("collector/Voltage", voltageSignal.getValue());
         Logger.recordOutput("collector/Current", currentSignal.getValue());

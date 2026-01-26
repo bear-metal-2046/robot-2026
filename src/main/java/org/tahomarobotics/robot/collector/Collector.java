@@ -1,17 +1,16 @@
 package org.tahomarobotics.robot.collector;
 
-import com.ctre.phoenix6.SignalLogger;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import java.util.function.DoubleSupplier;
-
-import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
+
+    private final Trigger isCollecting;
+    private final Trigger isEjecting;
+    private final Trigger isIdle;
 
     public Collector() {
         this(new CollectorSubsystem());
@@ -19,6 +18,10 @@ public class Collector implements CollectorIF {
 
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
+
+        isCollecting = new Trigger(()-> collector.getCurrentState().equals(RollerState.COLLECTING));
+        isEjecting = new Trigger(()-> collector.getCurrentState().equals(RollerState.EJECTING));
+        isIdle = new Trigger(()-> collector.getCurrentState().equals(RollerState.IDLE));
     }
 
     public Command collect(){
@@ -41,4 +44,15 @@ public class Collector implements CollectorIF {
         collector.removeDefaultCommand();
     }
 
+    public Trigger getIsCollecting() {
+        return isCollecting;
+    }
+
+    public Trigger getIsEjecting() {
+        return isEjecting;
+    }
+
+    public Trigger getIsIdle() {
+        return isIdle;
+    }
 }
