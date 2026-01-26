@@ -4,8 +4,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import java.util.function.DoubleSupplier;
-
 public interface CollectorIF {
     default Command collect(){
         return Commands.none();
@@ -23,9 +21,9 @@ public interface CollectorIF {
 
     default void removeDefaultCommand() {}
 
-    default Trigger getIsCollecting() {return new Trigger(()->{return false;});}
+    default Trigger getIsCollecting() {return new Trigger(()-> false);}
 
-    default Trigger getIsEjecting() {return new Trigger(()->{return false;});}
+    default Trigger getIsEjecting() {return new Trigger(()-> false);}
 
-    default Trigger getIsIdle() {return new Trigger(()->{return false;});}
+    default Trigger getIsIdle() {return new Trigger(()-> false);}
 }
