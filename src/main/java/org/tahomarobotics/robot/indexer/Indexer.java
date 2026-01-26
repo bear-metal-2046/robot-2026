@@ -46,12 +46,19 @@ public class Indexer implements IndexerIF {
     }
 
     public Command setIndexerSpeed(DoubleSupplier speed) {
-        Supplier<AngularVelocity> angularVelocity = () -> RotationsPerSecond.of(speed.getAsDouble());
+        return runAtVelocity(() -> RotationsPerSecond.of(speed.getAsDouble()));
+        }
+
+    public Command setIndexerSpeed(double speed) {
+        return runAtVelocity(()-> RotationsPerSecond.of(speed));
+    }
+
+    public Command runAtVelocity(Supplier<AngularVelocity> angularVelocitySupplier) {
         return Commands.runEnd(() -> indexer.setAngularVelocity(
-angularVelocity.get()),
+                angularVelocitySupplier.get()),
                 indexer::stopMotor,
                 indexer);
-        }
+        };
 
     public Trigger isOff() {
         return indexerOffTrigger;
