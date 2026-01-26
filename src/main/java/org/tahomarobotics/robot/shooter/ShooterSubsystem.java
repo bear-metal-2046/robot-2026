@@ -43,7 +43,7 @@ import org.tahomarobotics.robot.util.SysIDChooser;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
-public class ShooterSubsystem extends AbstractSubsystem {
+public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final StatusSignal<AngularVelocity> rightVelocity;
     private final StatusSignal<Current> rightCurrent;

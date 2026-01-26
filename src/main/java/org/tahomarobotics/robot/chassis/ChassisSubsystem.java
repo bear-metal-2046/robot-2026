@@ -58,7 +58,7 @@ import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
 
-public class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
+public final class ChassisSubsystem extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
 
     private static final ModuleId[] MODULE_IDS = new ModuleId[] {
             FRONT_LEFT_MODULE,

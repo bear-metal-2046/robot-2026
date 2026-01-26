@@ -42,7 +42,7 @@ import org.tahomarobotics.robot.util.SysIDChooser;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
 
-public class IndexerSubsystem extends AbstractSubsystem {
+public final class IndexerSubsystem extends AbstractSubsystem {
     private final TalonFX indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
 
     private final StatusSignal<Voltage> voltageSignal;

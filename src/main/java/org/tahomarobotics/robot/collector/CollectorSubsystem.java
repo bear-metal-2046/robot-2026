@@ -44,7 +44,7 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_MOTOR_ID;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
-public class CollectorSubsystem extends AbstractSubsystem {
+public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX collectorMotor;
     private final VoltageOut voltageOut;
 

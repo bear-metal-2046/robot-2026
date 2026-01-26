@@ -115,7 +115,12 @@ wpi.java.configureTestTasks(test)
 tasks.withType(JavaCompile) {
     // Configure string concat to always inline compile
     options.compilerArgs.add '-XDstringConcat=inline'
-    options.compilerArgs.add '-Xlint:deprecation'
+    // Enable lint warnings (excluding processing warnings from dependencies)
+    options.compilerArgs.add '-Xlint:all,-processing,-classfile'
+    // Treat warnings as errors when building in CI or with -PwarningsAsErrors=true
+    if (project.hasProperty('warningsAsErrors')) {
+        options.compilerArgs.add '-Werror'
+    }
 }
 
 

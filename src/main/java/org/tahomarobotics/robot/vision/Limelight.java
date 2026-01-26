@@ -45,7 +45,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
-public class Limelight {
+public final class Limelight {
 
     // advantage scope places the camera 1/2 meter above ground
     public static final double ADVANTAGE_SCOPE_CAMERA_HEIGHT = 0.5;
