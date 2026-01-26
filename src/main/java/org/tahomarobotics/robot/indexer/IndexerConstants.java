@@ -12,7 +12,6 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Inches;
 
 public class IndexerConstants {
-    //TODO change gear ratio to current
     static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);

@@ -11,6 +11,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class CollectorConstants {
+    //TODO: roller gear ratios vary between actual rollers, and none of those ratios are 18:12
     static final double ROLLER_GEAR_RATIO = 18d / 12d;
     //TODO: decide on actual speeds for collecting and ejecting
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(0);
