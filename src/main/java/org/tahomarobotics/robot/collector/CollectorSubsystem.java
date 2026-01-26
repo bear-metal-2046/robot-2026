@@ -48,28 +48,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
         RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
 
-        SmartDashboard.putNumber("collector kP", 0);
-        SmartDashboard.putNumber("collector kI", 0);
-        SmartDashboard.putNumber("collector kD", 0);
-        SmartDashboard.putNumber("collector kS", 0);
-        SmartDashboard.putNumber("collector kV", 0);
-        SmartDashboard.putNumber("collector kA", 0);
-        //fyi, putting a command into SmartDashboard turns it into a button
-        //that runs said command
-        SmartDashboard.putData("apply collector pid", Commands.runOnce(() -> {
-            org.tinylog.Logger.info("Applying collector PID...");
-            Slot0Configs collectorSlotConfig = new Slot0Configs();
-
-            collectorSlotConfig.kP = SmartDashboard.getNumber("Hopper kP", 0);
-            collectorSlotConfig.kI = SmartDashboard.getNumber("Hopper kI", 0);
-            collectorSlotConfig.kD = SmartDashboard.getNumber("Hopper kD", 0);
-            collectorSlotConfig.kS = SmartDashboard.getNumber("Hopper kS", 0);
-            collectorSlotConfig.kV = SmartDashboard.getNumber("Hopper kV", 0);
-            collectorSlotConfig.kA = SmartDashboard.getNumber("Hopper kA", 0);
-
-            collectorMotor.getConfigurator().apply(collectorSlotConfig);
-        }));
-
         voltageSignal = collectorMotor.getMotorVoltage();
         velocitySignal = collectorMotor.getVelocity();
         currentSignal = collectorMotor.getSupplyCurrent();
