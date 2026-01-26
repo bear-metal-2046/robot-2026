@@ -21,7 +21,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-
 package org.tahomarobotics.robot;
 
 import org.tahomarobotics.robot.collector.Collector;
@@ -45,7 +44,7 @@ import org.tahomarobotics.robot.util.Identity;
  * All the robot's components and their relationships are declared here rather than scattered
  * throughout the codebase.
  */
-public class RobotContainer implements AutoCloseable {
+public final class RobotContainer implements AutoCloseable {
 
     // must be created first here this needs to override the instance provided
     // by since org.ironmaple.simulation.SimulatedArena.getInstance() is used

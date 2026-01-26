@@ -25,6 +25,8 @@ package org.tahomarobotics.robot.sim;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
@@ -46,12 +48,13 @@ public class ShooterSimulation extends AbstractSimulation {
         RIGHT(Inches.of(-6));
 
         public final Distance lateralOffset;
-        public Time lastShotTime = Microseconds.of(RobotController.getFPGATime());
 
         ShooterPosition(Distance lateralOffset) {
             this.lateralOffset = lateralOffset;
         }
     }
+
+    private final Map<ShooterPosition, Time> lastShotTimes = new EnumMap<>(ShooterPosition.class);
 
     private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
     private final HopperSimulation hopperSimulation;
@@ -59,6 +62,7 @@ public class ShooterSimulation extends AbstractSimulation {
     private final Supplier<Angle> shooterAngle;
     private final Distance shooterForwardOffset;
     private final Distance initialHeight;
+    private final Supplier<LinearVelocity> feederVelocity;
 
     private static final LinearVelocity DEFAULT_SHOOTER_VELOCITY = MetersPerSecond.of(
             RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
@@ -85,6 +89,7 @@ public class ShooterSimulation extends AbstractSimulation {
 
         super(ShooterSimulation.class.getSimpleName());
         this.shooterVelocity = shooterVelocity;
+        this.feederVelocity = feederVelocity;
         this.shooterAngle = shooterAngle;
         this.hopperSimulation = hopperSimulation;
 
@@ -99,17 +104,18 @@ public class ShooterSimulation extends AbstractSimulation {
             return;
         }
 
-        if (shooterVelocity.get().in(MetersPerSecond) <= 0) {
+        if (shooterVelocity.get().in(MetersPerSecond) <= 0 || feederVelocity.get().in(MetersPerSecond) <= 0) {
             return;
         }
 
         for (ShooterPosition position : ShooterPosition.values()) {
             Time current = Microseconds.of(RobotController.getFPGATime());
-            Time deltaTime = current.minus(position.lastShotTime);
+            Time lastShot = lastShotTimes.getOrDefault(position, Microseconds.of(0));
+            Time deltaTime = current.minus(lastShot);
 
             // will not ask for fuel if the indexing delay has not passed
             if (deltaTime.gte(INDEXING_DELAY) && hopperSimulation.obtainFuel(position)) {
-                position.lastShotTime = current;
+                lastShotTimes.put(position, current);
                 shootFromPosition(position);
                 break;
             }
