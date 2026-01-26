@@ -38,8 +38,6 @@ public class Autonomous {
 
     private final Chassis chassis;
 
-    private int notUsed;
-
     public Autonomous(RobotContainer container) {
 
         chassis = container.chassis;

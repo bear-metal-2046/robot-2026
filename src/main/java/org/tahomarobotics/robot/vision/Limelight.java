@@ -26,7 +26,6 @@ package org.tahomarobotics.robot.vision;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -53,8 +52,6 @@ public final class Limelight {
     // --- Fields and Constants ---
     private final String name;
     private Transform3d offset;
-    Supplier<Angle> rollSupplier;
-    Supplier<Angle> pitchSupplier;
 
     private boolean usingVisionHeading;
     // --- Constructor ---

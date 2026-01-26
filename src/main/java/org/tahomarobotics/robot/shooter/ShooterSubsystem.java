@@ -49,8 +49,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> rightCurrent;
     private final StatusSignal<Voltage> rightVoltage;
 
-    static SysIdRoutine sysIdRoutine;
-
     private final StatusSignal<AngularVelocity> leftVelocity;
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
