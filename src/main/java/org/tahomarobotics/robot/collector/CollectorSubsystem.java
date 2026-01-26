@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_MOTOR_ID;
@@ -43,6 +44,7 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
         SmartDashboard.putNumber(COLLECTOR_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
 
+        SysIDChooser.register("Collector Rollers", sysIdRoutine);
 
         RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
 

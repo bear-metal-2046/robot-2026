@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
@@ -33,6 +34,8 @@ public class IndexerSubsystem extends AbstractSubsystem {
     IndexerSubsystem() {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
+
+        SysIDChooser.register("Indexer Motor", indexerSysid);
 
         // Assign status signals
         voltageSignal = indexerMotor.getMotorVoltage();

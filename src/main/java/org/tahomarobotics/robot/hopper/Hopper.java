@@ -3,7 +3,6 @@ package org.tahomarobotics.robot.hopper;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
@@ -25,22 +24,6 @@ public class Hopper implements HopperIF{
         isOffTrigger = new Trigger(() -> isOff);
     }
 
-    public Command sysIdQuasistaticForward() {
-        return HopperSubsystem.getHopperSysID().quasistatic(SysIdRoutine.Direction.kForward);
-    }
-
-    public Command sysIdQuasistaticReverse() {
-        return HopperSubsystem.getHopperSysID().quasistatic(SysIdRoutine.Direction.kReverse);
-    }
-
-    public Command sysIdDynamicForward() {
-        return HopperSubsystem.getHopperSysID().dynamic(SysIdRoutine.Direction.kForward);
-    }
-
-    public Command sysIdDynamicReverse() {
-        return HopperSubsystem.getHopperSysID().dynamic(SysIdRoutine.Direction.kReverse);
-    }
-
     public Command turnOn(){
         return hopper.runOnce(()->{hopper.setAngularVelocity(
                 RotationsPerSecond.of(SmartDashboard.getNumber(
@@ -58,6 +41,10 @@ public class Hopper implements HopperIF{
 
     public Trigger isOff() {
         return isOffTrigger;
+    }
+
+    public void removeDefaultCommand() {
+        hopper.removeDefaultCommand();
     }
 
 }

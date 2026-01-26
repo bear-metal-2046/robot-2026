@@ -15,6 +15,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
@@ -22,10 +23,8 @@ import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VEL
 import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
 
 public class HopperSubsystem extends AbstractSubsystem {
-    private final TalonFX hopperMotor;
+    private final TalonFX hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
     private final VoltageOut voltageOut = new VoltageOut(0.0);
-
-    static SysIdRoutine hopperSysID;
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -34,31 +33,15 @@ public class HopperSubsystem extends AbstractSubsystem {
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     HopperSubsystem() {
-        hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
-
         SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
 
+        SysIDChooser.register("Hopper Rollers", hopperSysID);
 
         RobustConfigurator.tryConfigureTalonFX("hopperMotor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
 
         voltageSignal = hopperMotor.getMotorVoltage();
         velocitySignal = hopperMotor.getVelocity();
         currentSignal = hopperMotor.getSupplyCurrent();
-
-
-        hopperSysID = new SysIdRoutine(
-                new SysIdRoutine.Config(
-                        Volts.of(1).per(Second),
-                        Volts.of(4),
-                        null,
-                        state -> SignalLogger.writeString("State", state.toString())
-                ),
-                new SysIdRoutine.Mechanism(
-                        (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts)),
-                        null,
-                        this)
-
-        );
     }
 
 
@@ -75,9 +58,19 @@ public class HopperSubsystem extends AbstractSubsystem {
         return hopperMotor.getAppliedControl();
     }
 
-    public static SysIdRoutine getHopperSysID() {
-        return hopperSysID;
-    }
+    private final SysIdRoutine hopperSysID = new SysIdRoutine(
+            new SysIdRoutine.Config(
+                    Volts.of(1).per(Second),
+                    Volts.of(4),
+                    null,
+                    state -> SignalLogger.writeString("State", state.toString())
+            ),
+            new SysIdRoutine.Mechanism(
+                    (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts)),
+                    null,
+                    this)
+
+    );
 
     @Override
     public void subsystemPeriodic() {

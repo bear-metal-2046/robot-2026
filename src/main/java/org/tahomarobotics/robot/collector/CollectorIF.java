@@ -9,22 +9,6 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default Command sysIdQuasistaticForward() {
-        return Commands.none();
-    }
-
-    default Command sysIdQuasistaticReverse() {
-        return Commands.none();
-    }
-
-    default Command sysIdDynamicForward() {
-        return Commands.none();
-    }
-
-    default Command sysIdDynamicReverse() {
-        return Commands.none();
-    }
-
     default Command turnOff(){
         return Commands.none();
     }
@@ -34,4 +18,6 @@ public interface CollectorIF {
     }
 
     default void setDefaultCommand(Command defaultCommand) {}
+
+    default void removeDefaultCommand() {}
 }

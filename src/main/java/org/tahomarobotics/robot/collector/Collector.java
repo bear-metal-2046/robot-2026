@@ -4,7 +4,6 @@ import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import java.util.function.DoubleSupplier;
 
@@ -30,21 +29,6 @@ public class Collector implements CollectorIF {
 
     }
 
-    public Command sysIdQuasistaticForward() {
-        return CollectorSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kForward);
-    }
-
-    public Command sysIdQuasistaticReverse() {
-        return CollectorSubsystem.getSysIdRoutine().quasistatic(SysIdRoutine.Direction.kReverse);
-    }
-
-    public Command sysIdDynamicForward() {
-        return CollectorSubsystem.getSysIdRoutine().dynamic(SysIdRoutine.Direction.kForward);
-    }
-
-    public Command sysIdDynamicReverse() {
-        return CollectorSubsystem.getSysIdRoutine().dynamic(SysIdRoutine.Direction.kReverse);
-    }
 
     Command signalLoggerStart() {
         return Commands.runOnce(SignalLogger::start);
@@ -64,6 +48,10 @@ public class Collector implements CollectorIF {
 
     public void setDefaultCommand(Command defaultCommand) {
         collector.setDefaultCommand(defaultCommand);
+    }
+
+    public void removeDefaultCommand() {
+        collector.removeDefaultCommand();
     }
 
 }

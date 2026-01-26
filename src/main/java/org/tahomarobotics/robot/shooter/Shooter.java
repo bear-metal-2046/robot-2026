@@ -3,7 +3,6 @@ package org.tahomarobotics.robot.shooter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -45,12 +44,7 @@ public class Shooter implements ShooterIF {
         return shooterOffTrigger;
     }
 
-    // SysID Routines
-    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return shooter.shooterSysid.quasistatic(direction);
-    }
-
-    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
-        return shooter.shooterSysid.dynamic(direction);
+    public void removeDefaultCommand() {
+        shooter.removeDefaultCommand();
     }
 }
