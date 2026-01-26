@@ -3,7 +3,6 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -17,38 +16,52 @@ import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_DEPLOY_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class CollectorSubsystem extends AbstractSubsystem {
-    private final TalonFX collectorMotor;
-    private final VoltageOut voltageOut;
-    private RollerState currentState = RollerState.IDLE;
+    private final TalonFX rollerMotor;
+    private final TalonFX deployMotor;
+    private final VoltageOut rollerVoltageOut;
+    private final VoltageOut deployVoltageOut;
 
-    private final StatusSignal<Voltage> voltageSignal;
-    private final StatusSignal<AngularVelocity> velocitySignal;
-    private final StatusSignal<Current> currentSignal;
+    private RollerState currentRollerState = RollerState.IDLE;
 
+    private final StatusSignal<Voltage> rollerVoltageSignal;
+    private final StatusSignal<AngularVelocity> rollerVelocitySignal;
+    private final StatusSignal<Current> rollerCurrentSignal;
 
+    private final StatusSignal<Voltage> deployVoltageSignal;
+    private final StatusSignal<AngularVelocity> deployVelocitySignal;
+    private final StatusSignal<Current> deployCurrentSignal;
 
-
-    static SysIdRoutine sysIdRoutine;
+    static SysIdRoutine rollerSysIdRoutine;
+    static SysIdRoutine deploySysIdRoutine;
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     CollectorSubsystem() {
-        collectorMotor = new TalonFX(COLLECTOR_MOTOR_ID);
-        voltageOut = new VoltageOut(0.0);
+        rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
+        deployMotor = new TalonFX(COLLECTOR_DEPLOY_MOTOR_ID);
+        rollerVoltageOut = new VoltageOut(0.0);
+        deployVoltageOut = new VoltageOut(0.0);
 
-        RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("deployMotor", deployMotor, COLLECTOR_DEPLOY_MOTOR_CONFIG);
 
-        voltageSignal = collectorMotor.getMotorVoltage();
-        velocitySignal = collectorMotor.getVelocity();
-        currentSignal = collectorMotor.getSupplyCurrent();
+        rollerVoltageSignal = rollerMotor.getMotorVoltage();
+        rollerVelocitySignal = rollerMotor.getVelocity();
+        rollerCurrentSignal = rollerMotor.getSupplyCurrent();
 
-        SysIDChooser.register("Collector Rollers", sysIdRoutine);
+        deployVoltageSignal = deployMotor.getMotorVoltage();
+        deployVelocitySignal = deployMotor.getVelocity();
+        deployCurrentSignal = deployMotor.getSupplyCurrent();
 
-        sysIdRoutine = new SysIdRoutine(
+        SysIDChooser.register("Collector Rollers", rollerSysIdRoutine);
+        SysIDChooser.register("Collector Deploy", deploySysIdRoutine);
+
+        rollerSysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
@@ -56,42 +69,56 @@ public class CollectorSubsystem extends AbstractSubsystem {
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> collectorMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> rollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+
+        );
+
+        deploySysIdRoutine = new SysIdRoutine(
+                new SysIdRoutine.Config(
+                        Volts.of(1).per(Second),
+                        Volts.of(4),
+                        null,
+                        state -> SignalLogger.writeString("State", state.toString())
+                ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> deployMotor.setControl(deployVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
 
         );
     }
 
-
-    void setAngularVelocity(AngularVelocity angularVelocity) {
+    void setRollerAngularVelocity(AngularVelocity angularVelocity) {
         //positive velocities set the state to collecting, negative set it to ejecting
-        currentState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
+        currentRollerState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
         Logger.recordOutput("collector/Requested Velocity", angularVelocity);
-        collectorMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+        rollerMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
-    void stopMotor() {
-        currentState = RollerState.IDLE;
-        collectorMotor.stopMotor();
+    void stopRollerMotor() {
+        currentRollerState = RollerState.IDLE;
+        rollerMotor.stopMotor();
     }
 
-    ControlRequest getControlRequest() {
-        return collectorMotor.getAppliedControl();
-    }
-
-    RollerState getCurrentState() {
-        return currentState;
+    RollerState getCurrentRollerState() {
+        return currentRollerState;
     }
 
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("collector/State", currentState);
-        Logger.recordOutput("collector/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("collector/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("collector/Current", currentSignal.getValue());
+        BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
+                deployVoltageSignal, deployVelocitySignal, deployCurrentSignal);
+        Logger.recordOutput("collector/Roller/State", currentRollerState);
+        Logger.recordOutput("collector/Roller/Velocity", rollerVelocitySignal.getValue());
+        Logger.recordOutput("collector/Roller/Voltage", rollerVoltageSignal.getValue());
+        Logger.recordOutput("collector/Roller/Current", rollerCurrentSignal.getValue());
+
+        Logger.recordOutput("collector/Deploy/Velocity", deployVelocitySignal.getValue());
+        Logger.recordOutput("collector/Deploy/Voltage", deployVoltageSignal.getValue());
+        Logger.recordOutput("collector/Deploy/Current", deployCurrentSignal.getValue());
     }
 
 
