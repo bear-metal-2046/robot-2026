@@ -72,7 +72,7 @@ public class OI {
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
-        driverController.x().onTrue(Commands.either(hopper.index(), hopper.disable(), hopper.isDisabled()));
+        driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isDisabled()));
 
 
         if (Robot.isSimulation()) {

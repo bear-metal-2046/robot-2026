@@ -36,7 +36,7 @@ public interface HopperIF {
         return Commands.none();
     }
 
-    default Command disable() {
+    default Command idle() {
         return Commands.none();
     }
 

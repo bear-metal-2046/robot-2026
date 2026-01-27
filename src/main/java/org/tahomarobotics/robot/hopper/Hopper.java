@@ -54,7 +54,7 @@ public class Hopper implements HopperIF {
         return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
     }
 
-    public Command disable() {
+    public Command idle() {
         return hopper.runOnce(() -> hopper.setState(HopperState.DISABLED));
     }
 
