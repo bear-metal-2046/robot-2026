@@ -86,7 +86,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     static SysIdRoutine sysIdRoutine;
 
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
