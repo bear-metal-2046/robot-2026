@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2025 Bear Metal
+ * Copyright (c) 2026 Bear Metal
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -67,7 +67,7 @@ public class ChassisConstants {
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
-        private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555); // TODO: PLACEHOLDER VALUE
+        private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555);
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
         private static final SwerveModuleConstants.ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
@@ -108,7 +108,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80; // TODO: PLACEHOLDER VALUE
+        private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)

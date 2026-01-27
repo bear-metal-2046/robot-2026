@@ -45,18 +45,13 @@ import static edu.wpi.first.units.Units.Degrees;
 
 public class VisionConstants {
 
-    public static CameraConfiguration TEST_CAMERA;
-
-    // Default offsets
-    static {
-        TEST_CAMERA = new CameraConfiguration(
-                "limelight",
-                new Transform3d(
-                        new Translation3d(Inches.of(4.5), Inches.of(0), Inches.of(8.66142)),
-                        new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0))
-                        )
-                );
-    }
+    public static final CameraConfiguration TEST_CAMERA = new CameraConfiguration(
+            "limelight",
+            new Transform3d(
+                new Translation3d(Inches.of(4.5), Inches.of(0), Inches.of(8.66142)),
+                new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0))
+            )
+    );
 
 
     public record CameraConfiguration(String name, Transform3d offset){
@@ -70,13 +65,12 @@ public class VisionConstants {
                     offset.getRotation().getMeasureZ().in(Units.Degree)
             };
         }
-
     }
 
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999,99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
 
-    public static AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+    public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
     private static final int HORIZONTAL_RESOLUTION = 1280;
     private static final int VERTICAL_RESOLUTION = 800;
