@@ -26,7 +26,6 @@ package org.tahomarobotics.robot.collector;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
 
 public class Collector implements CollectorIF {

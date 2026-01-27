@@ -35,7 +35,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class CollectorConstants {
     static final double COLLECTOR_GEAR_RATIO = 18d / 12d;
-    //TODO: decide on actual speeds for collecting and ejecting
+    // NOTE: placeholder speeds; update when finalized.
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
