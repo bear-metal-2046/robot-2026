@@ -19,20 +19,20 @@ public class Collector implements CollectorIF {
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
 
-        isCollecting = new Trigger(()-> collector.getCurrentState().equals(RollerState.COLLECTING));
-        isEjecting = new Trigger(()-> collector.getCurrentState().equals(RollerState.EJECTING));
-        isIdle = new Trigger(()-> collector.getCurrentState().equals(RollerState.IDLE));
+        isCollecting = new Trigger(() -> collector.getCurrentState().equals(RollerState.COLLECTING));
+        isEjecting = new Trigger(() -> collector.getCurrentState().equals(RollerState.EJECTING));
+        isIdle = new Trigger(() -> collector.getCurrentState().equals(RollerState.IDLE));
     }
 
-    public Command collect(){
-        return collector.runOnce(()->collector.setAngularVelocity(COLLECTING_SPEED));
+    public Command collect() {
+        return collector.runOnce(() -> collector.setAngularVelocity(COLLECTING_SPEED));
     }
 
-    public Command eject(){
-        return collector.runOnce(()->collector.setAngularVelocity(EJECTING_SPEED));
+    public Command eject() {
+        return collector.runOnce(() -> collector.setAngularVelocity(EJECTING_SPEED));
     }
 
-    public Command disableRollers(){
+    public Command disableRollers() {
         return collector.runOnce(collector::stopMotor);
     }
 
@@ -44,15 +44,15 @@ public class Collector implements CollectorIF {
         collector.removeDefaultCommand();
     }
 
-    public Trigger getIsCollecting() {
+    public Trigger isCollecting() {
         return isCollecting;
     }
 
-    public Trigger getIsEjecting() {
+    public Trigger isEjecting() {
         return isEjecting;
     }
 
-    public Trigger getIsIdle() {
+    public Trigger isIdle() {
         return isIdle;
     }
 }

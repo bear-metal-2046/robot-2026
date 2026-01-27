@@ -21,9 +21,9 @@ public interface CollectorIF {
 
     default void removeDefaultCommand() {}
 
-    default Trigger getIsCollecting() {return new Trigger(()-> false);}
+    default Trigger isCollecting() {return new Trigger(()-> false);}
 
-    default Trigger getIsEjecting() {return new Trigger(()-> false);}
+    default Trigger isEjecting() {return new Trigger(()-> false);}
 
-    default Trigger getIsIdle() {return new Trigger(()-> false);}
+    default Trigger isIdle() {return new Trigger(()-> false);}
 }

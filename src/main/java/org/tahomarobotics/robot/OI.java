@@ -27,6 +27,7 @@ package org.tahomarobotics.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -74,6 +75,8 @@ public class OI {
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
+        // LT - collector rollers on
+        driverController.leftTrigger().onChange(Commands.either(collector.disableRollers(), collector.collect(), collector.isIdle()));
 
 
         if (Robot.isSimulation()) {

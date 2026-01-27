@@ -63,11 +63,11 @@ public class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-
+    
     void setAngularVelocity(AngularVelocity angularVelocity) {
         //positive velocities set the state to collecting, negative set it to ejecting
         currentState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
-        Logger.recordOutput("collector/Requested Velocity", angularVelocity);
+        Logger.recordOutput("Collector/Requested Velocity", angularVelocity);
         collectorMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -88,10 +88,10 @@ public class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("collector/State", currentState);
-        Logger.recordOutput("collector/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("collector/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("collector/Current", currentSignal.getValue());
+        Logger.recordOutput("Collector/State", currentState);
+        Logger.recordOutput("Collector/Velocity", velocitySignal.getValue());
+        Logger.recordOutput("Collector/Voltage", voltageSignal.getValue());
+        Logger.recordOutput("Collector/Current", currentSignal.getValue());
     }
 
 
