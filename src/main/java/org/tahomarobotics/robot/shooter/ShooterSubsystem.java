@@ -65,7 +65,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
-        SysIDChooser.register("Shooter Wheel", shooterSysid);
+        SysIDChooser.register("Shooter Wheel", shooterSysidRightMotor);
+        SysIDChooser.register("Hood Motor", shooterSysidHoodMotor);
+
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
@@ -135,7 +137,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     }
 
-    private final SysIdRoutine shooterSysid =
+    private final SysIdRoutine shooterSysidRightMotor =
             new SysIdRoutine(
                     new SysIdRoutine.Config(
                             null,         // Use default ramp rate (1 V/s)
@@ -150,4 +152,22 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                             this
                     )
             );
+
+    private final SysIdRoutine shooterSysidHoodMotor =
+            new SysIdRoutine(
+                    new SysIdRoutine.Config(
+                            null,
+                            Volts.of(4),
+                            null,
+                            (state) -> SignalLogger.writeString("state", state.toString())
+                    ),
+                    new SysIdRoutine.Mechanism(
+                            (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                            null,
+                            this
+                    )
+            );
+
+
+
 }
