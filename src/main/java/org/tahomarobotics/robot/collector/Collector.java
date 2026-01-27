@@ -27,7 +27,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
-import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
@@ -43,9 +42,9 @@ public class Collector implements CollectorIF {
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
 
-        isCollecting = new Trigger(() -> collector.getCurrentState().equals(COLLECTING));
-        isEjecting = new Trigger(() -> collector.getCurrentState().equals(EJECTING));
-        isIdle = new Trigger(() -> collector.getCurrentState().equals(IDLE));
+        isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
+        isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
+        isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
     }
 
     public Command collect() {
@@ -68,17 +67,6 @@ public class Collector implements CollectorIF {
         collector.removeDefaultCommand();
     }
 
-    public Trigger getIsCollecting() {
-        return isCollecting;
-    }
-
-    public Trigger getIsEjecting() {
-        return isEjecting;
-    }
-
-    public Trigger getIsIdle() {
-        return isIdle;
-    }
     public Trigger isCollecting() {
         return isCollecting;
     }

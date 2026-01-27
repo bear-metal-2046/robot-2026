@@ -46,10 +46,6 @@ import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
-    private final TalonFX collectorMotor;
-    private final VoltageOut voltageOut;
-    private RollerState currentState = RollerState.IDLE;
-public class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
     private final TalonFX deployMotor;
     private final VoltageOut rollerVoltageOut;
@@ -60,6 +56,11 @@ public class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> rollerVoltageSignal;
     private final StatusSignal<AngularVelocity> rollerVelocitySignal;
     private final StatusSignal<Current> rollerCurrentSignal;
+
+    private final StatusSignal<Voltage> deployVoltageSignal;
+    private final StatusSignal<AngularVelocity> deployVelocitySignal;
+    private final StatusSignal<Current> deployCurrentSignal;
+
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
         IDLE(new NeutralOut()),
@@ -74,24 +75,21 @@ public class CollectorSubsystem extends AbstractSubsystem {
     }
 
     void setRollerState(RollerState rollerState) {
-        currentState = rollerState;
+        currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
 
         if(controlRequest instanceof MotionMagicVelocityVoltage) {
-            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest).getVelocityMeasure().in(RotationsPerSecond));
+            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
+                    .getVelocityMeasure().in(RotationsPerSecond));
         }
         else if(controlRequest instanceof NeutralOut) {
             Logger.recordOutput("Collector/Requested Velocity", 0.0);
         }
-        Logger.recordOutput("Collector/State", currentState);
+        Logger.recordOutput("Collector/State", currentRollerState);
 
-        collectorMotor.setControl(controlRequest);
+        rollerMotor.setControl(controlRequest);
     }
 
-
-    private final StatusSignal<Voltage> deployVoltageSignal;
-    private final StatusSignal<AngularVelocity> deployVelocitySignal;
-    private final StatusSignal<Current> deployCurrentSignal;
 
     static SysIdRoutine rollerSysIdRoutine;
     static SysIdRoutine deploySysIdRoutine;
@@ -105,7 +103,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("deployMotor", deployMotor, COLLECTOR_DEPLOY_MOTOR_CONFIG);
 
-        RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
         rollerVelocitySignal = rollerMotor.getVelocity();
         rollerCurrentSignal = rollerMotor.getSupplyCurrent();
@@ -128,10 +125,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
                         (volts) -> rollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
-
-        SysIDChooser.register("Collector Rollers", sysIdRoutine);
-
-        sysIdRoutine = new SysIdRoutine(
         );
 
         deploySysIdRoutine = new SysIdRoutine(
@@ -145,22 +138,7 @@ public class CollectorSubsystem extends AbstractSubsystem {
                         (volts) -> deployMotor.setControl(deployVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
-
         );
-    }
-
-    RollerState getCurrentState() {
-        return currentState;
-    void setRollerAngularVelocity(AngularVelocity angularVelocity) {
-        //positive velocities set the state to collecting, negative set it to ejecting
-        currentRollerState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
-        Logger.recordOutput("collector/Requested Velocity", angularVelocity);
-        rollerMotor.setControl(velocityRequest.withVelocity(angularVelocity));
-    }
-
-    void stopRollerMotor() {
-        currentRollerState = RollerState.IDLE;
-        rollerMotor.stopMotor();
     }
 
     RollerState getCurrentRollerState() {
@@ -170,10 +148,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Collector/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("Collector/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("Collector/Current", currentSignal.getValue());
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
                 deployVoltageSignal, deployVelocitySignal, deployCurrentSignal);
         Logger.recordOutput("collector/Roller/State", currentRollerState);
