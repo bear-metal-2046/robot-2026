@@ -1,7 +1,5 @@
 package org.tahomarobotics.robot.hopper;
 
-import static edu.wpi.first.units.Units.Volts;
-
 import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
 
 import edu.wpi.first.wpilibj2.command.Command;
