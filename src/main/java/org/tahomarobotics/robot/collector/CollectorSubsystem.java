@@ -41,15 +41,15 @@ import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_DEPLOY_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
-    private final TalonFX deployMotor;
+    private final TalonFX pivotMotor;
     private final VoltageOut rollerVoltageOut;
-    private final VoltageOut deployVoltageOut;
+    private final VoltageOut pivotVoltageOut;
 
     private RollerState currentRollerState = RollerState.IDLE;
 
@@ -57,9 +57,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> rollerVelocitySignal;
     private final StatusSignal<Current> rollerCurrentSignal;
 
-    private final StatusSignal<Voltage> deployVoltageSignal;
-    private final StatusSignal<AngularVelocity> deployVelocitySignal;
-    private final StatusSignal<Current> deployCurrentSignal;
+    private final StatusSignal<Voltage> pivotVoltageSignal;
+    private final StatusSignal<AngularVelocity> pivotVelocitySignal;
+    private final StatusSignal<Current> pivotCurrentSignal;
 
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
@@ -92,27 +92,27 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
 
     static SysIdRoutine rollerSysIdRoutine;
-    static SysIdRoutine deploySysIdRoutine;
+    static SysIdRoutine pivotSysIdRoutine;
 
     CollectorSubsystem() {
         rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
-        deployMotor = new TalonFX(COLLECTOR_DEPLOY_MOTOR_ID);
+        pivotMotor = new TalonFX(COLLECTOR_PIVOT_MOTOR_ID);
         rollerVoltageOut = new VoltageOut(0.0);
-        deployVoltageOut = new VoltageOut(0.0);
+        pivotVoltageOut = new VoltageOut(0.0);
 
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("deployMotor", deployMotor, COLLECTOR_DEPLOY_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("pivotMotor", pivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
 
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
         rollerVelocitySignal = rollerMotor.getVelocity();
         rollerCurrentSignal = rollerMotor.getSupplyCurrent();
 
-        deployVoltageSignal = deployMotor.getMotorVoltage();
-        deployVelocitySignal = deployMotor.getVelocity();
-        deployCurrentSignal = deployMotor.getSupplyCurrent();
+        pivotVoltageSignal = pivotMotor.getMotorVoltage();
+        pivotVelocitySignal = pivotMotor.getVelocity();
+        pivotCurrentSignal = pivotMotor.getSupplyCurrent();
 
         SysIDChooser.register("Collector Rollers", rollerSysIdRoutine);
-        SysIDChooser.register("Collector Deploy", deploySysIdRoutine);
+        SysIDChooser.register("Collector pivot", pivotSysIdRoutine);
 
         rollerSysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
@@ -127,7 +127,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         this)
         );
 
-        deploySysIdRoutine = new SysIdRoutine(
+        pivotSysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
@@ -135,7 +135,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> deployMotor.setControl(deployVoltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
         );
@@ -149,15 +149,15 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
-                deployVoltageSignal, deployVelocitySignal, deployCurrentSignal);
+                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
         Logger.recordOutput("collector/Roller/State", currentRollerState);
         Logger.recordOutput("collector/Roller/Velocity", rollerVelocitySignal.getValue());
         Logger.recordOutput("collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("collector/Roller/Current", rollerCurrentSignal.getValue());
 
-        Logger.recordOutput("collector/Deploy/Velocity", deployVelocitySignal.getValue());
-        Logger.recordOutput("collector/Deploy/Voltage", deployVoltageSignal.getValue());
-        Logger.recordOutput("collector/Deploy/Current", deployCurrentSignal.getValue());
+        Logger.recordOutput("collector/pivot/Velocity", pivotVelocitySignal.getValue());
+        Logger.recordOutput("collector/pivot/Voltage", pivotVoltageSignal.getValue());
+        Logger.recordOutput("collector/pivot/Current", pivotCurrentSignal.getValue());
     }
 
 

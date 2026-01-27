@@ -68,7 +68,7 @@ public class CollectorConstants {
             .withFeedback(new FeedbackConfigs()
                     .withRotorToSensorRatio(ROLLER_GEAR_RATIO));
 
-    static final TalonFXConfiguration COLLECTOR_DEPLOY_MOTOR_CONFIG = new TalonFXConfiguration()
+    static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
                             .withKP(0)
