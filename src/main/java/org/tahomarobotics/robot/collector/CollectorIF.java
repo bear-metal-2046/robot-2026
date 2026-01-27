@@ -25,22 +25,28 @@ package org.tahomarobotics.robot.collector;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import java.util.function.DoubleSupplier;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface CollectorIF {
-    default Command turnOn(){
+    default Command collect(){
         return Commands.none();
     }
 
-    default Command turnOff(){
+    default Command eject(){
         return Commands.none();
     }
 
-    default Command dynamicVelocityControl(DoubleSupplier speedPercentage) {
+    default Command idle(){
         return Commands.none();
     }
 
     default void setDefaultCommand(Command defaultCommand) {}
 
     default void removeDefaultCommand() {}
+
+    default Trigger isCollecting() {return new Trigger(()-> false);}
+
+    default Trigger isEjecting() {return new Trigger(()-> false);}
+
+    default Trigger isIdle() {return new Trigger(()-> false);}
 }

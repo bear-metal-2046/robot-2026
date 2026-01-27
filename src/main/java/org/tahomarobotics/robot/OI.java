@@ -73,6 +73,8 @@ public class OI {
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isDisabled()));
+        // LT - collector rollers on
+        driverController.leftTrigger().onChange(Commands.either(collector.idle(), collector.collect(), collector.isIdle()));
 
 
         if (Robot.isSimulation()) {
