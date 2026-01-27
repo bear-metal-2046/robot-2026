@@ -59,6 +59,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX leftShooterMotor= new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
 
+    private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
+
 
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
@@ -67,6 +69,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
+
+        RobustConfigurator.tryConfigureTalonFX("Hood motor", hoodMotor, createShooterMotorConfig);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
@@ -108,6 +112,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void stopMotor() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
+    }
+
+    void setVoltageHoodMotor(Voltage voltage) {
+            hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
     }
 
     @Override
