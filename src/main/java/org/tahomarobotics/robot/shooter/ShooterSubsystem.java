@@ -33,6 +33,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -65,16 +66,18 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
-        SysIDChooser.register("Shooter Wheel", shooterSysidRightMotor);
-        SysIDChooser.register("Hood Motor", shooterSysidHoodMotor);
+        SysIDChooser.register("Shooter Wheel", shooterSysid);
+        SysIDChooser.register("Shooter Wheel", hoodSysid);
 
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
 
-        RobustConfigurator.tryConfigureTalonFX("Hood motor", hoodMotor, createShooterMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Hood motor", hoodMotor, createHoodMotorConfig);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+
+
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
@@ -137,13 +140,13 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     }
 
-    private final SysIdRoutine shooterSysidRightMotor =
+    // Sys ID
+    private final SysIdRoutine shooterSysid =
             new SysIdRoutine(
                     new SysIdRoutine.Config(
                             null,         // Use default ramp rate (1 V/s)
                             Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
                             null,          // Use default timeout (10 s)
-                            // Log state with Phoenix SignalLogger class
                             (state) -> SignalLogger.writeString("state", state.toString())
                     ),
                     new SysIdRoutine.Mechanism(
@@ -153,7 +156,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     )
             );
 
-    private final SysIdRoutine shooterSysidHoodMotor =
+    private final SysIdRoutine hoodSysid =
             new SysIdRoutine(
                     new SysIdRoutine.Config(
                             null,
@@ -168,6 +171,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     )
             );
 
+    public Command hoodSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return hoodSysid.quasistatic(direction);
+    }
 
+    public Command hoodSysIdDynamic(SysIdRoutine.Direction direction) {
+        return hoodSysid.dynamic(direction);
+    }
 
 }

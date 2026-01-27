@@ -36,11 +36,16 @@ import static edu.wpi.first.units.Units.Inches;
 public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
 
+    public static final double HOOD_GEAR_RATIO = 0;
+
+
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity FIRING_VELOCITY = RotationsPerSecond.of(60);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
     public static final String SHOOTER_RPS_DASHBOARD_KEY = "Shooter RPS";
+
+
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -50,6 +55,26 @@ public class ShooterConstants {
                             .withKS(0.25635)
                             .withKV(0.10316)
                             .withKA(0.063694)
+            ).withMotorOutput(new MotorOutputConfigs()
+                    .withNeutralMode(NeutralModeValue.Brake)
+                    .withInverted(InvertedValue.CounterClockwise_Positive)
+            ).withMotionMagic(new MotionMagicConfigs()
+                    .withMotionMagicCruiseVelocity(MAX_VELOCITY)
+                    .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicJerk(5000)
+            )
+            .withFeedback(new FeedbackConfigs()
+                    .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+            );
+
+    static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
+            .withSlot0(
+                    new Slot0Configs()
+                            .withKP(0)
+                            .withKI(0)
+                            .withKS(0)
+                            .withKV(0)
+                            .withKA(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.CounterClockwise_Positive)
