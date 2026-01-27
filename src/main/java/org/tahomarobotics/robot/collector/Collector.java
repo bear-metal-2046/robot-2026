@@ -33,7 +33,7 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setRollerState(EJECTING));
     }
 
-    public Command disableRollers() {
+    public Command idle() {
         return collector.runOnce(() -> collector.setRollerState(IDLE));
     }
 

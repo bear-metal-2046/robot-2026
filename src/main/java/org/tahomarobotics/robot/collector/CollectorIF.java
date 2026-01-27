@@ -13,7 +13,7 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default Command disableRollers(){
+    default Command idle(){
         return Commands.none();
     }
 
