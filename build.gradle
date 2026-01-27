@@ -3,6 +3,8 @@ plugins {
     id("java")
     id("edu.wpi.first.GradleRIO") version "2026.2.1"
     id("idea")
+    id("pmd")
+    id("com.github.spotbugs") version "6.0.26"
 }
 
 def javaVersion = JavaVersion.VERSION_17
@@ -115,7 +117,40 @@ wpi.java.configureTestTasks(test)
 tasks.withType(JavaCompile) {
     // Configure string concat to always inline compile
     options.compilerArgs.add '-XDstringConcat=inline'
-    options.compilerArgs.add '-Xlint:deprecation'
+    // Enable lint warnings (excluding processing warnings from dependencies)
+    options.compilerArgs.add '-Xlint:all,-processing,-classfile'
+    // Treat warnings as errors when building in CI or with -PwarningsAsErrors=true
+    if (project.hasProperty('warningsAsErrors')) {
+        options.compilerArgs.add '-Werror'
+    }
+}
+
+// PMD static analysis configuration
+pmd {
+    toolVersion = "7.8.0"
+    consoleOutput = true
+    ruleSetFiles = files("config/pmd/ruleset.xml")
+    ruleSets = [] // Disable default rulesets, use only our custom ruleset
+}
+
+tasks.withType(Pmd) {
+    reports {
+        xml.required = false
+        html.required = true
+    }
+}
+
+// SpotBugs static analysis configuration
+spotbugs {
+    toolVersion = "4.8.6"
+    excludeFilter = file("config/spotbugs/exclude.xml")
+}
+
+tasks.withType(com.github.spotbugs.snom.SpotBugsTask) {
+    reports {
+        xml.required = false
+        html.required = true
+    }
 }
 
 
