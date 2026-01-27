@@ -67,6 +67,9 @@ public class Collector implements CollectorIF {
         collector.removeDefaultCommand();
     }
 
+    public CollectorSimulation getSimulation() {
+        return collector.getSimulation();
+    }
     public Trigger isCollecting() {
         return isCollecting;
     }
