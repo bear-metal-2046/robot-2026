@@ -48,7 +48,8 @@ public class CollectorSubsystem extends AbstractSubsystem {
         ControlRequest controlRequest = rollerState.controlRequest;
 
         if(controlRequest instanceof MotionMagicVelocityVoltage) {
-            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest).getVelocityMeasure());}
+            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest).getVelocityMeasure().in(RotationsPerSecond));
+        }
         else if(controlRequest instanceof NeutralOut) {
             Logger.recordOutput("Collector/Requested Velocity", 0.0);
         }
