@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
@@ -19,21 +20,21 @@ public class Collector implements CollectorIF {
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
 
-        isCollecting = new Trigger(() -> collector.getCurrentState().equals(RollerState.COLLECTING));
-        isEjecting = new Trigger(() -> collector.getCurrentState().equals(RollerState.EJECTING));
-        isIdle = new Trigger(() -> collector.getCurrentState().equals(RollerState.IDLE));
+        isCollecting = new Trigger(() -> collector.getCurrentState().equals(COLLECTING));
+        isEjecting = new Trigger(() -> collector.getCurrentState().equals(EJECTING));
+        isIdle = new Trigger(() -> collector.getCurrentState().equals(IDLE));
     }
 
     public Command collect() {
-        return collector.runOnce(() -> collector.setAngularVelocity(COLLECTING_SPEED));
+        return collector.runOnce(() -> collector.setRollerState(COLLECTING));
     }
 
     public Command eject() {
-        return collector.runOnce(() -> collector.setAngularVelocity(EJECTING_SPEED));
+        return collector.runOnce(() -> collector.setRollerState(EJECTING));
     }
 
     public Command disableRollers() {
-        return collector.runOnce(collector::stopMotor);
+        return collector.runOnce(() -> collector.setRollerState(IDLE));
     }
 
     public void setDefaultCommand(Command defaultCommand) {

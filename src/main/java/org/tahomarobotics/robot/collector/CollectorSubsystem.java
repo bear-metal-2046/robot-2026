@@ -5,6 +5,7 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -29,12 +30,36 @@ public class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
+    enum RollerState {
+        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
+        IDLE(new NeutralOut()),
+        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED));
+
+        final ControlRequest controlRequest;
+
+        RollerState(ControlRequest controlRequest) {
+            this.controlRequest = controlRequest;
+        }
+
+    }
+
+    void setRollerState(RollerState rollerState) {
+        currentState = rollerState;
+        ControlRequest controlRequest = rollerState.controlRequest;
+
+        if(controlRequest instanceof MotionMagicVelocityVoltage) {
+            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest).getVelocityMeasure());}
+        else if(controlRequest instanceof NeutralOut) {
+            Logger.recordOutput("Collector/Requested Velocity", 0.0);
+        }
+        Logger.recordOutput("Collector/State", currentState);
+
+        collectorMotor.setControl(controlRequest);
+    }
 
 
 
     static SysIdRoutine sysIdRoutine;
-
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     CollectorSubsystem() {
         collectorMotor = new TalonFX(COLLECTOR_MOTOR_ID);
@@ -63,23 +88,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-    
-    void setAngularVelocity(AngularVelocity angularVelocity) {
-        //positive velocities set the state to collecting, negative set it to ejecting
-        currentState = (angularVelocity.in(RotationsPerSecond) > 0) ? RollerState.COLLECTING : RollerState.EJECTING;
-        Logger.recordOutput("Collector/Requested Velocity", angularVelocity);
-        collectorMotor.setControl(velocityRequest.withVelocity(angularVelocity));
-    }
-
-    void stopMotor() {
-        currentState = RollerState.IDLE;
-        collectorMotor.stopMotor();
-    }
-
-    ControlRequest getControlRequest() {
-        return collectorMotor.getAppliedControl();
-    }
-
     RollerState getCurrentState() {
         return currentState;
     }
@@ -88,7 +96,6 @@ public class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Collector/State", currentState);
         Logger.recordOutput("Collector/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Collector/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Collector/Current", currentSignal.getValue());

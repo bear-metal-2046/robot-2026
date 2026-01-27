@@ -13,17 +13,10 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 public class CollectorConstants {
     static final double COLLECTOR_GEAR_RATIO = 18d / 12d;
     //TODO: decide on actual speeds for collecting and ejecting
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(0);
-    static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(0);
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(1);
+    static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-1);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
-
-    public enum RollerState {
-        EJECTING(),
-        IDLE(),
-        COLLECTING()
-    }
-
 
     static final TalonFXConfiguration COLLECTOR_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
