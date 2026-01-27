@@ -145,6 +145,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return currentRollerState;
     }
 
+    public void setPivotMotorVoltage(VoltageOut voltage){
+        pivotMotor.setControl(voltage);
+    }
+
 
     @Override
     public void subsystemPeriodic() {
