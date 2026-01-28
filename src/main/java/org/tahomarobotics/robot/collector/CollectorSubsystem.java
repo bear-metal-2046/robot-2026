@@ -154,13 +154,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
                 pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
-        Logger.recordOutput("collector/Roller/Velocity", rollerVelocitySignal.getValue());
-        Logger.recordOutput("collector/Roller/Voltage", rollerVoltageSignal.getValue());
-        Logger.recordOutput("collector/Roller/Current", rollerCurrentSignal.getValue());
+        Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Roller/Voltage", rollerVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Roller/Current", rollerCurrentSignal.getValue());
 
-        Logger.recordOutput("collector/Pivot/Velocity", pivotVelocitySignal.getValue());
-        Logger.recordOutput("collector/Pivot/Voltage", pivotVoltageSignal.getValue());
-        Logger.recordOutput("collector/Pivot/Current", pivotCurrentSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
     }
 
 
