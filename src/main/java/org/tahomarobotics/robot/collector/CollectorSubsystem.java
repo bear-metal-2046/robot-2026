@@ -159,9 +159,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("collector/Roller/Current", rollerCurrentSignal.getValue());
 
-        Logger.recordOutput("collector/pivot/Velocity", pivotVelocitySignal.getValue());
-        Logger.recordOutput("collector/pivot/Voltage", pivotVoltageSignal.getValue());
-        Logger.recordOutput("collector/pivot/Current", pivotCurrentSignal.getValue());
+        Logger.recordOutput("collector/Pivot/Velocity", pivotVelocitySignal.getValue());
+        Logger.recordOutput("collector/Pivot/Voltage", pivotVoltageSignal.getValue());
+        Logger.recordOutput("collector/Pivot/Current", pivotCurrentSignal.getValue());
     }
 
 
