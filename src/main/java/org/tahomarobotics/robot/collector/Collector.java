@@ -78,4 +78,7 @@ public class Collector implements CollectorIF {
     public Trigger isIdle() {
         return isIdle;
     }
+    public CollectorSimulation getSimulation() {
+        return collector.getSimulation();
+    }
 }
