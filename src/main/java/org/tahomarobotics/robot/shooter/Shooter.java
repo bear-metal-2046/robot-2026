@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -58,6 +60,23 @@ public class Shooter implements ShooterIF {
             shooter.stopMotor();
         });
     }
+
+    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return shooter.hoodSysid.dynamic(direction);
+    }
+
+    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
+        return shooter.hoodSysid.dynamic(direction);
+    }
+
+    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return shooter.hoodSysid.quasistatic(direction);
+    }
+
+    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
+        return shooter.hoodSysid.dynamic(direction);
+    }
+
 
     public void setDefaultCommand (Command defaultCommand) {
         shooter.setDefaultCommand(defaultCommand);

@@ -67,7 +67,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
         SysIDChooser.register("Shooter Wheel", shooterSysid);
-        SysIDChooser.register("Shooter Wheel", hoodSysid);
+        SysIDChooser.register("Hood Motor", hoodSysid);
 
 
         // Configure motors
@@ -156,7 +156,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     )
             );
 
-    private final SysIdRoutine hoodSysid =
+    public SysIdRoutine hoodSysid =
             new SysIdRoutine(
                     new SysIdRoutine.Config(
                             null,
@@ -170,13 +170,4 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                             this
                     )
             );
-
-    public Command hoodSysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return hoodSysid.quasistatic(direction);
-    }
-
-    public Command hoodSysIdDynamic(SysIdRoutine.Direction direction) {
-        return hoodSysid.dynamic(direction);
-    }
-
 }
