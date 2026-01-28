@@ -23,14 +23,42 @@
  */
 package org.tahomarobotics.robot.util;
 
+import java.util.List;
+import java.util.Map;
+
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public abstract class AbstractSubsystem extends SubsystemBase {
 
+    public static final List<AbstractSubsystem> allSubsystems = new java.util.ArrayList<>();
+    public static final Map<String, SysIdRoutine> sysIdRoutines = new java.util.HashMap<>();
+
     private final String name;
 
+    private Command savedDefaultCommand = null;
+
+    @SuppressWarnings("this-escape")
     public AbstractSubsystem() {
         name = this.getClass().getSimpleName();
+        allSubsystems.add(this);
+    }
+
+    public void registerSysIdRoutine(String routineName, SysIdRoutine routine) {
+       sysIdRoutines.put(routineName, routine);
+    }
+
+    public void restoreDefaultCommand() {
+        removeDefaultCommand();
+        if (savedDefaultCommand != null) {
+            setDefaultCommand(savedDefaultCommand);
+        }
+    }
+
+    public void clearDefaultCommand() {
+        savedDefaultCommand = getDefaultCommand();
+        removeDefaultCommand();
     }
 
     public final void periodic() {

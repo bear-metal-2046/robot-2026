@@ -38,8 +38,6 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import org.tahomarobotics.robot.util.SysIDChooser;
-
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -62,8 +60,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
-
-        SysIDChooser.register("Shooter Wheel", shooterSysid);
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
@@ -98,6 +94,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition()
         );
+
+        registerSysIdRoutine("Shooter Wheel", createShooterSysid());
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -127,7 +125,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     }
 
-    private final SysIdRoutine shooterSysid =
+    private final SysIdRoutine createShooterSysid() {
+        return
             new SysIdRoutine(
                     new SysIdRoutine.Config(
                             null,         // Use default ramp rate (1 V/s)
@@ -142,4 +141,5 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                             this
                     )
             );
+        }
 }

@@ -59,14 +59,6 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setRollerState(IDLE));
     }
 
-    public void setDefaultCommand(Command defaultCommand) {
-        collector.setDefaultCommand(defaultCommand);
-    }
-
-    public void removeDefaultCommand() {
-        collector.removeDefaultCommand();
-    }
-
     public Trigger isCollecting() {
         return isCollecting;
     }
