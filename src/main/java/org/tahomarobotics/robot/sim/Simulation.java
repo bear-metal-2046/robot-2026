@@ -25,6 +25,7 @@ package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
+import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
@@ -41,19 +42,24 @@ public class Simulation {
     private final SimulatedArena arena;
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
+    private final CollectorSimulation collectorSimulation;
     private final GamePieceSimulation gamePieceSimulation;
     private final CollectorIntakeSimulation collectorIntakeSimulation;
     private final ShooterSimulation shooterSimulation;
     private final HopperSimulation hopperSimulation;
+    
 
     public Simulation(
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
-            VisionSimulation visionSimulation) {
+            VisionSimulation visionSimulation,
+            CollectorSimulation collectorSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
+        this.collectorSimulation = collectorSimulation;
+        
         this.hopperSimulation = new HopperSimulation();
         this.shooterSimulation = new ShooterSimulation(hopperSimulation);
         this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
@@ -76,8 +82,9 @@ public class Simulation {
         
         arena.simulationPeriodic();
         chassisSimulation.simulationPeriodic(subFrame);
-        chassisSimulation.simulationPeriodic(subFrame);
         visionSimulation.simulationPeriodic(subFrame);
+        collectorSimulation.simulationPeriodic(subFrame);
+        
         collectorIntakeSimulation.simulationPeriodic(subFrame);
         hopperSimulation.simulationPeriodic(subFrame);
         shooterSimulation.simulationPeriodic(subFrame);

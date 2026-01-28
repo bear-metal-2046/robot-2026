@@ -45,6 +45,10 @@ public interface CollectorIF {
 
     default void removeDefaultCommand() {}
 
+    default CollectorSimulation getSimulation() {
+        return null;
+    }   
+
     default Trigger isCollecting() {return new Trigger(()-> false);}
 
     default Trigger isEjecting() {return new Trigger(()-> false);}

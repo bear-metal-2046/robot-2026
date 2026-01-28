@@ -36,6 +36,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.SysIDChooser;
@@ -94,6 +95,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     static SysIdRoutine rollerSysIdRoutine;
     static SysIdRoutine pivotSysIdRoutine;
 
+    private final CollectorSimulation simulation;
+
     CollectorSubsystem() {
         rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
         pivotMotor = new TalonFX(COLLECTOR_PIVOT_MOTOR_ID);
@@ -139,6 +142,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         null,
                         this)
         );
+
+        simulation = Robot.isReal() ? null : new CollectorSimulation(
+            collectorMotor.getSimState()
+        );
     }
 
     RollerState getCurrentRollerState() {
@@ -163,5 +170,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
     }
 
+    public CollectorSimulation getSimulation() {
+        return simulation;
+    }
 
 }
