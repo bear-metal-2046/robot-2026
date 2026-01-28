@@ -79,13 +79,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         ControlRequest controlRequest = rollerState.controlRequest;
 
         if(controlRequest instanceof MotionMagicVelocityVoltage) {
-            Logger.recordOutput("Collector/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
+            Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
                     .getVelocityMeasure().in(RotationsPerSecond));
         }
         else if(controlRequest instanceof NeutralOut) {
-            Logger.recordOutput("Collector/Requested Velocity", 0.0);
+            Logger.recordOutput("Collector/Roller/Requested Velocity", 0.0);
         }
-        Logger.recordOutput("Collector/State", currentRollerState);
+        Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rollerMotor.setControl(controlRequest);
     }
@@ -154,7 +154,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
                 pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
-        Logger.recordOutput("collector/Roller/State", currentRollerState);
         Logger.recordOutput("collector/Roller/Velocity", rollerVelocitySignal.getValue());
         Logger.recordOutput("collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("collector/Roller/Current", rollerCurrentSignal.getValue());
