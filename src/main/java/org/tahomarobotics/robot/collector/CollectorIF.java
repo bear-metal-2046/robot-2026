@@ -51,9 +51,4 @@ public interface CollectorIF {
 
     default Trigger isIdle() {return new Trigger(()-> false);}
 
-    default Trigger getIsCollecting() {return new Trigger(()-> false);}
-
-    default Trigger getIsEjecting() {return new Trigger(()-> false);}
-
-    default Trigger getIsIdle() {return new Trigger(()-> false);}
 }
