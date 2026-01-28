@@ -34,6 +34,7 @@ import java.util.function.Consumer;
 
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
+import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -57,10 +58,11 @@ public class CollectorSimulation extends AbstractSimulation {
     public CollectorSimulation(TalonFXSimState collectorMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
         this.collectorMotorSimState = collectorMotorSimState;
+        this.collectorMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
 
         DCMotor motor = DCMotor.getKrakenX60(1);
         this.motorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, CollectorConstants.COLLECTOR_GEAR_RATIO),
+                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, 1.0 / CollectorConstants.COLLECTOR_GEAR_RATIO),
                 motor);
     }
 
