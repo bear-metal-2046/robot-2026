@@ -43,9 +43,9 @@ public class CollectorConstants {
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     // NOTE: Find actual gear ratio
-    static final double DEPLOY_GEAR_RATIO = 1;
-    static final AngularAcceleration DEPLOY_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
-    static final AngularVelocity DEPLOY_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
+    static final double PIVOT_GEAR_RATIO = 1;
+    static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
+    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
@@ -82,10 +82,10 @@ public class CollectorConstants {
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction
                     .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(DEPLOY_MAX_ANGULAR_VELOCITY)
-                    .withMotionMagicAcceleration(DEPLOY_MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicCruiseVelocity(PIVOT_MAX_ANGULAR_VELOCITY)
+                    .withMotionMagicAcceleration(PIVOT_MAX_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(DEPLOY_GEAR_RATIO));
+                    .withRotorToSensorRatio(PIVOT_GEAR_RATIO));
 }
