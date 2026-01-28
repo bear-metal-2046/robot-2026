@@ -23,6 +23,9 @@
  */
 package org.tahomarobotics.robot.util;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,8 +35,16 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public abstract class AbstractSubsystem extends SubsystemBase {
 
-    public static final List<AbstractSubsystem> allSubsystems = new java.util.ArrayList<>();
-    public static final Map<String, SysIdRoutine> sysIdRoutines = new java.util.HashMap<>();
+    private static final List<AbstractSubsystem> allSubsystems = new ArrayList<>();
+    private static final Map<String, SysIdRoutine> sysIdRoutines = new HashMap<>();
+
+    public static List<AbstractSubsystem> getAllSubsystems() {
+        return Collections.unmodifiableList(allSubsystems);
+    }
+
+    public static Map<String, SysIdRoutine> getSysIdRoutines() {
+        return Collections.unmodifiableMap(sysIdRoutines);
+    }
 
     private final String name;
 

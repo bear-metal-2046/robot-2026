@@ -106,7 +106,7 @@ public class OI {
         currentBindings = Bindings.TEST;
 
         // save and clear all default commands and button bindings
-        AbstractSubsystem.allSubsystems.forEach(AbstractSubsystem::clearDefaultCommand);
+        AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::clearDefaultCommand);
         CommandScheduler.getInstance().getActiveButtonLoop().clear();
         CommandScheduler.getInstance().cancelAll();
 
@@ -115,7 +115,7 @@ public class OI {
         driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
 
         SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
-        AbstractSubsystem.sysIdRoutines.forEach((name, routine) -> sendableChooser.addOption(name, routine));
+        AbstractSubsystem.getSysIdRoutines().forEach((name, routine) -> sendableChooser.addOption(name, routine));
         SmartDashboard.putData("SysIdRoutine", sendableChooser);
 
         driverController.povUp().whileTrue(deferSysId(sendableChooser, r -> r.dynamic(SysIdRoutine.Direction.kForward)));
@@ -130,7 +130,7 @@ public class OI {
         }
 
         // restore saved default commands
-        AbstractSubsystem.allSubsystems.forEach(AbstractSubsystem::restoreDefaultCommand);
+        AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::restoreDefaultCommand);
 
         bindTeleopControls();
     }
