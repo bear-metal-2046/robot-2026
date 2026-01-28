@@ -23,6 +23,8 @@
  */
 package org.tahomarobotics.robot;
 
+import com.pathplanner.lib.auto.NamedCommands;
+import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.Hopper;
@@ -86,6 +88,14 @@ public final class RobotContainer implements AutoCloseable {
 
         chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
+
+        //PathPlanner commands
+        NamedCommands.registerCommand("Begin Collecting", Commands.runOnce(collector::collect));
+        NamedCommands.registerCommand("Cease Collecting", Commands.runOnce(collector::idle));
+        //how to tell if hopper is empty? time?
+        NamedCommands.registerCommand("Shoot", Commands.runOnce(shooter::turnOn)
+                .andThen(Commands.waitSeconds(1.5))
+                .andThen(Commands.runOnce(shooter::turnOff)));
 
         // Create simulation if needed
         simulation = Robot.isSimulation() ? new Simulation(
