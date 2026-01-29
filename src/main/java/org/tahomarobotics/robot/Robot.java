@@ -23,10 +23,12 @@
  */
 package org.tahomarobotics.robot;
 
+import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.json.simple.parser.ParseException;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
@@ -35,10 +37,12 @@ import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
+import java.io.IOException;
+
 
 public class Robot extends LoggedRobot {
 
-    public static final Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
+    public static Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
 
     private final RobotContainer robotContainer;
 
@@ -61,6 +65,15 @@ public class Robot extends LoggedRobot {
         // initialize AdvantageScope publishing
         Logger.addDataReceiver(new WPILOGWriter("/u/logs"));
         Logger.start();
+
+        //Set starting pose
+        try {
+            STARTING_ROBOT_POSE = PathPlannerPath.fromPathFile("Start to Depot").getPathPoses().get(0);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
 
         // logs the duration of commands that finish or get interrupted
         CommandLogger.install();

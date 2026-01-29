@@ -72,18 +72,6 @@ public class Simulation {
         this.shooterSimulation = new ShooterSimulation(hopperSimulation);
         this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
-        SmartDashboard.putData("[Sim] Go to Depot Auto Starting Position", Commands.runOnce(() -> {
-            try {
-                Pose2d startingPose = PathPlannerPath.fromPathFile("Depot Auto").getStartingHolonomicPose().get();
-                chassisSimulation.setPose(startingPose);
-                Logger.info("START X: " + startingPose.getX());
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } catch (ParseException e) {
-                throw new RuntimeException(e);
-            }
-        }));
-        LiveWindow.disableAllTelemetry();
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 

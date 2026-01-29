@@ -65,7 +65,6 @@ public class Autonomous {
             e.printStackTrace();
             throw new RuntimeException();
         }
-        autoChooser.addOption("1 Meter Line", chassis.pathCommand("1 Meter Line"));
         autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Autochooser published to SmartDashboard.");
