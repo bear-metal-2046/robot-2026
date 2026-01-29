@@ -61,7 +61,7 @@ import java.util.Queue;
  * Simulation of the hopper fuel interactions. This uses a different physics engine 
  * than the rest of the robot simulation.  Coordinates +Z is forward, +Y is up and +X is right.
  */
-public class HopperSimulation extends AbstractSimulation {
+public class HopperGamePieceSimulation extends AbstractSimulation {
 
     // Load native Bullet physics library before any physics objects are created
     static {
@@ -122,8 +122,8 @@ public class HopperSimulation extends AbstractSimulation {
     private record Tag(TagType type, Object id) {}
 
 
-    public HopperSimulation() {
-        super(HopperSimulation.class.getSimpleName());
+    public HopperGamePieceSimulation() {
+        super(HopperGamePieceSimulation.class.getSimpleName());
 
         // Create physics space with gravity pointing down
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);

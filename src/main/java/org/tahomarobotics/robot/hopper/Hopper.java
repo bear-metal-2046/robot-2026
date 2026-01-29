@@ -41,7 +41,7 @@ public class Hopper implements HopperIF{
         this(new HopperSubsystem());
     }
 
-    public Hopper(HopperSubsystem hopperSubsystem) {
+    Hopper(HopperSubsystem hopperSubsystem) {
         this.hopper = hopperSubsystem;
 
         isOffTrigger = new Trigger(() -> isOff);
@@ -68,6 +68,10 @@ public class Hopper implements HopperIF{
 
     public void removeDefaultCommand() {
         hopper.removeDefaultCommand();
+    }
+
+    public HopperSimulation getSimulation() {
+        return hopper.simulation;
     }
 
 }

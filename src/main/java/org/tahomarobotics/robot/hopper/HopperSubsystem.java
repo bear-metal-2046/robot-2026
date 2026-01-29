@@ -53,6 +53,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    final HopperSimulation simulation;
+
     HopperSubsystem() {
         SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
 
@@ -63,6 +65,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
         currentSignal = hopperMotor.getSupplyCurrent();
 
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
+        
+        simulation = new HopperSimulation(hopperMotor.getSimState());
     }
 
 
