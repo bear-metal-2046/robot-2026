@@ -46,7 +46,7 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
-import org.tahomarobotics.robot.sim.ShooterSimulation.ShooterPosition;
+import org.tahomarobotics.robot.sim.ShooterGamePieceSimulation.ShooterPosition;
 import org.tinylog.Logger;
 
 import java.util.ArrayDeque;
