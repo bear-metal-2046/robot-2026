@@ -39,6 +39,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
@@ -77,11 +78,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
 
-        if(controlRequest instanceof MotionMagicVelocityVoltage) {
+        if (controlRequest instanceof MotionMagicVelocityVoltage) {
             Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
                     .getVelocityMeasure().in(RotationsPerSecond));
-        }
-        else if(controlRequest instanceof NeutralOut) {
+        } else if (controlRequest instanceof NeutralOut) {
             Logger.recordOutput("Collector/Roller/Requested Velocity", 0.0);
         }
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
@@ -90,8 +90,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
 
-    private SysIdRoutine rollerSysIdRoutine;
-    private SysIdRoutine pivotSysIdRoutine;
 
     private final CollectorSimulation simulation;
 
@@ -116,7 +114,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-            rollerMotor.getSimState()
+                rollerMotor.getSimState()
         );
     }
 
@@ -124,9 +122,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return currentRollerState;
     }
 
-    public void setPivotMotorVoltage(VoltageOut voltage){
-        pivotMotor.setControl(voltage);
-    }
+//    public void setPivotMotorVoltage(VoltageOut voltage) {
+//        pivotMotor.setControl(voltage);
+//    }
 
 
     @Override
@@ -162,17 +160,17 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     private SysIdRoutine createPivotSysIdRoutine() {
-    return new SysIdRoutine( new SysIdRoutine.Config(
-            Volts.of(1).per(Second),
-            Volts.of(4),
-            null,
-            state -> SignalLogger.writeString("State", state.toString())
-    ),
-            new SysIdRoutine.Mechanism(
-                    (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
-                    null,
-                    this)
-    );
+        return new SysIdRoutine(new SysIdRoutine.Config(
+                Volts.of(1).per(Second),
+                Volts.of(4),
+                null,
+                state -> SignalLogger.writeString("State", state.toString())
+        ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+        );
     }
 
-    }
+}
