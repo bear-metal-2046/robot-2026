@@ -56,6 +56,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX leftShooterMotor= new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX hoodMotor= new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
 
     ShooterSubsystem() {
@@ -63,6 +64,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
@@ -96,6 +98,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         );
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
+        registerSysIdRoutine("Hood Motor", createHoodSysid());
+
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -106,6 +110,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void stopMotor() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
+    }
+
+    void setVoltageHoodMotor(Voltage voltage) {
+        hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
     }
 
     @Override
@@ -125,6 +133,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     }
 
+    // SysID
     private final SysIdRoutine createShooterSysid() {
         return
             new SysIdRoutine(
@@ -142,4 +151,22 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     )
             );
         }
+
+    private final SysIdRoutine createHoodSysid() {
+        return
+                new SysIdRoutine(
+                        new SysIdRoutine.Config(
+                                null,         // Use default ramp rate (1 V/s)
+                                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                                null,          // Use default timeout (10 s)
+                                // Log state with Phoenix SignalLogger class
+                                (state) -> SignalLogger.writeString("state", state.toString())
+                        ),
+                        new SysIdRoutine.Mechanism(
+                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                null,
+                                this
+                        )
+                );
+    }
 }
