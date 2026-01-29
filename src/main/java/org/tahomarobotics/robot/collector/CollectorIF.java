@@ -41,10 +41,6 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default void setDefaultCommand(Command defaultCommand) {}
-
-    default void removeDefaultCommand() {}
-
     default CollectorSimulation getSimulation() {
         return null;
     }   

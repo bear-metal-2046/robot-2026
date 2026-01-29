@@ -39,8 +39,6 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import org.tahomarobotics.robot.util.SysIDChooser;
-
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
@@ -114,34 +112,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotVelocitySignal = pivotMotor.getVelocity();
         pivotCurrentSignal = pivotMotor.getSupplyCurrent();
 
-        SysIDChooser.register("Collector Rollers", rollerSysIdRoutine);
-        SysIDChooser.register("Collector Pivot", pivotSysIdRoutine);
-
-        final SysIdRoutine rollerSysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(
-                        Volts.of(1).per(Second),
-                        Volts.of(4),
-                        null,
-                        state -> SignalLogger.writeString("State", state.toString())
-                ),
-                new SysIdRoutine.Mechanism(
-                        (volts) -> rollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
-                        null,
-                        this)
-        );
-
-        final SysIdRoutine pivotSysIdRoutine = new SysIdRoutine(
-                new SysIdRoutine.Config(
-                        Volts.of(1).per(Second),
-                        Volts.of(4),
-                        null,
-                        state -> SignalLogger.writeString("State", state.toString())
-                ),
-                new SysIdRoutine.Mechanism(
-                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
-                        null,
-                        this)
-        );
+        registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
+        registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
             rollerMotor.getSimState()
@@ -174,4 +146,33 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return simulation;
     }
 
-}
+    private SysIdRoutine createRollerSysIdRoutine() {
+        return new SysIdRoutine(
+                new SysIdRoutine.Config(
+                        Volts.of(1).per(Second),
+                        Volts.of(4),
+                        null,
+                        state -> SignalLogger.writeString("State", state.toString())
+                ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> rollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+        );
+    }
+
+    private SysIdRoutine createPivotSysIdRoutine() {
+    return new SysIdRoutine( new SysIdRoutine.Config(
+            Volts.of(1).per(Second),
+            Volts.of(4),
+            null,
+            state -> SignalLogger.writeString("State", state.toString())
+    ),
+            new SysIdRoutine.Mechanism(
+                    (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                    null,
+                    this)
+    );
+    }
+
+    }
