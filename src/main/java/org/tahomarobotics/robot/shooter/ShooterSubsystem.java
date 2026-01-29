@@ -66,7 +66,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
         SysIDChooser.register("Shooter Wheel", shooterSysid);
-        SysIDChooser.register("Hood Motor", hoodSysid);
+        SysIDChooser.register("Hood Motor", createHoodSysId());
 
 
         // Configure motors
@@ -155,18 +155,20 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     )
             );
 
-    public SysIdRoutine hoodSysid =
-            new SysIdRoutine(
-                    new SysIdRoutine.Config(
-                            null,
-                            Volts.of(4),
-                            null,
-                            (state) -> SignalLogger.writeString("state", state.toString())
-                    ),
-                    new SysIdRoutine.Mechanism(
-                            (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))),
-                            null,
-                            this
-                    )
-            );
+    private SysIdRoutine createHoodSysId() {
+        return new SysIdRoutine(
+                new SysIdRoutine.Config(
+                        null,
+                        Volts.of(4),
+                        null,
+                        (state) -> SignalLogger.writeString("state", state.toString())
+                ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))
+                        ),
+                        null,
+                        this
+                )
+        );
+    }
 }

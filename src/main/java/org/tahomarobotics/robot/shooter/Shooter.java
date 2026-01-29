@@ -61,23 +61,6 @@ public class Shooter implements ShooterIF {
         });
     }
 
-    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return shooter.hoodSysid.dynamic(direction);
-    }
-
-    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
-        return shooter.hoodSysid.dynamic(direction);
-    }
-
-    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return shooter.hoodSysid.quasistatic(direction);
-    }
-
-    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
-        return shooter.hoodSysid.dynamic(direction);
-    }
-
-
     public void setDefaultCommand (Command defaultCommand) {
         shooter.setDefaultCommand(defaultCommand);
     }

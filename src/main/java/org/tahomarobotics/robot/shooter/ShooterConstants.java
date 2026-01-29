@@ -34,10 +34,11 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Inches;
 
 public class ShooterConstants {
+
+    // gear ratios
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
 
-    public static final double HOOD_GEAR_RATIO = 0;
-
+    public static final double HOOD_GEAR_RATIO = 17.0/1.0;
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity FIRING_VELOCITY = RotationsPerSecond.of(60);
@@ -84,7 +85,7 @@ public class ShooterConstants {
                     .withMotionMagicJerk(5000)
             )
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                    .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
             );
 
 }
