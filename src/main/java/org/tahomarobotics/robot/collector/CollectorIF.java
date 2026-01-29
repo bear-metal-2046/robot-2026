@@ -40,9 +40,9 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default void setDefaultCommand(Command defaultCommand) {}
-
-    default void removeDefaultCommand() {}
+    default CollectorSimulation getSimulation() {
+        return null;
+    }   
 
     default Trigger isCollecting() {return new Trigger(()-> false);}
 

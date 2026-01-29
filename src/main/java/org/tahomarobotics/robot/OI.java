@@ -25,18 +25,25 @@ package org.tahomarobotics.robot;
 
 
 import com.ctre.phoenix6.SignalLogger;
+
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+
+import java.util.Set;
+
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
-import org.tahomarobotics.robot.util.SysIDChooser;
-import org.tahomarobotics.robot.vision.Vision;
+import org.tahomarobotics.robot.sim.Simulation;
+import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 
 public class OI {
@@ -47,21 +54,34 @@ public class OI {
     private final CollectorIF collector;
     private final HopperIF hopper;
     private final Chassis chassis;
-    private final Vision vision;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
+    private final Simulation simulation;
 
+    private enum Bindings {
+        TELEOP,
+        TEST
+    }
+
+    private Bindings currentBindings;
 
     public OI(RobotContainer robotContainer) {
-
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         collector = robotContainer.collector;
         hopper = robotContainer.hopper;
         chassis = robotContainer.chassis;
-        vision = robotContainer.vision;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
+        simulation = robotContainer.simulation;
+
+        bindTeleopControls();
+    }
+
+
+    private void bindTeleopControls() {
+         
+        currentBindings = Bindings.TELEOP;
 
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
@@ -74,35 +94,52 @@ public class OI {
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
         // LT - collector rollers on
-        driverController.leftTrigger().onChange(Commands.either(collector.idle(), collector.collect(), collector.isIdle()));
+        driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 
 
         if (Robot.isSimulation()) {
-            robotContainer.simulation.bindControls(driverController);
+            simulation.bindControls(driverController);
         }
     }
 
-    public void bindSysIDButtons() {
-        clearBindings();
-        SysIdRoutine routine = SysIDChooser.getChosenRoutine();
+    public void enterTestMode() {
+        currentBindings = Bindings.TEST;
+
+        // save and clear all default commands and button bindings
+        AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::clearDefaultCommand);
+        CommandScheduler.getInstance().getActiveButtonLoop().clear();
+        CommandScheduler.getInstance().cancelAll();
+
+
         driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
         driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
-        driverController.povUp().whileTrue(routine.dynamic((SysIdRoutine.Direction.kForward)));
-        driverController.povDown().whileTrue(routine.dynamic((SysIdRoutine.Direction.kReverse)));
-        driverController.povLeft().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kReverse)));
-        driverController.povRight().whileTrue(routine.quasistatic((SysIdRoutine.Direction.kForward)));
+
+        SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
+        AbstractSubsystem.getSysIdRoutines().forEach((name, routine) -> sendableChooser.addOption(name, routine));
+        SmartDashboard.putData("SysIdRoutine", sendableChooser);
+
+        driverController.povUp().whileTrue(deferSysId(sendableChooser, r -> r.dynamic(SysIdRoutine.Direction.kForward)));
+        driverController.povDown().whileTrue(deferSysId(sendableChooser, r -> r.dynamic(SysIdRoutine.Direction.kReverse)));
+        driverController.povLeft().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kReverse)));
+        driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
     }
 
-    public void clearBindings() {
-        CommandScheduler scheduler = CommandScheduler.getInstance();
-        collector.removeDefaultCommand();
-        hopper.removeDefaultCommand();
-        shooter.removeDefaultCommand();
-        indexer.removeDefaultCommand();
-        vision.removeDefaultCommand();
-        chassis.removeDefaultCommand();
-        scheduler.getActiveButtonLoop().clear();
-        scheduler.cancelAll();
+    public void exitTestMode() {
+        if (currentBindings == Bindings.TELEOP) {
+            return;
+        }
+
+        // restore saved default commands
+        AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::restoreDefaultCommand);
+
+        bindTeleopControls();
+    }
+
+    private static Command deferSysId(SendableChooser<SysIdRoutine> chooser, java.util.function.Function<SysIdRoutine, Command> factory) {
+        return Commands.defer(() -> {
+            var selected = chooser.getSelected();
+            return selected != null ? factory.apply(selected) : Commands.none();
+        }, Set.of());
     }
 }
 
