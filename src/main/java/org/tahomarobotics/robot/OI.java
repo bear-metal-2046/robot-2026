@@ -83,6 +83,9 @@ public class OI {
          
         currentBindings = Bindings.TELEOP;
 
+        //add a toggle trigger for heading control
+        chassis.headingControlDrive(driverController::getLeftY, driverController::getLeftX, chassis.getPose());
+
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
