@@ -43,7 +43,7 @@ public class Hopper implements HopperIF {
 
         indexingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.INDEXING));
         ejectingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.EJECTING));
-        disabledTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.DISABLED));
+        disabledTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
     public Command index() {
@@ -55,7 +55,7 @@ public class Hopper implements HopperIF {
     }
 
     public Command idle() {
-        return hopper.runOnce(() -> hopper.setState(HopperState.DISABLED));
+        return hopper.runOnce(() -> hopper.setState(HopperState.IDLE));
     }
 
     public Trigger isIndexing() {

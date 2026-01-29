@@ -34,7 +34,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -50,7 +49,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
-    private HopperState currentState = HopperState.DISABLED;
+    private HopperState currentState = HopperState.IDLE;
 
     HopperSubsystem() {
         RobustConfigurator.tryConfigureTalonFX("Hopper Motor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
@@ -79,20 +78,6 @@ public final class HopperSubsystem extends AbstractSubsystem {
     Voltage getAppliedVoltage() {
         return voltageSignal.getValue();
     }
-
-    private final SysIdRoutine hopperSysID = new SysIdRoutine(
-            new SysIdRoutine.Config(
-                    Volts.of(1).per(Second),
-                    Volts.of(4),
-                    null,
-                    state -> SignalLogger.writeString("State", state.toString())
-            ),
-            new SysIdRoutine.Mechanism(
-                    (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts)),
-                    null,
-                    this)
-
-    );
 
     public HopperState getCurrentState() {
         return currentState;
@@ -126,7 +111,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     enum HopperState {
         INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
         EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),
-        DISABLED(new NeutralOut());
+        IDLE(new NeutralOut());
 
         HopperState(ControlRequest controlRequest) {
             this.controlRequest = controlRequest;
