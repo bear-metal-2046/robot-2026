@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import org.json.simple.parser.ParseException;
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tinylog.Logger;
@@ -47,6 +48,7 @@ public class Autonomous {
     public Autonomous(RobotContainer container) {
 
         chassis = container.chassis;
+        AutoBuilder.resetOdom(Robot.STARTING_ROBOT_POSE);
         Command depotAuto;
         try {
             depotAuto =
