@@ -32,6 +32,8 @@ import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
@@ -56,6 +58,11 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
 
 public class ChassisConstants {
+
+        //i got these from pathplanner they probably arent exact
+        public static final Pose2d RED_HUB_POSITION = new Pose2d(12d,4.075d, (Rotation2d) Degrees.of(0d));
+        public static final Pose2d BLUE_HUB_POSITION = new Pose2d(4.65d,4.075d, (Rotation2d) Degrees.of(0d));
+
         public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;

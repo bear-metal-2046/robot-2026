@@ -29,6 +29,7 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 
 import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
@@ -91,6 +92,24 @@ public class Chassis implements AutoCloseable {
                         .withVelocityY(-strafe.getAsDouble() * maxSpeed)
                         .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
 
+    }
+
+    public void headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Pose2d pose2d) {
+        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+
+        final var request = new SwerveRequest.FieldCentricFacingAngle()
+                .withDeadband(maxSpeed * 0.1)
+                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+
+                chassis.run(() -> chassis
+                        .setControl(request
+                                .withVelocityX(-forward.getAsDouble())
+                                .withVelocityY(-strafe.getAsDouble())
+                                .withTargetDirection(new Rotation2d(
+                                        //do calculations here to find the angle to face
+                                ))
+                                .withHeadingPID(0, 0, 0)
+                        ));
     }
 
 
