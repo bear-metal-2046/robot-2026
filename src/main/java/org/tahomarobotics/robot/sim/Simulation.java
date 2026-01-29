@@ -74,7 +74,6 @@ public class Simulation {
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
-
     }
 
     public void resetFieldForAuto() {
@@ -87,7 +86,6 @@ public class Simulation {
      * @param subFrame The current sub-frame (0-9)
      */
     public void simulationPeriodic(int subFrame) {
-        
         arena.simulationPeriodic();
         chassisSimulation.simulationPeriodic(subFrame);
         visionSimulation.simulationPeriodic(subFrame);

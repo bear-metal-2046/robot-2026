@@ -48,7 +48,6 @@ public class Autonomous {
     public Autonomous(RobotContainer container) {
 
         chassis = container.chassis;
-        AutoBuilder.resetOdom(Robot.STARTING_ROBOT_POSE);
         Command depotAuto;
         try {
             depotAuto =
