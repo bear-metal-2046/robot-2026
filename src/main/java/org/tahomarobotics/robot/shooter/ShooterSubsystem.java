@@ -51,6 +51,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
 
+    private final StatusSignal<AngularVelocity> hoodVelocity;
+    private final StatusSignal<Current> HoodCurrent;
+    private final StatusSignal<Voltage> hoodVoltage;
+
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
@@ -79,6 +83,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         leftCurrent = rightShooterMotor.getSupplyCurrent();
         leftVoltage = rightShooterMotor.getMotorVoltage();
 
+        hoodVelocity = hoodMotor.getVelocity();
+        HoodCurrent = hoodMotor.getSupplyCurrent();
+        hoodVoltage = hoodMotor.getMotorVoltage();
+
         // Note that this also increases the resolution of the CTRE Hoot logs for these status signals.
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
@@ -93,8 +101,13 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 leftVoltage,
                 leftCurrent,
 
+                hoodVelocity,
+                hoodVoltage,
+                HoodCurrent,
+
                 rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition()
+                leftShooterMotor.getPosition(),
+                hoodMotor.getPosition()
         );
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
@@ -130,6 +143,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Shooter/Hood Motor/Current", HoodCurrent.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
 
     }
 
