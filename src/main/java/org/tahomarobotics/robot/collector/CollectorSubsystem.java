@@ -90,7 +90,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
 
-
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
