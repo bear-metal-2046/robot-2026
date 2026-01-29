@@ -92,8 +92,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
 
-    static SysIdRoutine rollerSysIdRoutine;
-    static SysIdRoutine pivotSysIdRoutine;
+    private SysIdRoutine rollerSysIdRoutine;
+    private SysIdRoutine pivotSysIdRoutine;
 
     private final CollectorSimulation simulation;
 
@@ -117,7 +117,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         SysIDChooser.register("Collector Rollers", rollerSysIdRoutine);
         SysIDChooser.register("Collector Pivot", pivotSysIdRoutine);
 
-        rollerSysIdRoutine = new SysIdRoutine(
+        final SysIdRoutine rollerSysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
@@ -130,7 +130,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         this)
         );
 
-        pivotSysIdRoutine = new SysIdRoutine(
+        final SysIdRoutine pivotSysIdRoutine = new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
