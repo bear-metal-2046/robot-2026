@@ -23,7 +23,12 @@
  */
 package org.tahomarobotics.robot.sim;
 
+import com.pathplanner.lib.path.PathPlannerPath;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.livewindow.LiveWindow;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import org.ironmaple.simulation.SimulatedArena;
+import org.json.simple.parser.ParseException;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
@@ -34,6 +39,9 @@ import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.tinylog.Logger;
+
+import java.io.IOException;
 
 public class Simulation {
 
@@ -64,6 +72,18 @@ public class Simulation {
         this.shooterSimulation = new ShooterSimulation(hopperSimulation);
         this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
+        SmartDashboard.putData("[Sim] Go to Depot Auto Starting Position", Commands.runOnce(() -> {
+            try {
+                Pose2d startingPose = PathPlannerPath.fromPathFile("Depot Auto").getStartingHolonomicPose().get();
+                chassisSimulation.setPose(startingPose);
+                Logger.info("START X: " + startingPose.getX());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            } catch (ParseException e) {
+                throw new RuntimeException(e);
+            }
+        }));
+        LiveWindow.disableAllTelemetry();
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 

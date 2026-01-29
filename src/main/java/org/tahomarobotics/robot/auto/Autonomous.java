@@ -23,14 +23,20 @@
  */
 package org.tahomarobotics.robot.auto;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import org.json.simple.parser.ParseException;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tinylog.Logger;
+
+import java.io.IOException;
 
 public class Autonomous {
 
@@ -41,10 +47,26 @@ public class Autonomous {
     public Autonomous(RobotContainer container) {
 
         chassis = container.chassis;
-
+        Command depotAuto;
+        try {
+            depotAuto =
+                    AutoBuilder.followPath(PathPlannerPath.fromPathFile("Start to Depot"))
+                    .andThen(container.collector.collect())
+                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Plow Through Depot"))
+                    .andThen(container.collector.idle())
+                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Depot to Hub"))
+                    .andThen(container.shooter.turnOn())
+                    //Not quite sure how to tell if the hopper is empty? Time?
+                    .andThen(Commands.waitSeconds(1.5))
+                    .andThen(container.shooter.turnOff())
+                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Hub to Climb Line-Up")
+                    ))));
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException();
+        }
         autoChooser.addOption("1 Meter Line", chassis.pathCommand("1 Meter Line"));
-        autoChooser.addOption("Reverse 1 Meter Line", chassis.pathCommand("Reverse 1 Meter Line"));
-        autoChooser.addOption("Depot Auto", chassis.pathCommand("Depot Auto"));
+        autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Autochooser published to SmartDashboard.");
     }
