@@ -182,6 +182,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Timer", hoodZeroTimer.get());
     }
 
     // SysID
