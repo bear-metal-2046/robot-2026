@@ -28,6 +28,7 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
@@ -37,16 +38,15 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
-import java.util.function.BooleanSupplier;
-
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
-    private final TalonFX pivotMotor;
+    //pivot controlled and logged via rightPivotMotor;
+    private final TalonFX rightPivotMotor;
+    private final TalonFX leftPivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
 
@@ -104,7 +104,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
         Logger.recordOutput("Collector/Pivot/Requested Position", ((MotionMagicVoltage) controlRequest)
                 .getPositionMeasure().in(Degrees));
-        pivotMotor.setControl(controlRequest);
+        rightPivotMotor.setControl(controlRequest);
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
 
@@ -113,20 +113,24 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     CollectorSubsystem() {
         rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
-        pivotMotor = new TalonFX(COLLECTOR_PIVOT_MOTOR_ID);
+        rightPivotMotor = new TalonFX(COLLECTOR_RIGHT_PIVOT_MOTOR_ID);
+        leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
+
         rollerVoltageOut = new VoltageOut(0.0);
         pivotVoltageOut = new VoltageOut(0.0);
 
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("pivotMotor", pivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+
+        leftPivotMotor.setControl(new Follower(rightPivotMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
         rollerVelocitySignal = rollerMotor.getVelocity();
         rollerCurrentSignal = rollerMotor.getSupplyCurrent();
 
-        pivotVoltageSignal = pivotMotor.getMotorVoltage();
-        pivotVelocitySignal = pivotMotor.getVelocity();
-        pivotCurrentSignal = pivotMotor.getSupplyCurrent();
+        pivotVoltageSignal = rightPivotMotor.getMotorVoltage();
+        pivotVelocitySignal = rightPivotMotor.getVelocity();
+        pivotCurrentSignal = rightPivotMotor.getSupplyCurrent();
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
@@ -147,11 +151,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     void zeroPivotMotor() {
-        pivotMotor.setPosition(ZEROED_POSITION);
+        rightPivotMotor.setPosition(ZEROED_POSITION);
     }
 
     void setPivotMotorVoltage(Voltage voltage) {
-        pivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
+        rightPivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
     }
 
 
@@ -195,7 +199,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 state -> SignalLogger.writeString("State", state.toString())
         ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> rightPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
         );
