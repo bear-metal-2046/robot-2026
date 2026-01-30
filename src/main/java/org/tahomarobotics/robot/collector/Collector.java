@@ -42,9 +42,9 @@ public class Collector implements CollectorIF {
     public Collector(CollectorSubsystem collectorSubsystem) {
         this.collector = collectorSubsystem;
 
-        isCollecting = new Trigger(() -> collector.getCurrentState().equals(COLLECTING));
-        isEjecting = new Trigger(() -> collector.getCurrentState().equals(EJECTING));
-        isIdle = new Trigger(() -> collector.getCurrentState().equals(IDLE));
+        isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
+        isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
+        isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
     }
 
     public Command collect() {

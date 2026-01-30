@@ -51,6 +51,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     private HopperState currentState = HopperState.IDLE;
 
+    final HopperSimulation simulation;
+
     HopperSubsystem() {
         RobustConfigurator.tryConfigureTalonFX("Hopper Motor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
 
@@ -59,6 +61,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
         currentSignal = hopperMotor.getSupplyCurrent();
 
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
+        
+        simulation = new HopperSimulation(hopperMotor.getSimState());
     }
 
     void setState(HopperState state) {

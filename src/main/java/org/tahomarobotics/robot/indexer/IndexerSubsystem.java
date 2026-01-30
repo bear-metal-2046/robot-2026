@@ -50,6 +50,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    final IndexerSimulation simulation;
 
     IndexerSubsystem() {
         // Configure motors
@@ -71,6 +72,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 indexerMotor.getPosition());
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
+
+        simulation = new IndexerSimulation(indexerMotor.getSimState());
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -86,7 +89,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
     }

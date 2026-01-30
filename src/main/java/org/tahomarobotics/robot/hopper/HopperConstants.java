@@ -34,6 +34,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
+    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
@@ -44,11 +45,11 @@ public class HopperConstants {
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.2)
+                            .withKP(0.10)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(0.12762)
-                            .withKA(0.0067604)
+                            .withKV(0.2)
+                            .withKA(0.0)
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
