@@ -84,7 +84,7 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setPivotState(STOWED));
     }
 
-    public Command zeroCollector() {
+    public Command zero() {
         return collector.runOnce(() -> collector
                 .setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE))
                 .andThen(Commands.waitSeconds(0.1)) //in order to give the motor time to start moving
@@ -104,11 +104,17 @@ public class Collector implements CollectorIF {
         return isIdle;
     }
 
-    public Trigger isDeployed() {return isDeployed;}
+    public Trigger isDeployed() {
+        return isDeployed;
+    }
 
-    public Trigger isStowed() {return isStowed;}
+    public Trigger isStowed() {
+        return isStowed;
+    }
 
-    public Trigger isZeroed() {return isZeroed;}
+    public Trigger isZeroed() {
+        return isZeroed;
+    }
 
     public Trigger isNotMoving() {
         return isNotMoving;
