@@ -50,10 +50,10 @@ public class CollectorConstants {
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.5)
-                            .withKI(0.4)
+                            .withKP(0.1)
+                            .withKI(0)
                             .withKS(0)
-                            .withKV(0)
+                            .withKV(0.18)
                             .withKA(0)
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()

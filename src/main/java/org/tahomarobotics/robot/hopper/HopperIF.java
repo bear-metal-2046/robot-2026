@@ -42,4 +42,6 @@ public interface HopperIF {
     }
 
     default void removeDefaultCommand() {}
+
+    default HopperSimulation getSimulation() { return null; }
 }
