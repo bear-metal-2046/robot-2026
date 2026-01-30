@@ -71,6 +71,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
+
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
         RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
@@ -177,10 +178,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodPosition.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodVelocity.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
-
+        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue());
     }
 
     // SysID

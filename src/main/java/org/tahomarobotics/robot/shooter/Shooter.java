@@ -42,6 +42,7 @@ public class Shooter implements ShooterIF {
 
     public Shooter() {
         this(new ShooterSubsystem());
+        SmartDashboard.putData("ZeroHoodCommand", zeroHoodCommand());
     }
 
     public Shooter(ShooterSubsystem shooter) {
