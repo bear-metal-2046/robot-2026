@@ -49,4 +49,8 @@ public interface ShooterIF {
     }
 
     default void removeDefaultCommand() {}
+
+    default ShooterSimulation getSimulation() {
+        return null;
+    }
 }

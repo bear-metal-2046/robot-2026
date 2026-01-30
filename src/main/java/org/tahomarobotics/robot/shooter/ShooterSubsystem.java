@@ -67,10 +67,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
     private final Timer hoodZeroTimer = new Timer();
     private boolean hoodZeroed = false;
+    final ShooterSimulation simulation;
 
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
-
 
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
@@ -118,6 +118,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 leftShooterMotor.getPosition(),
                 hoodMotor.getPosition()
         );
+
+        simulation = new ShooterSimulation(rightShooterMotor.getSimState());
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());

@@ -67,13 +67,13 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
 
     private final BooleanSupplier isCollectorDeployed;
     private final Supplier<LinearVelocity> collectorVelocity;
-    private final HopperSimulation hopperSimulation;
+    private final HopperGamePieceSimulation hopperSimulation;
 
-    public CollectorIntakeSimulation(HopperSimulation hopperSimulation) {
+    public CollectorIntakeSimulation(HopperGamePieceSimulation hopperSimulation) {
         this(hopperSimulation, () -> true, () -> MetersPerSecond.of(1.0));
     }
 
-    public CollectorIntakeSimulation(HopperSimulation hopperSimulation, BooleanSupplier isCollectorDeployed,
+    public CollectorIntakeSimulation(HopperGamePieceSimulation hopperSimulation, BooleanSupplier isCollectorDeployed,
             Supplier<LinearVelocity> collectorVelocity) {
         super(CollectorIntakeSimulation.class.getSimpleName());
 

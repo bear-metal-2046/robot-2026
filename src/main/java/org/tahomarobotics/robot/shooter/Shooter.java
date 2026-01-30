@@ -88,4 +88,8 @@ public class Shooter implements ShooterIF {
     public void removeDefaultCommand() {
         shooter.removeDefaultCommand();
     }
+
+    public ShooterSimulation getSimulation() {
+        return shooter.simulation;
+    }
 }
