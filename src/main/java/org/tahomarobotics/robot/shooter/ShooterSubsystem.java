@@ -158,6 +158,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
             setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
             zeroHoodMotor();
+            stopMotor();
         }
     }
 
