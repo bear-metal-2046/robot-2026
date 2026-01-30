@@ -25,7 +25,12 @@ package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
+import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
+
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import com.pathplanner.lib.util.FlippingUtil;
@@ -71,7 +76,7 @@ public class Chassis implements AutoCloseable {
                 chassis::autoDrive,
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
-                () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                () ->  DriverStation.getAlliance().orElse(Blue) == Red,
                 chassis);
     }
 
@@ -92,14 +97,22 @@ public class Chassis implements AutoCloseable {
 
     }
 
-    public void headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Pose2d pose2d) {
+    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Pose2d pose2d) {
         final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
 
         final var request = new SwerveRequest.FieldCentricFacingAngle()
                 .withDeadband(maxSpeed * 0.1)
                 .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
-                chassis.run(() -> chassis
+        Optional<DriverStation.Alliance> alliance = DriverStation.getAlliance();
+        if (alliance.equals(Red)) {
+
+        } else if (alliance.equals(Blue)) {
+
+        } else {
+
+        }
+                return chassis.run(() -> chassis
                         .setControl(request
                                 .withVelocityX(-forward.getAsDouble())
                                 .withVelocityY(-strafe.getAsDouble())
@@ -109,7 +122,6 @@ public class Chassis implements AutoCloseable {
                                 .withHeadingPID(0, 0, 0)
                         ));
     }
-
 
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
@@ -186,7 +198,7 @@ public class Chassis implements AutoCloseable {
                     chassis::autoDrive,
                     new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
-                    () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                    () -> DriverStation.getAlliance().orElse(Blue) == Red,
                     chassis));
     }
 
@@ -195,7 +207,7 @@ public class Chassis implements AutoCloseable {
         Pose2d startingPose;
         Logger.info("Resetting Starting Point: " + path.name);
                startingPose = path.getStartingHolonomicPose().get();
-               if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+               if (DriverStation.getAlliance().orElse(Blue) == Red) {
                    startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
                };
         Pose2d finalStartingPose = startingPose;
