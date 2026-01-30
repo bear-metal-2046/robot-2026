@@ -65,7 +65,7 @@ public class Shooter implements ShooterIF {
     }
 
     public Command zeroHoodCommand() {
-        return shooter.run(shooter::updateHoodZeroing)
+        return shooter.runOnce(shooter::startHoodZeroing).andThen(shooter.run(shooter::updateHoodZeroing))
                 .withName("ZeroHoodCommand");
 
     }

@@ -138,22 +138,26 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
 
-    public void zeroHoodMotor() {
+    void zeroHoodMotor() {
         hoodMotor.setPosition(0.0); // 0 rotations
+        org.tinylog.Logger.info("Zeroed hood motor");
+
     }
 
-    public void setHoodAngle(Angle angle) {
+    void setHoodAngle(Angle angle) {
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
-    public void updateHoodZeroing() {
+    void startHoodZeroing() {
+        hoodZeroTimer.reset();
         hoodZeroTimer.start();
+    }
 
+    void updateHoodZeroing() {
         if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
             setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
             zeroHoodMotor();
         }
-        hoodZeroTimer.reset();
     }
 
     @Override
