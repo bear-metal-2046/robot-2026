@@ -28,20 +28,18 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
-import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
-import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
 
 public final class HopperSubsystem extends AbstractSubsystem {
     private final TalonFX hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
@@ -51,14 +49,12 @@ public final class HopperSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
+    private HopperState currentState = HopperState.IDLE;
 
     final HopperSimulation simulation;
 
     HopperSubsystem() {
-        SmartDashboard.putNumber(HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
-
-        RobustConfigurator.tryConfigureTalonFX("hopperMotor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Hopper Motor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
 
         voltageSignal = hopperMotor.getMotorVoltage();
         velocitySignal = hopperMotor.getVelocity();
@@ -69,21 +65,27 @@ public final class HopperSubsystem extends AbstractSubsystem {
         simulation = new HopperSimulation(hopperMotor.getSimState());
     }
 
+    void setState(HopperState state) {
+        currentState = state;
+        hopperMotor.setControl(state.getControlRequest());
 
-    void setAngularVelocity(AngularVelocity angularVelocity) {
-        Logger.recordOutput("Hopper/Requested Velocity", angularVelocity);
-        hopperMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+        // Log the requested velocity
+        if (state.getControlRequest() instanceof MotionMagicVelocityVoltage) {
+            Logger.recordOutput("Hopper/Requested Velocity",
+                    ((MotionMagicVelocityVoltage) state.getControlRequest()).getVelocityMeasure().in(RotationsPerSecond));
+        } else {
+            // Assumes NeutralOut if the ControlRequest is not MotionMagicVelocityVoltage
+            Logger.recordOutput("Hopper/Requested Velocity", 0.0);
+        }
     }
 
-    void stopMotor() {
-        hopperMotor.stopMotor();
+    Voltage getAppliedVoltage() {
+        return voltageSignal.getValue();
     }
 
-    ControlRequest getControlRequest() {
-        return hopperMotor.getAppliedControl();
+    public HopperState getCurrentState() {
+        return currentState;
     }
-
-    
 
     @Override
     public void subsystemPeriodic() {
@@ -91,6 +93,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Hopper/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Hopper/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Hopper/Current", currentSignal.getValue());
+        Logger.recordOutput("Hopper/State", currentState.name());
     }
 
     private SysIdRoutine createHopperSysid() {
@@ -107,5 +110,21 @@ public final class HopperSubsystem extends AbstractSubsystem {
                 this
             )
         );
+    }
+
+    enum HopperState {
+        INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
+        EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),
+        IDLE(new NeutralOut());
+
+        HopperState(ControlRequest controlRequest) {
+            this.controlRequest = controlRequest;
+        }
+
+        private final ControlRequest controlRequest;
+
+        public ControlRequest getControlRequest() {
+            return controlRequest;
+        }
     }
 }

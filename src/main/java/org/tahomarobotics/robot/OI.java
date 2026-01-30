@@ -92,7 +92,7 @@ public class OI {
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
+        driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 
