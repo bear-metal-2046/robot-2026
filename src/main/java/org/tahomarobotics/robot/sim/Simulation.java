@@ -27,6 +27,7 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
+import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
@@ -46,6 +47,8 @@ public class Simulation {
     private final CollectorSimulation collectorSimulation;
     private final ShooterSimulation shooterSimulation;
 
+    private final IndexerSimulation indexerSimulation;
+
     private final GamePieceSimulation gamePieceSimulation;
     private final CollectorIntakeSimulation collectorIntakeSimulation;
     private final ShooterGamePieceSimulation shooterGamePieceSimulation;
@@ -57,13 +60,15 @@ public class Simulation {
             ChassisSimulation chassisSimulation,
             VisionSimulation visionSimulation,
             CollectorSimulation collectorSimulation, 
-            ShooterSimulation shooterSimulation) {
+            ShooterSimulation shooterSimulation,
+            IndexerSimulation indexerSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
         this.collectorSimulation = collectorSimulation;
         this.shooterSimulation = shooterSimulation;
+        this.indexerSimulation = indexerSimulation;
         
         this.hopperSimulation = new HopperSimulation();
         this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperSimulation);
@@ -90,6 +95,7 @@ public class Simulation {
         visionSimulation.simulationPeriodic(subFrame);
         collectorSimulation.simulationPeriodic(subFrame);
         shooterSimulation.simulationPeriodic(subFrame);
+        indexerSimulation.simulationPeriodic(subFrame);
         
         collectorIntakeSimulation.simulationPeriodic(subFrame);
         hopperSimulation.simulationPeriodic(subFrame);
