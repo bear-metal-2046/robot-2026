@@ -40,6 +40,10 @@ public interface ShooterIF {
         // No-op stub.
     }
 
+    default Command zeroHoodCommand() {
+        return Commands.none();
+    }
+
     default Trigger isOff() {
         return new Trigger(() -> false);
     }

@@ -90,6 +90,7 @@ public class Robot extends LoggedRobot {
         if (robotContainer.auto.getAutonomousCommand() != null) {
             CommandScheduler.getInstance().schedule(robotContainer.auto.getAutonomousCommand());
         }
+        CommandScheduler.getInstance().schedule(robotContainer.shooter.zeroHoodCommand());
     }
 
     @Override
