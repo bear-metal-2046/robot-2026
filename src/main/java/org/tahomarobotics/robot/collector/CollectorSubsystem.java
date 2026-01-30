@@ -49,6 +49,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX pivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
+    //I don't know that this needs to be static. PS(MotionMagic, not MotorMagic)
     private static final MotionMagicVoltage pivotMotorMagicPositionControl = new MotionMagicVoltage(0.0);
 
     private RollerState currentRollerState = RollerState.IDLE;
@@ -103,6 +104,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         currentPivotState = pivotState;
         ControlRequest controlRequest = pivotState.controlRequest;
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
+        Logger.recordOutput("Collector/Pivot/Requested Position", ((MotionMagicVoltage) controlRequest)
+                .getPositionMeasure().in(Degrees));
         pivotMotor.setControl(controlRequest);
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
@@ -140,23 +143,28 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
     PivotState getCurrentPivotState()  {return currentPivotState;}
 
+    //remove public, otherwise fine
     public void zeroPivotMotor() {
         pivotMotor.setPosition(0.0);
     }
 
+    //remove public, otherwise fine
     public void setPivotMotorVoltage(Voltage voltage) {
         VoltageOut voltageOut = new VoltageOut(voltage.in(Volts));
         pivotMotor.setControl(voltageOut);
     }
 
+    //should be a trigger in Collector
     public BooleanSupplier isCollectorZeroed() {
         return this::isZeroed;
     }
 
+    //completely unnecessary, use a lambda in isCollectorZeroed, and use .debounce() on it too.
+    //Also, 2 is a suspiciously high tolerance
     public boolean isZeroed() {
         return getPivotVelocity().isNear(RotationsPerSecond.of(0), 2.0);
     }
-
+    //remove public, otherwise fine
     public AngularVelocity getPivotVelocity() {
         return pivotVelocitySignal.getValue();
     }

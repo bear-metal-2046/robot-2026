@@ -72,6 +72,9 @@ public class Collector implements CollectorIF {
 
     public Command stow() {return collector.runOnce(() -> collector.setPivotState(STOWED));}
 
+    //could be written a lot neater as a new FunctionalCommand that sets voltage in init and starts a timer,
+    //and ends when the timer has gone far enough and collectorIsZeroed is true, with the end behavior being
+    //to zero the motor
     public Command zeroCollector() {
         return collector.runOnce(() -> collector.setPivotMotorVoltage(CollectorConstants.ZERO_VOLTAGE)).
                 andThen(Commands.waitSeconds(1.5))
