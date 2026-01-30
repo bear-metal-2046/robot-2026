@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -57,6 +58,14 @@ public class Shooter implements ShooterIF {
             shooterOff = true;
             shooter.stopMotor();
         });
+    }
+
+    public Command moveHoodToAngle(Angle angle) {
+        return shooter.runOnce(() -> shooter.setHoodAngle(angle));
+    }
+
+    public Command zeroHoodCommand() {
+        return shooter.runOnce(shooter::zeroHoodMotor);
     }
 
     public void setDefaultCommand (Command defaultCommand) {

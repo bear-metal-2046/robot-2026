@@ -26,18 +26,21 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+
+import javax.swing.*;
+import javax.swing.text.Position;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -63,7 +66,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX hoodMotor= new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
 
-    ShooterSubsystem() {
+
+        ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
         // Configure motors
@@ -129,6 +133,36 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
     }
 
+    public void setHoodAngle(Angle angle) {
+        hoodMotor.setControl(new PositionVoltage(angle));
+
+    }
+
+
+    public void zeroHoodMotor() {
+        Timer timer = new Timer();
+        timer.start();
+
+        return new FunctionalCommand(() -> {
+
+            hoodMotor.setVoltage(HOOD_ZERO_VOLTAGE);
+
+            timer.restart();
+
+
+        }, () -> {}, () -> {
+            hoodMotor.stopMotor();
+            if(interupted)
+
+
+        )
+
+
+
+        timer.stop();
+    }
+
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
@@ -180,7 +214,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                                 (state) -> SignalLogger.writeString("state", state.toString())
                         ),
                         new SysIdRoutine.Mechanism(
-                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))),
                                 null,
                                 this
                         )
