@@ -76,42 +76,22 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setRollerState(IDLE));
     }
 
-    public Command deploy() {return collector.runOnce(() -> collector.setPivotState(DEPLOYED));}
+    public Command deploy() {
+        return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+    }
 
-    public Command stow() {return collector.runOnce(() -> collector.setPivotState(STOWED));}
+    public Command stow() {
+        return collector.runOnce(() -> collector.setPivotState(STOWED));
+    }
 
-//    Current:
-//    public Command zeroCollector() {
-//        return collector.runOnce(() -> collector.setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE)).
-//                andThen(Commands.waitSeconds(1.5))
-//                .andThen(Commands.waitUntil(isNotMoving)
-//                        .andThen(collector::zeroPivotMotor));
-//    }
+    public Command zeroCollector() {
+        return collector.runOnce(() -> collector
+                .setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE))
+                .andThen(Commands.waitSeconds(0.1)) //in order to give the motor time to start moving
+                .andThen(Commands.waitUntil(isNotMoving())
+                .andThen(collector::zeroPivotMotor));
+    }
 
-//    Attempt that won't build:
-//    public Command zero() {
-//        return new FunctionalCommand(
-//                () -> {collector.setPivotMotorVoltage(ZEROING_VOLTAGE);
-//                    Timer timer = new Timer();},
-//                () -> {},
-//                () -> {collector.zeroPivotMotor();},
-//                (interupted) -> isNotMoving,
-//                collector);
-//    }
-//    Example that did build:
-//    public Command zero() {
-//        //Timer timer = new Timer();  timer functionality removed to try and stop loop overrun problems
-//        //timer.restart();
-//        return new FunctionalCommand(
-//                () -> {subsystem.setDeploymentVoltage(ZEROING_VOLTAGE);}, //onInit, starts motors moving slowly and tracks elapsed time from then
-//                () -> { }, //onExecute, motors will be running automatically during this period
-//                (interrupted) -> {subsystem.setDeployAngleValue(ZEROED.angle); //onEnd, resets angle reading
-//                    subsystem.setTargetDeploymentState(ZEROED); //updates the targetDeploymentState
-//                    subsystem.setDeploymentVoltage(Volts.zero()); }, //stops motors from possible residual movement
-//
-//                isDeployStopped(),//.or(()->timer.hasElapsed(5)), //isFinished, checks that the climber has hit the backstop
-//                subsystem); //requirements
-//    }
     public Trigger isCollecting() {
         return isCollecting;
     }
@@ -129,6 +109,10 @@ public class Collector implements CollectorIF {
     public Trigger isStowed() {return isStowed;}
 
     public Trigger isZeroed() {return isZeroed;}
+
+    public Trigger isNotMoving() {
+        return isNotMoving;
+    }
 
     public CollectorSimulation getSimulation() {
         return collector.getSimulation();
