@@ -144,10 +144,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotMotor.setPosition(0.0);
     }
 
-    public void setPivotMotorPosition(double position) {
-        pivotMotor.setControl(pivotMotorMagicPositionControl.withPosition(position));
-    }
-
     public void setPivotMotorVoltage(Voltage voltage) {
         VoltageOut voltageOut = new VoltageOut(voltage.in(Volts));
         pivotMotor.setControl(voltageOut);
