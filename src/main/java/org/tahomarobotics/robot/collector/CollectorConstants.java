@@ -27,6 +27,7 @@ import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
@@ -47,11 +48,12 @@ public class CollectorConstants {
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
-    static final double DEPLOYED_POSITION = 0;
-    static final double STOWED_POSITION = 0;
-    static final double ZEROED_POSITION = 0;
+    //placeholder values, deployed should be at 0 according to Davis
+    static final Angle DEPLOYED_POSITION = Degrees.of(0);
+    static final Angle STOWED_POSITION = Degrees.of(90);
+    static final Angle ZEROED_POSITION = Degrees.of(95);
 
-    static final Voltage ZERO_VOLTAGE = Volts.of(3);
+    static final Voltage ZEROING_VOLTAGE = Volts.of(3);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
@@ -72,7 +74,7 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(ROLLER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
 
     static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
@@ -93,5 +95,5 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(PIVOT_GEAR_RATIO));
+                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
 }

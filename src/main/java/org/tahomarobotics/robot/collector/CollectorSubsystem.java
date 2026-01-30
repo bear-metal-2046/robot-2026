@@ -49,8 +49,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX pivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
-    //I don't know that this needs to be static. PS(MotionMagic, not MotorMagic)
-    private static final MotionMagicVoltage pivotMotorMagicPositionControl = new MotionMagicVoltage(0.0);
 
     private RollerState currentRollerState = RollerState.IDLE;
     private PivotState currentPivotState = PivotState.STOWED;
@@ -77,9 +75,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     enum PivotState{
-        DEPLOYED(pivotMotorMagicPositionControl.withPosition(DEPLOYED_POSITION)),
-        STOWED(pivotMotorMagicPositionControl.withPosition(STOWED_POSITION)),
-        ZEROED(pivotMotorMagicPositionControl.withPosition(ZEROED_POSITION));
+        DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION)),
+        STOWED(new MotionMagicVoltage(STOWED_POSITION)),
+        ZEROED(new MotionMagicVoltage(ZEROED_POSITION));
 
         final ControlRequest controlRequest;
 
@@ -141,33 +139,21 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     RollerState getCurrentRollerState() {
         return currentRollerState;
     }
+
     PivotState getCurrentPivotState()  {return currentPivotState;}
 
-    //remove public, otherwise fine
-    public void zeroPivotMotor() {
-        pivotMotor.setPosition(0.0);
-    }
-
-    //remove public, otherwise fine
-    public void setPivotMotorVoltage(Voltage voltage) {
-        VoltageOut voltageOut = new VoltageOut(voltage.in(Volts));
-        pivotMotor.setControl(voltageOut);
-    }
-
-    //should be a trigger in Collector
-    public BooleanSupplier isCollectorZeroed() {
-        return this::isZeroed;
-    }
-
-    //completely unnecessary, use a lambda in isCollectorZeroed, and use .debounce() on it too.
-    //Also, 2 is a suspiciously high tolerance
-    public boolean isZeroed() {
-        return getPivotVelocity().isNear(RotationsPerSecond.of(0), 2.0);
-    }
-    //remove public, otherwise fine
-    public AngularVelocity getPivotVelocity() {
+    AngularVelocity getPivotVelocity() {
         return pivotVelocitySignal.getValue();
     }
+
+    void zeroPivotMotor() {
+        pivotMotor.setPosition(ZEROED_POSITION);
+    }
+
+    void setPivotMotorVoltage(Voltage voltage) {
+        pivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
+    }
+
 
     @Override
     public void subsystemPeriodic() {

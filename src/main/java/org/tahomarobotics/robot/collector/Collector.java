@@ -23,12 +23,17 @@
  */
 package org.tahomarobotics.robot.collector;
 
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static edu.wpi.first.units.Units.Volts;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
+import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
@@ -39,6 +44,7 @@ public class Collector implements CollectorIF {
     private final Trigger isDeployed;
     private final Trigger isStowed;
     private final Trigger isZeroed;
+    private final Trigger isNotMoving;
 
 
     public Collector() {
@@ -54,6 +60,8 @@ public class Collector implements CollectorIF {
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
         isStowed = new Trigger(() -> collector.getCurrentPivotState().equals(STOWED));
         isZeroed = new Trigger(() -> collector.getCurrentPivotState().equals(ZEROED));
+        isNotMoving = new Trigger(()-> collector.getPivotVelocity().lt(RotationsPerSecond.of(0.01)))
+                .debounce(0.1);
     }
 
     public Command collect() {
@@ -72,16 +80,38 @@ public class Collector implements CollectorIF {
 
     public Command stow() {return collector.runOnce(() -> collector.setPivotState(STOWED));}
 
-    //could be written a lot neater as a new FunctionalCommand that sets voltage in init and starts a timer,
-    //and ends when the timer has gone far enough and collectorIsZeroed is true, with the end behavior being
-    //to zero the motor
-    public Command zeroCollector() {
-        return collector.runOnce(() -> collector.setPivotMotorVoltage(CollectorConstants.ZERO_VOLTAGE)).
-                andThen(Commands.waitSeconds(1.5))
-                .andThen(Commands.waitUntil(collector.isCollectorZeroed())
-                        .andThen(collector::zeroPivotMotor));
-    }
+//    Current:
+//    public Command zeroCollector() {
+//        return collector.runOnce(() -> collector.setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE)).
+//                andThen(Commands.waitSeconds(1.5))
+//                .andThen(Commands.waitUntil(isNotMoving)
+//                        .andThen(collector::zeroPivotMotor));
+//    }
 
+//    Attempt that won't build:
+//    public Command zero() {
+//        return new FunctionalCommand(
+//                () -> {collector.setPivotMotorVoltage(ZEROING_VOLTAGE);
+//                    Timer timer = new Timer();},
+//                () -> {},
+//                () -> {collector.zeroPivotMotor();},
+//                (interupted) -> isNotMoving,
+//                collector);
+//    }
+//    Example that did build:
+//    public Command zero() {
+//        //Timer timer = new Timer();  timer functionality removed to try and stop loop overrun problems
+//        //timer.restart();
+//        return new FunctionalCommand(
+//                () -> {subsystem.setDeploymentVoltage(ZEROING_VOLTAGE);}, //onInit, starts motors moving slowly and tracks elapsed time from then
+//                () -> { }, //onExecute, motors will be running automatically during this period
+//                (interrupted) -> {subsystem.setDeployAngleValue(ZEROED.angle); //onEnd, resets angle reading
+//                    subsystem.setTargetDeploymentState(ZEROED); //updates the targetDeploymentState
+//                    subsystem.setDeploymentVoltage(Volts.zero()); }, //stops motors from possible residual movement
+//
+//                isDeployStopped(),//.or(()->timer.hasElapsed(5)), //isFinished, checks that the climber has hit the backstop
+//                subsystem); //requirements
+//    }
     public Trigger isCollecting() {
         return isCollecting;
     }
