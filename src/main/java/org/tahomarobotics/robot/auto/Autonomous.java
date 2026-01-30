@@ -57,7 +57,6 @@ public class Autonomous {
                     .andThen(container.collector.idle())
                     .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Depot to Hub"))
                     .andThen(container.shooter.turnOn())
-                    //Not quite sure how to tell if the hopper is empty? Time?
                     .andThen(Commands.waitSeconds(1.5))
                     .andThen(container.shooter.turnOff())
                     .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Hub to Climb Line-Up")
