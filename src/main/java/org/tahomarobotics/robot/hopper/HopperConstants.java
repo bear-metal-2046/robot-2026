@@ -59,5 +59,5 @@ public class HopperConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(HOPPER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
 }

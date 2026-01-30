@@ -32,7 +32,7 @@ public class Hopper implements HopperIF {
     private final HopperSubsystem hopper;
     private final Trigger indexingTrigger;
     private final Trigger ejectingTrigger;
-    private final Trigger disabledTrigger;
+    private final Trigger idleTrigger;
 
     public Hopper() {
         this(new HopperSubsystem());
@@ -43,7 +43,7 @@ public class Hopper implements HopperIF {
 
         indexingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.INDEXING));
         ejectingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.EJECTING));
-        disabledTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
+        idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
     public Command index() {
@@ -66,8 +66,8 @@ public class Hopper implements HopperIF {
         return ejectingTrigger;
     }
 
-    public Trigger isDisabled() {
-        return disabledTrigger;
+    public Trigger isIdle() {
+        return idleTrigger;
     }
 
     public void removeDefaultCommand() {

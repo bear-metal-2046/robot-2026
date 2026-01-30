@@ -48,7 +48,7 @@ public interface HopperIF {
         return new Trigger(() -> false);
     }
 
-    default Trigger isDisabled() {
+    default Trigger isIdle() {
         return new Trigger(() -> false);
     }
 
