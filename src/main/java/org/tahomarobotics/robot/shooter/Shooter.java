@@ -67,7 +67,6 @@ public class Shooter implements ShooterIF {
     public Command zeroHoodCommand() {
         return shooter.runOnce(shooter::startHoodZeroing).andThen(shooter.run(shooter::updateHoodZeroing))
                 .withName("ZeroHoodCommand");
-
     }
 
     public Command moveHoodToAngle(Supplier<Angle> angleSupplier) {

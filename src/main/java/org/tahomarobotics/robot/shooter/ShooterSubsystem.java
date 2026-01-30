@@ -149,7 +149,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void startHoodZeroing() {
-        hoodZeroTimer.reset();
+        hoodZeroTimer.restart();
         hoodZeroTimer.start();
     }
 
