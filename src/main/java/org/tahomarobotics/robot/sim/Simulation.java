@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.sim;
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
+import org.tahomarobotics.robot.shooter.ShooterSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
 import static edu.wpi.first.units.Units.*;
@@ -43,9 +44,11 @@ public class Simulation {
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
     private final CollectorSimulation collectorSimulation;
+    private final ShooterSimulation shooterSimulation;
+
     private final GamePieceSimulation gamePieceSimulation;
     private final CollectorIntakeSimulation collectorIntakeSimulation;
-    private final ShooterSimulation shooterSimulation;
+    private final ShooterGamePieceSimulation shooterGamePieceSimulation;
     private final HopperSimulation hopperSimulation;
     
 
@@ -53,15 +56,17 @@ public class Simulation {
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
             VisionSimulation visionSimulation,
-            CollectorSimulation collectorSimulation) {
+            CollectorSimulation collectorSimulation, 
+            ShooterSimulation shooterSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
         this.visionSimulation = visionSimulation;
         this.collectorSimulation = collectorSimulation;
+        this.shooterSimulation = shooterSimulation;
         
         this.hopperSimulation = new HopperSimulation();
-        this.shooterSimulation = new ShooterSimulation(hopperSimulation);
+        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperSimulation);
         this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperSimulation);
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperSimulation.getHopperFuel());
 
@@ -84,17 +89,18 @@ public class Simulation {
         chassisSimulation.simulationPeriodic(subFrame);
         visionSimulation.simulationPeriodic(subFrame);
         collectorSimulation.simulationPeriodic(subFrame);
+        shooterSimulation.simulationPeriodic(subFrame);
         
         collectorIntakeSimulation.simulationPeriodic(subFrame);
         hopperSimulation.simulationPeriodic(subFrame);
-        shooterSimulation.simulationPeriodic(subFrame);
+        shooterGamePieceSimulation.simulationPeriodic(subFrame);
         gamePieceSimulation.simulationPeriodic(subFrame);
     }
 
     private Command fireShooter() {
         return Commands.runEnd(
-            () -> shooterSimulation.shoot(true), 
-            () -> shooterSimulation.shoot(false));
+            () -> shooterGamePieceSimulation.shoot(true), 
+            () -> shooterGamePieceSimulation.shoot(false));
     }
 
     public void bindControls(CommandXboxController driverController) {

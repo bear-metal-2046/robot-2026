@@ -58,6 +58,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX leftShooterMotor= new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor= new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
+    final ShooterSimulation simulation;
 
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
@@ -96,6 +97,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition()
         );
+
+        simulation = new ShooterSimulation(rightShooterMotor.getSimState());
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
