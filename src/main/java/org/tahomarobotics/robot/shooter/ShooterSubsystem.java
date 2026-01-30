@@ -66,7 +66,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
     private final Timer hoodZeroTimer = new Timer();
-
+    private boolean hoodZeroed = false;
 
     ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
@@ -152,13 +152,18 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void startHoodZeroing() {
         hoodZeroTimer.restart();
         hoodZeroTimer.start();
+        org.tinylog.Logger.info("Starting hood zeroing");
     }
 
     void updateHoodZeroing() {
-        if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
-            setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
-            zeroHoodMotor();
-            stopMotor();
+        if (!hoodZeroed) {
+            if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
+                setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
+                zeroHoodMotor();
+                stopMotor();
+                org.tinylog.Logger.info("Hood zeroing complete");
+                hoodZeroed = true;
+            }
         }
     }
 
@@ -183,7 +188,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue());
-        Logger.recordOutput("Shooter/Hood Motor/Timer", hoodZeroTimer.get());
     }
 
     // SysID
