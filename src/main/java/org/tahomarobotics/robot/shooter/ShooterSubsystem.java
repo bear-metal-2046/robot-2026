@@ -172,7 +172,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity,  hoodVelocity, hoodVoltage,
+                leftCurrent, leftVoltage, leftVelocity, hoodVelocity, hoodVoltage,
                 hoodCurrent, hoodPosition,
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition(),
@@ -195,21 +195,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     // SysID
     private final SysIdRoutine createShooterSysid() {
         return
-            new SysIdRoutine(
-                    new SysIdRoutine.Config(
-                            null,         // Use default ramp rate (1 V/s)
-                            Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
-                            null,          // Use default timeout (10 s)
-                            // Log state with Phoenix SignalLogger class
-                            (state) -> SignalLogger.writeString("state", state.toString())
-                    ),
-                    new SysIdRoutine.Mechanism(
-                            (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
-                            null,
-                            this
-                    )
-            );
-        }
+                new SysIdRoutine(
+                        new SysIdRoutine.Config(
+                                null,         // Use default ramp rate (1 V/s)
+                                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                                null,          // Use default timeout (10 s)
+                                // Log state with Phoenix SignalLogger class
+                                (state) -> SignalLogger.writeString("state", state.toString())
+                        ),
+                        new SysIdRoutine.Mechanism(
+                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                null,
+                                this
+                        )
+                );
+    }
 
     private final SysIdRoutine createHoodSysid() {
         return
