@@ -25,19 +25,16 @@ package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
-
-import java.util.Optional;
 import java.util.function.DoubleSupplier;
-
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
-
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -45,12 +42,10 @@ import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
-
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
@@ -76,7 +71,7 @@ public class Chassis implements AutoCloseable {
                 chassis::autoDrive,
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
-                () ->  DriverStation.getAlliance().orElse(Blue) == Red,
+                () ->  getAlliance().orElse(Blue) == Red,
                 chassis);
     }
 
@@ -104,13 +99,10 @@ public class Chassis implements AutoCloseable {
                 .withDeadband(maxSpeed * 0.1)
                 .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
-        Optional<DriverStation.Alliance> getAlliance = DriverStation.getAlliance();
-        Pose2d hubPose;
-        if (getAlliance.equals(Red)) {
-            hubPose = ChassisConstants.RED_HUB_POSE;
-        } else {
-            hubPose = ChassisConstants.BLUE_HUB_POSE;
-        }
+        Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
+                ? ChassisConstants.RED_HUB_POSE
+                : ChassisConstants.BLUE_HUB_POSE;
+
                 return chassis.run(() -> chassis
                         .setControl(request
                                 .withVelocityX(-forward.getAsDouble())
@@ -197,7 +189,7 @@ public class Chassis implements AutoCloseable {
                     chassis::autoDrive,
                     new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
-                    () -> DriverStation.getAlliance().orElse(Blue) == Red,
+                    () -> getAlliance().orElse(Blue) == Red,
                     chassis));
     }
 
@@ -206,7 +198,7 @@ public class Chassis implements AutoCloseable {
         Pose2d startingPose;
         Logger.info("Resetting Starting Point: " + path.name);
                startingPose = path.getStartingHolonomicPose().get();
-               if (DriverStation.getAlliance().orElse(Blue) == Red) {
+               if (getAlliance().orElse(Blue) == Red) {
                    startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
                };
         Pose2d finalStartingPose = startingPose;
