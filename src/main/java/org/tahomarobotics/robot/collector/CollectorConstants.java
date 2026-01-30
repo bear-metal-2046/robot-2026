@@ -29,9 +29,9 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.*;
 
 public class CollectorConstants {
     // NOTE: roller gear ratios vary between actual rollers, and none of those ratios are 18:12
@@ -46,6 +46,12 @@ public class CollectorConstants {
     static final double PIVOT_GEAR_RATIO = 1;
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
+
+    static final double DEPLOYED_POSITION = 0;
+    static final double STOWED_POSITION = 0;
+    static final double ZEROED_POSITION = 0;
+
+    static final Voltage ZERO_VOLTAGE = Volts.of(3);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

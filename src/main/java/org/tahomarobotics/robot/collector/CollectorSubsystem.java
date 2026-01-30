@@ -26,10 +26,7 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.ControlRequest;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -39,6 +36,8 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+
+import java.util.function.BooleanSupplier;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
@@ -50,8 +49,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX pivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
+    private static final MotionMagicVoltage pivotMotorMagicPositionControl = new MotionMagicVoltage(0.0);
 
     private RollerState currentRollerState = RollerState.IDLE;
+    private PivotState currentPivotState = PivotState.STOWED;
 
     private final StatusSignal<Voltage> rollerVoltageSignal;
     private final StatusSignal<AngularVelocity> rollerVelocitySignal;
@@ -74,10 +75,19 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     }
 
+    enum PivotState{
+        DEPLOYED(pivotMotorMagicPositionControl.withPosition(DEPLOYED_POSITION)),
+        STOWED(pivotMotorMagicPositionControl.withPosition(STOWED_POSITION)),
+        ZEROED(pivotMotorMagicPositionControl.withPosition(ZEROED_POSITION));
+
+        final ControlRequest controlRequest;
+
+        PivotState(ControlRequest controlRequest) {this.controlRequest = controlRequest;}
+    }
+
     void setRollerState(RollerState rollerState) {
         currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
-
         if (controlRequest instanceof MotionMagicVelocityVoltage) {
             Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
                     .getVelocityMeasure().in(RotationsPerSecond));
@@ -87,6 +97,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rollerMotor.setControl(controlRequest);
+    }
+
+    void setPivotState(PivotState pivotState) {
+        currentPivotState = pivotState;
+        ControlRequest controlRequest = pivotState.controlRequest;
+        Logger.recordOutput("Collector/Pivot/State", currentPivotState);
+        pivotMotor.setControl(controlRequest);
+        org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
 
 
@@ -120,11 +138,32 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     RollerState getCurrentRollerState() {
         return currentRollerState;
     }
+    PivotState getCurrentPivotState()  {return currentPivotState;}
 
-//    public void setPivotMotorVoltage(VoltageOut voltage) {
-//        pivotMotor.setControl(voltage);
-//    }
+    public void zeroPivotMotor() {
+        pivotMotor.setPosition(0.0);
+    }
 
+    public void setPivotMotorPosition(double position) {
+        pivotMotor.setControl(pivotMotorMagicPositionControl.withPosition(position));
+    }
+
+    public void setPivotMotorVoltage(Voltage voltage) {
+        VoltageOut voltageOut = new VoltageOut(voltage.in(Volts));
+        pivotMotor.setControl(voltageOut);
+    }
+
+    public BooleanSupplier isCollectorZeroed() {
+        return this::isZeroed;
+    }
+
+    public boolean isZeroed() {
+        return getPivotVelocity().isNear(RotationsPerSecond.of(0), 2.0);
+    }
+
+    public AngularVelocity getPivotVelocity() {
+        return pivotVelocitySignal.getValue();
+    }
 
     @Override
     public void subsystemPeriodic() {
@@ -171,5 +210,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         this)
         );
     }
+
 
 }
