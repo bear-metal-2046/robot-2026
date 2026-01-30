@@ -53,8 +53,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> leftVoltage;
 
     private final StatusSignal<AngularVelocity> hoodVelocity;
-    private final StatusSignal<Current> HoodCurrent;
+    private final StatusSignal<Current> hoodCurrent;
     private final StatusSignal<Voltage> hoodVoltage;
+    private final StatusSignal<Angle> hoodPosition;
 
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
@@ -88,8 +89,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         leftVoltage = rightShooterMotor.getMotorVoltage();
 
         hoodVelocity = hoodMotor.getVelocity();
-        HoodCurrent = hoodMotor.getSupplyCurrent();
+        hoodCurrent = hoodMotor.getSupplyCurrent();
         hoodVoltage = hoodMotor.getMotorVoltage();
+        hoodPosition = hoodMotor.getPosition();
+
 
         // Note that this also increases the resolution of the CTRE Hoot logs for these status signals.
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
@@ -107,7 +110,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
                 hoodVelocity,
                 hoodVoltage,
-                HoodCurrent,
+                hoodCurrent,
+                hoodPosition,
 
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition(),
@@ -139,7 +143,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public void setHoodAngle(Angle angle) {
-        hoodMotor.setControl(hoodPositionRequest.withPosition(angle.in(Rotations)));
+        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
     public void updateHoodZeroing() {
@@ -156,7 +160,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
                 leftCurrent, leftVoltage, leftVelocity,  hoodVelocity, hoodVoltage,
-                HoodCurrent,
+                hoodCurrent, hoodPosition,
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition(),
                 hoodMotor.getPosition()
@@ -169,8 +173,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodVelocity.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Shooter/Hood Motor/Current", HoodCurrent.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodPosition.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
 
     }
