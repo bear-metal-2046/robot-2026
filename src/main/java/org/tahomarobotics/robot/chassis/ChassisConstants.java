@@ -58,8 +58,8 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
 
 public class ChassisConstants {
-        public static final Pose2d RED_HUB_POSE = new Pose2d(12d,4.075d, (Rotation2d) Degrees.of(0d));
-        public static final Pose2d BLUE_HUB_POSE = new Pose2d(4.65d,4.075d, (Rotation2d) Degrees.of(0d));
+        public static final Pose2d RED_HUB_POSE = new Pose2d(12d,4.075d, new Rotation2d());
+        public static final Pose2d BLUE_HUB_POSE = new Pose2d(4.65d,4.075d, new Rotation2d());
 
         public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;

@@ -84,8 +84,7 @@ public class OI {
 
         driverController.y().toggleOnTrue(chassis.headingControlDrive(
                 driverController::getLeftY,
-                driverController::getLeftX,
-                chassis.getPose()));
+                driverController::getLeftX));
 
         chassis.bindTeleopDrive(driverController::getLeftY,
                 driverController::getLeftX,

@@ -31,8 +31,6 @@ import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
@@ -92,7 +90,7 @@ public class Chassis implements AutoCloseable {
 
     }
 
-    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Pose2d robotPose) {
+    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
         final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
 
         final var request = new SwerveRequest.FieldCentricFacingAngle()
@@ -105,11 +103,9 @@ public class Chassis implements AutoCloseable {
 
                 return chassis.run(() -> chassis
                         .setControl(request
-                                .withVelocityX(-forward.getAsDouble())
-                                .withVelocityY(-strafe.getAsDouble())
-                                .withTargetDirection(new Rotation2d(
-                                        (Angle) hubPose.getTranslation().minus(robotPose.getTranslation()).getAngle()
-                                ))
+                                .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                                .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                                .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle())
                                 .withHeadingPID(1, 0, 0)
                         ));
     }
