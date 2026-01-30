@@ -134,12 +134,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.stopMotor();
     }
 
-    void setVoltageHoodMotor(Voltage voltage) {
+    private void setVoltageHoodMotor(Voltage voltage) {
         hoodMotor.setControl(voltOut.withOutput(voltage));
     }
 
 
-    void zeroHoodMotor() {
+    private void zeroHoodMotor() {
         hoodMotor.setPosition(0.0); // 0 rotations
         org.tinylog.Logger.info("Zeroed hood motor");
 
