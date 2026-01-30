@@ -66,7 +66,7 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(ROLLER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
 
     static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
@@ -87,5 +87,5 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(PIVOT_GEAR_RATIO));
+                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
 }
