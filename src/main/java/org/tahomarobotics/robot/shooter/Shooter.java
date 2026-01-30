@@ -27,6 +27,9 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
+import java.util.function.Supplier;
+
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -35,6 +38,7 @@ public class Shooter implements ShooterIF {
 
     private boolean shooterOff = true;
     private final Trigger shooterOffTrigger;
+
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -60,12 +64,15 @@ public class Shooter implements ShooterIF {
         });
     }
 
-    public Command moveHoodToAngle(Angle angle) {
-        return shooter.runOnce(() -> shooter.setHoodAngle(angle));
+    public Command zeroHoodCommand() {
+        return shooter.run(shooter::updateHoodZeroing)
+                .withName("ZeroHoodCommand");
+
     }
 
-    public Command zeroHoodCommand() {
-        return shooter.runOnce(shooter::zeroHoodMotor);
+    public Command moveHoodToAngle(Supplier<Angle> angleSupplier) {
+        return shooter.run(() -> shooter.setHoodAngle(angleSupplier.get()))
+                .withName("MoveHoodToAngleSupplier");
     }
 
     public void setDefaultCommand (Command defaultCommand) {

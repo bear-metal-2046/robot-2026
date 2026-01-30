@@ -31,15 +31,13 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import edu.wpi.first.wpilibj.Timer;
 
-import javax.swing.*;
-import javax.swing.text.Position;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -62,12 +60,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
-    private final TalonFX leftShooterMotor= new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
-    private final TalonFX hoodMotor= new TalonFX(RobotMap.HOOD_MOTOR_ID);
+    private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
+
+    private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
+    private final Timer hoodZeroTimer = new Timer();
 
 
-
-        ShooterSubsystem() {
+    ShooterSubsystem() {
         SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
 
         // Configure motors
@@ -130,45 +130,36 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void setVoltageHoodMotor(Voltage voltage) {
-        hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
-    }
-
-    public void setHoodAngle(Angle angle) {
-        hoodMotor.setControl(new PositionVoltage(angle));
-
+        hoodMotor.setControl(voltOut.withOutput(voltage));
     }
 
 
     public void zeroHoodMotor() {
-        Timer timer = new Timer();
-        timer.start();
-
-        return new FunctionalCommand(() -> {
-
-            hoodMotor.setVoltage(HOOD_ZERO_VOLTAGE);
-
-            timer.restart();
-
-
-        }, () -> {}, () -> {
-            hoodMotor.stopMotor();
-            if(interupted)
-
-
-        )
-
-
-
-        timer.stop();
+        hoodMotor.setPosition(0.0); // 0 rotations
     }
 
+    public void setHoodAngle(Angle angle) {
+        hoodMotor.setControl(hoodPositionRequest.withPosition(angle.in(Rotations)));
+    }
+
+    public void updateHoodZeroing() {
+        hoodZeroTimer.start();
+
+        if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
+            setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
+            zeroHoodMotor();
+        }
+        hoodZeroTimer.reset();
+    }
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity,
+                leftCurrent, leftVoltage, leftVelocity,  hoodVelocity, hoodVoltage,
+                HoodCurrent,
                 rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition()
+                leftShooterMotor.getPosition(),
+                hoodMotor.getPosition()
         );
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
