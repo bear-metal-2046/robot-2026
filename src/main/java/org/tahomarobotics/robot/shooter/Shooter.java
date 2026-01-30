@@ -68,8 +68,10 @@ public class Shooter implements ShooterIF {
 
 
     public Command zeroHoodCommand() {
-        return shooter.runOnce(shooter::startHoodZeroing).andThen(shooter.run(shooter::updateHoodZeroing))
-                .withName("ZeroHoodCommand");
+        return shooter.runOnce(shooter::startHoodZeroing)
+                .andThen(shooter.run(shooter::updateHoodZeroing)
+                        .until(shooter::isHoodZeroed))
+                .withName("ZeroHoodCommand"); //This is working with sim BUT I thought it's not possible to use both SequentialCommandGroup and ParallelRaceGroup together in a command factory
     }
 
     public Command moveHoodToAngle(Supplier<Angle> angleSupplier) {
