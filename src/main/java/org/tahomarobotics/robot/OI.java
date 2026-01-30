@@ -80,7 +80,6 @@ public class OI {
 
 
     private void bindTeleopControls() {
-         
         currentBindings = Bindings.TELEOP;
 
         driverController.y().toggleOnTrue(chassis.headingControlDrive(
