@@ -98,7 +98,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 leftShooterMotor.getPosition()
         );
 
-        simulation = new ShooterSimulation(rightShooterMotor.getSimState());
+        simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
@@ -113,10 +113,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void stopMotor() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
-    }
-
-    void setVoltageHoodMotor(Voltage voltage) {
-        hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
     }
 
     @Override

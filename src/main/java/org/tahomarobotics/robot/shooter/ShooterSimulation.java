@@ -23,14 +23,19 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Kilograms;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
 import java.util.function.Consumer;
 
+import org.tahomarobotics.robot.collector.CollectorConstants;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 import com.ctre.phoenix6.sim.ChassisReference;
@@ -38,21 +43,35 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 
 public class ShooterSimulation extends AbstractSimulation{
 
     private static final double SIM_PERIOD_SECONDS = 0.02;
     private static final double ROLLER_MOI = 0.001;
 
+    private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX60(1);
+    private static final Distance HOOD_ARM_LENGTH = Inches.of(8.357);
+    private static final Angle MIN_HOOD_ANGLE = Degrees.of(5d);
+    private static final Angle MAX_HOOD_ANGLE = Degrees.of(95d);
+    private static final Mass HOOD_MASS = Pounds.of(6.436);
+
     private final TalonFXSimState wheelSimState;
     private final DCMotorSim wheelMotorSim;
 
-    private Consumer<LinearVelocity> wheelVelocityConsumer;
+    private final TalonFXSimState hoodMotorSimState;
+    private final SingleJointedArmSim hoodSim;
 
-    public ShooterSimulation(TalonFXSimState wheelSimState) {
+    private Consumer<LinearVelocity> wheelVelocityConsumer;
+    private Consumer<Angle> hoodPositionConsumer;
+
+    public ShooterSimulation(TalonFXSimState wheelSimState, TalonFXSimState hoodMotorSimState) {
         super(ShooterSimulation.class.getSimpleName());
         this.wheelSimState = wheelSimState;
         this.wheelSimState.Orientation = ChassisReference.CounterClockwise_Positive;
@@ -61,6 +80,24 @@ public class ShooterSimulation extends AbstractSimulation{
         this.wheelMotorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, ShooterConstants.SHOOTER_GEAR_RATIO),
                 motor);
+
+
+        // setup hood motor simulation
+        this.hoodMotorSimState = hoodMotorSimState;
+        this.hoodMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        
+        hoodSim = new SingleJointedArmSim(
+            HOOD_MOTOR,
+            ShooterConstants.HOOD_GEAR_RATIO,
+            SingleJointedArmSim.estimateMOI(
+                HOOD_ARM_LENGTH.in(Meters), 
+                HOOD_MASS.in(Kilograms)),
+            HOOD_ARM_LENGTH.in(Meters),
+            MIN_HOOD_ANGLE.in(Radians),
+            MAX_HOOD_ANGLE.in(Radians),
+            true,
+            MAX_HOOD_ANGLE.in(Radians)
+        );
     }
 
     public void setWheelVelocityConsumer(Consumer<LinearVelocity> wheelVelocityConsumer) {
@@ -68,6 +105,10 @@ public class ShooterSimulation extends AbstractSimulation{
         this.wheelVelocityConsumer = wheelVelocityConsumer;
     }
 
+    public void setHoodPositionConsumer(Consumer<Angle> hoodPositionConsumer) {
+        assert (this.hoodPositionConsumer == null);
+        this.hoodPositionConsumer = hoodPositionConsumer;
+    }
     /**
      * Called periodically during simulation at 500Hz divided into 10 sub-frames.
      * If 50Hz is needed, just use every 10th sub-frame at frame 0.
@@ -82,6 +123,7 @@ public class ShooterSimulation extends AbstractSimulation{
             return;
         }
 
+        // shooter wheel simulation
         wheelSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
         double motorVoltage = wheelSimState.getMotorVoltageMeasure().in(Volts);
@@ -99,5 +141,23 @@ public class ShooterSimulation extends AbstractSimulation{
             double linearVelocityMps = angularVelocityRadPerSec * ShooterConstants.SHOOTER_WHEEL_RADIUS.in(Meters);
             wheelVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
         }
+
+        // shooter hood simulation
+        hoodMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+
+        double hoodMotorVoltage = hoodMotorSimState.getMotorVoltageMeasure().in(Volts);
+        hoodSim.setInputVoltage(hoodMotorVoltage);
+        hoodSim.update(SIM_PERIOD_SECONDS);
+
+        double hoodAngleRad = hoodSim.getAngleRads();
+        double hoodAngularVelocityRadPerSec = hoodSim.getVelocityRadPerSec();
+
+        hoodMotorSimState.setRawRotorPosition(Radians.of(hoodAngleRad * ShooterConstants.HOOD_GEAR_RATIO));
+        hoodMotorSimState.setRotorVelocity(RadiansPerSecond.of(hoodAngularVelocityRadPerSec * ShooterConstants.HOOD_GEAR_RATIO));
+
+        if (hoodPositionConsumer != null) {
+            hoodPositionConsumer.accept(Radians.of(hoodAngleRad));
+        }   
+
     }
 }
