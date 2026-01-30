@@ -38,7 +38,6 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tinylog.Logger;
 
-import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -57,7 +56,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 public class Chassis implements AutoCloseable {
 
@@ -146,15 +144,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public void addVisionPositionMeasurement(Pose2d pose, double timestampSeconds, Vector<N3> stdDevs) {
-        chassis.setVisionMeasurementStdDevs(stdDevs);
-        // Time in Networktables (where the position estimation time comes from) is recorded in FPGA time,
-        // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here.
-        // See https://www.chiefdelphi.com/t/ctre-swerve-addvisionmeasurment-having-no-effect/482024/5
-        chassis.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
+        chassis.addVisionPositionMeasurement(pose, timestampSeconds, stdDevs);   
     }
 
     public Pose2d getPose() {
-        return chassis.getState().Pose;
+        return chassis.getPose();
     }
 
     /**
@@ -165,22 +159,6 @@ public class Chassis implements AutoCloseable {
         return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
-    }
-
-    public Command getDriveSysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return chassis.driveSysID.quasistatic(direction);
-    }
-
-    public Command getDriveSysIdDynamic(SysIdRoutine.Direction direction) {
-        return chassis.driveSysID.dynamic(direction);
-    }
-
-    public Command getSteerSysIdQuasistatic(SysIdRoutine.Direction direction) {
-        return chassis.steerSysID.quasistatic(direction);
-    }
-
-    public Command getSteerSysIdDynamic(SysIdRoutine.Direction direction) {
-        return chassis.steerSysID.dynamic(direction);
     }
 
     public void init() {

@@ -44,8 +44,8 @@ public class CollectorConstants {
     static final TalonFXConfiguration COLLECTOR_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0)
-                            .withKI(0)
+                            .withKP(0.5)
+                            .withKI(0.4)
                             .withKS(0)
                             .withKV(0)
                             .withKA(0)
