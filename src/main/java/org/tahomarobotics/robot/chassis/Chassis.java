@@ -32,6 +32,7 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.tahomarobotics.robot.FieldConstants;
 import org.tinylog.Logger;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -46,7 +47,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -98,16 +98,17 @@ public class Chassis implements AutoCloseable {
                 .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
         Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
-                ? ChassisConstants.RED_HUB_POSE
-                : ChassisConstants.BLUE_HUB_POSE;
+                ? FieldConstants.RED_HUB_POSE
+                : FieldConstants.BLUE_HUB_POSE;
 
-                return chassis.run(() -> chassis
-                        .setControl(request
-                                .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                                .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                                .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle())
-                                .withHeadingPID(1, 0, 0)
-                        ));
+                return chassis.run(() -> {
+                    chassis.setControl(request
+                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                        .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
+                                .rotateBy(chassis.getOperatorPerspectiveForward()))
+                        .withHeadingPID(1, 0, 0));
+                });
     }
 
     public Command alignSwerves(Trigger complete) {
