@@ -35,16 +35,15 @@ import edu.wpi.first.units.measure.Voltage;
 import static edu.wpi.first.units.Units.*;
 
 public class CollectorConstants {
-    // NOTE: roller gear ratios vary between actual rollers, and none of those ratios are 18:12
-    static final double ROLLER_GEAR_RATIO = 18d / 12d;
+    // NOTE: one roller is actually 1:1 but the rest have this gear ratio
+    static final double ROLLER_GEAR_RATIO = 46d / 22d;
     // NOTE: placeholder speeds; update when finalized.
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
-    // NOTE: Find actual gear ratio
-    static final double PIVOT_GEAR_RATIO = 1;
+    static final double PIVOT_GEAR_RATIO = 72d / 9d;
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
