@@ -82,11 +82,9 @@ public class OI {
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;
 
-        driverController.rightBumper().onTrue(
-                chassis.headingControlDrive(
-                        driverController::getLeftY,
-                        driverController::getLeftX,
-                        driverController.rightBumper()));
+        chassis.headingControlDrive(
+                driverController::getLeftY,
+                driverController::getLeftX).onlyWhile(driverController.rightBumper());
 
         chassis.bindTeleopDrive(
                 driverController::getLeftY,

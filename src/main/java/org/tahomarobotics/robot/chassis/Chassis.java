@@ -90,28 +90,23 @@ public class Chassis implements AutoCloseable {
 
     }
 
-    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Trigger stop) {
+    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
         final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
 
         final var request = new SwerveRequest.FieldCentricFacingAngle()
                 .withDeadband(maxSpeed * 0.1)
                 .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+        return chassis.run(() -> {
+            Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
+                            ? FieldConstants.RED_HUB_POSE
+                            : FieldConstants.BLUE_HUB_POSE;
 
-        Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
-                ? FieldConstants.RED_HUB_POSE
-                : FieldConstants.BLUE_HUB_POSE;
-
-                return chassis.run(() -> {
-                    if (!stop.getAsBoolean()) {
-                        chassis.setControl(request
-                            .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                    chassis.setControl(request
+                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
                             .withVelocityY(-strafe.getAsDouble() * maxSpeed)
                             .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
                                     .rotateBy(chassis.getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-                    } else {
-                        Commands.none();
-                    }
                 });
     }
 
