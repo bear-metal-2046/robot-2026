@@ -49,7 +49,7 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 public class OI {
 
     private static final int DRIVER_CONTROLLER_INDEX = 0;
-    
+
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final CollectorIF collector;
     private final HopperIF hopper;
@@ -94,10 +94,8 @@ public class OI {
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
         // LT - collector rollers on
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
-        // LT - toggles collector rollers
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
-        //LB - toggles deploying/stowing the collector
+        // LB - deploy/stow collector
         driverController.leftBumper().onChange(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
         if (Robot.isSimulation()) {
@@ -145,4 +143,3 @@ public class OI {
         }, Set.of());
     }
 }
-
