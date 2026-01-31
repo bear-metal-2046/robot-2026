@@ -36,9 +36,6 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import edu.wpi.first.wpilibj.Timer;
-
-
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -59,6 +56,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
+
+    private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
@@ -142,24 +141,29 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void zeroHoodMotor() {
-        hoodMotor.setPosition(0.0); // 0 rotations
+        hoodMotor.setPosition(ShooterConstants.HOOD_ZERO_ANGLE);
         org.tinylog.Logger.info("Zeroed hood motor");
-
+        isHoodZeroed = true;
     }
 
     void setHoodAngle(Angle angle) {
+        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Rotations));
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+    }
+
+    boolean isHoodZeroed() {
+        return isHoodZeroed;
     }
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity, hoodVelocity, hoodVoltage,
-                hoodCurrent, hoodPosition,
+                leftCurrent, leftVoltage, leftVelocity, 
+                hoodVelocity, hoodVoltage, hoodCurrent, hoodPosition,
                 rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition(),
-                hoodMotor.getPosition()
+                leftShooterMotor.getPosition()
         );
+
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
@@ -168,10 +172,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Hood Motor/Velocity", hoodVelocity.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
-        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Rotations));
     }
 
     // SysID

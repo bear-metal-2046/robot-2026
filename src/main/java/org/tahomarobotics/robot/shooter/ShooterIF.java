@@ -28,8 +28,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import java.util.function.Supplier;
-
 public interface ShooterIF {
     default Command turnOn() {
         return Commands.none();
@@ -39,16 +37,16 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default void setDefaultCommand(Command defaultCommand) {
-        // No-op stub.
-    }
-
     default Command zeroHoodCommand() {
         return Commands.none();
     }
 
-    default Command moveHoodToAngle(Supplier<Angle> angleSupplier) {
+    default Command setHoodAngle(Angle targetAngle) {
         return Commands.none();
+    }
+
+    default void setDefaultCommand(Command defaultCommand) {
+        // No-op stub.
     }
 
     default Trigger isOff() {

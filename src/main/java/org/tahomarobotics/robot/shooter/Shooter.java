@@ -24,13 +24,11 @@
 package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-
-import java.util.function.Supplier;
 
 import org.tinylog.Logger;
 
@@ -41,7 +39,6 @@ public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 
     private boolean shooterOff = true;
-    private boolean hoodZeroed = false;
     private final Trigger shooterOffTrigger;
 
     public Shooter() {
@@ -51,6 +48,12 @@ public class Shooter implements ShooterIF {
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
         shooterOffTrigger = new Trigger(() -> shooterOff);
+
+        Trigger isHoodZeroed = new Trigger(() -> shooter.isHoodZeroed());
+        RobotModeTriggers.autonomous()
+            .or(RobotModeTriggers.teleop())
+            .and(isHoodZeroed.negate())
+            .onTrue(zeroHoodCommand());
     }
 
     public Command turnOn(){
@@ -72,13 +75,11 @@ public class Shooter implements ShooterIF {
                 .andThen(shooter.runOnce(() -> shooter.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                 .andThen(Commands.waitSeconds(0.15)) // Wait for a moment to allow time for some movement to occur
                 .andThen(Commands.waitUntil(() -> shooter.getHoodVelocity().in(RotationsPerSecond) < 0.1))
-                .andThen(shooter.runOnce(shooter::zeroHoodMotor))
-                .andThen(shooter.runOnce(() -> hoodZeroed = true));
+                .andThen(shooter.runOnce(shooter::zeroHoodMotor));
     }
 
-    public Command moveHoodToAngle(Supplier<Angle> angleSupplier) {
-        return shooter.run(() -> shooter.setHoodAngle(angleSupplier.get()))
-                .withName("MoveHoodToAngleSupplier");
+    public Command setHoodAngle(Angle targetAngle) {
+        return shooter.runOnce(() -> shooter.setHoodAngle(targetAngle));
     }
 
     public void setDefaultCommand (Command defaultCommand) {

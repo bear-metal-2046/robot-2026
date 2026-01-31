@@ -36,7 +36,7 @@ public class ShooterConstants {
     public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(10);
     public static final double HOOD_ZERO_TIME_SEC = 0.15;    // < 0.2s
     public static final double HOOD_ZERO_VELOCITY = 1.0;
-
+    public static final Angle HOOD_ZERO_ANGLE = Degrees.of(15); // 15 degrees of elevation at the hard stop
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity FIRING_VELOCITY = RotationsPerSecond.of(60);
