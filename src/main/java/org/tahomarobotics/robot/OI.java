@@ -80,7 +80,7 @@ public class OI {
 
 
     private void bindTeleopControls() {
-         
+
         currentBindings = Bindings.TELEOP;
 
         chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
@@ -93,9 +93,10 @@ public class OI {
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
-        // LT - collector rollers on
+        // LT - toggles collector rollers
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
-
+        //LB - toggles deploying/stowing the collector
+        driverController.leftBumper().onChange(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

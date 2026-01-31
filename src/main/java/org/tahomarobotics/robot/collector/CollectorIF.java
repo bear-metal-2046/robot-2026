@@ -63,7 +63,7 @@ public interface CollectorIF {
 
     default Trigger isStowed() {return new Trigger(()-> false);}
 
-    default Trigger isZeroed() {return new Trigger(()-> false);}
+    default Trigger isInZeroed() {return new Trigger(()-> false);}
 
     default Trigger isNotMoving() {return new Trigger(()-> false);}
 

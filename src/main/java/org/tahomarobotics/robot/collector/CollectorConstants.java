@@ -53,7 +53,7 @@ public class CollectorConstants {
     static final Angle STOWED_POSITION = Degrees.of(90);
     static final Angle ZEROED_POSITION = Degrees.of(95);
 
-    static final Voltage ZEROING_VOLTAGE = Volts.of(3);
+    static final Voltage ZEROING_VOLTAGE = Volts.of(1);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

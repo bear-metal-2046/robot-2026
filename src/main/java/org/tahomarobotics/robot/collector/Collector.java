@@ -23,17 +23,14 @@
  */
 package org.tahomarobotics.robot.collector;
 
-import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.Volts;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
-import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
@@ -43,7 +40,8 @@ public class Collector implements CollectorIF {
     private final Trigger isIdle;
     private final Trigger isDeployed;
     private final Trigger isStowed;
-    private final Trigger isZeroed;
+    //renamed to isInZeroed to clarify that it doesn't mean that it has been zeroed in the past
+    private final Trigger isInZeroed;
     private final Trigger isNotMoving;
 
 
@@ -59,9 +57,13 @@ public class Collector implements CollectorIF {
         isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
         isStowed = new Trigger(() -> collector.getCurrentPivotState().equals(STOWED));
-        isZeroed = new Trigger(() -> collector.getCurrentPivotState().equals(ZEROED));
+        isInZeroed = new Trigger(() -> collector.getCurrentPivotState().equals(ZEROED));
         isNotMoving = new Trigger(()-> collector.getPivotVelocity().lt(RotationsPerSecond.of(0.01)))
                 .debounce(0.1);
+
+        //zero the collector when the robot is first enabled
+        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop()).and(()->!collector.hasBeenZeroed)
+                .onTrue(zero());
     }
 
     public Command collect() {
@@ -87,7 +89,7 @@ public class Collector implements CollectorIF {
     public Command zero() {
         return collector.runOnce(() -> collector
                 .setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE))
-                .andThen(Commands.waitSeconds(0.1)) //in order to give the motor time to start moving
+                .andThen(Commands.waitSeconds(0.1)) //gives the motor time to start moving
                 .andThen(Commands.waitUntil(isNotMoving())
                 .andThen(collector::zeroPivotMotor));
     }
@@ -112,8 +114,8 @@ public class Collector implements CollectorIF {
         return isStowed;
     }
 
-    public Trigger isZeroed() {
-        return isZeroed;
+    public Trigger isInZeroed() {
+        return isInZeroed;
     }
 
     public Trigger isNotMoving() {
