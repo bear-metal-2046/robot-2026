@@ -65,8 +65,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
     private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
-    private final Timer hoodZeroTimer = new Timer();
-    private boolean hoodZeroed = false;
     final ShooterSimulation simulation;
 
     ShooterSubsystem() {
@@ -123,7 +121,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
-
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -131,17 +128,20 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
+    AngularVelocity getHoodVelocity() {
+        return hoodVelocity.getValue();
+    }
+
     void stopMotor() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
     }
 
-    private void setVoltageHoodMotor(Voltage voltage) {
+    void setVoltageHoodMotor(Voltage voltage) {
         hoodMotor.setControl(voltOut.withOutput(voltage));
     }
 
-
-    private void zeroHoodMotor() {
+    void zeroHoodMotor() {
         hoodMotor.setPosition(0.0); // 0 rotations
         org.tinylog.Logger.info("Zeroed hood motor");
 
@@ -149,31 +149,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     void setHoodAngle(Angle angle) {
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
-    }
-
-    void startHoodZeroing() {
-        hoodZeroTimer.restart();
-        hoodZeroTimer.start();
-        org.tinylog.Logger.info("Starting hood zeroing");
-    }
-
-    void updateHoodZeroing() {
-        if (!hoodZeroed) {
-            if (hoodZeroTimer.hasElapsed(HOOD_ZERO_TIME_SEC) && hoodVelocity.getValueAsDouble() < HOOD_ZERO_VELOCITY) {
-                setVoltageHoodMotor(HOOD_ZERO_VOLTAGE);
-                zeroHoodMotor();
-                stopMotor();
-                org.tinylog.Logger.info("Hood zeroing complete");
-                hoodZeroed = true;
-            }
-        }
-        else {
-            org.tinylog.Logger.info("Hood already zeroed");
-        }
-    }
-
-    boolean isHoodZeroed() {
-        return hoodZeroed;
     }
 
     @Override
