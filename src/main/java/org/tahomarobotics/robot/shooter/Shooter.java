@@ -70,11 +70,11 @@ public class Shooter implements ShooterIF {
         });
     }
 
-    public Command zeroHoodCommand() {
+    private Command zeroHoodCommand() {
         return shooter.runOnce(() -> Logger.info("Zeroing hood motor..."))
                 .andThen(shooter.runOnce(() -> shooter.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-                .andThen(Commands.waitSeconds(0.15)) // Wait for a moment to allow time for some movement to occur
-                .andThen(Commands.waitUntil(() -> shooter.getHoodVelocity().in(RotationsPerSecond) < 0.1))
+                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
+                .andThen(Commands.waitUntil(() -> shooter.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
                 .andThen(shooter.runOnce(shooter::zeroHoodMotor));
     }
 

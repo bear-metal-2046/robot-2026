@@ -35,8 +35,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-import static edu.wpi.first.units.Units.Degrees;
-
 import java.util.Set;
 
 import org.tahomarobotics.robot.chassis.Chassis;
@@ -97,8 +95,6 @@ public class OI {
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
-
-        driverController.y().onTrue(shooter.setHoodAngle(Degrees.of(30)));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

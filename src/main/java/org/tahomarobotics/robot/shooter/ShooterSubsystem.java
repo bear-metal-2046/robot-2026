@@ -91,29 +91,28 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         hoodVoltage = hoodMotor.getMotorVoltage();
         hoodPosition = hoodMotor.getPosition();
 
-
-        // Note that this also increases the resolution of the CTRE Hoot logs for these status signals.
+        // Note that setUpdateFrequencyForAll also sets the resolution of the CTRE Hoot logs for these status signals.
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
+
+        // These signals are the ones we want to have a very high resolution for.
         BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
+            250,
+            rightVelocity,
+            rightVoltage, 
+            leftVelocity, 
+            leftVoltage);
 
-                rightVelocity,
-                rightVoltage,
+        // These signals are still important, but we don't need resolution higher than the control loop frequency.
+        BaseStatusSignal.setUpdateFrequencyForAll(
+                50,
                 rightCurrent,
-
-                leftVelocity,
-                leftVoltage,
                 leftCurrent,
 
                 hoodVelocity,
                 hoodVoltage,
                 hoodCurrent,
-                hoodPosition,
-
-                rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition(),
-                hoodMotor.getPosition()
+                hoodPosition
         );
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState());

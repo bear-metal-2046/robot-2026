@@ -90,7 +90,6 @@ public class Robot extends LoggedRobot {
         if (robotContainer.auto.getAutonomousCommand() != null) {
             CommandScheduler.getInstance().schedule(robotContainer.auto.getAutonomousCommand());
         }
-        CommandScheduler.getInstance().schedule(robotContainer.shooter.zeroHoodCommand());
     }
 
     @Override
@@ -111,7 +110,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void teleopInit() {
-        CommandScheduler.getInstance().schedule(robotContainer.shooter.zeroHoodCommand()); //In case Teleop is first to run, hood will be zeroed by whichever is first)
     }
 
     @Override

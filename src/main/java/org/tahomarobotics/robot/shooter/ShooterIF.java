@@ -37,10 +37,6 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default Command zeroHoodCommand() {
-        return Commands.none();
-    }
-
     default Command setHoodAngle(Angle targetAngle) {
         return Commands.none();
     }
