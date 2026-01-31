@@ -110,6 +110,11 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
+    public void teleopInit() {
+        CommandScheduler.getInstance().schedule(robotContainer.shooter.zeroHoodCommand()); //In case Teleop is first to run, hood will be zeroed by whichever is first)
+    }
+
+    @Override
     public void disabledPeriodic() {
         // no need for this other than removing console printouts
     }
