@@ -39,7 +39,6 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
@@ -149,7 +148,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return currentRollerState;
     }
 
-    PivotState getCurrentPivotState()  {return currentPivotState;}
+    PivotState getCurrentPivotState()  {
+        return currentPivotState;
+    }
 
     AngularVelocity getPivotVelocity() {
         return pivotVelocitySignal.getValue();
