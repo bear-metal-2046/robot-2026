@@ -35,7 +35,6 @@ import static edu.wpi.first.units.Units.Volts;
 
 import java.util.function.Consumer;
 
-import org.tahomarobotics.robot.collector.CollectorConstants;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 import com.ctre.phoenix6.sim.ChassisReference;
