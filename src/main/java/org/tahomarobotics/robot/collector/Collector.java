@@ -61,7 +61,7 @@ public class Collector implements CollectorIF {
                 .debounce(0.1);
 
         //zero the collector when the robot is first enabled
-        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop()).and(()->!collector.hasBeenZeroed)
+        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop()).and(()->!collector.HasBeenZeroed())
                 .onTrue(zero());
     }
 
