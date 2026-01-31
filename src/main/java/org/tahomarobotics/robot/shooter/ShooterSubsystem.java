@@ -31,6 +31,10 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -119,6 +123,22 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
+
+        setupZeroing();
+    }
+
+    private void setupZeroing() {
+        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
+                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
+                .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                .andThen(this.runOnce(this::zeroHoodMotor));
+
+        Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
+        RobotModeTriggers.autonomous()
+            .or(RobotModeTriggers.teleop())
+            .and(isHoodZeroedTrigger.negate())
+            .onTrue(zeroCommand);
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -126,7 +146,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
-    AngularVelocity getHoodVelocity() {
+    private AngularVelocity getHoodVelocity() {
         return hoodVelocity.getValue();
     }
 
@@ -135,11 +155,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.stopMotor();
     }
 
-    void setVoltageHoodMotor(Voltage voltage) {
+    private void setVoltageHoodMotor(Voltage voltage) {
         hoodMotor.setControl(voltOut.withOutput(voltage));
     }
 
-    void zeroHoodMotor() {
+    private void zeroHoodMotor() {
         hoodMotor.setPosition(ShooterConstants.HOOD_ZERO_ANGLE);
         org.tinylog.Logger.info("Zeroed hood motor");
         isHoodZeroed = true;
@@ -148,10 +168,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void setHoodAngle(Angle angle) {
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Rotations));
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
-    }
-
-    boolean isHoodZeroed() {
-        return isHoodZeroed;
     }
 
     @Override

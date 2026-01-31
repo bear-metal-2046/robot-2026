@@ -26,11 +26,7 @@ package org.tahomarobotics.robot.shooter;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-
-import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -48,12 +44,6 @@ public class Shooter implements ShooterIF {
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
         shooterOffTrigger = new Trigger(() -> shooterOff);
-
-        Trigger isHoodZeroed = new Trigger(() -> shooter.isHoodZeroed());
-        RobotModeTriggers.autonomous()
-            .or(RobotModeTriggers.teleop())
-            .and(isHoodZeroed.negate())
-            .onTrue(zeroHoodCommand());
     }
 
     public Command turnOn(){
@@ -68,14 +58,6 @@ public class Shooter implements ShooterIF {
             shooterOff = true;
             shooter.stopMotor();
         });
-    }
-
-    private Command zeroHoodCommand() {
-        return shooter.runOnce(() -> Logger.info("Zeroing hood motor..."))
-                .andThen(shooter.runOnce(() -> shooter.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
-                .andThen(Commands.waitUntil(() -> shooter.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(shooter.runOnce(shooter::zeroHoodMotor));
     }
 
     public Command setHoodAngle(Angle targetAngle) {
