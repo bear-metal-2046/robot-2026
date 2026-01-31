@@ -25,10 +25,11 @@ package org.tahomarobotics.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import org.tahomarobotics.robot.vision.VisionConstants;
 
 public final class FieldConstants {
-    public static final double FIELD_LENGTH_METERS = 16.54105; // 54 feet
-    public static final double FIELD_WIDTH_METERS = FIELD_LENGTH_METERS / 2d;  // 27 feet
+    public static final double FIELD_LENGTH_METERS = VisionConstants.APRIL_TAG_LAYOUT.getFieldLength(); // 54 feet
+    public static final double FIELD_WIDTH_METERS = VisionConstants.APRIL_TAG_LAYOUT.getFieldWidth();  // 27 feet
 
     //Blue Hub X = 4.62583
     //Red Hub X = 11.91522

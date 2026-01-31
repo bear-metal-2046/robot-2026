@@ -30,6 +30,8 @@ import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.FieldConstants;
@@ -90,7 +92,7 @@ public class Chassis implements AutoCloseable {
 
     }
 
-    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
+    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe, Trigger stop) {
         final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
 
         final var request = new SwerveRequest.FieldCentricFacingAngle()
@@ -102,12 +104,16 @@ public class Chassis implements AutoCloseable {
                 : FieldConstants.BLUE_HUB_POSE;
 
                 return chassis.run(() -> {
-                    chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                        .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
-                                .rotateBy(chassis.getOperatorPerspectiveForward()))
-                        .withHeadingPID(1, 0, 0));
+                    if (!stop.getAsBoolean()) {
+                        chassis.setControl(request
+                            .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                            .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                            .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
+                                    .rotateBy(chassis.getOperatorPerspectiveForward()))
+                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+                    } else {
+                        Commands.none();
+                    }
                 });
     }
 
