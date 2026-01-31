@@ -50,7 +50,7 @@ public class Shooter implements ShooterIF {
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-        shooterOffTrigger = new Trigger(() -> shooterOff);)
+        shooterOffTrigger = new Trigger(() -> shooterOff);
     }
 
     public Command turnOn(){
