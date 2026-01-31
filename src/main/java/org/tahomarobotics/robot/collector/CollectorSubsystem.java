@@ -29,9 +29,13 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import com.jme3.input.controls.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
@@ -50,7 +54,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
 
-    boolean hasBeenZeroed = false;
+    public boolean hasBeenZeroed = false;
 
     private RollerState currentRollerState = RollerState.IDLE;
     private PivotState currentPivotState = PivotState.STOWED;
@@ -62,6 +66,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> pivotVoltageSignal;
     private final StatusSignal<AngularVelocity> pivotVelocitySignal;
     private final StatusSignal<Current> pivotCurrentSignal;
+
 
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
@@ -165,9 +170,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rightPivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
     }
 
-//    public void setPivotMotorVoltage(VoltageOut voltage) {
-//        pivotMotor.setControl(voltage);
-//    }
+    public void setupZeroing() {
+                this.runOnce(() -> org.tinylog.Logger.info("Zeroing Pivot Motor"))
+                .andThen(this.runOnce(() -> this.setPivotMotorVoltage(ZEROING_VOLTAGE)))
+                .andThen(Commands.waitSeconds(ZEROING_TIME))
+                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY)))
+                .andThen(this.runOnce((this::zeroPivotMotor)));
+    }
 
 
     @Override

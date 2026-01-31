@@ -87,11 +87,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command zero() {
-        return collector.runOnce(() -> collector
-                .setPivotMotorVoltage(CollectorConstants.ZEROING_VOLTAGE))
-                .andThen(Commands.waitSeconds(0.1)) //gives the motor time to start moving
-                .andThen(Commands.waitUntil(isNotMoving())
-                .andThen(collector::zeroPivotMotor));
+        return collector.runOnce(collector::setupZeroing);
     }
 
     public Trigger isCollecting() {
