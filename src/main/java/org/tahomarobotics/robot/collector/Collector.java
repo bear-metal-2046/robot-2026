@@ -86,7 +86,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command zero() {
-        return collector.runOnce(collector::setupZeroing);
+        return collector.runOnce(() -> collector.setPivotState(ZEROED));
     }
 
     public Trigger isCollecting() {
