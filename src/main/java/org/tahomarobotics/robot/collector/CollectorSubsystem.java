@@ -39,6 +39,8 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
@@ -88,6 +90,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     void setRollerState(RollerState rollerState) {
         currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
+
         if (controlRequest instanceof MotionMagicVelocityVoltage) {
             Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
                     .getVelocityMeasure().in(RotationsPerSecond));
@@ -108,6 +111,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rightPivotMotor.setControl(controlRequest);
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
+
 
 
     private final CollectorSimulation simulation;
@@ -159,6 +163,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     void setPivotMotorVoltage(Voltage voltage) {
         rightPivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
     }
+
+//    public void setPivotMotorVoltage(VoltageOut voltage) {
+//        pivotMotor.setControl(voltage);
+//    }
 
 
     @Override

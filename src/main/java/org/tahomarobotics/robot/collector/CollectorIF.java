@@ -37,6 +37,7 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+
     default Command idle(){
         return Commands.none();
     }
@@ -58,6 +59,7 @@ public interface CollectorIF {
     default Trigger isEjecting() {return new Trigger(()-> false);}
 
     default Trigger isIdle() {return new Trigger(()-> false);}
+
 
     default Trigger isDeployed() {return new Trigger(()-> false);}
 

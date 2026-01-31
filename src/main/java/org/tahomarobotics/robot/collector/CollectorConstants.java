@@ -55,10 +55,32 @@ public class CollectorConstants {
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
+    static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.5)
-                            .withKI(0.4)
+                            .withKP(0.1)
+                            .withKI(0)
+                            .withKS(0)
+                            .withKV(0.18)
+                            .withKA(0)
+                            .withKG(0)
+            ).withMotorOutput(new MotorOutputConfigs()
+                    .withNeutralMode(NeutralModeValue.Coast)
+                    // NOTE: Clockwise_Positive is a placeholder, find the real direction
+                    .withInverted(InvertedValue.Clockwise_Positive))
+            .withMotionMagic(new MotionMagicConfigs()
+                    .withMotionMagicCruiseVelocity(ROLLER_MAX_ANGULAR_VELOCITY)
+                    .withMotionMagicAcceleration(ROLLER_MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicJerk(5000))
+            .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+            .withFeedback(new FeedbackConfigs()
+                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
+
+    static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
+            .withSlot0(
+                    new Slot0Configs()
+                            .withKP(0)
+                            .withKI(0)
                             .withKS(0)
                             .withKV(0)
                             .withKA(0)
@@ -94,5 +116,6 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
+                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
                     .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
 }

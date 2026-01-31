@@ -67,4 +67,8 @@ public class Indexer implements IndexerIF {
     public void removeDefaultCommand() {
         indexer.removeDefaultCommand();
     }
+
+    public IndexerSimulation getSimulation() {
+        return indexer.simulation;
+    }
 }
