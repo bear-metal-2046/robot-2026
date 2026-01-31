@@ -91,7 +91,11 @@ public final class RobotContainer implements AutoCloseable {
         simulation = Robot.isSimulation() ? new Simulation(
                 arena,
                 chassis.getSimulation(),
-                vision.getSimulation()
+                vision.getSimulation(),
+                collector.getSimulation(),
+                shooter.getSimulation(),
+                indexer.getSimulation(),
+                hopper.getSimulation()
         ) : null;
 
         // Create operator interface

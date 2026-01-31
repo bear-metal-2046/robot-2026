@@ -41,4 +41,8 @@ public interface IndexerIF {
     }
 
     default void removeDefaultCommand() {}
+
+    default IndexerSimulation getSimulation() {
+        return null;
+    }
 }

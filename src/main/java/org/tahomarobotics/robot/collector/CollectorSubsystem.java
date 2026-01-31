@@ -28,52 +28,124 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import org.tahomarobotics.robot.util.SysIDChooser;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
-    private final TalonFX collectorMotor;
-    private final VoltageOut voltageOut;
+    private final TalonFX rollerMotor;
+    private final TalonFX pivotMotor;
+    private final VoltageOut rollerVoltageOut;
+    private final VoltageOut pivotVoltageOut;
 
-    private final StatusSignal<Voltage> voltageSignal;
-    private final StatusSignal<AngularVelocity> velocitySignal;
-    private final StatusSignal<Current> currentSignal;
+    private RollerState currentRollerState = RollerState.IDLE;
 
-    private static final VoltageOut voltControl = new VoltageOut(0);
+    private final StatusSignal<Voltage> rollerVoltageSignal;
+    private final StatusSignal<AngularVelocity> rollerVelocitySignal;
+    private final StatusSignal<Current> rollerCurrentSignal;
+
+    private final StatusSignal<Voltage> pivotVoltageSignal;
+    private final StatusSignal<AngularVelocity> pivotVelocitySignal;
+    private final StatusSignal<Current> pivotCurrentSignal;
+
+    enum RollerState {
+        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
+        IDLE(new NeutralOut()),
+        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED));
+
+        final ControlRequest controlRequest;
+
+        RollerState(ControlRequest controlRequest) {
+            this.controlRequest = controlRequest;
+        }
+
+    }
+
+    void setRollerState(RollerState rollerState) {
+        currentRollerState = rollerState;
+        ControlRequest controlRequest = rollerState.controlRequest;
+
+        if (controlRequest instanceof MotionMagicVelocityVoltage) {
+            Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
+                    .getVelocityMeasure().in(RotationsPerSecond));
+        } else if (controlRequest instanceof NeutralOut) {
+            Logger.recordOutput("Collector/Roller/Requested Velocity", 0.0);
+        }
+        Logger.recordOutput("Collector/Roller/State", currentRollerState);
+
+        rollerMotor.setControl(controlRequest);
+    }
 
 
-    static SysIdRoutine sysIdRoutine;
 
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
+    private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
-        collectorMotor = new TalonFX(COLLECTOR_MOTOR_ID);
-        voltageOut = new VoltageOut(0.0);
+        rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
+        pivotMotor = new TalonFX(COLLECTOR_PIVOT_MOTOR_ID);
+        rollerVoltageOut = new VoltageOut(0.0);
+        pivotVoltageOut = new VoltageOut(0.0);
 
-        SmartDashboard.putNumber(COLLECTOR_ANGULAR_VELOCITY_DASHBOARD_KEY, SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond));
+        RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("pivotMotor", pivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
 
-        SysIDChooser.register("Collector Rollers", sysIdRoutine);
+        rollerVoltageSignal = rollerMotor.getMotorVoltage();
+        rollerVelocitySignal = rollerMotor.getVelocity();
+        rollerCurrentSignal = rollerMotor.getSupplyCurrent();
 
-        RobustConfigurator.tryConfigureTalonFX("collectorMotor",collectorMotor,CollectorConstants.COLLECTOR_MOTOR_CONFIG);
+        pivotVoltageSignal = pivotMotor.getMotorVoltage();
+        pivotVelocitySignal = pivotMotor.getVelocity();
+        pivotCurrentSignal = pivotMotor.getSupplyCurrent();
 
-        voltageSignal = collectorMotor.getMotorVoltage();
-        velocitySignal = collectorMotor.getVelocity();
-        currentSignal = collectorMotor.getSupplyCurrent();
+        registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
+        registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
-        sysIdRoutine = new SysIdRoutine(
+        simulation = Robot.isReal() ? null : new CollectorSimulation(
+                rollerMotor.getSimState()
+        );
+    }
+
+    RollerState getCurrentRollerState() {
+        return currentRollerState;
+    }
+
+//    public void setPivotMotorVoltage(VoltageOut voltage) {
+//        pivotMotor.setControl(voltage);
+//    }
+
+
+    @Override
+    public void subsystemPeriodic() {
+        BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
+                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
+        Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Roller/Voltage", rollerVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Roller/Current", rollerCurrentSignal.getValue());
+
+        Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
+    }
+
+    public CollectorSimulation getSimulation() {
+        return simulation;
+    }
+
+    private SysIdRoutine createRollerSysIdRoutine() {
+        return new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
                         Volts.of(4),
@@ -81,43 +153,24 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> collectorMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> rollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
-
         );
     }
 
-
-    void setAngularVelocity(AngularVelocity angularVelocity) {
-        Logger.recordOutput("collector/Requested Velocity", angularVelocity);
-        collectorMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+    private SysIdRoutine createPivotSysIdRoutine() {
+        return new SysIdRoutine(new SysIdRoutine.Config(
+                Volts.of(1).per(Second),
+                Volts.of(4),
+                null,
+                state -> SignalLogger.writeString("State", state.toString())
+        ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+        );
     }
-
-    void stopMotor() {
-        collectorMotor.stopMotor();
-    }
-
-    public static SysIdRoutine getSysIdRoutine() {
-        return sysIdRoutine;
-    }
-
-    ControlRequest getControlRequest() {
-        return collectorMotor.getAppliedControl();
-    }
-
-    public void setPercentageOutput(double percentageOutput) {
-        collectorMotor.setControl(voltControl.withOutput(percentageOutput * SmartDashboard.getNumber("Collector Maximum Voltage (0v-12v)", 6)));
-    }
-
-
-    @Override
-    public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("collector/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("collector/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("collector/Current", currentSignal.getValue());
-    }
-
 
 }
