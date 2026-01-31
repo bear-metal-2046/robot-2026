@@ -84,7 +84,8 @@ public class OI {
 
         chassis.headingControlDrive(
                 driverController::getLeftY,
-                driverController::getLeftX).onlyWhile(driverController.rightBumper());
+                driverController::getLeftX)
+                .until(driverController.rightBumper().negate());
 
         chassis.bindTeleopDrive(
                 driverController::getLeftY,
