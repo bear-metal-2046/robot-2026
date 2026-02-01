@@ -115,6 +115,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.stopMotor();
     }
 
+    void setVoltageHoodMotor(Voltage voltage) {
+        hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,

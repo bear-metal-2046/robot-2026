@@ -118,8 +118,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-    
-
     RollerState getCurrentRollerState() {
         return currentRollerState;
     }
