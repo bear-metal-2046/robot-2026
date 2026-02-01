@@ -35,6 +35,7 @@ import static edu.wpi.first.units.Units.Volts;
 
 import java.util.function.Consumer;
 
+import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 import com.ctre.phoenix6.sim.ChassisReference;
@@ -55,10 +56,10 @@ public class ShooterSimulation extends AbstractSimulation{
     private static final double SIM_PERIOD_SECONDS = 0.02;
     private static final double ROLLER_MOI = 0.001;
 
-    private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX60(1);
+    private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX44(1);
     private static final Distance HOOD_ARM_LENGTH = Inches.of(8.357);
-    private static final Angle MIN_HOOD_ANGLE = Degrees.of(5d);
-    private static final Angle MAX_HOOD_ANGLE = Degrees.of(95d);
+    private static final Angle MIN_HOOD_ANGLE = Degrees.of(0d);
+    private static final Angle MAX_HOOD_ANGLE = Degrees.of(22d);
     private static final Mass HOOD_MASS = Pounds.of(6.436);
 
     private final TalonFXSimState wheelSimState;
@@ -95,7 +96,7 @@ public class ShooterSimulation extends AbstractSimulation{
             MIN_HOOD_ANGLE.in(Radians),
             MAX_HOOD_ANGLE.in(Radians),
             true,
-            MAX_HOOD_ANGLE.in(Radians)
+            MIN_HOOD_ANGLE.in(Radians)
         );
     }
 
@@ -153,6 +154,7 @@ public class ShooterSimulation extends AbstractSimulation{
 
         hoodMotorSimState.setRawRotorPosition(Radians.of(hoodAngleRad * ShooterConstants.HOOD_GEAR_RATIO));
         hoodMotorSimState.setRotorVelocity(RadiansPerSecond.of(hoodAngularVelocityRadPerSec * ShooterConstants.HOOD_GEAR_RATIO));
+
 
         if (hoodPositionConsumer != null) {
             hoodPositionConsumer.accept(Radians.of(hoodAngleRad));
