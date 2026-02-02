@@ -98,7 +98,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 leftShooterMotor.getPosition()
         );
 
-        simulation = new ShooterSimulation(rightShooterMotor.getSimState());
+        simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
