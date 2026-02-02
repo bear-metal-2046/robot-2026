@@ -53,7 +53,7 @@ public class CollectorConstants {
     static final Angle ZEROED_POSITION = Degrees.of(95);
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
-    static final double ZEROING_TIME = 0.1; //seconds
+    static final double MOVEMENT_DELAY = 0.1; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY = RotationsPerSecond.of(0.1);
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
