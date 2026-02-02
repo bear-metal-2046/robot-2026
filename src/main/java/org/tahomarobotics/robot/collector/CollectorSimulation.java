@@ -93,8 +93,7 @@ public class CollectorSimulation extends AbstractSimulation {
         double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
         double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        collectorMotorSimState.addRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
-        collectorMotorSimState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
+        collectorMotorSimState.setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));        collectorMotorSimState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
 
         if (collectorVelocityConsumer != null) {
             double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
