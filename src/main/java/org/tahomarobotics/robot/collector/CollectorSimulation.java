@@ -62,7 +62,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
         DCMotor motor = DCMotor.getKrakenX60(1);
         this.motorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, 1.0 / CollectorConstants.ROLLER_GEAR_RATIO),
+                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, CollectorConstants.ROLLER_GEAR_RATIO),
                 motor);
     }
 
