@@ -56,10 +56,13 @@ public class ShooterSimulation extends AbstractSimulation{
     private static final double ROLLER_MOI = 0.001;
 
     private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX44(1);
-    private static final Distance HOOD_ARM_LENGTH = Inches.of(8.357);
-    private static final Angle MIN_HOOD_ANGLE = Degrees.of(0d);
-    private static final Angle MAX_HOOD_ANGLE = Degrees.of(22d);
-    private static final Mass HOOD_MASS = Pounds.of(6.436);
+    private static final Distance HOOD_ARM_LENGTH = Inches.of(8.697);
+    private static final Angle MIN_HOOD_ANGLE = Degrees.of(-3.4);
+    private static final Angle MAX_HOOD_ANGLE = Degrees.of(25.6);
+    private static final Mass HOOD_MASS = Pounds.of(4.695);
+
+    // Note: Center of mass is horizontal plane from pivot 6.62 degrees from arm bottom surface.
+    // The bottom surface ranges fro -10 to 19 degrees, therefore the min = -3.4 deg, max = 25.6 deg
 
     private final TalonFXSimState wheelSimState;
     private final DCMotorSim wheelMotorSim;
