@@ -29,6 +29,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -66,6 +67,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> pivotVoltageSignal;
     private final StatusSignal<AngularVelocity> pivotVelocitySignal;
     private final StatusSignal<Current> pivotCurrentSignal;
+    private final StatusSignal<Angle> pivotPositionSignal;
 
 
     enum RollerState {
@@ -142,6 +144,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotVoltageSignal = rightPivotMotor.getMotorVoltage();
         pivotVelocitySignal = rightPivotMotor.getVelocity();
         pivotCurrentSignal = rightPivotMotor.getSupplyCurrent();
+        pivotPositionSignal = rightPivotMotor.getPosition();
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
@@ -200,6 +203,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
         Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue());
     }
 
     public CollectorSimulation getSimulation() {

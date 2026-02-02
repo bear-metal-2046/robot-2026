@@ -38,10 +38,6 @@ public class Collector implements CollectorIF {
     private final Trigger isEjecting;
     private final Trigger isIdle;
     private final Trigger isDeployed;
-    private final Trigger isStowed;
-    //renamed to isInZeroed to clarify that it doesn't mean that it has been zeroed in the past
-    private final Trigger isInZeroed;
-    private final Trigger isNotMoving;
 
 
     public Collector() {
@@ -55,14 +51,11 @@ public class Collector implements CollectorIF {
         isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
         isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
-        isStowed = new Trigger(() -> collector.getCurrentPivotState().equals(STOWED));
-        isInZeroed = new Trigger(() -> collector.getCurrentPivotState().equals(ZEROED));
-        isNotMoving = new Trigger(()-> collector.getPivotVelocity().lt(RotationsPerSecond.of(0.01)))
-                .debounce(0.1);
+
 
         //zero the collector when the robot is first enabled
         RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop()).and(()->!collector.hasBeenZeroed())
-                .onTrue(zero());
+                .onTrue(collector.runOnce(() -> collector.setPivotState(ZEROED)));
     }
 
     public Command collect() {
@@ -85,9 +78,6 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setPivotState(STOWED));
     }
 
-    public Command zero() {
-        return collector.runOnce(() -> collector.setPivotState(ZEROED));
-    }
 
     public Trigger isCollecting() {
         return isCollecting;
@@ -103,18 +93,6 @@ public class Collector implements CollectorIF {
 
     public Trigger isDeployed() {
         return isDeployed;
-    }
-
-    public Trigger isStowed() {
-        return isStowed;
-    }
-
-    public Trigger isInZeroed() {
-        return isInZeroed;
-    }
-
-    public Trigger isNotMoving() {
-        return isNotMoving;
     }
 
     public CollectorSimulation getSimulation() {

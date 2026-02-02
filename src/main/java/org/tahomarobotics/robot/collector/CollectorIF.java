@@ -50,10 +50,6 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default Command zero(){
-        return Commands.none();
-    }
-
     default Trigger isIdle() {return new Trigger(()-> false);}
 
 
