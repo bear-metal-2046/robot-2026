@@ -36,6 +36,6 @@ public abstract class AbstractSimulation {
      * If 50Hz is needed, just use every 10th sub-frame at frame 0.
      * @param subFrame
      */
-    public void simulationPeriodic(int subFrame) {};
+    public void simulationPeriodic(int subFrame) {}
 
 }

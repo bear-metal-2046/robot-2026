@@ -57,7 +57,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
     private final Map<ShooterPosition, Time> lastShotTimes = new EnumMap<>(ShooterPosition.class);
 
     private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
-    private final HopperSimulation hopperSimulation;
+    private final HopperGamePieceSimulation hopperSimulation;
     private final Supplier<LinearVelocity> shooterVelocity;
     private final Supplier<Angle> shooterAngle;
     private final Distance shooterForwardOffset;
@@ -74,7 +74,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
 
-    public ShooterGamePieceSimulation(HopperSimulation hopperSimulation) {
+    public ShooterGamePieceSimulation(HopperGamePieceSimulation hopperSimulation) {
         this(hopperSimulation,
                 () -> shooterVelocityValue,
                 () -> DEFAULT_FEEDER_VELOCITY,
@@ -82,7 +82,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
     }
 
     public ShooterGamePieceSimulation(
-            HopperSimulation hopperSimulation,
+            HopperGamePieceSimulation hopperSimulation,
             Supplier<LinearVelocity> shooterVelocity,
             Supplier<LinearVelocity> feederVelocity,
             Supplier<Angle> shooterAngle) {

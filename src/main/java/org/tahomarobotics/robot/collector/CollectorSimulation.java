@@ -62,7 +62,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
         DCMotor motor = DCMotor.getKrakenX60(1);
         this.motorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, 1.0 / CollectorConstants.ROLLER_GEAR_RATIO),
+                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, CollectorConstants.ROLLER_GEAR_RATIO),
                 motor);
     }
 
@@ -93,7 +93,7 @@ public class CollectorSimulation extends AbstractSimulation {
         double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
         double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        collectorMotorSimState.addRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
+        collectorMotorSimState.setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
         collectorMotorSimState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
 
         if (collectorVelocityConsumer != null) {
