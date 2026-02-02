@@ -148,7 +148,6 @@ public class FuelIntakeSimulation extends AbstractSimulation {
         if (subFrame != 0) {
             return;
         }
-
         // mode the intakes
         if (isIntakeDeployed) {
             // check collector velocity
