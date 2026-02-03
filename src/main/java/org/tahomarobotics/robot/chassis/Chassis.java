@@ -38,12 +38,10 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
-import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -161,45 +159,20 @@ public class Chassis implements AutoCloseable {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
             return AutoBuilder.followPath(path);
-            // return resetPoseCommand(path)
-            //         .andThen(followPathCommand(path));
         } catch (Exception e) {
             Logger.error("Failed to load path: " + pathName + " with error {}", e);
             return Commands.waitSeconds(0.1);
         }
     }
 
-    public Command followPathCommand(PathPlannerPath path) {
-        Logger.info("Compiling path: " + path.name);
-        return Commands.runOnce(() -> {
-            // Log starting position, target end position, and all points along the path.
-            Logger.info("Running path: " + path.name);
-            org.littletonrobotics.junction.Logger.recordOutput("Path Points", Translation2d.struct, path.getAllPathPoints().stream().map(point -> point.position).toArray(Translation2d[]::new));
-            org.littletonrobotics.junction.Logger.recordOutput("Path Starting Pose", path.getStartingHolonomicPose().orElseThrow());
-            org.littletonrobotics.junction.Logger.recordOutput("Path Ending Pose", new Pose2d(path.getAllPathPoints().get(path.getAllPathPoints().size() - 1).position, path.getGoalEndState().rotation()));
-        })
-        .andThen(new FollowPathCommand(
-                    path,
-                    chassis::getPose,
-                    chassis::getSpeeds,
-                    chassis::autoDrive,
-                    new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
-                    ChassisConstants.PP_RobotConfig,
-                    () -> getAlliance().orElse(Blue) == Red,
-                    chassis));
-    }
-
-
     public Command resetPoseCommand(PathPlannerPath path) {
-        Pose2d startingPose;
-        Logger.info("Resetting Starting Point: " + path.name);
-               startingPose = path.getStartingHolonomicPose().get();
-               if (getAlliance().orElse(Blue) == Red) {
-                   startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
-               };
-        Pose2d finalStartingPose = startingPose;
-        Logger.info(finalStartingPose);
-        return runOnce(() -> chassis.resetPose(finalStartingPose));
+        return runOnce(() -> {
+            Logger.info("Resetting Starting Point: " + path.name);
+            Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red) 
+                ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
+                : path.getStartingHolonomicPose().get();
+            chassis.resetPose(finalStartingPose);
+        });
     }
 
     public void removeDefaultCommand() {

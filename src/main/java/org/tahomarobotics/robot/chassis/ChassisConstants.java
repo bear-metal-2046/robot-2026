@@ -99,8 +99,8 @@ public class ChassisConstants {
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
-        public static final PIDConstants TRANSLATION_PID = new PIDConstants(0);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(0);
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(5);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)
