@@ -23,8 +23,6 @@
  */
 package org.tahomarobotics.robot;
 
-import com.pathplanner.lib.auto.NamedCommands;
-import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.Hopper;

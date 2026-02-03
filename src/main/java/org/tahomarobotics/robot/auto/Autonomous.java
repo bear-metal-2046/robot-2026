@@ -30,14 +30,9 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import org.json.simple.parser.ParseException;
-import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tinylog.Logger;
-
-import java.io.IOException;
 
 public class Autonomous {
 

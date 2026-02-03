@@ -42,7 +42,7 @@ import java.io.IOException;
 
 public class Robot extends LoggedRobot {
 
-    public static Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
+    public static final Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
 
     private final RobotContainer robotContainer;
 
@@ -65,15 +65,6 @@ public class Robot extends LoggedRobot {
         // initialize AdvantageScope publishing
         Logger.addDataReceiver(new WPILOGWriter("/u/logs"));
         Logger.start();
-
-        //Set starting pose
-        try {
-            STARTING_ROBOT_POSE = PathPlannerPath.fromPathFile("Start to Depot").getPathPoses().get(0);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        }
 
         // logs the duration of commands that finish or get interrupted
         CommandLogger.install();
