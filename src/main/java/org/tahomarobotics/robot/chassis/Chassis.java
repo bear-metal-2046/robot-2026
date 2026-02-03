@@ -25,13 +25,15 @@ package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.wpilibj.DriverStation.*;
+import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
+import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
-
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.tahomarobotics.robot.FieldConstants;
 import org.tinylog.Logger;
-
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -39,15 +41,12 @@ import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
-
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -70,7 +69,7 @@ public class Chassis implements AutoCloseable {
                 chassis::autoDrive,
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
-                () ->  DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                () ->  getAlliance().orElse(Blue) == Red,
                 chassis);
     }
 
@@ -91,6 +90,25 @@ public class Chassis implements AutoCloseable {
 
     }
 
+    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
+        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+
+        final var request = new SwerveRequest.FieldCentricFacingAngle()
+                .withDeadband(maxSpeed * 0.1)
+                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+        return chassis.run(() -> {
+            Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
+                            ? FieldConstants.RED_HUB_POSE
+                            : FieldConstants.BLUE_HUB_POSE;
+
+                    chassis.setControl(request
+                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
+                            .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                            .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
+                                    .rotateBy(chassis.getOperatorPerspectiveForward()))
+                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+                });
+    }
 
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
@@ -167,7 +185,7 @@ public class Chassis implements AutoCloseable {
                     chassis::autoDrive,
                     new PPHolonomicDriveController(new PIDConstants(5.0, 0.0, 0.0), new PIDConstants(4.0, 0.0, 0.0)),
                     ChassisConstants.PP_RobotConfig,
-                    () -> DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red,
+                    () -> getAlliance().orElse(Blue) == Red,
                     chassis));
     }
 
@@ -176,7 +194,7 @@ public class Chassis implements AutoCloseable {
         Pose2d startingPose;
         Logger.info("Resetting Starting Point: " + path.name);
                startingPose = path.getStartingHolonomicPose().get();
-               if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+               if (getAlliance().orElse(Blue) == Red) {
                    startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
                };
         Pose2d finalStartingPose = startingPose;
