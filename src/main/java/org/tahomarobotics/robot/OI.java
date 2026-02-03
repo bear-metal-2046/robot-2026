@@ -87,15 +87,19 @@ public class OI {
                 driverController::getLeftX,
                 driverController::getRightX);
 
+        // Hold RB - Aim Chassis
         driverController.rightBumper().onTrue(chassis.headingControlDrive(
-                driverController::getLeftY,
-                driverController::getLeftX)
+                    driverController::getLeftY,
+                    driverController::getLeftX)
                 .until(driverController.rightBumper().negate()));
+        
+        // Hold RB - Aim Shooter
+        driverController.rightBumper().onTrue(shooter.aimShooter(
+                    chassis::getDistanceToHub)
+                .until(driverController.rightBumper().negate())
+                .andThen(shooter.turnOff()));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
-
-        // toggle shooter
-        driverController.a().onTrue(Commands.either(shooter.aimShooter(),shooter.turnOff(),shooter.isOff()));
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
