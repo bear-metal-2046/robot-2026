@@ -179,7 +179,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 .andThen(this.runOnce(() -> this.setPivotMotorVoltage(ZEROING_VOLTAGE)))
                 .andThen(Commands.waitSeconds(MOVEMENT_DELAY))
                 .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY)))
-                .andThen(this.runOnce((this::zeroPivotMotor)));
+                .andThen(this.runOnce((this::zeroPivotMotor)))
+                .andThen(this.runOnce(()->setPivotState(PivotState.DEPLOYED)));
 
                 Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
                 RobotModeTriggers.autonomous()
