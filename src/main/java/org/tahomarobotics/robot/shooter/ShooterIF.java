@@ -43,6 +43,10 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default Command idle() {
+        return Commands.none();
+    }
+
     default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
         return Commands.none();
     }

@@ -40,6 +40,7 @@ public class ShooterConstants {
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
+    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(60);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()

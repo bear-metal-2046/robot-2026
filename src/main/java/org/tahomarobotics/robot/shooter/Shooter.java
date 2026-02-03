@@ -50,6 +50,12 @@ public class Shooter implements ShooterIF {
         }).withName("Turn Off Shooter");
     }
 
+    public Command idle() {
+        return shooter.runOnce(() -> {
+            shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        }).withName("Idle Shooter");
+    }
+
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
             Distance distance = distanceSupplier.get();

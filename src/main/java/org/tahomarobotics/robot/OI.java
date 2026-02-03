@@ -97,14 +97,15 @@ public class OI {
         driverController.rightBumper().onTrue(shooter.aimShooter(
                     chassis::getDistanceToHub)
                 .until(driverController.rightBumper().negate())
-                .andThen(shooter.turnOff()));
+                .andThen(shooter.idle()));
 
+        // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
-        //toggle indexer
+        // B - Toggle indexer rollers
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
-        //toggle hopper
+        // X - Toggle hopper rollers
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
-        // LT - collector rollers on
+        // Hold LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 
 
