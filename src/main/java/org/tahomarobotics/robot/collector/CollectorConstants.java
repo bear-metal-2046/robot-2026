@@ -35,15 +35,15 @@ import edu.wpi.first.units.measure.Voltage;
 import static edu.wpi.first.units.Units.*;
 
 public class CollectorConstants {
-    // NOTE: one roller is actually 1:1 but the rest have this gear ratio
-    static final double ROLLER_GEAR_RATIO = 46d / 22d;
+    // Average of the bottom roller and the top roller gear ratios, mainly done for sim
+    static final double ROLLER_GEAR_RATIO = (20d / 12d + 46d / 22d * 20d / 30d)/2;
     // NOTE: placeholder speeds; update when finalized.
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
-    static final double PIVOT_GEAR_RATIO = 72d / 9d;
+    static final double PIVOT_GEAR_RATIO = 72d / 9d * 36d / 12d;
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
@@ -54,7 +54,7 @@ public class CollectorConstants {
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final double MOVEMENT_DELAY = 0.1; //seconds
-    public static final AngularVelocity PIVOT_ZERO_VELOCITY = RotationsPerSecond.of(0.1);
+    public static final AngularVelocity PIVOT_ZERO_VELOCITY = RotationsPerSecond.of(1d / 400d); // less than a degree/second counts as stopped
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

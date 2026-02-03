@@ -24,7 +24,6 @@
 package org.tahomarobotics.robot.collector;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
@@ -52,9 +51,6 @@ public class Collector implements CollectorIF {
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
 
 
-        //zero the collector when the robot is first enabled
-        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop()).and(()->!collector.hasBeenZeroed())
-                .onTrue(collector.runOnce(() -> collector.setPivotState(ZEROED)));
     }
 
     public Command collect() {

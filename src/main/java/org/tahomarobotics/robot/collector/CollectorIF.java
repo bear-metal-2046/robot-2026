@@ -50,12 +50,13 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+    default Trigger isCollecting() {return new Trigger(()-> false);}
+
+    default Trigger isEjecting() {return new Trigger(()-> false);}
+
     default Trigger isIdle() {return new Trigger(()-> false);}
 
-
     default Trigger isDeployed() {return new Trigger(()-> false);}
-
-    default Trigger isNotMoving() {return new Trigger(()-> false);}
 
     default CollectorSimulation getSimulation() {
         return null;

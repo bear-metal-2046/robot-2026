@@ -118,10 +118,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
 
-    public boolean hasBeenZeroed() {
-        return hasBeenZeroed;
-    }
-
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
@@ -153,6 +149,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 rollerMotor.getSimState()
         );
 
+        //creates and binds a zeroing command to run the first time the robot is enabled
         setupZeroing();
     }
 
@@ -177,7 +174,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rightPivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
     }
 
-    public void setupZeroing() {
+    private void setupZeroing() {
         Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
                 .andThen(this.runOnce(() -> this.setPivotMotorVoltage(ZEROING_VOLTAGE)))
                 .andThen(Commands.waitSeconds(MOVEMENT_DELAY))
@@ -195,7 +192,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
-                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
+                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal, pivotPositionSignal);
         Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue());
         Logger.recordOutput("Collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("Collector/Roller/Current", rollerCurrentSignal.getValue());
