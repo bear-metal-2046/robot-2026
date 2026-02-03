@@ -114,7 +114,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                rollerMotor.getSimState()
+                rollerMotor.getSimState(), pivotMotor.getSimState()
         );
     }
 

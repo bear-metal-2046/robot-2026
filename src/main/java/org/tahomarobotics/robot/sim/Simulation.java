@@ -54,7 +54,7 @@ public class Simulation {
 
     // Simulations for game pieces and interactions
     private final GamePieceSimulation gamePieceSimulation;
-    private final CollectorIntakeSimulation collectorIntakeSimulation;
+    private final FuelIntakeSimulation fuelIntakeSimulation;
     private final ShooterGamePieceSimulation shooterGamePieceSimulation;
     private final HopperGamePieceSimulation hopperGamePieceSimulation;
 
@@ -79,7 +79,14 @@ public class Simulation {
 
         this.hopperGamePieceSimulation = new HopperGamePieceSimulation();
         this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperGamePieceSimulation);
-        this.collectorIntakeSimulation = new CollectorIntakeSimulation(hopperGamePieceSimulation);
+
+
+        // create fuel intake and hook up to collector simulation
+        this.fuelIntakeSimulation = new FuelIntakeSimulation(hopperGamePieceSimulation);
+        collectorSimulation.setCollectorPositionConsumer(fuelIntakeSimulation.getIntakePositionConsumer());
+        collectorSimulation.setCollectorVelocityConsumer(fuelIntakeSimulation.getIntakeVelocityConsumer());
+        
+
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
@@ -105,7 +112,7 @@ public class Simulation {
         indexerSimulation.simulationPeriodic(subFrame);
         hopperSimulation.simulationPeriodic(subFrame);
         
-        collectorIntakeSimulation.simulationPeriodic(subFrame);
+        fuelIntakeSimulation.simulationPeriodic(subFrame);
         hopperGamePieceSimulation.simulationPeriodic(subFrame);
         shooterGamePieceSimulation.simulationPeriodic(subFrame);
         gamePieceSimulation.simulationPeriodic(subFrame);
