@@ -101,6 +101,8 @@ public class OI {
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+        // A - Turn off shooter
+        driverController.a().onTrue(shooter.turnOff());
         // B - Toggle indexer rollers
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         // X - Toggle hopper rollers
