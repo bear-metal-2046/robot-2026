@@ -54,17 +54,17 @@ public class CollectorConstants {
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final double MOVEMENT_DELAY = 0.1; //seconds
-    public static final AngularVelocity PIVOT_ZERO_VELOCITY = RotationsPerSecond.of(1d / 400d); // less than a degree/second counts as stopped
+    public static final AngularVelocity PIVOT_ZERO_VELOCITY = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.1)
+                            .withKP(50)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(0.18)
+                            .withKV(2.88)
                             .withKA(0)
-                            .withKG(0)
+                            .withKG(0.23)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction

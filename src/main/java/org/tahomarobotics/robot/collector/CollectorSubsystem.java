@@ -178,9 +178,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
                 .andThen(this.runOnce(() -> this.setPivotMotorVoltage(ZEROING_VOLTAGE)))
                 .andThen(Commands.waitSeconds(MOVEMENT_DELAY))
-                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY)))
+                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isEquivalent(PIVOT_ZERO_VELOCITY)))
                 .andThen(this.runOnce((this::zeroPivotMotor)))
-                .andThen(this.runOnce(()->setPivotState(PivotState.DEPLOYED)));
+                .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
 
                 Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
                 RobotModeTriggers.autonomous()
