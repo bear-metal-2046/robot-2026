@@ -43,7 +43,7 @@ public class CollectorConstants {
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     // NOTE: Find actual gear ratio
-    static final double PIVOT_GEAR_RATIO = 1;
+    static final double PIVOT_GEAR_RATIO = 72d/9d * 36d/12d;
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
