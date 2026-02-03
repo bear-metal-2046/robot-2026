@@ -109,10 +109,6 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
-    public void teleopInit() {
-    }
-
-    @Override
     public void disabledPeriodic() {
         // no need for this other than removing console printouts
     }

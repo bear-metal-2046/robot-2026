@@ -96,6 +96,7 @@ public class OI {
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 
+        
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
         }
