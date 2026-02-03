@@ -166,15 +166,13 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command resetPoseCommand(PathPlannerPath path) {
-        Pose2d startingPose;
-        Logger.info("Resetting Starting Point: " + path.name);
-               startingPose = path.getStartingHolonomicPose().get();
-               if (getAlliance().orElse(Blue) == Red) {
-                   startingPose = FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get());
-               };
-        Pose2d finalStartingPose = startingPose;
-        Logger.info(finalStartingPose);
-        return runOnce(() -> chassis.resetPose(finalStartingPose));
+        return runOnce(() -> {
+            Logger.info("Resetting Starting Point: " + path.name);
+            Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red) 
+                ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
+                : path.getStartingHolonomicPose().get();
+            chassis.resetPose(finalStartingPose);
+        });
     }
 
     public void removeDefaultCommand() {
