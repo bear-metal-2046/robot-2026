@@ -53,7 +53,7 @@ public class Shooter implements ShooterIF {
         return shooter.runOnce(() -> {
             shooter.stopShooterWheel();
             shooterOff = true;
-        });
+        }).withName("Turn Off Shooter");
     }
 
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
@@ -69,11 +69,7 @@ public class Shooter implements ShooterIF {
             shooter.setAngularVelocity(targetVelocity);
 
             shooterOff = false;
-        });
-    }
-
-    public Command setHoodAngle(Angle targetAngle) {
-        return shooter.runOnce(() -> shooter.setHoodAngle(targetAngle));
+        }).withName("Aim Shooter");
     }
 
     public void setDefaultCommand (Command defaultCommand) {
