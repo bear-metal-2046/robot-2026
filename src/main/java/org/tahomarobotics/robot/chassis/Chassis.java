@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
@@ -43,6 +44,7 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
@@ -173,6 +175,13 @@ public class Chassis implements AutoCloseable {
                 : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
         });
+    }
+
+    public Distance getDistanceToHub() {
+        Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
+                        ? FieldConstants.RED_HUB_POSE
+                        : FieldConstants.BLUE_HUB_POSE;
+        return Meters.of(chassis.getPose().getTranslation().getDistance(hubPose.getTranslation()));
     }
 
     public void removeDefaultCommand() {
