@@ -29,9 +29,7 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -64,22 +62,14 @@ public class Shooter implements ShooterIF {
 
             Logger.recordOutput("Shooter/Aiming Distance", distance.in(Meters));
 
-            Angle targetAngle = getAngleForDistance(distance);
+            Angle targetAngle = ShooterConstants.getAngleForDistance(distance);
             shooter.setHoodAngle(targetAngle);
 
-            AngularVelocity targetVelocity = getVelocityForDistance(distance);
+            AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
             shooter.setAngularVelocity(targetVelocity);
 
             shooterOff = false;
         });
-    }
-
-    public Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(30);
-    }
-
-    public AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(60);
     }
 
     public Command setHoodAngle(Angle targetAngle) {

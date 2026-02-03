@@ -82,4 +82,11 @@ public class ShooterConstants {
                     .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
             );
 
+    static Angle getAngleForDistance(Distance distance) {
+        return Degrees.of(30);
+    }
+
+    static AngularVelocity getVelocityForDistance(Distance distance) {
+        return RotationsPerSecond.of(60);
+    }
 }
