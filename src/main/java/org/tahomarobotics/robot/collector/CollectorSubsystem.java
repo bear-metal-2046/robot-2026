@@ -166,7 +166,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     private void zeroPivotMotor() {
-        rightPivotMotor.setPosition(Degrees.of(0));
+        rightPivotMotor.setPosition(ZEROED_POSITION);
         hasBeenZeroed = true;
     }
 
