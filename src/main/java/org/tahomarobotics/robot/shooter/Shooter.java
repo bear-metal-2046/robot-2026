@@ -24,12 +24,17 @@
 package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
+import java.util.function.Supplier;
+
+import org.littletonrobotics.junction.Logger;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
@@ -46,18 +51,35 @@ public class Shooter implements ShooterIF {
         shooterOffTrigger = new Trigger(() -> shooterOff);
     }
 
-    public Command turnOn(){
-        return shooter.runOnce(()-> {
-            shooterOff = false;
-            shooter.setAngularVelocity(RotationsPerSecond.of(SmartDashboard.getNumber(SHOOTER_RPS_DASHBOARD_KEY, 0)));
+    public Command turnOff() {
+        return shooter.runOnce(() -> {
+            shooter.stopShooterWheel();
+            shooterOff = true;
         });
     }
 
-    public Command turnOff(){
-        return shooter.runOnce(() -> {
-            shooterOff = true;
-            shooter.stopMotor();
+    public Command aimShooter(Supplier<Distance> distanceSupplier) {
+        return shooter.run(() -> {
+            Distance distance = distanceSupplier.get();
+
+            Logger.recordOutput("Shooter/Aiming Distance", distance.in(Meters));
+
+            Angle targetAngle = getAngleForDistance(distance);
+            shooter.setHoodAngle(targetAngle);
+
+            AngularVelocity targetVelocity = getVelocityForDistance(distance);
+            shooter.setAngularVelocity(targetVelocity);
+
+            shooterOff = false;
         });
+    }
+
+    public Angle getAngleForDistance(Distance distance) {
+        return Degrees.of(30);
+    }
+
+    public AngularVelocity getVelocityForDistance(Distance distance) {
+        return RotationsPerSecond.of(60);
     }
 
     public Command setHoodAngle(Angle targetAngle) {
@@ -70,10 +92,6 @@ public class Shooter implements ShooterIF {
 
     public Trigger isOff() {
         return shooterOffTrigger;
-    }
-
-    public void removeDefaultCommand() {
-        shooter.removeDefaultCommand();
     }
 
     public ShooterSimulation getSimulation() {

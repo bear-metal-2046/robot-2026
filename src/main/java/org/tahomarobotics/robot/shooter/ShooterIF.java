@@ -29,14 +29,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface ShooterIF {
-    default Command turnOn() {
-        return Commands.none();
-    }
-
-    default Command turnOff() {
-        return Commands.none();
-    }
-
     default Command setHoodAngle(Angle targetAngle) {
         return Commands.none();
     }
@@ -49,7 +41,13 @@ public interface ShooterIF {
         return new Trigger(() -> false);
     }
 
-    default void removeDefaultCommand() {}
+    default Command turnOff() {
+        return Commands.none();
+    }
+
+    default Command aimShooter() {
+        return Commands.none();
+    }
 
     default ShooterSimulation getSimulation() {
         return null;

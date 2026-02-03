@@ -39,10 +39,8 @@ public class ShooterConstants {
     public static final Angle HOOD_ZERO_ANGLE = Degrees.of(15); // 15 degrees of elevation at the hard stop
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
-    static final AngularVelocity FIRING_VELOCITY = RotationsPerSecond.of(60);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
-    public static final String SHOOTER_RPS_DASHBOARD_KEY = "Shooter RPS";
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(

@@ -30,7 +30,6 @@ import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -71,8 +70,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     final ShooterSimulation simulation;
 
     ShooterSubsystem() {
-        SmartDashboard.putNumber(SHOOTER_RPS_DASHBOARD_KEY, FIRING_VELOCITY.in(RotationsPerSecond));
-
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
         RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
@@ -150,7 +147,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return hoodVelocity.getValue();
     }
 
-    void stopMotor() {
+    void stopShooterWheel() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
     }

@@ -95,7 +95,7 @@ public class OI {
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         // toggle shooter
-        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
+        driverController.a().onTrue(Commands.either(shooter.aimShooter(),shooter.turnOff(),shooter.isOff()));
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
