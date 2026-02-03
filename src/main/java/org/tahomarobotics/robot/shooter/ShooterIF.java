@@ -29,7 +29,6 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface ShooterIF {
     default Command setHoodAngle(Angle targetAngle) {
@@ -38,10 +37,6 @@ public interface ShooterIF {
 
     default void setDefaultCommand(Command defaultCommand) {
         // No-op stub.
-    }
-
-    default Trigger isOff() {
-        return new Trigger(() -> false);
     }
 
     default Command turnOff() {

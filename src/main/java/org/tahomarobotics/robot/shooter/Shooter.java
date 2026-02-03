@@ -27,7 +27,6 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static edu.wpi.first.units.Units.Meters;
 import java.util.function.Supplier;
@@ -37,22 +36,17 @@ import org.littletonrobotics.junction.Logger;
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 
-    private boolean shooterOff = true;
-    private final Trigger shooterOffTrigger;
-
     public Shooter() {
         this(new ShooterSubsystem());
     }
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-        shooterOffTrigger = new Trigger(() -> shooterOff);
     }
 
     public Command turnOff() {
         return shooter.runOnce(() -> {
             shooter.stopShooterWheel();
-            shooterOff = true;
         }).withName("Turn Off Shooter");
     }
 
@@ -67,17 +61,11 @@ public class Shooter implements ShooterIF {
 
             AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
             shooter.setAngularVelocity(targetVelocity);
-
-            shooterOff = false;
         }).withName("Aim Shooter");
     }
 
     public void setDefaultCommand (Command defaultCommand) {
         shooter.setDefaultCommand(defaultCommand);
-    }
-
-    public Trigger isOff() {
-        return shooterOffTrigger;
     }
 
     public ShooterSimulation getSimulation() {
