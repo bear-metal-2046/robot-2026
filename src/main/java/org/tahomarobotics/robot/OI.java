@@ -101,9 +101,9 @@ public class OI {
         //toggle hopper
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
         // LT - collector rollers on
-        driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
+        driverController.rightBumper().onTrue(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
         // LB - deploy/stow collector
-        driverController.leftBumper().onChange(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
+        driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
