@@ -23,14 +23,14 @@
  */
 package org.tahomarobotics.robot.chassis;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.*;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tinylog.Logger;
@@ -134,6 +134,13 @@ public class Chassis implements AutoCloseable {
 
     public Pose2d getPose() {
         return chassis.getPose();
+    }
+
+    public Distance distanceSupplier() {
+        Pose2d hub = (getAlliance().orElse(Blue) == Red)
+                        ? FieldConstants.RED_HUB_POSE
+                        : FieldConstants.BLUE_HUB_POSE;
+        return Meters.of(getPose().getTranslation().getDistance(hub.getTranslation()));
     }
 
     /**
