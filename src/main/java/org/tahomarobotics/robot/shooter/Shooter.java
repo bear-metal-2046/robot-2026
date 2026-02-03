@@ -23,9 +23,11 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -45,8 +47,7 @@ public class Shooter implements ShooterIF {
     }
 
     public Command turnOn(){
-        return shooter.runOnce(()->
-        {
+        return shooter.runOnce(()-> {
             shooterOff = false;
             shooter.setAngularVelocity(RotationsPerSecond.of(SmartDashboard.getNumber(SHOOTER_RPS_DASHBOARD_KEY, 0)));
         });
@@ -57,6 +58,10 @@ public class Shooter implements ShooterIF {
             shooterOff = true;
             shooter.stopMotor();
         });
+    }
+
+    public Command setHoodAngle(Angle targetAngle) {
+        return shooter.runOnce(() -> shooter.setHoodAngle(targetAngle));
     }
 
     public void setDefaultCommand (Command defaultCommand) {

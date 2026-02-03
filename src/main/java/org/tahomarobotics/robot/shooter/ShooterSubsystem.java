@@ -26,13 +26,15 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -51,13 +53,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
 
+    private final StatusSignal<AngularVelocity> hoodVelocity;
+    private final StatusSignal<Current> hoodCurrent;
+    private final StatusSignal<Voltage> hoodVoltage;
+    private final StatusSignal<Angle> hoodPosition;
+
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
-    private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
-    private final TalonFX leftShooterMotor= new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
-    private final TalonFX hoodMotor= new TalonFX(RobotMap.HOOD_MOTOR_ID);
+    private boolean isHoodZeroed = false;
 
+    private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
+    private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
+
+    private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
     final ShooterSimulation simulation;
 
     ShooterSubsystem() {
@@ -80,22 +90,33 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         leftCurrent = rightShooterMotor.getSupplyCurrent();
         leftVoltage = rightShooterMotor.getMotorVoltage();
 
-        // Note that this also increases the resolution of the CTRE Hoot logs for these status signals.
+        hoodVelocity = hoodMotor.getVelocity();
+        hoodCurrent = hoodMotor.getSupplyCurrent();
+        hoodVoltage = hoodMotor.getMotorVoltage();
+        hoodPosition = hoodMotor.getPosition();
+
+        // Note that setUpdateFrequencyForAll also sets the resolution of the CTRE Hoot logs for these status signals.
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
+
+        // These signals are the ones we want to have a very high resolution for.
         BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
+            250,
+            rightVelocity,
+            rightVoltage, 
+            leftVelocity, 
+            leftVoltage);
 
-                rightVelocity,
-                rightVoltage,
+        // These signals are still important, but we don't need resolution higher than the control loop frequency.
+        BaseStatusSignal.setUpdateFrequencyForAll(
+                50,
                 rightCurrent,
-
-                leftVelocity,
-                leftVoltage,
                 leftCurrent,
 
-                rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition()
+                hoodVelocity,
+                hoodVoltage,
+                hoodCurrent,
+                hoodPosition
         );
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
@@ -103,6 +124,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
+        setupZeroing();
+    }
+
+    private void setupZeroing() {
+        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
+                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
+                .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                .andThen(this.runOnce(this::zeroHoodMotor));
+
+        Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
+        RobotModeTriggers.autonomous()
+            .or(RobotModeTriggers.teleop())
+            .and(isHoodZeroedTrigger.negate())
+            .onTrue(zeroCommand);
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -110,22 +146,39 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
+    private AngularVelocity getHoodVelocity() {
+        return hoodVelocity.getValue();
+    }
+
     void stopMotor() {
         Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
         rightShooterMotor.stopMotor();
     }
 
-    void setVoltageHoodMotor(Voltage voltage) {
-        hoodMotor.setControl(voltOut.withOutput(voltage.in(Volts)));
+    private void setVoltageHoodMotor(Voltage voltage) {
+        hoodMotor.setControl(voltOut.withOutput(voltage));
+    }
+
+    private void zeroHoodMotor() {
+        hoodMotor.setPosition(ShooterConstants.HOOD_ZERO_ANGLE);
+        org.tinylog.Logger.info("Zeroed hood motor");
+        isHoodZeroed = true;
+    }
+
+    void setHoodAngle(Angle angle) {
+        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Rotations));
+        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity,
+                leftCurrent, leftVoltage, leftVelocity, 
+                hoodVelocity, hoodVoltage, hoodCurrent, hoodPosition,
                 rightShooterMotor.getPosition(),
                 leftShooterMotor.getPosition()
         );
+
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
@@ -134,26 +187,29 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
+        Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Rotations));
     }
 
     // SysID
     private final SysIdRoutine createShooterSysid() {
         return
-            new SysIdRoutine(
-                    new SysIdRoutine.Config(
-                            null,         // Use default ramp rate (1 V/s)
-                            Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
-                            null,          // Use default timeout (10 s)
-                            // Log state with Phoenix SignalLogger class
-                            (state) -> SignalLogger.writeString("state", state.toString())
-                    ),
-                    new SysIdRoutine.Mechanism(
-                            (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
-                            null,
-                            this
-                    )
-            );
-        }
+                new SysIdRoutine(
+                        new SysIdRoutine.Config(
+                                null,         // Use default ramp rate (1 V/s)
+                                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                                null,          // Use default timeout (10 s)
+                                // Log state with Phoenix SignalLogger class
+                                (state) -> SignalLogger.writeString("state", state.toString())
+                        ),
+                        new SysIdRoutine.Mechanism(
+                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                null,
+                                this
+                        )
+                );
+    }
 
     private final SysIdRoutine createHoodSysid() {
         return
@@ -166,7 +222,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                                 (state) -> SignalLogger.writeString("state", state.toString())
                         ),
                         new SysIdRoutine.Mechanism(
-                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))),
                                 null,
                                 this
                         )

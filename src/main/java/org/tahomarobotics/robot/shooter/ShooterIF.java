@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -33,6 +34,10 @@ public interface ShooterIF {
     }
 
     default Command turnOff() {
+        return Commands.none();
+    }
+
+    default Command setHoodAngle(Angle targetAngle) {
         return Commands.none();
     }
 
