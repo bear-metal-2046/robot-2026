@@ -63,6 +63,9 @@ public final class RobotContainer implements AutoCloseable {
     public ShooterIF shooter;
 
     public RobotContainer() {
+        // Chassis must be created first as other subsystems depend on it for distance calculation
+        chassis = new Chassis();
+        
         switch (Identity.getIdentity()) {
             case CAMERA_BOT -> {
                 indexer = new IndexerIF() {};
@@ -71,20 +74,19 @@ public final class RobotContainer implements AutoCloseable {
                 shooter = new ShooterIF() {};
             }
             case ALPHA_BOT -> {
-                indexer = new Indexer();
+                indexer = new Indexer(chassis::getDistanceToHub);
                 shooter = new Shooter();
                 hopper = new Hopper();
                 collector = new CollectorIF() {};
             }
             default -> {
-                indexer = new Indexer();
+                indexer = new Indexer(chassis::getDistanceToHub);
                 shooter = new Shooter();
                 hopper = new Hopper();
                 collector = new Collector();
             }
         }
 
-        chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
 
         // Create simulation if needed

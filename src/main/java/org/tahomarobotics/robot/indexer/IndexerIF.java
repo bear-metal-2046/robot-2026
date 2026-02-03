@@ -36,6 +36,10 @@ public interface IndexerIF {
         return Commands.none();
     }
 
+    default Command shoot() {
+        return Commands.none();
+    }
+
     default Trigger isOff() {
         return new Trigger(() -> false);
     }

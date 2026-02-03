@@ -136,6 +136,13 @@ public class Chassis implements AutoCloseable {
         return chassis.getPose();
     }
 
+    public double getDistanceToHub() {
+        Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
+                ? FieldConstants.RED_HUB_POSE
+                : FieldConstants.BLUE_HUB_POSE;
+        return chassis.getPose().getTranslation().getDistance(hubPose.getTranslation());
+    }
+
     /**
      * returns a reset pose command where an auto can initialize it position at the
      * starting point on the field

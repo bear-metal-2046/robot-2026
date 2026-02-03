@@ -43,6 +43,10 @@ public class IndexerConstants {
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
+    // Shooting speed linear function coefficients: speed = SHOOT_SPEED_M * distance + SHOOT_SPEED_B
+    static final double SHOOT_SPEED_M = 5.0;  // rotations per second per meter
+    static final double SHOOT_SPEED_B = 20.0; // base rotations per second
+
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()

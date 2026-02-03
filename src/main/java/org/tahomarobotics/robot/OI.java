@@ -103,6 +103,14 @@ public class OI {
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 
+        // RT - shooting (only when RB is held for aiming mode)
+        // When RT is pressed while RB is held, run hopper indexing and indexer shooting
+        // When RT is released, return both to idle
+        driverController.rightTrigger()
+                .and(driverController.rightBumper())
+                .whileTrue(hopper.index().alongWith(indexer.shoot()))
+                .onFalse(hopper.idle().alongWith(indexer.turnOff()));
+
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

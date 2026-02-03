@@ -23,9 +23,12 @@
  */
 package org.tahomarobotics.robot.indexer;
 
+import java.util.function.Supplier;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
 
 public class Indexer implements IndexerIF {
@@ -34,8 +37,8 @@ public class Indexer implements IndexerIF {
     private final Trigger indexerOffTrigger;
     private boolean indexerOff = true;
 
-    public Indexer() {
-        this(new IndexerSubsystem());
+    public Indexer(Supplier<Double> distanceToHubSupplier) {
+        this(new IndexerSubsystem(distanceToHubSupplier));
     }
 
     public Indexer(IndexerSubsystem indexerSubsystem) {
@@ -57,6 +60,15 @@ public class Indexer implements IndexerIF {
         {
             indexer.stopMotor();
             indexerOff = true;
+        });
+    }
+
+    public Command shoot() {
+        return indexer.run(() -> {
+            double distance = indexer.getDistanceToHub();
+            double targetSpeed = SHOOT_SPEED_M * distance + SHOOT_SPEED_B;
+            indexer.setAngularVelocity(RotationsPerSecond.of(targetSpeed));
+            indexerOff = false;
         });
     }
 

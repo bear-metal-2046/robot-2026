@@ -34,6 +34,8 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
@@ -50,9 +52,13 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    private final Supplier<Double> distanceToHubSupplier;
+
     final IndexerSimulation simulation;
 
-    IndexerSubsystem() {
+    IndexerSubsystem(Supplier<Double> distanceToHubSupplier) {
+        this.distanceToHubSupplier = distanceToHubSupplier;
+        
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
 
@@ -84,6 +90,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     void stopMotor() {
         Logger.recordOutput("Indexer/Requested Velocity", RotationsPerSecond.of(0));
         indexerMotor.stopMotor();
+    }
+
+    double getDistanceToHub() {
+        return distanceToHubSupplier.get();
     }
 
     @Override
