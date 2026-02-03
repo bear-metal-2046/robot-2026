@@ -131,6 +131,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // ).ignoringDisable(true));
     }
 
+    public Rotation2d getOperatorPerspectiveForward() {
+        return drivetrain.getOperatorForwardDirection();
+    }
+
     @Override
     public void subsystemPeriodic() {
         if (!isOperatorPerspectiveApplied || DriverStation.isDisabled()) {

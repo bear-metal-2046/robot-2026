@@ -28,22 +28,22 @@ import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
 import org.tahomarobotics.robot.chassis.ChassisConstants;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
-import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
-
+import java.util.function.Consumer;
 import org.dyn4j.collision.Filter;
 import org.dyn4j.geometry.Rectangle;
 import org.dyn4j.geometry.Vector2;
 import org.ironmaple.simulation.IntakeSimulation;
 
-public class CollectorIntakeSimulation extends AbstractSimulation {
+public class FuelIntakeSimulation extends AbstractSimulation {
 
     public static final Filter COLLECTOR_INTAKE_FILTER = new Filter() {
         @Override
@@ -57,7 +57,7 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
     private static final Distance BUMPER_THICKNESS = Inches.of(5);
     private static final Distance COLLECTOR_WIDTH = ChassisConstants.BUMPER_SIZE.minus(BUMPER_THICKNESS.times(2));
     private static final Distance COLLECTOR_EXTENSION = Inches.of(3.0);
-    private static final LinearVelocity MIN_COLLECTOR_VELOCITY = MetersPerSecond.of(0.1);
+    private static final LinearVelocity MIN_INTAKE_VELOCITY = MetersPerSecond.of(0.1);
     private static final int NUMBER_OF_FUEL_COLLECTOR_SEGMENTS = (int) (COLLECTOR_WIDTH.in(Meters)
             / FUEL_SIZE.in(Meters) + 0.5);
     private static final Distance FUEL_COLLECTOR_SEGMENT_WIDTH = COLLECTOR_WIDTH.div(NUMBER_OF_FUEL_COLLECTOR_SEGMENTS);
@@ -65,22 +65,16 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
     private final IntakeSimulation collectorFullWidth;
     private final IntakeSimulation[] intakeSimulations = new IntakeSimulation[NUMBER_OF_FUEL_COLLECTOR_SEGMENTS];
 
-    private final BooleanSupplier isCollectorDeployed;
-    private final Supplier<LinearVelocity> collectorVelocity;
     private final HopperGamePieceSimulation hopperSimulation;
 
-    public CollectorIntakeSimulation(HopperGamePieceSimulation hopperSimulation) {
-        this(hopperSimulation, () -> true, () -> MetersPerSecond.of(1.0));
-    }
+    private LinearVelocity intakeVelocity = MetersPerSecond.of(0.0);
+    private boolean isIntakeDeployed = false;
 
-    public CollectorIntakeSimulation(HopperGamePieceSimulation hopperSimulation, BooleanSupplier isCollectorDeployed,
-            Supplier<LinearVelocity> collectorVelocity) {
-        super(CollectorIntakeSimulation.class.getSimpleName());
+    public FuelIntakeSimulation(HopperGamePieceSimulation hopperSimulation) {
+        
+        super(FuelIntakeSimulation.class.getSimpleName());
 
         this.hopperSimulation = hopperSimulation;
-
-        this.isCollectorDeployed = isCollectorDeployed;
-        this.collectorVelocity = collectorVelocity;
 
         Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
         AbstractDriveTrainSimulation driveTrainSimulation = arena.getDriveTrainSimulation();
@@ -114,6 +108,18 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
         }
     }
 
+    public Consumer<Angle> getIntakePositionConsumer() {
+        return angle -> {
+            isIntakeDeployed = angle.lt(Degrees.of(10.0));
+        };
+    }
+    
+    public Consumer<LinearVelocity> getIntakeVelocityConsumer() {
+        return velocity -> {
+            intakeVelocity = velocity;
+        };
+    }   
+
     private void collectFuel() {
         collectorFullWidth.stopIntake(); // stops pushing fuel
         for (IntakeSimulation intakeSimulation : intakeSimulations) {
@@ -142,11 +148,10 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
         if (subFrame != 0) {
             return;
         }
-
         // mode the intakes
-        if (isCollectorDeployed.getAsBoolean()) {
+        if (isIntakeDeployed) {
             // check collector velocity
-            if (collectorVelocity.get().gt(MIN_COLLECTOR_VELOCITY)) {
+            if (intakeVelocity.gt(MIN_INTAKE_VELOCITY)) {
                 collectFuel();
             } else {
                 deployCollectorOnly();
@@ -164,4 +169,5 @@ public class CollectorIntakeSimulation extends AbstractSimulation {
         }
     }
 
+    
 }
