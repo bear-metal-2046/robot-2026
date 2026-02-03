@@ -67,7 +67,7 @@ public class Autonomous {
         }
         autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
-        Logger.info("Autochooser published to SmartDashboard.");
+        Logger.info("Auto Chooser published to SmartDashboard.");
     }
 
     public Command getAutonomousCommand() {

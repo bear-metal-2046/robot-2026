@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.1777176536779717,
-        "y": 7.389
+        "x": 2.601838246494247,
+        "y": 7.256768472979703
       },
       "isLocked": false,
       "linkedName": null
@@ -20,8 +20,8 @@
         "y": 7.058333333333334
       },
       "prevControl": {
-        "x": 1.1513644462443149,
-        "y": 7.141824587402498
+        "x": 1.1235562885696089,
+        "y": 7.114884678230077
       },
       "nextControl": null,
       "isLocked": false,
@@ -33,7 +33,7 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 3.0,
+    "maxVelocity": 1.0,
     "maxAcceleration": 3.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 720.0,
