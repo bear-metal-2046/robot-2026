@@ -146,7 +146,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                rollerMotor.getSimState(), pivotMotor.getSimState()
+                rollerMotor.getSimState(), rightPivotMotor.getSimState()
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
