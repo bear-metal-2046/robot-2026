@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface CollectorIF {
+
     default Command collect(){
         return Commands.none();
     }
@@ -41,14 +42,24 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default CollectorSimulation getSimulation() {
-        return null;
-    }   
+    default Command deploy(){
+        return Commands.none();
+    }
+
+    default Command stow(){
+        return Commands.none();
+    }
 
     default Trigger isCollecting() {return new Trigger(()-> false);}
 
     default Trigger isEjecting() {return new Trigger(()-> false);}
 
     default Trigger isIdle() {return new Trigger(()-> false);}
+
+    default Trigger isDeployed() {return new Trigger(()-> false);}
+
+    default CollectorSimulation getSimulation() {
+        return null;
+    }
 
 }
