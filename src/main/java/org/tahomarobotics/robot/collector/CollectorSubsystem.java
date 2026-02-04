@@ -87,7 +87,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION)),
         STOWED(new MotionMagicVoltage(STOWED_POSITION)),
-        ZEROED(new MotionMagicVoltage(ZEROING_POSITION));
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE));
 
         final ControlRequest controlRequest;
 
@@ -171,13 +171,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         hasBeenZeroed = true;
     }
 
-    private void setPivotMotorVoltage(Voltage voltage) {
-        rightPivotMotor.setControl(pivotVoltageOut.withOutput(voltage));
-    }
-
     private void setupZeroing() {
         Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-                .andThen(this.runOnce(() -> this.setPivotMotorVoltage(ZEROING_VOLTAGE)))
+                .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
                 .andThen(Commands.waitSeconds(MOVEMENT_DELAY))
                 .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isEquivalent(PIVOT_ZERO_VELOCITY)))
                 .andThen(this.runOnce((this::zeroPivotMotor)))
