@@ -89,7 +89,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZEROING_POSITION);
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
@@ -169,7 +169,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     private void zeroPivotMotor() {
-        rightPivotMotor.setPosition(ZEROING_POSITION);
+        rightPivotMotor.setPosition(ZERO_POSITION);
         hasBeenZeroed = true;
     }
 
