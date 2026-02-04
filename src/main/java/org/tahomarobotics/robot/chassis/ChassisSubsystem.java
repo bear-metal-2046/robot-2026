@@ -73,6 +73,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             Degrees.of(0.0),
             Degrees.of(0.0)
     };
+    private final Chassis chassis = new Chassis();
 
     private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> drivetrain;
 
@@ -150,6 +151,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
+
+        Logger.recordOutput("Drive/DistanceToHub", chassis.distanceSupplier());
     }
 
     public ChassisSimulation getSimulation() {

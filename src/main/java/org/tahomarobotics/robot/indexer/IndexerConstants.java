@@ -39,6 +39,9 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
+    //This is a made up number for now for the linear motion equation, we wont need this once we have Malte's projectile motion equation
+    public static final double INDEXER_SPEED_COEFF = 10d;
+
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
