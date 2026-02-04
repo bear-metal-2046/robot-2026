@@ -72,26 +72,32 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
 
     enum RollerState {
-        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
-        IDLE(new NeutralOut()),
-        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED));
+        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
+        IDLE(new NeutralOut(), RotationsPerSecond.of(0)),
+        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED), COLLECTING_SPEED);
 
         final ControlRequest controlRequest;
+        final AngularVelocity angularVelocity;
 
-        RollerState(ControlRequest controlRequest) {
+        RollerState(ControlRequest controlRequest, AngularVelocity angularVelocity) {
             this.controlRequest = controlRequest;
+            this.angularVelocity = angularVelocity;
         }
 
     }
 
     enum PivotState{
-        DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION)),
-        STOWED(new MotionMagicVoltage(STOWED_POSITION)),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE));
+        DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
+        STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZEROING_POSITION);
 
         final ControlRequest controlRequest;
+        final Angle angle;
 
-        PivotState(ControlRequest controlRequest) {this.controlRequest = controlRequest;}
+        PivotState(ControlRequest controlRequest, Angle angle) {
+            this.controlRequest = controlRequest;
+            this.angle = angle;
+        }
     }
 
     void setRollerState(RollerState rollerState) {
