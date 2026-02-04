@@ -23,12 +23,10 @@
  */
 package org.tahomarobotics.robot;
 
-import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import org.json.simple.parser.ParseException;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
@@ -36,8 +34,6 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
-
-import java.io.IOException;
 
 
 public class Robot extends LoggedRobot {

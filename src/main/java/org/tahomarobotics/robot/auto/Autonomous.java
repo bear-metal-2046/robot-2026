@@ -32,6 +32,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.collector.Collector;
+import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tinylog.Logger;
 
 public class Autonomous {
@@ -39,27 +41,24 @@ public class Autonomous {
     final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
     private final Chassis chassis;
+    private final CollectorIF collector;
 
     public Autonomous(RobotContainer container) {
-
         chassis = container.chassis;
+        collector = container.collector;
+
         Command depotAuto;
-        try {
             depotAuto =
-                    AutoBuilder.followPath(PathPlannerPath.fromPathFile("Start to Depot"))
-                    .andThen(container.collector.collect())
-                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Plow Through Depot"))
-                    .andThen(container.collector.idle())
-                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Depot to Hub"))
+                    chassis.pathCommand("Start to Depot")
+                    .andThen(collector.collect())
+                    .andThen(chassis.pathCommand("Plow Through Depot"))
+                    .andThen(collector.idle())
+                    .andThen(chassis.pathCommand("Depot to Hub"))
                     .andThen(container.shooter.turnOn())
                     .andThen(Commands.waitSeconds(1.5))
                     .andThen(container.shooter.turnOff())
-                    .andThen(AutoBuilder.followPath(PathPlannerPath.fromPathFile("Hub to Climb Line-Up")
-                    ))));
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException();
-        }
+                    .andThen(chassis.pathCommand("Hub to Climb Line-Up")
+                    );
         autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
