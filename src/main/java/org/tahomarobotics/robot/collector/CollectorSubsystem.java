@@ -104,12 +104,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
 
-        if (controlRequest instanceof MotionMagicVelocityVoltage) {
-            Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
-                    .getVelocityMeasure().in(RotationsPerSecond));
-        } else if (controlRequest instanceof NeutralOut) {
-            Logger.recordOutput("Collector/Roller/Requested Velocity", 0.0);
-        }
+        Logger.recordOutput("Collector/Roller/Requested Velocity", currentRollerState.angularVelocity.in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rollerMotor.setControl(controlRequest);
@@ -118,9 +113,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     void setPivotState(PivotState pivotState) {
         currentPivotState = pivotState;
         ControlRequest controlRequest = pivotState.controlRequest;
+
+        Logger.recordOutput("Collector/Pivot/Requested Position", currentPivotState.angle.in(Rotations));
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
-        Logger.recordOutput("Collector/Pivot/Requested Position", ((MotionMagicVoltage) controlRequest)
-                .getPositionMeasure().in(Radians));
+        
         rightPivotMotor.setControl(controlRequest);
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
@@ -180,16 +176,16 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private void setupZeroing() {
         Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
                 .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-                .andThen(Commands.waitSeconds(MOVEMENT_DELAY))
-                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isEquivalent(PIVOT_ZERO_VELOCITY)))
+                .andThen(Commands.waitSeconds(ZEROING_DELAY))
+                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
                 .andThen(this.runOnce((this::zeroPivotMotor)))
                 .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
 
-                Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-                RobotModeTriggers.autonomous()
-                        .or(RobotModeTriggers.teleop())
-                        .and(isZeroed.negate())
-                        .onTrue(zeroCommand);
+        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
+        RobotModeTriggers.autonomous()
+                .or(RobotModeTriggers.teleop())
+                .and(isZeroed.negate())
+                .onTrue(zeroCommand);
     }
 
 
@@ -204,7 +200,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
         Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
-        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue().in(Rotations));
     }
 
     public CollectorSimulation getSimulation() {

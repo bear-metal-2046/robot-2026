@@ -55,8 +55,8 @@ public class CollectorConstants {
     static final Angle ZEROING_POSITION = Degrees.of(95);
 
 
-    static final double MOVEMENT_DELAY = 0.1; //seconds
-    public static final AngularVelocity PIVOT_ZERO_VELOCITY = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
+    static final double ZEROING_DELAY = 0.1; //seconds
+    public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
 
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

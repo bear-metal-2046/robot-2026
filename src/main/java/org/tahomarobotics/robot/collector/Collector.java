@@ -49,8 +49,6 @@ public class Collector implements CollectorIF {
         isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
         isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
-
-
     }
 
     public Command collect() {
