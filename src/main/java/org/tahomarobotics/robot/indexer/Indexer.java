@@ -26,16 +26,11 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import org.tahomarobotics.robot.chassis.Chassis;
-import org.tinylog.Supplier;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static org.tahomarobotics.robot.indexer.IndexerConstants.*;
+import java.util.function.Supplier;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
-    private final Chassis chassis = new Chassis();
 
     private final Trigger indexerOffTrigger;
     private boolean indexerOff = true;
@@ -51,18 +46,10 @@ public class Indexer implements IndexerIF {
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
-    public Command setIndexSpeed(Distance distanceSupplier) {
-        //slope function
-        AngularVelocity indexerSpeed = RotationsPerSecond.of(10 * INDEXER_SPEED_COEFF);
-        return indexer.runOnce(() -> {
+    public Command index(Supplier<Distance> distanceSupplier) {
+        return indexer.run(() -> {
+            AngularVelocity indexerSpeed = IndexerConstants.getVelocityForDistance(distanceSupplier.get());
             indexer.setAngularVelocity(indexerSpeed);
-        });
-    }
-
-    public Command turnOn(){
-        return indexer.runOnce(()->
-        {
-            indexer.setAngularVelocity(INDEX_SPEED);
             indexerOff = false;
         });
     }
