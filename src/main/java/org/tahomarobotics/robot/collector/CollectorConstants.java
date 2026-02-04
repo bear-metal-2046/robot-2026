@@ -50,7 +50,7 @@ public class CollectorConstants {
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(0);
     static final Angle STOWED_POSITION = Degrees.of(90);
-    static final Angle ZEROED_POSITION = Degrees.of(0);
+    static final Angle ZEROING_POSITION = Degrees.of(95);
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final double MOVEMENT_DELAY = 0.1; //seconds
@@ -59,12 +59,12 @@ public class CollectorConstants {
     static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(50)
+                            .withKP(0)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(2.88)
+                            .withKV(0)
                             .withKA(0)
-                            .withKG(0.23)
+                            .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction
@@ -80,12 +80,12 @@ public class CollectorConstants {
     static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0)
+                            .withKP(50)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(0)
+                            .withKV(2.88)
                             .withKA(0)
-                            .withKG(0)
+                            .withKG(0.23)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction

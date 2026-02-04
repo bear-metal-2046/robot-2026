@@ -52,6 +52,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
     //pivot controlled and logged via rightPivotMotor;
     private final TalonFX rightPivotMotor;
+    private final TalonFX leftPivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
 
@@ -86,7 +87,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION)),
         STOWED(new MotionMagicVoltage(STOWED_POSITION)),
-        ZEROED(new MotionMagicVoltage(ZEROED_POSITION));
+        ZEROED(new MotionMagicVoltage(ZEROING_POSITION));
 
         final ControlRequest controlRequest;
 
@@ -123,7 +124,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     CollectorSubsystem() {
         rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
         rightPivotMotor = new TalonFX(COLLECTOR_RIGHT_PIVOT_MOTOR_ID);
-        TalonFX leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
+        leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
 
         rollerVoltageOut = new VoltageOut(0.0);
         pivotVoltageOut = new VoltageOut(0.0);
@@ -166,7 +167,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     private void zeroPivotMotor() {
-        rightPivotMotor.setPosition(ZEROED_POSITION);
+        rightPivotMotor.setPosition(ZEROING_POSITION);
         hasBeenZeroed = true;
     }
 
