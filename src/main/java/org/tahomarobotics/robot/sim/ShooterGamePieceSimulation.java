@@ -40,7 +40,7 @@ import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.RobotController;
 
-public class ShooterSimulation extends AbstractSimulation {
+public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     public enum ShooterPosition {
         LEFT(Inches.of(6)),
@@ -57,7 +57,7 @@ public class ShooterSimulation extends AbstractSimulation {
     private final Map<ShooterPosition, Time> lastShotTimes = new EnumMap<>(ShooterPosition.class);
 
     private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
-    private final HopperSimulation hopperSimulation;
+    private final HopperGamePieceSimulation hopperSimulation;
     private final Supplier<LinearVelocity> shooterVelocity;
     private final Supplier<Angle> shooterAngle;
     private final Distance shooterForwardOffset;
@@ -74,20 +74,20 @@ public class ShooterSimulation extends AbstractSimulation {
 
     private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
 
-    public ShooterSimulation(HopperSimulation hopperSimulation) {
+    public ShooterGamePieceSimulation(HopperGamePieceSimulation hopperSimulation) {
         this(hopperSimulation,
                 () -> shooterVelocityValue,
                 () -> DEFAULT_FEEDER_VELOCITY,
                 () -> DEFAULT_SHOOTER_ANGLE);
     }
 
-    public ShooterSimulation(
-            HopperSimulation hopperSimulation,
+    public ShooterGamePieceSimulation(
+            HopperGamePieceSimulation hopperSimulation,
             Supplier<LinearVelocity> shooterVelocity,
             Supplier<LinearVelocity> feederVelocity,
             Supplier<Angle> shooterAngle) {
 
-        super(ShooterSimulation.class.getSimpleName());
+        super(ShooterGamePieceSimulation.class.getSimpleName());
         this.shooterVelocity = shooterVelocity;
         this.feederVelocity = feederVelocity;
         this.shooterAngle = shooterAngle;

@@ -23,51 +23,59 @@
  */
 package org.tahomarobotics.robot.hopper;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static org.tahomarobotics.robot.hopper.HopperConstants.HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY;
-import static org.tahomarobotics.robot.hopper.HopperConstants.SET_ANGULAR_VELOCITY_DEFAULT;
-
-public class Hopper implements HopperIF{
+public class Hopper implements HopperIF {
     private final HopperSubsystem hopper;
-
-    private final Trigger isOffTrigger;
-    private boolean isOff = true;
+    private final Trigger indexingTrigger;
+    private final Trigger ejectingTrigger;
+    private final Trigger idleTrigger;
 
     public Hopper() {
         this(new HopperSubsystem());
     }
 
-    public Hopper(HopperSubsystem hopperSubsystem) {
+    Hopper(HopperSubsystem hopperSubsystem) {
         this.hopper = hopperSubsystem;
 
-        isOffTrigger = new Trigger(() -> isOff);
+        indexingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.INDEXING));
+        ejectingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.EJECTING));
+        idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
-    public Command turnOn(){
-        return hopper.runOnce(()->{hopper.setAngularVelocity(
-                RotationsPerSecond.of(SmartDashboard.getNumber(
-                        HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY,SET_ANGULAR_VELOCITY_DEFAULT.in(RotationsPerSecond))));
-                isOff = false;
-        });
+    public Command index() {
+        return hopper.runOnce(() -> hopper.setState(HopperState.INDEXING));
     }
 
-    public Command turnOff(){
-        return hopper.runOnce(() -> {
-                hopper.stopMotor();
-                isOff = true;
-        });
+    public Command eject() {
+        return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
     }
 
-    public Trigger isOff() {
-        return isOffTrigger;
+    public Command idle() {
+        return hopper.runOnce(() -> hopper.setState(HopperState.IDLE));
+    }
+
+    public Trigger isIndexing() {
+        return indexingTrigger;
+    }
+
+    public Trigger isEjecting() {
+        return ejectingTrigger;
+    }
+
+    public Trigger isIdle() {
+        return idleTrigger;
     }
 
     public void removeDefaultCommand() {
         hopper.removeDefaultCommand();
+    }
+
+    public HopperSimulation getSimulation() {
+        return hopper.simulation;
     }
 
 }

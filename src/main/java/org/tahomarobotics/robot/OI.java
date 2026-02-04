@@ -80,10 +80,17 @@ public class OI {
 
 
     private void bindTeleopControls() {
-         
         currentBindings = Bindings.TELEOP;
 
-        chassis.bindTeleopDrive(driverController::getLeftY, driverController::getLeftX, driverController::getRightX);
+        chassis.bindTeleopDrive(
+                driverController::getLeftY,
+                driverController::getLeftX,
+                driverController::getRightX);
+
+        driverController.rightBumper().onTrue(chassis.headingControlDrive(
+                driverController::getLeftY,
+                driverController::getLeftX)
+                .until(driverController.rightBumper().negate()));
 
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
@@ -92,7 +99,7 @@ public class OI {
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         //toggle hopper
-        driverController.x().onTrue(Commands.either(hopper.turnOn(),hopper.turnOff(), hopper.isOff()));
+        driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
 

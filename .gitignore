@@ -341,6 +341,7 @@ bin/
 
 # Simulation GUI and other tools window save file
 networktables.json
+networktables.json.bck
 simgui.json
 simgui-*.json
 *-window.json
@@ -357,4 +358,3 @@ compile_commands.json
 
 
 # End entries from WPI Lib team
-
