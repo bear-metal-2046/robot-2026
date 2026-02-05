@@ -168,3 +168,70 @@ idea {
         excludeDirs.add(file(".vscode"))
     }
 }
+
+// AdvantageScope Assets Configuration
+def assetDir = file("advantage-scope-assets")
+def assetZipName = "advantagescope-assets.zip"
+def githubRepo = "bear-metal-2046/robot-2026"
+
+// Task to bundle AdvantageScope assets into a zip for release
+tasks.register('bundleAssets', Zip) {
+    group = 'advantagescope'
+    description = 'Bundle AdvantageScope assets into a zip file for GitHub release'
+
+    from(assetDir) {
+        exclude 'README.txt'
+    }
+    archiveFileName = assetZipName
+    destinationDirectory = layout.buildDirectory.dir('assets')
+
+    doFirst {
+        if (!assetDir.exists()) {
+            throw new GradleException("Asset directory '${assetDir}' does not exist")
+        }
+    }
+
+    doLast {
+        println "Assets bundled to: ${destinationDirectory.get()}/${assetZipName}"
+        println "Upload this file to a GitHub release at: https://github.com/${githubRepo}/releases"
+    }
+}
+
+// Task to install AdvantageScope assets from the latest GitHub release
+// Uses gh CLI for authentication (works with private repos)
+tasks.register('installAdvantagescopeAssets') {
+    group = 'advantagescope'
+    description = 'Download and install AdvantageScope assets from the latest GitHub release'
+
+    doLast {
+        def zipFile = new File(layout.buildDirectory.get().asFile, "downloaded-${assetZipName}")
+        zipFile.parentFile.mkdirs()
+
+        println "Downloading ${assetZipName} from latest release..."
+
+        // Use gh CLI for authenticated download (works with private repos)
+        def result = exec {
+            commandLine 'gh', 'release', 'download', '--repo', githubRepo,
+                        '--pattern', assetZipName, '--dir', zipFile.parentFile.absolutePath,
+                        '--clobber'
+            ignoreExitValue = true
+        }
+
+        if (result.exitValue != 0) {
+            throw new GradleException("Failed to download assets. Make sure 'gh' CLI is installed and authenticated.")
+        }
+
+        def downloadedFile = new File(zipFile.parentFile, assetZipName)
+        if (!downloadedFile.exists()) {
+            throw new GradleException("Download completed but file not found: ${downloadedFile}")
+        }
+
+        println "Extracting to ${assetDir}..."
+        assetDir.mkdirs()
+
+        ant.unzip(src: downloadedFile, dest: assetDir)
+
+        println "AdvantageScope assets installed successfully!"
+        downloadedFile.delete()
+    }
+}
