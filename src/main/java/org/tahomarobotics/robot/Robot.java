@@ -83,6 +83,7 @@ public class Robot extends LoggedRobot {
         }
 
         CommandScheduler.getInstance().run();
+        robotContainer.visualization.subsystemPeriodic();
     }
 
     @Override

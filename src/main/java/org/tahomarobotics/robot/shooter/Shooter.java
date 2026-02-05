@@ -31,7 +31,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 import static edu.wpi.first.units.Units.Meters;
 import java.util.function.Supplier;
 
+import static edu.wpi.first.units.Units.Degrees;
 import org.littletonrobotics.junction.Logger;
+
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
@@ -78,5 +82,17 @@ public class Shooter implements ShooterIF {
 
     public ShooterSimulation getSimulation() {
         return shooter.simulation;
+    }
+
+    @Override
+    public Supplier<Angle> getHoodAngleSupplier() {
+        return shooter.getHoodAngleSupplier();
+    }
+
+    public Command driveShooterAngle(DoubleSupplier rightTriggerAxis) {
+        var cmd = shooter.run(() ->shooter.setHoodAngle(Degrees.of(-3.4 + 29.0 * rightTriggerAxis.getAsDouble())));
+        shooter.setDefaultCommand(cmd);
+        return cmd;
+
     }
 }

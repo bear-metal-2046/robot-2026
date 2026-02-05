@@ -105,6 +105,8 @@ public class OI {
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
+        shooter.driveShooterAngle(() -> driverController.getRightTriggerAxis());
+
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
         }
