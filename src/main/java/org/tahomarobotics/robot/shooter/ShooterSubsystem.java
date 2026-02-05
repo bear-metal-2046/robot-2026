@@ -53,6 +53,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
 
+    private final StatusSignal<AngularVelocity> middleVelocity;
+    private final StatusSignal<Current> middleCurrent;
+    private final StatusSignal<Voltage> middleVoltage;
+
     private final StatusSignal<AngularVelocity> hoodVelocity;
     private final StatusSignal<Current> hoodCurrent;
     private final StatusSignal<Voltage> hoodVoltage;
@@ -65,6 +69,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX middleShooterMotor = new TalonFX(RobotMap.MIDDLE_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
     private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
@@ -78,6 +83,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        middleShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
@@ -89,6 +95,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         leftVelocity = rightShooterMotor.getVelocity();
         leftCurrent = rightShooterMotor.getSupplyCurrent();
         leftVoltage = rightShooterMotor.getMotorVoltage();
+
+        // middle motor status signals
+        middleVelocity = middleShooterMotor.getVelocity();
+        middleCurrent = middleShooterMotor.getSupplyCurrent();
+        middleVoltage = middleShooterMotor.getMotorVoltage();
 
         hoodVelocity = hoodMotor.getVelocity();
         hoodCurrent = hoodMotor.getSupplyCurrent();
@@ -105,14 +116,16 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             rightVelocity,
             rightVoltage, 
             leftVelocity, 
-            leftVoltage);
+            leftVoltage,
+            middleVelocity,
+            middleVoltage);
 
         // These signals are still important, but we don't need resolution higher than the control loop frequency.
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50,
                 rightCurrent,
                 leftCurrent,
-
+                middleCurrent,
                 hoodVelocity,
                 hoodVoltage,
                 hoodCurrent,
@@ -173,10 +186,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity, 
+                leftCurrent, leftVoltage, leftVelocity,
+                middleCurrent, middleVoltage, middleVelocity,
                 hoodVelocity, hoodVoltage, hoodCurrent, hoodPosition,
                 rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition()
+                leftShooterMotor.getPosition(),
+                middleShooterMotor.getPosition()
         );
 
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
@@ -186,6 +201,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Middle Motor/Velocity", middleVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Shooter/Middle Motor/Current", middleCurrent.getValue());
+        Logger.recordOutput("Shooter/Middle Motor/Voltage", middleVoltage.getValue());
 
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
