@@ -25,21 +25,32 @@ package org.tahomarobotics.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.units.measure.Distance;
+
+import static edu.wpi.first.units.Units.Meters;
+
 import org.tahomarobotics.robot.vision.VisionConstants;
 
 public final class FieldConstants {
-    public static final double FIELD_LENGTH_METERS = VisionConstants.APRIL_TAG_LAYOUT.getFieldLength(); // 54 feet
-    public static final double FIELD_WIDTH_METERS = VisionConstants.APRIL_TAG_LAYOUT.getFieldWidth();  // 27 feet
+    public static final Distance FIELD_LENGTH = Meters.of(VisionConstants.APRIL_TAG_LAYOUT.getFieldLength()); // 54 feet
+    public static final Distance FIELD_WIDTH = Meters.of(VisionConstants.APRIL_TAG_LAYOUT.getFieldWidth());  // 27 feet
 
     //Blue Hub X = 4.62583
     //Red Hub X = 11.91522
     public static final Pose2d BLUE_HUB_POSE = new Pose2d(
             4.62583,
-            FIELD_WIDTH_METERS / 2d,
+            FIELD_WIDTH.in(Meters) / 2d,
             new Rotation2d());
 
     public static final Pose2d RED_HUB_POSE = new Pose2d(
-            FIELD_LENGTH_METERS - BLUE_HUB_POSE.getX(),
-            FIELD_WIDTH_METERS / 2d,
+            FIELD_LENGTH.in(Meters) - BLUE_HUB_POSE.getX(),
+            FIELD_WIDTH.in(Meters) / 2d,
             new Rotation2d());
+
+    public static Pose2d flipPose(Pose2d pose) {
+        return new Pose2d(
+                FIELD_LENGTH.in(Meters) - pose.getX(),
+                FIELD_WIDTH.in(Meters) - pose.getY(),
+                new Rotation2d(-pose.getRotation().getCos(), pose.getRotation().getSin()));
+    }
 }
