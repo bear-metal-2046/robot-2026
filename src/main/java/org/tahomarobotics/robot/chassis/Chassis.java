@@ -162,14 +162,15 @@ public class Chassis implements AutoCloseable {
     }
 
     /**
-     * Applies a controller deadband to an input value, then raises that
-     * value to the input power to decrease it (a number less than 1 to a power
-     * greater than 1 will get smaller).
-     * @param value a double from -1 to 1, likely from a joystick axis
-     * @param power the power that the value will be raised to. Values greater than
-     *              1 will decrease sensitivity, values less than 1 will increase sensitivity
-     * @return a double from -1 to 1 that will be less than value (or equal to it
-     * if value was at -1 or 1)
+     * Applies a controller deadband to an input value, then raises that value to the
+     * input power to decrease it (a number less than 1 to a power greater than 1 will
+     * get smaller).
+     * @param value a double from -1.0 to 1.0, likely from a joystick axis
+     * @param power the power that the value will be raised to. Values should be greater
+     *              than 1.0, with larger values being more desensitized (likely won't be
+     *              much greater than 2.0)
+     * @return a double from -1.0 to 1.0 that will be less than value (or equal to it
+     * if value was at -1.0 or 1.0)
      */
     public double desensitizePowerBased(double value, double power) {
         value = MathUtil.applyDeadband(value, CONTROLLER_DEADBAND);
