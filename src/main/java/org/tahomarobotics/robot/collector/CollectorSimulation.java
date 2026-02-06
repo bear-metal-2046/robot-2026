@@ -56,7 +56,7 @@ public class CollectorSimulation extends AbstractSimulation {
     private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
     private static final double ROLLER_MOI = 0.001;
 
-    private static final DCMotor PIVOT_MOTOR = DCMotor.getKrakenX60(2);
+    private static final DCMotor PIVOT_MOTOR = DCMotor.getKrakenX44(2);
     private static final Distance ARM_LENGTH = Inches.of(7.9);
     private static final Angle MIN_PIVOT_ANGLE = Degrees.of(-5d);
     private static final Angle MAX_PIVOT_ANGLE = Degrees.of(125.0);
