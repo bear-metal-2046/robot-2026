@@ -29,8 +29,12 @@ import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
+import static org.tahomarobotics.robot.chassis.ChassisConstants.CONTROLLER_DEADBAND;
+import static org.tahomarobotics.robot.chassis.ChassisConstants.CONTROLLER_TRANSLATIONAL_SENSITIVITY;
+
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tinylog.Logger;
@@ -82,9 +86,9 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
+                        .withVelocityX(-desensitizePowerBased(forward.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
+                        .withVelocityY(-desensitizePowerBased(strafe.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
+                        .withRotationalRate(-desensitizePowerBased(rotate.getAsDouble() * maxRotateRate,CONTROLLER_TRANSLATIONAL_SENSITIVITY)))));
 
     }
 
@@ -100,8 +104,8 @@ public class Chassis implements AutoCloseable {
                             : FieldConstants.BLUE_HUB_POSE;
 
                     chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                            .withVelocityY(-strafe.getAsDouble() * maxSpeed)
+                            .withVelocityX(-desensitizePowerBased(forward.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
+                            .withVelocityY(-desensitizePowerBased(strafe.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
                             .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
                                     .rotateBy(chassis.getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
@@ -173,6 +177,12 @@ public class Chassis implements AutoCloseable {
                 : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
         });
+    }
+
+    public double desensitizePowerBased(double value, double power) {
+        value = MathUtil.applyDeadband(value, CONTROLLER_DEADBAND);
+        value *= Math.pow(Math.abs(value), power - 1);
+        return value;
     }
 
     public void removeDefaultCommand() {
