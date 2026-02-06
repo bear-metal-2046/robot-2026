@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.collector;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
 
 public class Collector implements CollectorIF {
@@ -34,6 +35,8 @@ public class Collector implements CollectorIF {
     private final Trigger isCollecting;
     private final Trigger isEjecting;
     private final Trigger isIdle;
+    private final Trigger isDeployed;
+
 
     public Collector() {
         this(new CollectorSubsystem());
@@ -45,6 +48,7 @@ public class Collector implements CollectorIF {
         isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
         isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
         isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
+        isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
     }
 
     public Command collect() {
@@ -59,6 +63,15 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setRollerState(IDLE));
     }
 
+    public Command deploy() {
+        return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+    }
+
+    public Command stow() {
+        return collector.runOnce(() -> collector.setPivotState(STOWED));
+    }
+
+
     public Trigger isCollecting() {
         return isCollecting;
     }
@@ -70,6 +83,11 @@ public class Collector implements CollectorIF {
     public Trigger isIdle() {
         return isIdle;
     }
+
+    public Trigger isDeployed() {
+        return isDeployed;
+    }
+
     public CollectorSimulation getSimulation() {
         return collector.getSimulation();
     }

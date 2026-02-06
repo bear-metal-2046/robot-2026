@@ -26,14 +26,17 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.ControlRequest;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
@@ -41,17 +44,22 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.COLLECTOR_PIVOT_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
-    private final TalonFX pivotMotor;
+    //pivot controlled and logged via rightPivotMotor;
+    private final TalonFX rightPivotMotor;
+    private final TalonFX leftPivotMotor;
     private final VoltageOut rollerVoltageOut;
     private final VoltageOut pivotVoltageOut;
 
+    private boolean hasBeenZeroed = false;
+
     private RollerState currentRollerState = RollerState.IDLE;
+    private PivotState currentPivotState = PivotState.STOWED;
 
     private final StatusSignal<Voltage> rollerVoltageSignal;
     private final StatusSignal<AngularVelocity> rollerVelocitySignal;
@@ -60,77 +68,131 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> pivotVoltageSignal;
     private final StatusSignal<AngularVelocity> pivotVelocitySignal;
     private final StatusSignal<Current> pivotCurrentSignal;
+    private final StatusSignal<Angle> pivotPositionSignal;
+
 
     enum RollerState {
-        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED)),
-        IDLE(new NeutralOut()),
-        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED));
+        EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
+        IDLE(new NeutralOut(), RotationsPerSecond.of(0)),
+        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED), COLLECTING_SPEED);
 
         final ControlRequest controlRequest;
+        final AngularVelocity angularVelocity;
 
-        RollerState(ControlRequest controlRequest) {
+        RollerState(ControlRequest controlRequest, AngularVelocity angularVelocity) {
             this.controlRequest = controlRequest;
+            this.angularVelocity = angularVelocity;
         }
 
+    }
+
+    enum PivotState{
+        DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
+        STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
+
+        final ControlRequest controlRequest;
+        final Angle angle;
+
+        PivotState(ControlRequest controlRequest, Angle angle) {
+            this.controlRequest = controlRequest;
+            this.angle = angle;
+        }
     }
 
     void setRollerState(RollerState rollerState) {
         currentRollerState = rollerState;
         ControlRequest controlRequest = rollerState.controlRequest;
 
-        if (controlRequest instanceof MotionMagicVelocityVoltage) {
-            Logger.recordOutput("Collector/Roller/Requested Velocity", ((MotionMagicVelocityVoltage) controlRequest)
-                    .getVelocityMeasure().in(RotationsPerSecond));
-        } else if (controlRequest instanceof NeutralOut) {
-            Logger.recordOutput("Collector/Roller/Requested Velocity", 0.0);
-        }
+        Logger.recordOutput("Collector/Roller/Requested Velocity", currentRollerState.angularVelocity.in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rollerMotor.setControl(controlRequest);
     }
 
+    void setPivotState(PivotState pivotState) {
+        currentPivotState = pivotState;
+        ControlRequest controlRequest = pivotState.controlRequest;
 
+        Logger.recordOutput("Collector/Pivot/Requested Position", currentPivotState.angle.in(Rotations));
+        Logger.recordOutput("Collector/Pivot/State", currentPivotState);
+        
+        rightPivotMotor.setControl(controlRequest);
+        org.tinylog.Logger.info("Collector set to position: " + pivotState);
+    }
 
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
         rollerMotor = new TalonFX(COLLECTOR_ROLLER_MOTOR_ID);
-        pivotMotor = new TalonFX(COLLECTOR_PIVOT_MOTOR_ID);
+        rightPivotMotor = new TalonFX(COLLECTOR_RIGHT_PIVOT_MOTOR_ID);
+        leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
+
         rollerVoltageOut = new VoltageOut(0.0);
         pivotVoltageOut = new VoltageOut(0.0);
 
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("pivotMotor", pivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+
+        leftPivotMotor.setControl(new Follower(rightPivotMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
         rollerVelocitySignal = rollerMotor.getVelocity();
         rollerCurrentSignal = rollerMotor.getSupplyCurrent();
 
-        pivotVoltageSignal = pivotMotor.getMotorVoltage();
-        pivotVelocitySignal = pivotMotor.getVelocity();
-        pivotCurrentSignal = pivotMotor.getSupplyCurrent();
+        pivotVoltageSignal = rightPivotMotor.getMotorVoltage();
+        pivotVelocitySignal = rightPivotMotor.getVelocity();
+        pivotCurrentSignal = rightPivotMotor.getSupplyCurrent();
+        pivotPositionSignal = rightPivotMotor.getPosition();
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                rollerMotor.getSimState(), pivotMotor.getSimState()
+                rollerMotor.getSimState(), rightPivotMotor.getSimState()
         );
+
+        //creates and binds a zeroing command to run the first time the robot is enabled
+        setupZeroing();
     }
 
     RollerState getCurrentRollerState() {
         return currentRollerState;
     }
 
-//    public void setPivotMotorVoltage(VoltageOut voltage) {
-//        pivotMotor.setControl(voltage);
-//    }
+    PivotState getCurrentPivotState()  {
+        return currentPivotState;
+    }
+
+    public AngularVelocity getPivotVelocity() {
+        return pivotVelocitySignal.getValue();
+    }
+
+    private void zeroPivotMotor() {
+        rightPivotMotor.setPosition(ZERO_POSITION);
+        hasBeenZeroed = true;
+    }
+
+    private void setupZeroing() {
+        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+                .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
+                .andThen(Commands.waitSeconds(ZEROING_DELAY))
+                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+                .andThen(this.runOnce((this::zeroPivotMotor)))
+                .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
+
+        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
+        RobotModeTriggers.autonomous()
+                .or(RobotModeTriggers.teleop())
+                .and(isZeroed.negate())
+                .onTrue(zeroCommand);
+    }
 
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
-                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal);
+                pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal, pivotPositionSignal);
         Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue());
         Logger.recordOutput("Collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("Collector/Roller/Current", rollerCurrentSignal.getValue());
@@ -138,6 +200,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
         Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue().in(Rotations));
     }
 
     public CollectorSimulation getSimulation() {
@@ -167,10 +230,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 state -> SignalLogger.writeString("State", state.toString())
         ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> pivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> rightPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
         );
     }
+
 
 }

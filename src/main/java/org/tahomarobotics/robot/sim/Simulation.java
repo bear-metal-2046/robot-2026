@@ -103,7 +103,7 @@ public class Simulation {
      * @param subFrame The current sub-frame (0-9)
      */
     public void simulationPeriodic(int subFrame) {
-        
+
         arena.simulationPeriodic();
         chassisSimulation.simulationPeriodic(subFrame);
         visionSimulation.simulationPeriodic(subFrame);
