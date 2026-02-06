@@ -84,7 +84,7 @@ public class Chassis implements AutoCloseable {
                 desensitizePowerBased(rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY))));
     }
 
-         public Command aimChassis() {
+    public Command aimChassis() {
         return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
     }
