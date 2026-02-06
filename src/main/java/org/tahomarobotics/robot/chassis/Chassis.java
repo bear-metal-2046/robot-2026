@@ -29,8 +29,7 @@ import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.CONTROLLER_DEADBAND;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.CONTROLLER_TRANSLATIONAL_SENSITIVITY;
+import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
@@ -86,10 +85,9 @@ public class Chassis implements AutoCloseable {
 
         chassis.setDefaultCommand(
                 chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-desensitizePowerBased(forward.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
-                        .withVelocityY(-desensitizePowerBased(strafe.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
-                        .withRotationalRate(-desensitizePowerBased(rotate.getAsDouble() * maxRotateRate,CONTROLLER_TRANSLATIONAL_SENSITIVITY)))));
-
+                        .withVelocityX(-desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)  * maxSpeed)
+                        .withVelocityY(-desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
+                        .withRotationalRate(-desensitizePowerBased(rotate.getAsDouble(),CONTROLLER_ROTATIONAL_SENSITIVITY) * maxRotateRate))));
     }
 
     public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
@@ -104,8 +102,8 @@ public class Chassis implements AutoCloseable {
                             : FieldConstants.BLUE_HUB_POSE;
 
                     chassis.setControl(request
-                            .withVelocityX(-desensitizePowerBased(forward.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
-                            .withVelocityY(-desensitizePowerBased(strafe.getAsDouble() * maxSpeed, CONTROLLER_TRANSLATIONAL_SENSITIVITY))
+                            .withVelocityX(-desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
+                            .withVelocityY(-desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
                             .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
                                     .rotateBy(chassis.getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
