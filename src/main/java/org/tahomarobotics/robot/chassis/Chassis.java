@@ -79,9 +79,10 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  MathUtil.applyDeadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND))));
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
+                desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY),
+                desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY),
+                desensitizePowerBased(rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY))));
     }
 
          public Command aimChassis() {
