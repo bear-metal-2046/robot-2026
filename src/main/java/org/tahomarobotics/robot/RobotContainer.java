@@ -63,6 +63,8 @@ public final class RobotContainer implements AutoCloseable {
     public ShooterIF shooter;
 
     public RobotContainer() {
+        chassis = new Chassis();
+
         switch (Identity.getIdentity()) {
             case CAMERA_BOT -> {
                 indexer = new IndexerIF() {};
@@ -84,7 +86,6 @@ public final class RobotContainer implements AutoCloseable {
             }
         }
 
-        chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
 
         // Create simulation if needed

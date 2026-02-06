@@ -23,8 +23,7 @@
  */
 package org.tahomarobotics.robot.chassis;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
@@ -35,17 +34,18 @@ import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import org.tahomarobotics.robot.FieldConstants;
+import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
-import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
@@ -54,6 +54,8 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
+
+    final Trigger isAiming;;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -72,42 +74,23 @@ public class Chassis implements AutoCloseable {
                 ChassisConstants.PP_RobotConfig,
                 () ->  getAlliance().orElse(Blue) == Red,
                 chassis);
+
+        isAiming = new Trigger(chassis::isAiming);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
-        final var maxRotateRate = ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond);
-
-        final var request = new SwerveRequest.FieldCentric()
-                .withDeadband(maxSpeed * 0.1)
-                .withRotationalDeadband(maxRotateRate * 0.1)
-                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-
-        chassis.setDefaultCommand(
-                chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)  * maxSpeed)
-                        .withVelocityY(-desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
-                        .withRotationalRate(-desensitizePowerBased(rotate.getAsDouble(),CONTROLLER_ROTATIONAL_SENSITIVITY) * maxRotateRate))));
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
+                                                                  MathUtil.applyDeadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
+                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND))));
     }
 
-    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
-        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+         public Command aimChassis() {
+        return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
+            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
+    }
 
-        final var request = new SwerveRequest.FieldCentricFacingAngle()
-                .withDeadband(maxSpeed * 0.1)
-                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-        return chassis.run(() -> {
-            Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
-                            ? FieldConstants.RED_HUB_POSE
-                            : FieldConstants.BLUE_HUB_POSE;
-
-                    chassis.setControl(request
-                            .withVelocityX(-desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
-                            .withVelocityY(-desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) * maxSpeed)
-                            .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
-                                    .rotateBy(chassis.getOperatorPerspectiveForward()))
-                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-                });
+    public Trigger isAiming() {
+        return isAiming;
     }
 
     public Command alignSwerves(Trigger complete) {
@@ -181,6 +164,10 @@ public class Chassis implements AutoCloseable {
         value = MathUtil.applyDeadband(value, CONTROLLER_DEADBAND);
         value *= Math.pow(Math.abs(value), power - 1);
         return value;
+    }
+
+    public Distance getDistanceToTarget() {
+        return Meters.of(chassis.getPose().getTranslation().getDistance(chassis.getAimingTargetPose().getTranslation()));
     }
 
     public void removeDefaultCommand() {
