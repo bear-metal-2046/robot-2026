@@ -30,6 +30,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tinylog.Logger;
 
 public class Autonomous {
@@ -37,16 +38,27 @@ public class Autonomous {
     final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
     private final Chassis chassis;
+    private final CollectorIF collector;
 
     public Autonomous(RobotContainer container) {
-
         chassis = container.chassis;
+        collector = container.collector;
 
-        autoChooser.addOption("1 Meter Line", chassis.pathCommand("1 Meter Line"));
-        autoChooser.addOption("Reverse 1 Meter Line", chassis.pathCommand("Reverse 1 Meter Line"));
-        autoChooser.addOption("Square Path", chassis.pathCommand("Square Path"));
+        Command depotAuto;
+            depotAuto =
+                    chassis.pathCommand("Start to Depot")
+                    .andThen(collector.collect())
+                    .andThen(chassis.pathCommand("Plow Through Depot"))
+                    .andThen(collector.idle())
+                    .andThen(chassis.pathCommand("Depot to Hub"))
+                    .andThen(container.shooter.turnOn())
+                    .andThen(Commands.waitSeconds(1.5))
+                    .andThen(container.shooter.turnOff())
+                    .andThen(chassis.pathCommand("Hub to Climb Line-Up")
+                    );
+        autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
-        Logger.info("Autochooser published to SmartDashboard.");
+        Logger.info("Auto Chooser published to SmartDashboard.");
     }
 
     public Command getAutonomousCommand() {
