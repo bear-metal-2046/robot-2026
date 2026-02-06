@@ -50,10 +50,14 @@ public class Shooter implements ShooterIF {
         }).withName("Turn Off Shooter");
     }
 
+    private void idleBase() {
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+    }
+
     public Command idle() {
         return shooter.runOnce(() -> {
-            shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
-            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+            idleBase();
         }).withName("Idle Shooter");
     }
 
@@ -68,7 +72,7 @@ public class Shooter implements ShooterIF {
 
             AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
             shooter.setAngularVelocity(targetVelocity);
-        }).finallyDo(() -> shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY))
+        }).finallyDo(this::idleBase)
         .withName("Aim Shooter");
     }
 

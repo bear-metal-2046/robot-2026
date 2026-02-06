@@ -31,7 +31,6 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
@@ -158,11 +157,8 @@ public class Chassis implements AutoCloseable {
         });
     }
 
-    public Distance getDistanceToHub() {
-        Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
-                        ? FieldConstants.RED_HUB_POSE
-                        : FieldConstants.BLUE_HUB_POSE;
-        return Meters.of(chassis.getPose().getTranslation().getDistance(hubPose.getTranslation()));
+    public Distance getDistanceToTarget() {
+        return Meters.of(chassis.getPose().getTranslation().getDistance(chassis.getAimingTargetPose().getTranslation()));
     }
 
     public void removeDefaultCommand() {

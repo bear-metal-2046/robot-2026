@@ -88,7 +88,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SwerveRequest.FieldCentricFacingAngle driveAiming = new SwerveRequest.FieldCentricFacingAngle().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
     private AimingMode aimingMode = AimingMode.NO_AIM;
-    private Pose2d aimingTargetPose;
+    private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -267,10 +267,15 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void setAimingMode(AimingMode mode) {
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
+        Logger.recordOutput("Drive/Aiming Mode", mode.toString());
     }
 
     public boolean isAiming() {
         return aimingMode != AimingMode.NO_AIM;
+    }
+
+    public Pose2d getAimingTargetPose() {
+        return aimingTargetPose;
     }
 
     private Angle[] getAndSetOffset(Angle[] newOffsets) {
