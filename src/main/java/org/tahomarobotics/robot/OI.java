@@ -88,10 +88,7 @@ public class OI {
                 driverController::getRightX);
 
         // Hold RB - Aim Chassis
-        driverController.rightBumper().onTrue(chassis.headingControlDrive(
-                    driverController::getLeftY,
-                    driverController::getLeftX)
-                .until(driverController.rightBumper().negate()));
+        driverController.rightBumper().onChange(Commands.either(chassis.startAiming(), chassis.stopAiming(), chassis.isAiming().negate()));
         
         // Hold RB - Aim Shooter
         driverController.rightBumper().onTrue(shooter.aimShooter(

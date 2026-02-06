@@ -34,6 +34,7 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.DeviceConstructor;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
+import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.DriveFeedforwards;
@@ -58,6 +59,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -81,6 +83,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
     private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
+    private final SwerveRequest.FieldCentric driveFieldCentric = new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+    private final SwerveRequest.FieldCentricFacingAngle driveAiming = new SwerveRequest.FieldCentricFacingAngle().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+
+    private boolean isAiming = false;
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -237,6 +243,34 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                 .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
                 .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
+    }
+
+    public void drive(double forward, double strafe, double rotate) {
+        if (isAiming) {
+            Pose2d hubPose = (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red)
+                            ? FieldConstants.RED_HUB_POSE
+                            : FieldConstants.BLUE_HUB_POSE;
+            
+            setControl(driveAiming
+                        .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                            .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                            .withTargetDirection(hubPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                                    .rotateBy(getOperatorPerspectiveForward()))
+                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+        } else {
+            setControl(driveFieldCentric
+                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withRotationalRate(-rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
+        }
+    }
+
+    public void setIsAiming(boolean isAiming) {
+        this.isAiming = isAiming;
+    }
+
+    public boolean isAiming() {
+        return isAiming;
     }
 
     private Angle[] getAndSetOffset(Angle[] newOffsets) {

@@ -24,8 +24,6 @@
 package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
@@ -35,8 +33,6 @@ import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tinylog.Logger;
-import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -53,6 +49,8 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
+
+    final Trigger isAiming;;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -71,43 +69,24 @@ public class Chassis implements AutoCloseable {
                 ChassisConstants.PP_RobotConfig,
                 () ->  getAlliance().orElse(Blue) == Red,
                 chassis);
+
+        isAiming = new Trigger(chassis::isAiming);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
-        final var maxRotateRate = ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond);
-
-        final var request = new SwerveRequest.FieldCentric()
-                .withDeadband(maxSpeed * 0.1)
-                .withRotationalDeadband(maxRotateRate * 0.1)
-                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-
-        chassis.setDefaultCommand(
-                chassis.run(() -> chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                        .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                        .withRotationalRate(-rotate.getAsDouble() * maxRotateRate))));
-
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(forward.getAsDouble(), strafe.getAsDouble(), rotate.getAsDouble())));
     }
 
-    public Command headingControlDrive(DoubleSupplier forward, DoubleSupplier strafe) {
-        final var maxSpeed = ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+    public Command startAiming() {
+        return chassis.runOnce(() -> chassis.setIsAiming(true));
+    }
 
-        final var request = new SwerveRequest.FieldCentricFacingAngle()
-                .withDeadband(maxSpeed * 0.1)
-                .withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-        return chassis.run(() -> {
-            Pose2d hubPose = (getAlliance().orElse(Blue) == Red)
-                            ? FieldConstants.RED_HUB_POSE
-                            : FieldConstants.BLUE_HUB_POSE;
+    public Command stopAiming() {
+        return chassis.runOnce(() -> chassis.setIsAiming(false));
+    }
 
-                    chassis.setControl(request
-                        .withVelocityX(-forward.getAsDouble() * maxSpeed)
-                            .withVelocityY(-strafe.getAsDouble() * maxSpeed)
-                            .withTargetDirection(hubPose.getTranslation().minus(chassis.getPose().getTranslation()).getAngle()
-                                    .rotateBy(chassis.getOperatorPerspectiveForward()))
-                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-                });
+    public Trigger isAiming() {
+        return isAiming;
     }
 
     public Command alignSwerves(Trigger complete) {
