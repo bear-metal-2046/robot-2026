@@ -87,14 +87,10 @@ public class OI {
                 driverController::getLeftX,
                 driverController::getRightX);
 
-        // Hold RB - Aim Chassis
-        driverController.rightBumper().onChange(Commands.either(chassis.startAiming(), chassis.stopAiming(), chassis.isAiming().negate()));
-        
         // Hold RB - Aim Shooter
-        driverController.rightBumper().onTrue(shooter.aimShooter(
-                    chassis::getDistanceToHub)
-                .until(driverController.rightBumper().negate())
-                .andThen(shooter.idle()));
+        driverController.rightBumper().whileTrue(
+            shooter.aimShooter(chassis::getDistanceToHub)
+            .alongWith(chassis.aimChassis()));
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));

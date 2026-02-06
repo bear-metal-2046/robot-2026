@@ -88,6 +88,6 @@ public class ShooterConstants {
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(60);
+        return RotationsPerSecond.of(90);
     }
 }

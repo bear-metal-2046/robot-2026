@@ -67,11 +67,8 @@ public class Shooter implements ShooterIF {
 
             AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
             shooter.setAngularVelocity(targetVelocity);
-        }).withName("Aim Shooter");
-    }
-
-    public void setDefaultCommand (Command defaultCommand) {
-        shooter.setDefaultCommand(defaultCommand);
+        }).finallyDo(() -> shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY))
+        .withName("Aim Shooter");
     }
 
     public ShooterSimulation getSimulation() {

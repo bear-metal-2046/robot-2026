@@ -87,12 +87,9 @@ public class Chassis implements AutoCloseable {
         }
     }
 
-    public Command startAiming() {
-        return chassis.runOnce(() -> chassis.setIsAiming(true));
-    }
-
-    public Command stopAiming() {
-        return chassis.runOnce(() -> chassis.setIsAiming(false));
+    public Command aimChassis() {
+        return Commands.run(() -> chassis.setIsAiming(true))
+            .finallyDo(() -> chassis.setIsAiming(false));
     }
 
     public Trigger isAiming() {
