@@ -66,7 +66,6 @@ import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.CONTROLLER_DEADBAND;
 
 public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
 
