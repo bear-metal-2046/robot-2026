@@ -39,6 +39,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class Simulation {
+    private static final boolean ENABLE_GAMEPIECE_SIMULATION = true;
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
 
@@ -107,15 +108,18 @@ public class Simulation {
         arena.simulationPeriodic();
         chassisSimulation.simulationPeriodic(subFrame);
         visionSimulation.simulationPeriodic(subFrame);
-        collectorSimulation.simulationPeriodic(subFrame);
-        shooterSimulation.simulationPeriodic(subFrame);
-        indexerSimulation.simulationPeriodic(subFrame);
-        hopperSimulation.simulationPeriodic(subFrame);
-        
-        fuelIntakeSimulation.simulationPeriodic(subFrame);
-        hopperGamePieceSimulation.simulationPeriodic(subFrame);
-        shooterGamePieceSimulation.simulationPeriodic(subFrame);
-        gamePieceSimulation.simulationPeriodic(subFrame);
+
+        if (ENABLE_GAMEPIECE_SIMULATION) {
+            collectorSimulation.simulationPeriodic(subFrame);
+            shooterSimulation.simulationPeriodic(subFrame);
+            indexerSimulation.simulationPeriodic(subFrame);
+            hopperSimulation.simulationPeriodic(subFrame);
+            
+            fuelIntakeSimulation.simulationPeriodic(subFrame);
+            hopperGamePieceSimulation.simulationPeriodic(subFrame);
+            shooterGamePieceSimulation.simulationPeriodic(subFrame);
+            gamePieceSimulation.simulationPeriodic(subFrame);
+        }
     }
 
     private Command fireShooter() {
