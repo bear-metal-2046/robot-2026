@@ -43,7 +43,6 @@ public class Autonomous {
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
-
         Command depotAuto;
             depotAuto =
                     chassis.pathCommand("Start to Depot")
@@ -56,6 +55,7 @@ public class Autonomous {
                     .andThen(container.shooter.turnOff())
                     .andThen(chassis.pathCommand("Hub to Climb Line-Up")
                     );
+        autoChooser.setDefaultOption("nothingburger", Commands.none());
         autoChooser.addOption("Depot Auto", depotAuto);
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
