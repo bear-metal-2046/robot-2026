@@ -256,12 +256,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void drive(double forward, double strafe, double rotate) {
          if (aimingMode != AimingMode.NO_AIM) {
             setControl(driveAiming
-                        .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                                    .rotateBy(getOperatorPerspectiveForward()))
-                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-            isBrakeMode = false;
+                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                            .rotateBy(getOperatorPerspectiveForward()))
+                    .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+                           isBrakeMode = false;
         }
         else if (forward == 0 && strafe == 0 && rotate == 0 && !isBrakeMode) {
             setDriveNeutralMode(NeutralModeValue.Brake);
