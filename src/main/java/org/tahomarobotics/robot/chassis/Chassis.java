@@ -37,6 +37,8 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
@@ -74,17 +76,9 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(deadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  deadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  deadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND))));
-    }
-
-    private double deadband(double value, double threshold) {
-        if (Math.abs(value) < threshold) {
-            return 0;
-        } else {
-            return value;
-        }
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
+                                                                  MathUtil.applyDeadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
+                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND))));
     }
 
     public Command aimChassis() {
