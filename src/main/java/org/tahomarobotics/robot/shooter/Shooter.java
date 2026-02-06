@@ -53,6 +53,7 @@ public class Shooter implements ShooterIF {
     public Command idle() {
         return shooter.runOnce(() -> {
             shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
         }).withName("Idle Shooter");
     }
 
