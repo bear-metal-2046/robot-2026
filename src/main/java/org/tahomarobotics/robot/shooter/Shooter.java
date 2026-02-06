@@ -31,10 +31,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import static edu.wpi.first.units.Units.Meters;
 import java.util.function.Supplier;
 
-import static edu.wpi.first.units.Units.Degrees;
 import org.littletonrobotics.junction.Logger;
 
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 public class Shooter implements ShooterIF {
