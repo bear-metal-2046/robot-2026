@@ -166,7 +166,8 @@ public class Chassis implements AutoCloseable {
      * value to the input power to decrease it (a number less than 1 to a power
      * greater than 1 will get smaller).
      * @param value a double from -1 to 1, likely from a joystick axis
-     * @param power the power that the value will be raised to
+     * @param power the power that the value will be raised to. Values greater than
+     *              1 will decrease sensitivity, values less than 1 will increase sensitivity
      * @return a double from -1 to 1 that will be less than value (or equal to it
      * if value was at -1 or 1)
      */
