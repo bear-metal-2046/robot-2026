@@ -32,6 +32,7 @@ import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.FieldConstants;
+import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -82,8 +83,8 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command aimChassis() {
-        return Commands.run(() -> chassis.setIsAiming(true))
-            .finallyDo(() -> chassis.setIsAiming(false));
+        return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
+            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
     }
 
     public Trigger isAiming() {

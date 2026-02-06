@@ -38,6 +38,7 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -86,7 +87,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SwerveRequest.FieldCentric driveFieldCentric = new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
     private final SwerveRequest.FieldCentricFacingAngle driveAiming = new SwerveRequest.FieldCentricFacingAngle().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
 
-    private boolean isAiming = false;
+    private AimingMode aimingMode = AimingMode.NO_AIM;
+    private Pose2d aimingTargetPose;
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -246,15 +248,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void drive(double forward, double strafe, double rotate) {
-        if (isAiming) {
-            Pose2d hubPose = (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red)
-                            ? FieldConstants.RED_HUB_POSE
-                            : FieldConstants.BLUE_HUB_POSE;
+        if (aimingMode != AimingMode.NO_AIM) {
             
             setControl(driveAiming
                         .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
                             .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withTargetDirection(hubPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
                                     .rotateBy(getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         } else {
@@ -265,12 +264,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
     }
 
-    public void setIsAiming(boolean isAiming) {
-        this.isAiming = isAiming;
+    public void setAimingMode(AimingMode mode) {
+        aimingMode = mode;
+        aimingTargetPose = mode.getTargetPose();
     }
 
     public boolean isAiming() {
-        return isAiming;
+        return aimingMode != AimingMode.NO_AIM;
     }
 
     private Angle[] getAndSetOffset(Angle[] newOffsets) {
@@ -360,4 +360,22 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain.setControl(request);
     }
 
+    enum AimingMode {
+        NO_AIM(new Pose2d()),
+        HUB(FieldConstants.BLUE_HUB_POSE);
+        
+        private Pose2d bluePose;
+
+        AimingMode(Pose2d bluePose) {
+            this.bluePose = bluePose;
+        }
+
+        public Pose2d getTargetPose() {
+            if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+                return FlippingUtil.flipFieldPose(bluePose);
+            } else {
+                return bluePose;
+            }
+        }
+    }
 }
