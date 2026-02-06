@@ -24,13 +24,14 @@
 package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
-import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
 import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.hopper.HopperSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
+
+import com.pathplanner.lib.util.FlippingUtil;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -51,7 +52,7 @@ public class Simulation {
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
     
     private static final Pose2d BLUE_START_POSE = new Pose2d(3, 3, Rotation2d.fromDegrees(0));
-    private static final Pose2d RED_START_POSE = FieldConstants.flipPose(BLUE_START_POSE);
+    private static final Pose2d RED_START_POSE = FlippingUtil.flipFieldPose(BLUE_START_POSE);
 
     private final SimulatedArena arena;
     

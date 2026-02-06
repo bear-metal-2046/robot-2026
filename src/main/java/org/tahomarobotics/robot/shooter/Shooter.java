@@ -88,11 +88,4 @@ public class Shooter implements ShooterIF {
     public Supplier<Angle> getHoodAngleSupplier() {
         return shooter.getHoodAngleSupplier();
     }
-
-    public Command driveShooterAngle(DoubleSupplier rightTriggerAxis) {
-        var cmd = shooter.run(() ->shooter.setHoodAngle(Degrees.of(-3.4 + 29.0 * rightTriggerAxis.getAsDouble())));
-        shooter.setDefaultCommand(cmd);
-        return cmd;
-
-    }
 }

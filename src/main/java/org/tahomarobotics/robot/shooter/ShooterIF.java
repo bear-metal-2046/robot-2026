@@ -63,8 +63,4 @@ public interface ShooterIF {
     default Supplier<Angle> getHoodAngleSupplier() {
         return () -> Degrees.zero();
     }
-
-    default Command driveShooterAngle(DoubleSupplier rightTriggerAxis) { 
-        return Commands.none();
-    }
 }
