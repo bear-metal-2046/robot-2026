@@ -171,7 +171,7 @@ public class Chassis implements AutoCloseable {
      * @return a double from -1.0 to 1.0 that will be less than value (or equal to it
      * if value was at -1.0 or 1.0)
      */
-    public double desensitizePowerBased(double value, double power) {
+    private double desensitizePowerBased(double value, double power) {
         value = MathUtil.applyDeadband(value, CONTROLLER_DEADBAND);
         value = Math.pow(Math.abs(value), power) * Math.signum(value);
         return value;
