@@ -233,9 +233,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return
                 new SysIdRoutine(
                         new SysIdRoutine.Config(
-                                null,         // Use default ramp rate (1 V/s)
-                                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
-                                null,          // Use default timeout (10 s)
+                                Volts.of(0.5).per(Second),
+                                Volts.of(1), // Reduce dynamic step voltage to 4 to prevent brownout
+                                Seconds.of(6), // Timeout of 6 seconds
                                 // Log state with Phoenix SignalLogger class
                                 (state) -> SignalLogger.writeString("state", state.toString())
                         ),
