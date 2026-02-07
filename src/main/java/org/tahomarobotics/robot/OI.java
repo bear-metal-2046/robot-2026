@@ -99,22 +99,14 @@ public class OI {
         // B - Toggle indexer rollers
 
         driverController.rightTrigger().and(driverController.rightBumper())
-            .onTrue(indexer.index(chassis::getDistanceToHub)
-                .until(driverController.rightTrigger().negate())
-                .andThen(indexer.turnOff()));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
 
-        driverController.rightTrigger().and(driverController.rightBumper())
-            .onTrue(hopper.index())
-            .onFalse(hopper.idle());
-
-        // LT - collector rollers on
-        driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
+        // Hold LT - collector rollers
+        driverController.leftTrigger().whileTrue(collector.collect());
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         // X - Toggle hopper rollers
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
-        // Hold LT - collector rollers
-        driverController.leftTrigger().onTrue(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 

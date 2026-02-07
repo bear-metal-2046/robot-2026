@@ -51,7 +51,7 @@ public class Indexer implements IndexerIF {
             AngularVelocity indexerSpeed = IndexerConstants.getVelocityForDistance(distanceSupplier.get());
             indexer.setAngularVelocity(indexerSpeed);
             indexerOff = false;
-        });
+        }).finallyDo((this::turnOff));
     }
 
     public Command turnOff(){
