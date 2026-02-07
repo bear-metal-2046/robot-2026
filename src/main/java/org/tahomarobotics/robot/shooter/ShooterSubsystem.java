@@ -42,6 +42,8 @@ import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
+import java.util.function.Supplier;
+
 public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final StatusSignal<AngularVelocity> rightVelocity;
@@ -176,7 +178,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void setHoodAngle(Angle angle) {
-        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Rotations));
+        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
@@ -205,7 +207,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
-        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Rotations));
+        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
     }
 
     // SysID
@@ -243,5 +245,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                                 this
                         )
                 );
+    }
+
+    public Supplier<Angle> getHoodAngleSupplier() {
+        return hoodPosition::getValue;
     }
 }

@@ -48,6 +48,8 @@ import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 
+import java.util.function.Supplier;
+
 public final class CollectorSubsystem extends AbstractSubsystem {
     private final TalonFX rollerMotor;
     //pivot controlled and logged via rightPivotMotor;
@@ -234,6 +236,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         null,
                         this)
         );
+    }
+
+    public Supplier<Angle> getPivotAngleSupplier() {
+        return () -> pivotPositionSignal.getValue();
     }
 
 

@@ -33,7 +33,7 @@ public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
     public static final double HOOD_GEAR_RATIO = 170.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(1);
+    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = RotationsPerSecond.of(0.1);
     public static final Angle HOOD_ZERO_ANGLE = Degrees.of(-3.4);
@@ -67,14 +67,15 @@ public class ShooterConstants {
     static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0)
+                            .withKP(50d)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(0)
+                            .withKV(2d)
                             .withKA(0)
+                            .withKG(0.3)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
-                    .withInverted(InvertedValue.CounterClockwise_Positive)
+                    .withInverted(InvertedValue.Clockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_VELOCITY)
                     .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)

@@ -25,6 +25,8 @@ package org.tahomarobotics.robot.shooter;
 
 import java.util.function.Supplier;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -53,5 +55,9 @@ public interface ShooterIF {
 
     default ShooterSimulation getSimulation() {
         return null;
+    }
+
+    default Supplier<Angle> getHoodAngleSupplier() {
+        return () -> Degrees.zero();
     }
 }
