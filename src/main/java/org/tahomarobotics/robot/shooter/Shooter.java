@@ -33,8 +33,6 @@ import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 
-import java.util.function.Supplier;
-
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 

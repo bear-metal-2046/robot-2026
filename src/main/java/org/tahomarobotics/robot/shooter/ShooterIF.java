@@ -27,8 +27,6 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
 
-import java.util.function.Supplier;
-
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
