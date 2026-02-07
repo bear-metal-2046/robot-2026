@@ -251,30 +251,32 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void drive(double forward, double strafe, double rotate) {
-        double reqVelX = -forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
-        double reqVelY = -strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
-        double reqHeadingRate = -rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond);
+        double velocityX = -forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+        double velocityY = -strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+        double headingRate = -rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond);
 
-        double reqMag = Math.hypot(reqVelX, reqVelY);
-        double limitedMag = translationSlewLimiter.calculate(reqMag);
-        double scale = (reqMag > 1e-9) ? (limitedMag / reqMag) : 0.0;
+        double velocityMagnitude = Math.hypot(velocityX, velocityY);
+        double limitedVelocityMagnitude = translationSlewLimiter.calculate(velocityMagnitude);
 
-        double outVelX = reqVelX * scale;
-        double outVelY = reqVelY * scale;
+        //tiny epsilon to prevent divide by zero
+        double scale = (velocityMagnitude > 1e-9) ? (limitedVelocityMagnitude / velocityMagnitude) : 0.0;
+
+        double slewedVelocityX = velocityX * scale;
+        double slewedVelocityY = velocityY * scale;
 
         if (aimingMode != AimingMode.NO_AIM) {
             setControl(driveAiming
-                        .withVelocityX(outVelX)
-                        .withVelocityY(outVelY)
+                        .withVelocityX(slewedVelocityX)
+                        .withVelocityY(slewedVelocityY)
                         .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
                                 .rotateBy(getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         } else {
-            double limitedHeading = headingSlewLimiter.calculate(reqHeadingRate);
+            double limitedHeading = headingSlewLimiter.calculate(headingRate);
 
             setControl(driveFieldCentric
-                    .withVelocityX(outVelX)
-                    .withVelocityY(outVelY)
+                    .withVelocityX(slewedVelocityX)
+                    .withVelocityY(slewedVelocityY)
                     .withRotationalRate(limitedHeading));
         }
     }
