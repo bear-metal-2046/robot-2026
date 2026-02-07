@@ -51,6 +51,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -70,8 +71,8 @@ import edu.wpi.first.math.filter.SlewRateLimiter;
 
 public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
 
-    private final SlewRateLimiter translationSlewLimiter;
-    private final SlewRateLimiter headingSlewLimiter;
+    private SlewRateLimiter translationSlewLimiter;
+    private SlewRateLimiter headingSlewLimiter;
 
     private Angle[] oldOffsets;
     private final static Angle[] ZERO_OFFSETS = new Angle[] {
@@ -111,8 +112,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain = new SwerveDrivetrain<TalonFX, TalonFX, CANcoder>(
             driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
 
-        translationSlewLimiter = new SlewRateLimiter(ChassisConstants.TELEOP_MAX_TRANSLATIONAL_ACCELERATION);
-        headingSlewLimiter = new SlewRateLimiter(ChassisConstants.TELEOP_MAX_ANGULAR_ACCELERATION);
+        SmartDashboard.putNumber("Max Translational Acceleration", ChassisConstants.MAX_TRANSLATIONAL_ACCELERATION);
+        SmartDashboard.putNumber("Max Angular Acceleration", ChassisConstants.MAX_ANGULAR_ACCELERATION);
+
+        translationSlewLimiter = new SlewRateLimiter(ChassisConstants.MAX_TRANSLATIONAL_ACCELERATION);
+        headingSlewLimiter = new SlewRateLimiter(ChassisConstants.MAX_ANGULAR_ACCELERATION);
 
         moduleIdMap.put(drivetrain.getModule(0), FRONT_LEFT_MODULE);
         moduleIdMap.put(drivetrain.getModule(1), FRONT_RIGHT_MODULE);
@@ -157,6 +161,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 drivetrain.setOperatorPerspectiveForward(allianceColor == Alliance.Red ? Rotation2d.k180deg : Rotation2d.kZero);
                 isOperatorPerspectiveApplied = true;
             });
+
+            translationSlewLimiter = new SlewRateLimiter(SmartDashboard.getNumber("Max Translational Acceleration", Double.POSITIVE_INFINITY));
+            headingSlewLimiter = new SlewRateLimiter(SmartDashboard.getNumber("Max Angular Acceleration", Double.POSITIVE_INFINITY));
         }
 
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
