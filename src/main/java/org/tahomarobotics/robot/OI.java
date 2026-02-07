@@ -82,15 +82,17 @@ public class OI {
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;
 
-        chassis.bindTeleopDrive(
-                driverController::getLeftY,
-                driverController::getLeftX,
-                driverController::getRightX);
+        // chassis.bindTeleopDrive(
+        //         driverController::getLeftY,
+        //         driverController::getLeftX,
+        //         driverController::getRightX);
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-            shooter.aimShooter(chassis::getDistanceToTarget)
-            .alongWith(chassis.aimChassis()));
+            shooter.aimShooter(chassis::getDistanceToTarget));
+            // .alongWith(chassis.aimChassis()));
+
+        shooter.shooterHoodControl(driverController::getRightTriggerAxis);
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));

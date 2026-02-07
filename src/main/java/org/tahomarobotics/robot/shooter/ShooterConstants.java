@@ -33,11 +33,12 @@ public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
     public static final double HOOD_GEAR_RATIO = 170.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
+    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-0.5);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = RotationsPerSecond.of(0.1);
     public static final Angle HOOD_ZERO_ANGLE = Degrees.of(-3.4);
-    public static final Angle MIN_HOOD_ANGLE = Degrees.of(-2);
+    public static final Angle MIN_HOOD_ANGLE = Degrees.of(0);
+    public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
@@ -67,12 +68,13 @@ public class ShooterConstants {
     static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(50d)
+                            .withKP(135.0)
                             .withKI(0)
-                            .withKS(0)
-                            .withKV(2d)
+                            .withKD(2.0)
+                            .withKS(0.1)
+                            .withKV(2.5)
                             .withKA(0)
-                            .withKG(0.3)
+                            .withKG(0.6)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.Clockwise_Positive)
@@ -86,7 +88,7 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(30);
+        return Degrees.of(20);
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {

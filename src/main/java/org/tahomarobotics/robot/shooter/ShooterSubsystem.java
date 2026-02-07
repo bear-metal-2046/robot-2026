@@ -26,10 +26,14 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -137,6 +141,28 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         setupZeroing();
+
+        Slot0Configs oldGains = createHoodMotorConfig.Slot0;
+        SmartDashboard.putNumber("Hood kP", oldGains.kP);
+        SmartDashboard.putNumber("Hood kI", oldGains.kI);
+        SmartDashboard.putNumber("Hood kD", oldGains.kD);
+        SmartDashboard.putNumber("Hood kS", oldGains.kS);
+        SmartDashboard.putNumber("Hood kV", oldGains.kV);
+        SmartDashboard.putNumber("Hood kA", oldGains.kA);
+        SmartDashboard.putNumber("Hood kG", oldGains.kG);
+        SmartDashboard.putData("Apply Hood Gains", Commands.runOnce(() -> {
+                Slot0Configs newGains = new Slot0Configs()
+                .withKP(SmartDashboard.getNumber("Hood kP", 0))
+                .withKI(SmartDashboard.getNumber("Hood kI", 0))
+                .withKD(SmartDashboard.getNumber("Hood kD", 0))
+                .withKS(SmartDashboard.getNumber("Hood kS", 0))
+                .withKV(SmartDashboard.getNumber("Hood kV", 0))
+                .withKA(SmartDashboard.getNumber("Hood kA", 0))
+                .withKG(SmartDashboard.getNumber("Hood kG", 0));
+
+                hoodMotor.getConfigurator().apply(newGains);
+                org.tinylog.Logger.info("Applied shooter hood gains");
+        }).ignoringDisable(true));
     }
 
     private void setupZeroing() {
@@ -144,7 +170,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                 .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
                 .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(this.runOnce(this::zeroHoodMotor));
+                .andThen(this.runOnce(this::zeroHoodMotor))
+                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(Volts.of(0))));
 
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
         RobotModeTriggers.autonomous()
@@ -179,6 +206,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     void setHoodAngle(Angle angle) {
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
+        Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
+        if (!finalAngle.equals(angle)) {
+                org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
+        }
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 

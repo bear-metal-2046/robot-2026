@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
@@ -51,6 +52,9 @@ public interface ShooterIF {
 
     default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
         return Commands.none();
+    }
+    
+    default void shooterHoodControl(DoubleSupplier control) {
     }
 
     default ShooterSimulation getSimulation() {
