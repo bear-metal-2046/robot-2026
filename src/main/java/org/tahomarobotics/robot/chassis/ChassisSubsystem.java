@@ -66,8 +66,12 @@ import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 
 public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
+
+    private final SlewRateLimiter translationSlewLimiter;
+    private final SlewRateLimiter headingSlewLimiter;
 
     private Angle[] oldOffsets;
     private final static Angle[] ZERO_OFFSETS = new Angle[] {
@@ -106,6 +110,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         
         drivetrain = new SwerveDrivetrain<TalonFX, TalonFX, CANcoder>(
             driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
+
+        translationSlewLimiter = new SlewRateLimiter(ChassisConstants.TELEOP_MAX_TRANSLATIONAL_ACCELERATION);
+        headingSlewLimiter = new SlewRateLimiter(ChassisConstants.TELEOP_MAX_ANGULAR_ACCELERATION);
 
         moduleIdMap.put(drivetrain.getModule(0), FRONT_LEFT_MODULE);
         moduleIdMap.put(drivetrain.getModule(1), FRONT_RIGHT_MODULE);
@@ -244,19 +251,31 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void drive(double forward, double strafe, double rotate) {
+        double reqVelX = -forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+        double reqVelY = -strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond);
+        double reqHeadingRate = -rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond);
+
+        double reqMag = Math.hypot(reqVelX, reqVelY);
+        double limitedMag = translationSlewLimiter.calculate(reqMag);
+        double scale = (reqMag > 1e-9) ? (limitedMag / reqMag) : 0.0;
+
+        double outVelX = reqVelX * scale;
+        double outVelY = reqVelY * scale;
+
         if (aimingMode != AimingMode.NO_AIM) {
-            
             setControl(driveAiming
-                        .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                                    .rotateBy(getOperatorPerspectiveForward()))
+                        .withVelocityX(outVelX)
+                        .withVelocityY(outVelY)
+                        .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                                .rotateBy(getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         } else {
+            double limitedHeading = headingSlewLimiter.calculate(reqHeadingRate);
+
             setControl(driveFieldCentric
-                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withRotationalRate(-rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
+                    .withVelocityX(outVelX)
+                    .withVelocityY(outVelY)
+                    .withRotationalRate(limitedHeading));
         }
     }
 

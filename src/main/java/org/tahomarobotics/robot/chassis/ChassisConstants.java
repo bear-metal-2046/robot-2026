@@ -55,6 +55,10 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
 
 public class ChassisConstants {
+        // Teleop slew/acceleration limits (units: meters/sec^2 and radians/sec^2)
+        public static final double TELEOP_MAX_TRANSLATIONAL_ACCELERATION = 3.0; // m/s^2
+        public static final double TELEOP_MAX_ANGULAR_ACCELERATION = 6.0; // rad/s^2
+
         public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;
