@@ -265,8 +265,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         double velocityMagnitude = Math.hypot(velocityX, velocityY);
         double limitedVelocityMagnitude = translationSlewLimiter.calculate(velocityMagnitude);
 
-        //tiny epsilon to prevent divide by zero
-        double scale = (velocityMagnitude > 1e-9) ? (limitedVelocityMagnitude / velocityMagnitude) : 0.0;
+        double scale = (velocityMagnitude > ChassisConstants.VELOCITY_MAGNITUDE_EPSILON) ? (limitedVelocityMagnitude / velocityMagnitude) : 0.0;
 
         double slewedVelocityX = velocityX * scale;
         double slewedVelocityY = velocityY * scale;
