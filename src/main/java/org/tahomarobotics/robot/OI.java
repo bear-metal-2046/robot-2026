@@ -98,9 +98,6 @@ public class OI {
         driverController.a().onTrue(shooter.turnOff());
         // B - Toggle indexer rollers
 
-        // toggle shooter
-        driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
-
         driverController.rightTrigger().and(driverController.rightBumper())
             .onTrue(indexer.index(chassis::getDistanceToHub)
                 .until(driverController.rightTrigger().negate())
@@ -112,7 +109,6 @@ public class OI {
 
         // LT - collector rollers on
         driverController.leftTrigger().onChange(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
-
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
         // X - Toggle hopper rollers
