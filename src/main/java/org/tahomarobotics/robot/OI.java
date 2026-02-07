@@ -87,12 +87,16 @@ public class OI {
                 driverController::getLeftX,
                 driverController::getRightX);
 
-        driverController.rightBumper().onTrue(chassis.headingControlDrive(
-                driverController::getLeftY,
-                driverController::getLeftX)
-                .until(driverController.rightBumper().negate()));
+        // Hold RB - Aim Shooter
+        driverController.rightBumper().whileTrue(
+            shooter.aimShooter(chassis::getDistanceToTarget)
+            .alongWith(chassis.aimChassis()));
 
+        // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
+        // A - Turn off shooter
+        driverController.a().onTrue(shooter.turnOff());
+        // B - Toggle indexer rollers
 
         // toggle shooter
         driverController.a().onTrue(Commands.either(shooter.turnOn(),shooter.turnOff(),shooter.isOff()));
@@ -111,9 +115,9 @@ public class OI {
 
         //toggle indexer
         driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
-        //toggle hopper
+        // X - Toggle hopper rollers
         driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
-        // LT - collector rollers
+        // Hold LT - collector rollers
         driverController.leftTrigger().onTrue(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
@@ -163,4 +167,3 @@ public class OI {
         }, Set.of());
     }
 }
-
