@@ -27,6 +27,7 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
+import org.tahomarobotics.robot.util.ExecutionTimeLogger;
 import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.hopper.HopperSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
@@ -140,18 +141,19 @@ public class Simulation {
      */
     public void simulationPeriodic(int subFrame) {
 
-        arena.simulationPeriodic();
-        chassisSimulation.simulationPeriodic(subFrame);
-        visionSimulation.simulationPeriodic(subFrame);
-        collectorSimulation.simulationPeriodic(subFrame);
-        shooterSimulation.simulationPeriodic(subFrame);
-        indexerSimulation.simulationPeriodic(subFrame);
-        hopperSimulation.simulationPeriodic(subFrame);
+        ExecutionTimeLogger.logExecutionTime("Simulation/Arena/", () -> arena.simulationPeriodic());
+
+        chassisSimulation.periodic(subFrame);
+        visionSimulation.periodic(subFrame);
+        collectorSimulation.periodic(subFrame);
+        shooterSimulation.periodic(subFrame);
+        indexerSimulation.periodic(subFrame);
+        hopperSimulation.periodic(subFrame);
         
-        fuelIntakeSimulation.simulationPeriodic(subFrame);
-        hopperGamePieceSimulation.simulationPeriodic(subFrame);
-        shooterGamePieceSimulation.simulationPeriodic(subFrame);
-        gamePieceSimulation.simulationPeriodic(subFrame);
+        fuelIntakeSimulation.periodic(subFrame);
+        hopperGamePieceSimulation.periodic(subFrame);
+        shooterGamePieceSimulation.periodic(subFrame);
+        gamePieceSimulation.periodic(subFrame);
     }
 
     private Command fireShooter() {

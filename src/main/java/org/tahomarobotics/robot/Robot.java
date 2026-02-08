@@ -30,6 +30,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
+import org.tahomarobotics.robot.util.ExecutionTimeLogger;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
@@ -78,8 +79,7 @@ public class Robot extends LoggedRobot {
             }
         }
 
-        CommandScheduler.getInstance().run();
-        robotContainer.visualization.subsystemPeriodic();
+        ExecutionTimeLogger.logExecutionTime("Subsystem/Total", CommandScheduler.getInstance()::run);
     }
 
     @Override
@@ -118,7 +118,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void simulationPeriodic() {
-        robotContainer.simulation.simulationPeriodic(subFrame);
+        ExecutionTimeLogger.logExecutionTime("Simulation/Total", () -> {
+            robotContainer.simulation.simulationPeriodic(subFrame);
+        });
     }
 
     @Override

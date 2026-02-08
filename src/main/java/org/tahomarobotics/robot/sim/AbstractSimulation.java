@@ -23,12 +23,31 @@
  */
 package org.tahomarobotics.robot.sim;
 
+import org.tahomarobotics.robot.util.ExecutionTimeLogger;
+
 public abstract class AbstractSimulation {
 
-    public final String name;
+    public enum Rate {
+        FAST, SLOW
+    }
 
-    public AbstractSimulation (String name) {
+    public final String name;
+    private final boolean highRate;
+
+    public AbstractSimulation(String name) {
+        this(name, Rate.SLOW);
+    }
+
+    public AbstractSimulation (String name, Rate rate) {
         this.name = name;
+        this.highRate = rate == Rate.FAST;
+    }
+
+    public final void periodic(int subFrame) {
+
+        if (highRate || subFrame == 0) {
+           ExecutionTimeLogger.logExecutionTime("Simulation/" + name, () -> simulationPeriodic(subFrame));
+        }
     }
 
     /**
@@ -36,6 +55,6 @@ public abstract class AbstractSimulation {
      * If 50Hz is needed, just use every 10th sub-frame at frame 0.
      * @param subFrame
      */
-    public void simulationPeriodic(int subFrame) {}
+    protected void simulationPeriodic(int subFrame) {}
 
 }
