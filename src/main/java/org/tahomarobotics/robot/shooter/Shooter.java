@@ -79,6 +79,8 @@ public class Shooter implements ShooterIF {
         .withName("Aim Shooter");
     }
 
+    
+
     public void shooterHoodControl(DoubleSupplier control) {
         shooter.setDefaultCommand(shooter.run(() -> shooter.setHoodAngle(Degrees.of(20).times(control.getAsDouble()))));
     }

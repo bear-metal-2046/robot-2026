@@ -41,18 +41,18 @@ public class ShooterConstants {
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
-    static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(200);
-    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(60);
-    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
+    static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(100);
+    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.0002865)
+                            .withKP(0.053725)
                             .withKI(0)
-                            .withKS(0.12564)
-                            .withKV(0.099934)
-                            .withKA(0.012603)
+                            .withKS(0.11623)
+                            .withKV(0.098163)
+                            .withKA(0.0062385)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.CounterClockwise_Positive)
@@ -92,6 +92,6 @@ public class ShooterConstants {
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(90);
+        return RotationsPerSecond.of(55);
     }
 }

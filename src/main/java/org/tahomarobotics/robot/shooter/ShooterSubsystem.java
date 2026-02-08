@@ -26,14 +26,12 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -43,6 +41,8 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.SmartDashboardPID;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
 
@@ -142,27 +142,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         setupZeroing();
 
-        Slot0Configs oldGains = createHoodMotorConfig.Slot0;
-        SmartDashboard.putNumber("Hood kP", oldGains.kP);
-        SmartDashboard.putNumber("Hood kI", oldGains.kI);
-        SmartDashboard.putNumber("Hood kD", oldGains.kD);
-        SmartDashboard.putNumber("Hood kS", oldGains.kS);
-        SmartDashboard.putNumber("Hood kV", oldGains.kV);
-        SmartDashboard.putNumber("Hood kA", oldGains.kA);
-        SmartDashboard.putNumber("Hood kG", oldGains.kG);
-        SmartDashboard.putData("Apply Hood Gains", Commands.runOnce(() -> {
-                Slot0Configs newGains = new Slot0Configs()
-                .withKP(SmartDashboard.getNumber("Hood kP", 0))
-                .withKI(SmartDashboard.getNumber("Hood kI", 0))
-                .withKD(SmartDashboard.getNumber("Hood kD", 0))
-                .withKS(SmartDashboard.getNumber("Hood kS", 0))
-                .withKV(SmartDashboard.getNumber("Hood kV", 0))
-                .withKA(SmartDashboard.getNumber("Hood kA", 0))
-                .withKG(SmartDashboard.getNumber("Hood kG", 0));
-
-                hoodMotor.getConfigurator().apply(newGains);
-                org.tinylog.Logger.info("Applied shooter hood gains");
-        }).ignoringDisable(true));
+        new SmartDashboardPID("Shooter Wheel", rightShooterMotor.getConfigurator());
+        new SmartDashboardPID("Shooter Hood", hoodMotor.getConfigurator());
+        
     }
 
     private void setupZeroing() {
@@ -215,13 +197,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
+        BaseStatusSignal.refreshAll(
+                rightCurrent, rightVoltage, rightVelocity,
                 leftCurrent, leftVoltage, leftVelocity,
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
-                hoodVelocity, hoodVoltage, hoodCurrent, hoodPosition,
-                rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition(),
-                secondLeftShooterMotor.getPosition()
+                hoodVoltage, hoodCurrent, hoodPosition
         );
 
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
