@@ -45,6 +45,7 @@ public class Indexer implements IndexerIF {
         indexerOffTrigger = new Trigger(()-> indexerOff);
     }
 
+    //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
     // we need to implement
     public Command index(Supplier<Distance> distanceSupplier) {
         return indexer.run(() -> {
