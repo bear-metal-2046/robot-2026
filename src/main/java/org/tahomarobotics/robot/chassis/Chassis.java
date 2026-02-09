@@ -29,6 +29,8 @@ import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
+
+import java.util.ArrayList;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -155,9 +157,11 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-    public Command pathCommand(String pathName) {
+    //Follow path and save its starting pose to a given ArrayList
+    public Command pathCommand(String pathName, ArrayList<Pose2d> pathPoints) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            pathPoints.add(path.getStartingHolonomicPose().get());
             return AutoBuilder.followPath(path);
         } catch (Exception e) {
             Logger.error("Failed to load path: " + pathName + " with error {}", e);

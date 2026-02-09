@@ -23,46 +23,44 @@
  */
 package org.tahomarobotics.robot.auto;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tinylog.Logger;
 
-public class Autonomous {
+import java.util.ArrayList;
 
-    final SendableChooser<Command> autoChooser = new SendableChooser<>();
+public class Autonomous {
+    final SendableChooser<AutoPath> autoChooser = new SendableChooser<>();
 
     private final Chassis chassis;
     private final CollectorIF collector;
+    private final ShooterIF shooter;
 
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
-        Command depotAuto;
-            depotAuto =
-                    chassis.pathCommand("Start to Depot")
-                    .andThen(collector.collect())
-                    .andThen(chassis.pathCommand("Plow Through Depot"))
-                    .andThen(collector.idle())
-                    .andThen(chassis.pathCommand("Depot to Hub"))
-                    .andThen(container.shooter.turnOn())
-                    .andThen(Commands.waitSeconds(1.5))
-                    .andThen(container.shooter.turnOff())
-                    .andThen(chassis.pathCommand("Hub to Climb Line-Up")
-                    );
-        autoChooser.setDefaultOption("nothingburger", Commands.none());
-        autoChooser.addOption("Depot Auto", depotAuto);
+        shooter = container.shooter;
+
+        autoChooser.setDefaultOption("nothingburger", new AutoPath());
+        autoChooser.addOption("Depot Auto", getDepotAuto());
+
+        autoChooser.onChange((cmd) -> autoChooser.getSelected().resetToStartingPosition(chassis));
+
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
     }
 
     public Command getAutonomousCommand() {
-        Command selected = autoChooser.getSelected();
+        Command selected = autoChooser.getSelected().autoCommand();
         Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
@@ -72,5 +70,32 @@ public class Autonomous {
         return selected;
     }
 
+    private AutoPath getDepotAuto() {
+        String name = "Depot Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        Command depotAuto =
+                chassis.pathCommand("Start to Depot", startingPoints)
+                        .andThen(collector.collect())
+                        .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
+                        .andThen(collector.idle())
+                        .andThen(chassis.pathCommand("Depot to Hub", startingPoints))
+                        .andThen(shooter.turnOn())
+                        .andThen(Commands.waitSeconds(1.5))
+                        .andThen(shooter.turnOff())
+                        .andThen(chassis.pathCommand("Hub to Climb Line-Up", startingPoints)
+                        ).withName(name);
 
+        return new AutoPath(name, depotAuto, startingPoints);
+    }
+
+    record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
+        //No-op
+        AutoPath() {
+            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<Pose2d>());
+        }
+
+        void resetToStartingPosition(Chassis chassis) {
+            CommandScheduler.getInstance().schedule(chassis.resetRobotPose(startingPoints.get(0)));
+        }
+    }
 }
