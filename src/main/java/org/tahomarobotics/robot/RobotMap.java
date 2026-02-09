@@ -46,7 +46,7 @@ public final class RobotMap {
 
 
 
-        public static final String CANBUS_NAME = "CANivore";
+        public static final String CANBUS_NAME = "*";
 
         public static final int PIGEON = 0;
         public static final int COLLECTOR_ROLLER_MOTOR_ID = 15;

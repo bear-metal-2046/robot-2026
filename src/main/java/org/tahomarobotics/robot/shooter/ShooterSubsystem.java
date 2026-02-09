@@ -182,17 +182,15 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(rightCurrent, rightVoltage, rightVelocity,
+        BaseStatusSignal.refreshAll(
+                rightCurrent, rightVoltage, rightVelocity,
                 leftCurrent, leftVoltage, leftVelocity,
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
-                hoodVelocity, hoodVoltage, hoodCurrent, hoodPosition,
-                rightShooterMotor.getPosition(),
-                leftShooterMotor.getPosition(),
-                secondLeftShooterMotor.getPosition()
+                hoodVoltage, hoodCurrent, hoodPosition
         );
-
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
+
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
