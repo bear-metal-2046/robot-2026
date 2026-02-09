@@ -241,11 +241,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             module.getSteerMotor().setNeutralMode(mode));
     }
 
-    private void setDriveNeutralMode(NeutralModeValue mode) {
-        Arrays.stream(drivetrain.getModules()).forEach(module ->
-            module.getDriveMotor().setNeutralMode(mode));
-    }
-
     public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
         org.littletonrobotics.junction.Logger.recordOutput("Auto Speeds",
                 ChassisSpeeds.fromRobotRelativeSpeeds(speeds, drivetrain.getState().Pose.getRotation()));
