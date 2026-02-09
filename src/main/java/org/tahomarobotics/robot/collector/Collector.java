@@ -98,4 +98,9 @@ public class Collector implements CollectorIF {
     public Supplier<Angle> getPivotAngleSupplier() {
         return collector.getPivotAngleSupplier();
     }
+
+    @Override
+    public void close() {
+        collector.close();
+    }
 }

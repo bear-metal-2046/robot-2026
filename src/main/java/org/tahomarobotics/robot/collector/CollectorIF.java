@@ -71,4 +71,5 @@ public interface CollectorIF {
         return () -> Degrees.zero();
     }
 
+    default void close() {}
 }

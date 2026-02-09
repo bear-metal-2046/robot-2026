@@ -84,4 +84,9 @@ public class Shooter implements ShooterIF {
     public Supplier<Angle> getHoodAngleSupplier() {
         return shooter.getHoodAngleSupplier();
     }
+
+    @Override
+    public void close() {
+        shooter.close();
+    }
 }

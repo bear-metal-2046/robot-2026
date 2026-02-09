@@ -70,12 +70,12 @@ public class Hopper implements HopperIF {
         return idleTrigger;
     }
 
-    public void removeDefaultCommand() {
-        hopper.removeDefaultCommand();
-    }
-
     public HopperSimulation getSimulation() {
         return hopper.simulation;
     }
 
+    @Override
+    public void close() {
+        hopper.close();
+    }
 }

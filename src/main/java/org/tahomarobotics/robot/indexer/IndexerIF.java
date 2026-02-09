@@ -40,9 +40,9 @@ public interface IndexerIF {
         return new Trigger(() -> false);
     }
 
-    default void removeDefaultCommand() {}
-
     default IndexerSimulation getSimulation() {
         return null;
     }
+
+    default void close() {}
 }

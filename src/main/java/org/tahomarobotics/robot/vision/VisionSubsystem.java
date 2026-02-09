@@ -123,4 +123,7 @@ public class VisionSubsystem extends AbstractSubsystem {
     public VisionSimulation getSimulation() {
         return simulation;
     }
+
+    @Override
+    public void close() {}
 }

@@ -49,12 +49,12 @@ public class Vision {
     public Command useVisionHeading() {
         return Commands.runOnce(vision::useVisionHeading).ignoringDisable(true);
     }
-
-    public void removeDefaultCommand() {
-        vision.removeDefaultCommand();
-    }
     
     public VisionSimulation getSimulation() {
         return vision.getSimulation();
+    }
+
+    public void close() {
+        vision.close();
     }
 }

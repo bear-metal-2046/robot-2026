@@ -60,4 +60,6 @@ public interface ShooterIF {
     default Supplier<Angle> getHoodAngleSupplier() {
         return () -> Degrees.zero();
     }
+
+    default void close() {}
 }

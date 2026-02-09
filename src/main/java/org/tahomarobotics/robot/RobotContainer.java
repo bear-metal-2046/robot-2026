@@ -110,6 +110,15 @@ public final class RobotContainer implements AutoCloseable {
 
     @Override
     public void close() {
+        chassis.close();
+        vision.close();
+        hopper.close();
+        collector.close();
+        indexer.close();
+        shooter.close();
+        if (simulation != null) {
+            simulation.close(); 
+        }
 
     }
 

@@ -33,7 +33,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-public abstract class AbstractSubsystem extends SubsystemBase {
+public abstract class AbstractSubsystem extends SubsystemBase implements AutoCloseable {
 
     private static final List<AbstractSubsystem> allSubsystems = new ArrayList<>();
     private static final Map<String, SysIdRoutine> sysIdRoutines = new HashMap<>();
@@ -79,4 +79,8 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     public final void simulationPeriodic() {}
 
     public abstract void subsystemPeriodic();
+
+    @Override
+    public abstract void close();
+
 }

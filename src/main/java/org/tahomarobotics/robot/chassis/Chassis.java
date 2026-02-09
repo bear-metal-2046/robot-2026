@@ -72,6 +72,12 @@ public class Chassis implements AutoCloseable {
                 () ->  getAlliance().orElse(Blue) == Red,
                 chassis);
 
+
+        // run the path planner warmup command
+        CommandScheduler.getInstance().schedule(
+            FollowPathCommand.warmupCommand()
+                .withName("chassis::pathPlannerWarmup"));
+
         isAiming = new Trigger(chassis::isAiming);
     }
 
@@ -128,15 +134,6 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::resetRobotPose");
     }
 
-    public void init() {
-        CommandScheduler.getInstance().schedule(pathPlannerWarmup());
-    }
-
-    private Command pathPlannerWarmup() {
-        return FollowPathCommand.warmupCommand()
-                .withName("chassis::pathPlannerWarmup");
-    }
-
     public Command pathCommand(String pathName) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
@@ -159,9 +156,5 @@ public class Chassis implements AutoCloseable {
 
     public Distance getDistanceToTarget() {
         return Meters.of(chassis.getPose().getTranslation().getDistance(chassis.getAimingTargetPose().getTranslation()));
-    }
-
-    public void removeDefaultCommand() {
-        chassis.removeDefaultCommand();
     }
 }

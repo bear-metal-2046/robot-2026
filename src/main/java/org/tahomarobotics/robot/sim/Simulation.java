@@ -47,7 +47,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
-public class Simulation {
+public class Simulation implements AutoCloseable {
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
     
@@ -163,5 +163,10 @@ public class Simulation {
     public void bindControls(CommandXboxController driverController) {
         driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
         driverController.rightBumper().whileTrue(fireShooter());
+    }
+
+    @Override
+    public void close() {
+        hopperGamePieceSimulation.close();
     }
 }

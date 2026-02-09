@@ -52,7 +52,7 @@ public interface HopperIF {
         return new Trigger(() -> false);
     }
 
-    default void removeDefaultCommand() {}
-
     default HopperSimulation getSimulation() { return null; }
+
+    default void close() {}
 }

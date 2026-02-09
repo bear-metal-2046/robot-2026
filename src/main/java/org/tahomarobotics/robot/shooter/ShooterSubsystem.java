@@ -250,4 +250,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public Supplier<Angle> getHoodAngleSupplier() {
         return hoodPosition::getValue;
     }
+
+    @Override
+    public void close() {
+        rightShooterMotor.close();
+        leftShooterMotor.close();
+        secondLeftShooterMotor.close();
+        hoodMotor.close();
+    }
 }

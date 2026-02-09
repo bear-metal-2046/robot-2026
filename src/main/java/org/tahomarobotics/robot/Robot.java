@@ -64,7 +64,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void robotInit() {
-        robotContainer.chassis.init();
     }
 
     @Override
@@ -126,10 +125,25 @@ public class Robot extends LoggedRobot {
         robotContainer.oi.enterTestMode();
     }
 
+    /**
+     * This is shutdown path for unit tests.
+     */
     @Override
     public void close() {
         super.close();
         robotContainer.close();
+    }
+
+    /**
+     * This is the stutdown path for the real and simulated robot.
+     */
+    @Override
+    public void startCompetition() {
+        try {
+            super.startCompetition();
+        } finally {
+            robotContainer.close();
+        }
     }
 
     public static void main(String... args) {

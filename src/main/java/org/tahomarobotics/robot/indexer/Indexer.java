@@ -64,11 +64,12 @@ public class Indexer implements IndexerIF {
         return indexerOffTrigger;
     }
 
-    public void removeDefaultCommand() {
-        indexer.removeDefaultCommand();
-    }
-
     public IndexerSimulation getSimulation() {
         return indexer.simulation;
+    }
+
+    @Override
+    public void close() {
+        indexer.close();
     }
 }

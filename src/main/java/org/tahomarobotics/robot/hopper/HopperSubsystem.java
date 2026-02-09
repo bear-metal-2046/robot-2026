@@ -112,6 +112,11 @@ public final class HopperSubsystem extends AbstractSubsystem {
         );
     }
 
+    @Override
+    public void close() {
+        hopperMotor.close();
+    }
+
     enum HopperState {
         INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
         EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),

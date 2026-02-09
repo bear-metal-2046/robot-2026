@@ -94,6 +94,11 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
     }
 
+    @Override
+    public void close() {
+        indexerMotor.close();
+    }
+
     private SysIdRoutine createIndexerSysid() {
         return new SysIdRoutine(
             new SysIdRoutine.Config(

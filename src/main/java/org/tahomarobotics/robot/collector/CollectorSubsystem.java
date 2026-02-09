@@ -242,5 +242,12 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return () -> pivotPositionSignal.getValue();
     }
 
+    @Override
+    public void close() {
+        rollerMotor.close();
+        rightPivotMotor.close();
+        leftPivotMotor.close();
+    }
+
 
 }

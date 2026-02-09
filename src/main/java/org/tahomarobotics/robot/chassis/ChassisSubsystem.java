@@ -67,7 +67,7 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
 
-public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
+public final class ChassisSubsystem extends AbstractSubsystem {
 
     private Angle[] oldOffsets;
     private final static Angle[] ZERO_OFFSETS = new Angle[] {
