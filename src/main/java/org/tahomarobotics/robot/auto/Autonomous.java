@@ -25,11 +25,13 @@ package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
@@ -53,7 +55,9 @@ public class Autonomous {
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
 
-        autoChooser.onChange((cmd) -> autoChooser.getSelected().resetToStartingPosition(chassis));
+        autoChooser.onChange((auto) ->
+            {if (!RobotState.isEnabled()) autoChooser.getSelected().resetToStartingPosition(chassis);}
+        );
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
@@ -91,10 +95,11 @@ public class Autonomous {
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
         //No-op
         AutoPath() {
-            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<Pose2d>());
+            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<>());
         }
 
         void resetToStartingPosition(Chassis chassis) {
+            if (startingPoints.isEmpty()) return;
             CommandScheduler.getInstance().schedule(chassis.resetRobotPose(startingPoints.get(0)));
         }
     }
