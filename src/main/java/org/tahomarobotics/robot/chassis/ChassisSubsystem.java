@@ -255,9 +255,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void drive(ChassisSpeeds speeds) {
-         if (aimingMode != AimingMode.NO_AIM) {
-            speeds.omegaRadiansPerSecond = 0;
-            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
+        if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
+            setControl(brakeSwerve);
+        }
+        //no, the robot won't be able to rotate to face the target when not moving, but the robot should
+        //already be oriented correctly when the robot stops and won't need to rotate
+        else if (aimingMode != AimingMode.NO_AIM) {
+            //takes in the x and y components of what the driver inputs, and uses the current rotational speed of the robot as theta
+            ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
+                    drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
+
 
              setControl(driveAiming
                     .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
@@ -265,9 +272,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
                             .rotateBy(getOperatorPerspectiveForward()))
                     .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-        }
-        else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            setControl(brakeSwerve);
         }
         else {
             ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
