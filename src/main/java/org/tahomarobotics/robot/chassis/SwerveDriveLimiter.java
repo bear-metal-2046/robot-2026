@@ -35,10 +35,10 @@ public class SwerveDriveLimiter {
     private double prevTime;
     private SwerveDriveKinematics kinematics;
 
-    private double accelerationLimit = null; //whatever the acceleration limit is
+    private double accelerationLimit = 6; //placeholder - in meters per second squared
 
     public SwerveDriveLimiter(ChassisSpeeds speeds) {
-        kinematics = new SwerveDriveKinematics(); //add module offsets from the center of the robot
+        kinematics = new SwerveDriveKinematics(ChassisConstants.PP_RobotConfig.moduleLocations);
         prevStates = kinematics.toSwerveModuleStates(speeds);
         prevTime = MathSharedStore.getTimestamp();
     }
