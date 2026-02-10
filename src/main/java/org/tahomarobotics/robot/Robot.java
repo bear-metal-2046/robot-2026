@@ -23,8 +23,6 @@
  */
 package org.tahomarobotics.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.littletonrobotics.junction.LoggedRobot;
@@ -33,13 +31,10 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.Identity;
-import org.tahomarobotics.robot.util.SysIDChooser;
 import org.tahomarobotics.robot.util.WatchDog;
 
 
 public class Robot extends LoggedRobot {
-
-    public static final Pose2d STARTING_ROBOT_POSE = new Pose2d(3, 3, new Rotation2d());
 
     private final RobotContainer robotContainer;
 
@@ -84,6 +79,7 @@ public class Robot extends LoggedRobot {
         }
 
         CommandScheduler.getInstance().run();
+        robotContainer.visualization.subsystemPeriodic();
     }
 
     @Override
@@ -100,6 +96,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
+        robotContainer.oi.exitTestMode();
 
     }
 
@@ -117,7 +114,6 @@ public class Robot extends LoggedRobot {
     @Override
     public void simulationInit() {
         robotContainer.simulation.resetFieldForAuto();
-        CommandScheduler.getInstance().schedule(robotContainer.chassis.resetRobotPose(STARTING_ROBOT_POSE));
     }
 
     @Override
@@ -127,10 +123,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
-        robotContainer.oi.bindSysIDButtons();
-        SysIDChooser.setOnChange((routine) -> {
-            robotContainer.oi.bindSysIDButtons();
-        });
+        robotContainer.oi.enterTestMode();
     }
 
     @Override

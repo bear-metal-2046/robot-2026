@@ -21,26 +21,26 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package org.tahomarobotics.robot.util;
+package org.tahomarobotics.robot;
 
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.units.measure.Distance;
 
-import java.util.function.Consumer;
+import static edu.wpi.first.units.Units.Meters;
 
-public abstract class SysIDChooser {
-    private static final SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
+import org.tahomarobotics.robot.vision.VisionConstants;
 
-    public static void register(String name, SysIdRoutine routine) {
-        sendableChooser.addOption(name, routine);
-        SmartDashboard.putData("Sys ID Chooser", sendableChooser);
-    }
-    public static SysIdRoutine getChosenRoutine() {
-        return sendableChooser.getSelected();
-    }
+import com.pathplanner.lib.util.FlippingUtil;
 
-    public static void setOnChange(Consumer<SysIdRoutine> listener) {
-        sendableChooser.onChange(listener);
-    }
+public final class FieldConstants {
+    public static final Distance FIELD_LENGTH = Meters.of(VisionConstants.APRIL_TAG_LAYOUT.getFieldLength()); // 54 feet
+    public static final Distance FIELD_WIDTH = Meters.of(VisionConstants.APRIL_TAG_LAYOUT.getFieldWidth());  // 27 feet
+
+    public static final Pose2d BLUE_HUB_POSE = new Pose2d(
+            4.62583,
+            FIELD_WIDTH.in(Meters) / 2d,
+            new Rotation2d());
+
+    public static final Pose2d RED_HUB_POSE = FlippingUtil.flipFieldPose(BLUE_HUB_POSE);
 }

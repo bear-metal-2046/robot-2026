@@ -39,6 +39,7 @@ public final class RobotMap {
 
         public static final int INDEXER_MOTOR_ID = 8;
 
+        public static final int SECOND_LEFT_SHOOTER_MOTOR_ID = 5;
         public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
         public static final int LEFT_SHOOTER_MOTOR_ID = 7;
         public static final int HOOD_MOTOR_ID = 9;
@@ -48,8 +49,10 @@ public final class RobotMap {
         public static final String CANBUS_NAME = "CANivore";
 
         public static final int PIGEON = 0;
-        public static final int COLLECTOR_MOTOR_ID = 15;
+        public static final int COLLECTOR_ROLLER_MOTOR_ID = 15;
         public static final int HOPPER_MOTOR_ID = 16;
+        public static final int COLLECTOR_RIGHT_PIVOT_MOTOR_ID = 17;
+        public static final int COLLECTOR_LEFT_PIVOT_MOTOR_ID = 18;
 
         public final static ModuleId FRONT_LEFT_MODULE  = new ModuleId("Front Left Module",  1, 11, 21);
         public final static ModuleId FRONT_RIGHT_MODULE = new ModuleId("Front Right Module", 2, 12, 22);

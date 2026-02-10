@@ -58,11 +58,14 @@ public final class RobotContainer implements AutoCloseable {
     public final IndexerIF indexer;
 
     final OI oi;
+    final RobotVisualization visualization;
     final Simulation simulation;
     final Autonomous auto;
     public ShooterIF shooter;
 
     public RobotContainer() {
+        chassis = new Chassis();
+
         switch (Identity.getIdentity()) {
             case CAMERA_BOT -> {
                 indexer = new IndexerIF() {};
@@ -84,14 +87,18 @@ public final class RobotContainer implements AutoCloseable {
             }
         }
 
-        chassis = new Chassis();
         vision = new Vision(chassis::addVisionPositionMeasurement);
-
+        visualization = new RobotVisualization(collector.getPivotAngleSupplier(), shooter.getHoodAngleSupplier());
+        
         // Create simulation if needed
         simulation = Robot.isSimulation() ? new Simulation(
                 arena,
                 chassis.getSimulation(),
-                vision.getSimulation()
+                vision.getSimulation(),
+                collector.getSimulation(),
+                shooter.getSimulation(),
+                indexer.getSimulation(),
+                hopper.getSimulation()
         ) : null;
 
         // Create operator interface

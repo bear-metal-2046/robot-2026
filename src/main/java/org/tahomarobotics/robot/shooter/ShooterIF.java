@@ -23,16 +23,17 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import java.util.function.Supplier;
+
+import static edu.wpi.first.units.Units.Degrees;
+
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface ShooterIF {
-    default Command turnOn() {
-        return Commands.none();
-    }
-
-    default Command turnOff() {
+    default Command setHoodAngle(Angle targetAngle) {
         return Commands.none();
     }
 
@@ -40,9 +41,23 @@ public interface ShooterIF {
         // No-op stub.
     }
 
-    default Trigger isOff() {
-        return new Trigger(() -> false);
+    default Command turnOff() {
+        return Commands.none();
     }
 
-    default void removeDefaultCommand() {}
+    default Command idle() {
+        return Commands.none();
+    }
+
+    default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
+        return Commands.none();
+    }
+
+    default ShooterSimulation getSimulation() {
+        return null;
+    }
+
+    default Supplier<Angle> getHoodAngleSupplier() {
+        return () -> Degrees.zero();
+    }
 }

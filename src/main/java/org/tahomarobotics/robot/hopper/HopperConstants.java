@@ -34,29 +34,29 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
-    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(90);
+    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
-    static final String HOPPER_ANGULAR_VELOCITY_DASHBOARD_KEY = "Hopper Max Rotations Per Second";
+
+    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(40);
+    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-40);
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.2)
-                            .withKI(0)
-                            .withKS(0)
-                            .withKV(0.12762)
-                            .withKA(0.0067604)
-                            .withKG(0)
+                            .withKP(0.48504)
+                            .withKS(0.71757)
+                            .withKV(0.21734)
+                            .withKA(0.010076)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.CounterClockwise_Positive))
+                    .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                     .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(HOPPER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
 }

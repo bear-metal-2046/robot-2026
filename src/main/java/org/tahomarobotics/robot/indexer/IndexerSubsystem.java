@@ -37,8 +37,6 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import org.tahomarobotics.robot.util.SysIDChooser;
-
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
 
@@ -52,12 +50,11 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    final IndexerSimulation simulation;
 
     IndexerSubsystem() {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
-
-        SysIDChooser.register("Indexer Motor", indexerSysid);
 
         // Assign status signals
         voltageSignal = indexerMotor.getMotorVoltage();
@@ -73,6 +70,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 velocitySignal,
                 currentSignal,
                 indexerMotor.getPosition());
+
+        registerSysIdRoutine("Indexer Motor", createIndexerSysid());
+
+        simulation = new IndexerSimulation(indexerMotor.getSimState());
     }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
@@ -88,13 +89,13 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
     }
 
-    public final SysIdRoutine indexerSysid =
-        new SysIdRoutine(
+    private SysIdRoutine createIndexerSysid() {
+        return new SysIdRoutine(
             new SysIdRoutine.Config(
                 null,        // Use default ramp ratLogger.addDataReceiver(new NT4Publisher());e (1 V/s)
                 Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
@@ -108,4 +109,5 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 this
             )
         );
+    }
 }

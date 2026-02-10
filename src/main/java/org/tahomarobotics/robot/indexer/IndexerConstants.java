@@ -39,19 +39,17 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(60);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                           .withKP(0.051323)
-                           .withKI(0)
-                           .withKS(0.32201)
-                           .withKV(0.12113)
-                           .withKA(0.0022621)
-                           .withKG(0)
+                           .withKP(0.70498)
+                           .withKS(0.34421)
+                           .withKV(0.27727)
+                           .withKA(0.0069119)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     .withInverted(InvertedValue.Clockwise_Positive))
@@ -61,5 +59,5 @@ public class IndexerConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(INDEXER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
 }

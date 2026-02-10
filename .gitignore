@@ -341,6 +341,7 @@ bin/
 
 # Simulation GUI and other tools window save file
 networktables.json
+networktables.json.bck
 simgui.json
 simgui-*.json
 *-window.json
@@ -355,6 +356,6 @@ ctre_sim/
 /.cache
 compile_commands.json
 
+advantage-scope-assets*/*
 
 # End entries from WPI Lib team
-

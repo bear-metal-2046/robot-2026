@@ -27,37 +27,75 @@ import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.*;
 
 public class CollectorConstants {
-    static final double COLLECTOR_GEAR_RATIO = 18d / 12d;
+    // Average of the bottom roller and the top roller gear ratios, mainly done for sim
+    static final double ROLLER_GEAR_RATIO = (20d / 12d + 46d / 22d * 20d / 30d)/2;
     // NOTE: placeholder speeds; update when finalized.
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
-    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
-    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
+    static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
+    static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
-    static final TalonFXConfiguration COLLECTOR_MOTOR_CONFIG = new TalonFXConfiguration()
+    static final double PIVOT_GEAR_RATIO = 72d / 9d * 36d / 12d;
+    static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
+    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
+
+    static final Voltage ZEROING_VOLTAGE = Volts.of(1);
+
+    //placeholder values, deployed should be at 0 according to Davis
+    static final Angle DEPLOYED_POSITION = Degrees.of(0);
+    static final Angle STOWED_POSITION = Degrees.of(122);
+    static final Angle ZERO_POSITION = Degrees.of(125);
+
+    static final double ZEROING_DELAY = 0.1; //seconds
+    public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
+
+    static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0)
+                            .withKP(0.1)
                             .withKI(0)
                             .withKS(0)
-                            .withKV(0)
+                            .withKV(0.18)
                             .withKA(0)
                             .withKG(0)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
+                    // NOTE: Clockwise_Positive is a placeholder, find the real direction
                     .withInverted(InvertedValue.Clockwise_Positive))
             .withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicCruiseVelocity(ROLLER_MAX_ANGULAR_VELOCITY)
+                    .withMotionMagicAcceleration(ROLLER_MAX_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withRotorToSensorRatio(COLLECTOR_GEAR_RATIO));
+                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
+
+    static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
+            .withSlot0(
+                    new Slot0Configs()
+                            .withKP(50)
+                            .withKI(0)
+                            .withKS(0)
+                            .withKV(2.88)
+                            .withKA(0)
+                            .withKG(0.23)
+            ).withMotorOutput(new MotorOutputConfigs()
+                    .withNeutralMode(NeutralModeValue.Coast)
+                    // NOTE: Clockwise_Positive is a placeholder, find the real direction
+                    .withInverted(InvertedValue.Clockwise_Positive))
+            .withMotionMagic(new MotionMagicConfigs()
+                    .withMotionMagicCruiseVelocity(PIVOT_MAX_ANGULAR_VELOCITY)
+                    .withMotionMagicAcceleration(PIVOT_MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicJerk(5000))
+            .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+            .withFeedback(new FeedbackConfigs()
+                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
 }
