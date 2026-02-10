@@ -51,8 +51,8 @@ public class CollectorConstants {
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(0);
-    static final Angle STOWED_POSITION = Degrees.of(90);
-    static final Angle ZERO_POSITION = Degrees.of(95);
+    static final Angle STOWED_POSITION = Degrees.of(122);
+    static final Angle ZERO_POSITION = Degrees.of(125);
 
     static final double ZEROING_DELAY = 0.1; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped

@@ -43,19 +43,23 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 
 import edu.wpi.first.math.geometry.Pose2d;
 
+import java.util.function.Consumer;
+
 public class ChassisSimulation extends AbstractSimulation {
 
     private final ChassisReference DRIVE_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
     private final ChassisReference STEER_ENCODER_ORIENTATION = ChassisReference.CounterClockwise_Positive;
-    
+
     private final Pigeon2SimState gyroSimState;
     private final SwerveDriveSimulation driveSimulation;
     private final GyroSimulation gyroSimulation;
+    private final Consumer<Pose2d> poseResetter;
 
-    public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules) {
+    public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules, Consumer<Pose2d> poseResetter) {
         super("Chassis Simulation");
 
+        this.poseResetter = poseResetter;
         driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
         Arena2026Rebuilt.getInstance().setDriveTrainSimulation(driveSimulation);
 
@@ -119,6 +123,7 @@ public class ChassisSimulation extends AbstractSimulation {
      */
     public void setPose(Pose2d pose) {
         driveSimulation.setSimulationWorldPose(pose);
+        poseResetter.accept(pose);
     }
 
 }

@@ -24,18 +24,17 @@
 package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
+import static edu.wpi.first.units.Units.Meters;
+import java.util.function.Supplier;
+
+import org.littletonrobotics.junction.Logger;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
-
-    private boolean shooterOff = true;
-    private final Trigger shooterOffTrigger;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -43,40 +42,46 @@ public class Shooter implements ShooterIF {
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-        shooterOffTrigger = new Trigger(() -> shooterOff);
     }
 
-    public Command turnOn(){
-        return shooter.runOnce(()-> {
-            shooterOff = false;
-            shooter.setAngularVelocity(RotationsPerSecond.of(SmartDashboard.getNumber(SHOOTER_RPS_DASHBOARD_KEY, 0)));
-        });
-    }
-
-    public Command turnOff(){
+    public Command turnOff() {
         return shooter.runOnce(() -> {
-            shooterOff = true;
-            shooter.stopMotor();
-        });
+            shooter.stopShooterWheel();
+        }).withName("Turn Off Shooter");
     }
 
-    public Command setHoodAngle(Angle targetAngle) {
-        return shooter.runOnce(() -> shooter.setHoodAngle(targetAngle));
+    private void idleBase() {
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
-    public void setDefaultCommand (Command defaultCommand) {
-        shooter.setDefaultCommand(defaultCommand);
+    public Command idle() {
+        return shooter.runOnce(() -> {
+            idleBase();
+        }).withName("Idle Shooter");
     }
 
-    public Trigger isOff() {
-        return shooterOffTrigger;
-    }
+    public Command aimShooter(Supplier<Distance> distanceSupplier) {
+        return shooter.run(() -> {
+            Distance distance = distanceSupplier.get();
 
-    public void removeDefaultCommand() {
-        shooter.removeDefaultCommand();
+            Logger.recordOutput("Shooter/Aiming Distance", distance.in(Meters));
+
+            Angle targetAngle = ShooterConstants.getAngleForDistance(distance);
+            shooter.setHoodAngle(targetAngle);
+
+            AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
+            shooter.setAngularVelocity(targetVelocity);
+        }).finallyDo(this::idleBase)
+        .withName("Aim Shooter");
     }
 
     public ShooterSimulation getSimulation() {
         return shooter.simulation;
+    }
+
+    @Override
+    public Supplier<Angle> getHoodAngleSupplier() {
+        return shooter.getHoodAngleSupplier();
     }
 }
