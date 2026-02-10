@@ -93,6 +93,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
+    private final SwerveDriveLimiter swerveDriveLimiter;
+
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -122,6 +124,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         registerSysIdRoutine("Chassis Drive", createDriveSysID());
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
+
+        swerveDriveLimiter = new SwerveDriveLimiter(getSpeeds());
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -250,23 +254,27 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
     }
 
-    public void drive(double forward, double strafe, double rotate) {
+    public void drive(ChassisSpeeds speeds) {
          if (aimingMode != AimingMode.NO_AIM) {
-            setControl(driveAiming
-                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+            speeds.omegaRadiansPerSecond = 0;
+            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
+
+             setControl(driveAiming
+                    .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withVelocityY(-limited.vyMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
                     .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
                             .rotateBy(getOperatorPerspectiveForward()))
                     .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         }
-        else if (forward == 0 && strafe == 0 && rotate == 0) {
+        else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             setControl(brakeSwerve);
         }
         else {
+            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
             setControl(driveFieldCentric
-                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withRotationalRate(-rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
+                    .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withVelocityY(-limited.vyMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                    .withRotationalRate(-limited.omegaRadiansPerSecond * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
         }
     }
 

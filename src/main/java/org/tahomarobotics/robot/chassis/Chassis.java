@@ -30,6 +30,7 @@ import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
@@ -76,9 +77,9 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(new ChassisSpeeds(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
                                                                   MathUtil.applyDeadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND))));
+                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND)))));
     }
 
     public Command aimChassis() {
