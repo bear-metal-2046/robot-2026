@@ -38,6 +38,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.units.measure.MomentOfInertia;
@@ -251,4 +252,6 @@ public class ChassisConstants {
                         Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
                         1),
                         MODULE_POSITIONS);
+                        
+        public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
 }
