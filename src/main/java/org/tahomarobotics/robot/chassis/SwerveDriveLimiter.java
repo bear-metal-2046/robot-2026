@@ -69,7 +69,7 @@ public class SwerveDriveLimiter {
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
             brakeMode &= states[i].speedMetersPerSecond == 0.0;
-            //set brakeMode to false if the speed of this swerve is 0
+            //if the requested speed for this swerve isn't 0, set brakeMode to false
             acceleration[i] = (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
             //set the double in our empty acceleration list to
             //(difference in this module's speed since last measured) / (difference in time), aka the derivative
@@ -79,10 +79,11 @@ public class SwerveDriveLimiter {
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
 
-        double scale = averageAcceleration > accelerationLimit ? accelerationLimit / averageAcceleration : 1.0;
-        //set scale 1 if the average acceleration was below the limit,
-        //or if the avg is larger than the limit, set scale to the max/avg, which will be less than one
         requiresLimiting = averageAcceleration > accelerationLimit;
+        // returns true if the requested acceleration is larger than the limit, otherwise false
+        double scale = requiresLimiting ? accelerationLimit / averageAcceleration : 1.0;
+        //set scale to 1 if the requested acceleration is fine,
+        //but if it's not, set scale to the max/avg, which will be less than 1
 
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
@@ -93,7 +94,6 @@ public class SwerveDriveLimiter {
 
         prevStates = limited;
         //set the "previous" states to what they are now
-        Logger.recordOutput("Testing/accelerationRequiresLimiting", requiresLimiting);
         return kinematics.toChassisSpeeds(limited);
         //return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
     }
