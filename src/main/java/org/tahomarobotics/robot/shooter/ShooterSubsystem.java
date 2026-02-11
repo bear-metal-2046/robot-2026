@@ -41,7 +41,6 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
-import org.tahomarobotics.robot.util.SmartDashboardPID;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -83,10 +82,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     ShooterSubsystem() {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, createShooterMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, createShooterMotorConfig);
         RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
-        secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        secondLeftShooterMotor.setControl(new Follower(leftShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
@@ -95,9 +96,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
 
         // left motor status signals
-        leftVelocity = rightShooterMotor.getVelocity();
-        leftCurrent = rightShooterMotor.getSupplyCurrent();
-        leftVoltage = rightShooterMotor.getMotorVoltage();
+        leftVelocity = leftShooterMotor.getVelocity();
+        leftCurrent = leftShooterMotor.getSupplyCurrent();
+        leftVoltage = leftShooterMotor.getMotorVoltage();
 
         // second left motor status signals
         secondLeftVelocity = secondLeftShooterMotor.getVelocity();
@@ -141,10 +142,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         setupZeroing();
-
-        new SmartDashboardPID("Shooter Wheel", rightShooterMotor.getConfigurator());
-        new SmartDashboardPID("Shooter Hood", hoodMotor.getConfigurator());
-        
     }
 
     private void setupZeroing() {
