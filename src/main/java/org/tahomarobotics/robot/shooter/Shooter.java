@@ -28,10 +28,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 
-import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 
-import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -77,12 +75,6 @@ public class Shooter implements ShooterIF {
             shooter.setAngularVelocity(targetVelocity);
         }).finallyDo(this::idleBase)
         .withName("Aim Shooter");
-    }
-
-    
-
-    public void shooterHoodControl(DoubleSupplier control) {
-        shooter.setDefaultCommand(shooter.run(() -> shooter.setHoodAngle(Degrees.of(20).times(control.getAsDouble()))));
     }
 
     public ShooterSimulation getSimulation() {
