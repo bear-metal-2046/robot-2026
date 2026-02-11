@@ -243,20 +243,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
     }
 
-    public void drive(double forward, double strafe, double rotate) {
+    public void drive(ChassisSpeeds speeds) {
         if (aimingMode != AimingMode.NO_AIM) {
             
             setControl(driveAiming
-                        .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                            .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
+                        .withVelocityX(speeds.vxMetersPerSecond)
+                            .withVelocityY(speeds.vyMetersPerSecond)
                             .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
                                     .rotateBy(getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         } else {
             setControl(driveFieldCentric
-                    .withVelocityX(-forward * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-strafe * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withRotationalRate(-rotate * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
+                    .withVelocityX(speeds.vxMetersPerSecond)
+                    .withVelocityY(speeds.vyMetersPerSecond)
+                    .withRotationalRate(speeds.omegaRadiansPerSecond));
         }
     }
 
