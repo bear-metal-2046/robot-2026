@@ -58,6 +58,7 @@ public final class RobotContainer implements AutoCloseable {
     public final IndexerIF indexer;
 
     final OI oi;
+    final RobotVisualization visualization;
     final Simulation simulation;
     final Autonomous auto;
     public ShooterIF shooter;
@@ -72,7 +73,7 @@ public final class RobotContainer implements AutoCloseable {
                 hopper = new HopperIF() {};
                 shooter = new ShooterIF() {};
             }
-            case ALPHA_BOT -> {
+            case BETA_BOT -> {
                 indexer = new Indexer();
                 shooter = new Shooter();
                 hopper = new Hopper();
@@ -87,7 +88,8 @@ public final class RobotContainer implements AutoCloseable {
         }
 
         vision = new Vision(chassis::addVisionPositionMeasurement);
-
+        visualization = new RobotVisualization(collector.getPivotAngleSupplier(), shooter.getHoodAngleSupplier());
+        
         // Create simulation if needed
         simulation = Robot.isSimulation() ? new Simulation(
                 arena,

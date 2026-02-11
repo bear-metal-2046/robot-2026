@@ -114,7 +114,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         oldOffsets = new Angle[drivetrain.getModules().length];
 
-        simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules()) : null;
+        simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
         registerSysIdRoutine("Chassis Drive", createDriveSysID());
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
@@ -169,10 +169,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
      */
     public void resetPose(Pose2d pose) {
         drivetrain.resetPose(pose);
-
-        if (Robot.isSimulation()) {
-            simulation.setPose(pose);
-        }
     }
 
     /*
