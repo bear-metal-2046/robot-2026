@@ -26,7 +26,7 @@ import edu.wpi.first.math.MathSharedStore;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.units.measure.AngularAcceleration;
+import org.littletonrobotics.junction.Logger;
 
 public class SwerveDriveLimiter {
 
@@ -34,6 +34,7 @@ public class SwerveDriveLimiter {
     private SwerveModuleState[] prevStates;
     private double prevTime;
     private SwerveDriveKinematics kinematics;
+    private boolean requiresLimiting;
 
     private double accelerationLimit = 6; //placeholder - in meters per second squared
 
@@ -41,34 +42,59 @@ public class SwerveDriveLimiter {
         kinematics = new SwerveDriveKinematics(ChassisConstants.PP_RobotConfig.moduleLocations);
         prevStates = kinematics.toSwerveModuleStates(speeds);
         prevTime = MathSharedStore.getTimestamp();
+        //the prevStates and prevTime will get refreshed when calculate is called
     }
 
     public ChassisSpeeds calculate(ChassisSpeeds speeds) {
         SwerveModuleState[] states = kinematics.toSwerveModuleStates(speeds);
+        //convert ChassisSpeeds into individual speeds and rotations per swerve module (SwerveModuleStates)
         double[] acceleration = new double[states.length];
+        //create a new empty list of doubles, probably 4 items long (for 4 swerve modules)
         SwerveModuleState[] limited = new SwerveModuleState[4];
+        //create a new empty list of SwerveModuleStates
         System.arraycopy(states, 0, limited, 0, states.length);
+        //make "limited" match "states" exactly
 
         double currentTime = MathSharedStore.getTimestamp();
+        //get the current time
         double dT = currentTime - prevTime;
+        //get the change in time since prevTime
         prevTime = currentTime;
+        //set the "previous" time to now, ostensibly for use the next time calculate() calls
 
         double averageAcceleration = 0;
+        //create a double at zero
         boolean brakeMode = true;
+        //start with BreakMode true
         for (int i = 0; i < states.length; i++) {
+            //for every swerve module:
             brakeMode &= states[i].speedMetersPerSecond == 0.0;
+            //set brakeMode to false if the speed of this swerve is 0
             acceleration[i] = (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
+            //set the double in our empty acceleration list to
+            //(difference in this module's speed since last measured) / (difference in time), aka the derivative
             averageAcceleration += Math.abs(acceleration[i]);
+            //add that calculated difference to this double (it started at zero)
         }
         averageAcceleration /= states.length;
+        //divide the total Acceleration by how many modules were contributing to it (take the average)
 
         double scale = averageAcceleration > accelerationLimit ? accelerationLimit / averageAcceleration : 1.0;
+        //set scale 1 if the average acceleration was below the limit,
+        //or if the avg is larger than the limit, set scale to the max/avg, which will be less than one
+        requiresLimiting = averageAcceleration > accelerationLimit;
 
         for (int i = 0; i < states.length; i++) {
+            //for every swerve module:
             limited[i].speedMetersPerSecond = brakeMode ? 0.0 : prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
+            //if the robot is in brake mode, set the speed of this module to zero
+            //otherwise, set it to what the previous speed was plus the change in speed (scaled)
         }
 
         prevStates = limited;
+        //set the "previous" states to what they are now
+        Logger.recordOutput("Testing/accelerationRequiresLimiting", requiresLimiting);
         return kinematics.toChassisSpeeds(limited);
+        //return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
     }
 }
