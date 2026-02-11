@@ -29,7 +29,6 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 
 import static edu.wpi.first.units.Units.Meters;
-
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
