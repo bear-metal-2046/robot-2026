@@ -55,7 +55,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command collect() {
-        return collector.runOnce(() -> collector.setRollerState(COLLECTING));
+        return collector.runOnce(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idle);
     }
 
     public Command eject() {
