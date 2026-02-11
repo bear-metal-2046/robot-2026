@@ -24,6 +24,8 @@
 package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
@@ -43,6 +45,7 @@ import com.pathplanner.lib.path.PathPlannerPath;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -79,9 +82,17 @@ public class Chassis implements AutoCloseable {
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
         chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
-                desensitizePowerBased(forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY),
-                desensitizePowerBased(strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY),
-                desensitizePowerBased(rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY))));
+            new ChassisSpeeds(
+                // x velocity
+                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) 
+                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                // y velocity
+                desensitizePowerBased(-strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
+                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                // angular velocity
+                desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
+                    * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
+            .withName("Chassis::TeleopDrive"));
     }
 
     public Command aimChassis() {
