@@ -212,8 +212,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private SysIdRoutine createRollerSysIdRoutine() {
         return new SysIdRoutine(
                 new SysIdRoutine.Config(
-                        Volts.of(1).per(Second),
-                        Volts.of(4),
+                        Volts.of(0.25).per(Second),
+                        Volts.of(1.5),
                         null,
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
