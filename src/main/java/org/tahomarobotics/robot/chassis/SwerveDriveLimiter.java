@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 Tahoma Robotics
+ * Copyright 2026 Tahoma Robotics
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -36,13 +36,20 @@ public class SwerveDriveLimiter {
     private SwerveDriveKinematics kinematics;
     private boolean requiresLimiting;
 
-    private double accelerationLimit = 6; //placeholder - in meters per second squared
+    private double accelerationLimit = 6; //in meters per second squared
+    //can be changed (6-10 is a good range) when more acceleration is desired, not some magical value
 
     public SwerveDriveLimiter(ChassisSpeeds speeds) {
         kinematics = new SwerveDriveKinematics(ChassisConstants.PP_RobotConfig.moduleLocations);
         prevStates = kinematics.toSwerveModuleStates(speeds);
         prevTime = MathSharedStore.getTimestamp();
         //the prevStates and prevTime will get refreshed when calculate is called
+    }
+
+    public void informCalculatorAboutMotorsBraking() {
+        for(SwerveModuleState prevState : prevStates)
+            prevState.speedMetersPerSecond = 0;
+        prevTime = MathSharedStore.getTimestamp();
     }
 
     public ChassisSpeeds calculate(ChassisSpeeds speeds) {
@@ -91,7 +98,6 @@ public class SwerveDriveLimiter {
             //if the robot is in brake mode, set the speed of this module to zero
             //otherwise, set it to what the previous speed was plus the change in speed (scaled)
         }
-
         prevStates = limited;
         //set the "previous" states to what they are now
         return kinematics.toChassisSpeeds(limited);
