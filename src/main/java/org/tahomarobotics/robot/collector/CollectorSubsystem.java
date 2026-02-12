@@ -155,7 +155,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
-        setupZeroing();
+//        setupZeroing();
     }
 
     RollerState getCurrentRollerState() {
@@ -170,25 +170,25 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return pivotVelocitySignal.getValue();
     }
 
-    private void zeroPivotMotor() {
-        rightPivotMotor.setPosition(ZERO_POSITION);
-        hasBeenZeroed = true;
-    }
-
-    private void setupZeroing() {
-        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-                .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-                .andThen(Commands.waitSeconds(ZEROING_DELAY))
-                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(this.runOnce((this::zeroPivotMotor)))
-                .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
-
-        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-        RobotModeTriggers.autonomous()
-                .or(RobotModeTriggers.teleop())
-                .and(isZeroed.negate())
-                .onTrue(zeroCommand);
-    }
+//    private void zeroPivotMotor() {
+//        rightPivotMotor.setPosition(ZERO_POSITION);
+//        hasBeenZeroed = true;
+//    }
+//
+//    private void setupZeroing() {
+//        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+//                .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
+//                .andThen(Commands.waitSeconds(ZEROING_DELAY))
+//                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+//                .andThen(this.runOnce((this::zeroPivotMotor)))
+//                .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
+//
+//        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
+//        RobotModeTriggers.autonomous()
+//                .or(RobotModeTriggers.teleop())
+//                .and(isZeroed.negate())
+//                .onTrue(zeroCommand);
+//    }
 
 
     @Override
