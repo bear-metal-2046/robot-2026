@@ -60,4 +60,9 @@ public class IndexerConstants {
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
+
+    static AngularVelocity getVelocityForDistance(Distance distance) {
+        // Placeholder function until final function is derived
+        return INDEX_SPEED;
+    }
 }

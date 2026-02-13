@@ -96,12 +96,13 @@ public class OI {
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // A - Turn off shooter
         driverController.a().onTrue(shooter.turnOff());
-        // B - Toggle indexer rollers
-        driverController.b().onTrue(Commands.either(indexer.turnOn(),indexer.turnOff(), indexer.isOff()));
-        // X - Toggle hopper rollers
-        driverController.x().onTrue(Commands.either(hopper.index(), hopper.idle(), hopper.isIndexing().negate()));
+
+        // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
+        driverController.rightTrigger().and(driverController.rightBumper())
+            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
+
         // Hold LT - collector rollers
-        driverController.leftTrigger().onTrue(Commands.either(collector.collect(), collector.idle(), collector.isIdle()));
+        driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
