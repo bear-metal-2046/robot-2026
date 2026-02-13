@@ -26,17 +26,15 @@ import edu.wpi.first.math.MathSharedStore;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import org.littletonrobotics.junction.Logger;
 
 public class SwerveDriveLimiter {
 
 
     private SwerveModuleState[] prevStates;
     private double prevTime;
-    private SwerveDriveKinematics kinematics;
-    private boolean requiresLimiting;
+    private final SwerveDriveKinematics kinematics;
 
-    private double accelerationLimit = 6; //in meters per second squared
+    private final double accelerationLimit = 6; //in meters per second squared
     //can be changed (6-10 is a good range) when more acceleration is desired, not some magical value
 
     public SwerveDriveLimiter(ChassisSpeeds speeds) {
@@ -86,7 +84,7 @@ public class SwerveDriveLimiter {
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
 
-        requiresLimiting = averageAcceleration > accelerationLimit;
+        boolean requiresLimiting = averageAcceleration > accelerationLimit;
         // returns true if the requested acceleration is larger than the limit, otherwise false
         double scale = requiresLimiting ? accelerationLimit / averageAcceleration : 1.0;
         //set scale to 1 if the requested acceleration is fine,
