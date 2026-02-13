@@ -189,8 +189,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                .or(RobotModeTriggers.teleop())
                .and(isZeroed.negate())
                .onTrue(zeroCommand);
-
-        SmartDashboard.putData("Zero Collector", Commands.runOnce(this::zeroPivotMotor).ignoringDisable(true));
    }
 
 
