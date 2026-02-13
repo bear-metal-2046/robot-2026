@@ -450,10 +450,14 @@ public class FullFuelSimulation extends AbstractSimulation {
         // set shooter hood angle
         shooterMoveableHood.setRotation(shooterHoodAngleRadians, SHOOTER_PIVOT, Vector3f.UNIT_X);
 
+        // set wall position for moveable hopper walls
+        expandingWalls.setLocation(inchesToMeters(0, 0, 0)); //
+
         // set shooter speed
         shooterRollers.setVelocity(0);
 
         // detect shooter, collector and hopper overflow fuel exits
+
 
     }
 
