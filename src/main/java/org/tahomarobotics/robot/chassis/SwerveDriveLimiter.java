@@ -1,5 +1,7 @@
 /*
- * Copyright 2026 Tahoma Robotics
+ * MIT License
+ *
+ * Copyright (c) 2026 Bear Metal
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -8,31 +10,30 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
-
 package org.tahomarobotics.robot.chassis;
 
 import edu.wpi.first.math.MathSharedStore;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.units.measure.LinearAcceleration;
 
 public class SwerveDriveLimiter {
 
-
+    private final SwerveDriveKinematics kinematics;
     private SwerveModuleState[] prevStates;
     private double prevTime;
-    private final SwerveDriveKinematics kinematics;
 
     private final double accelerationLimit = 6; //in meters per second squared
     //can be changed (6-10 is a good range) when more acceleration is desired, not some magical value
@@ -48,6 +49,11 @@ public class SwerveDriveLimiter {
         for(SwerveModuleState prevState : prevStates)
             prevState.speedMetersPerSecond = 0;
         prevTime = MathSharedStore.getTimestamp();
+    }
+
+    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
+        this.kinematics = kinematics;
+        this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
     }
 
     public ChassisSpeeds calculate(ChassisSpeeds speeds) {
@@ -100,5 +106,10 @@ public class SwerveDriveLimiter {
         //set the "previous" states to what they are now
         return kinematics.toChassisSpeeds(limited);
         //return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
+    }
+
+    public void reset(ChassisSpeeds chassisSpeeds) {
+        prevStates = kinematics.toSwerveModuleStates(chassisSpeeds);
+        prevTime = MathSharedStore.getTimestamp();
     }
 }

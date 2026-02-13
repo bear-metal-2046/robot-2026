@@ -125,7 +125,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Drive", createDriveSysID());
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
-        swerveDriveLimiter = new SwerveDriveLimiter(getSpeeds());
+        swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -145,6 +145,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // setSteerSlot0Configs(cfg);
         // }
         // ).ignoringDisable(true));
+
+        
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
