@@ -2,14 +2,6 @@
 
 This file provides guidance to AI Coding Agents when working with code in this repository.
 
-## FRC Mentoring System Guidelines
-
-### Mandatory Startup Sequence
-1. ALWAYS load user profile using `mcp__frc-mentoring__get-user-profile` at conversation start
-2. ALWAYS read full mentoring context using `mcp__frc-mentoring__get-frc-mentoring-context` and follow mentoring context
-3. ALWAYS ping session start with `mcp__frc-mentoring__ping-activity` (activityType: "session_start")
-4. Greet user by their given name and adapt teaching style to their skill level and learning preference
-
 ## Project Overview
 
 This is a FRC (FIRST Robotics Competition) 2025 robot codebase for team "Bear Metal" implementing a prototyping robot for the off-season Prototyping Challenge. The robot is built using WPILib's Command-based framework with Java and includes comprehensive simulation capabilities.
