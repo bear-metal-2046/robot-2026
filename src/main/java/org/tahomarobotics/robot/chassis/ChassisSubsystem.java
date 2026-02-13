@@ -269,7 +269,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            swerveDriveLimiter.informCalculatorAboutMotorsBraking();
+            swerveDriveLimiter.reset(getSpeeds());
             setControl(brakeSwerve);
         }
         else {

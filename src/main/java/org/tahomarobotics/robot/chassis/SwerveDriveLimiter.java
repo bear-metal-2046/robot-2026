@@ -35,25 +35,20 @@ public class SwerveDriveLimiter {
     private SwerveModuleState[] prevStates;
     private double prevTime;
 
-    private final double accelerationLimit = 6; //in meters per second squared
-    //can be changed (6-10 is a good range) when more acceleration is desired, not some magical value
-
-    public SwerveDriveLimiter(ChassisSpeeds speeds) {
-        kinematics = new SwerveDriveKinematics(ChassisConstants.PP_RobotConfig.moduleLocations);
-        prevStates = kinematics.toSwerveModuleStates(speeds);
-        prevTime = MathSharedStore.getTimestamp();
-        //the prevStates and prevTime will get refreshed when calculate is called
-    }
+    private final double accelerationLimit; //in meters per second squared
 
     public void informCalculatorAboutMotorsBraking() {
         for(SwerveModuleState prevState : prevStates)
             prevState.speedMetersPerSecond = 0;
-        prevTime = MathSharedStore.getTimestamp();
+        prevTime = MathSharedStore.getTimestamp(); //need to switch to the timekeeping the rest of the code uses
     }
 
     public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
         this.kinematics = kinematics;
         this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
+        prevTime = MathSharedStore.getTimestamp();
+        prevStates = new SwerveModuleState[4];
+        //the prevStates and prevTime will get refreshed when calculate or reset is called
     }
 
     public ChassisSpeeds calculate(ChassisSpeeds speeds) {
