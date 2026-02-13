@@ -57,7 +57,7 @@ public class ChassisSimulation extends AbstractSimulation {
     private final Consumer<Pose2d> poseResetter;
 
     public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules, Consumer<Pose2d> poseResetter) {
-        super("Chassis Simulation");
+        super("Chassis Simulation", Rate.FAST);
 
         this.poseResetter = poseResetter;
         driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
@@ -107,7 +107,7 @@ public class ChassisSimulation extends AbstractSimulation {
     }
 
     @Override
-    public void simulationPeriodic(int subFrame) {
+    protected void simulationPeriodic(int subFrame) {
 
        // update gyro angle
         gyroSimState.setRawYaw(gyroSimulation.getGyroReading().getDegrees());

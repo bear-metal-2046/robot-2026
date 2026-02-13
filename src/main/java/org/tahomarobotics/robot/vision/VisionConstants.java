@@ -72,8 +72,9 @@ public class VisionConstants {
 
     public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
-    private static final int HORIZONTAL_RESOLUTION = 1280;
-    private static final int VERTICAL_RESOLUTION = 800;
+    // lower for simulation cpu performance
+    private static final int HORIZONTAL_RESOLUTION = 640;
+    private static final int VERTICAL_RESOLUTION = 400;
 
     public static final Angle HORIZONTAL_FOV = Degrees.of(82.0);
     public static final Angle VERTICAL_FOV = Degrees.of(56.2);
