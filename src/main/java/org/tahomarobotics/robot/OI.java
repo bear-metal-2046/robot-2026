@@ -83,9 +83,9 @@ public class OI {
         currentBindings = Bindings.TELEOP;
 
         chassis.bindTeleopDrive(
-                driverController::getLeftY,
-                driverController::getLeftX,
-                driverController::getRightX);
+            driverController::getLeftY,
+            driverController::getLeftX,
+            driverController::getRightX);
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
