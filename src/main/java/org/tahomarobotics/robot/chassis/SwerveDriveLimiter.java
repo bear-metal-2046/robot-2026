@@ -28,6 +28,7 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
+import org.littletonrobotics.junction.Logger;
 
 public class SwerveDriveLimiter {
 
@@ -65,17 +66,14 @@ public class SwerveDriveLimiter {
 
         double averageAcceleration = 0;
         //create a double at zero
-        boolean brakeMode = true;
-        //start with BreakMode true
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
-            brakeMode &= states[i].speedMetersPerSecond == 0.0;
-            //if the requested speed for this swerve isn't 0, set brakeMode to false
             acceleration[i] = (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
             //set the double in our empty acceleration list to
             //(difference in this module's speed since last measured) / (difference in time), aka the derivative
-            averageAcceleration += Math.abs(acceleration[i]);
-            //add that calculated difference to this double (it started at zero)
+            averageAcceleration += acceleration[i] * Math.signum(states[i].speedMetersPerSecond);
+            //add that calculated difference to this double, and if the change is negative while
+            //the speeds are negative, treats it as acceleration as opposed to deceleration
         }
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
@@ -88,9 +86,8 @@ public class SwerveDriveLimiter {
 
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
-            limited[i].speedMetersPerSecond = brakeMode ? 0.0 : prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
-            //if the robot is in brake mode, set the speed of this module to zero
-            //otherwise, set it to what the previous speed was plus the change in speed (scaled)
+            limited[i].speedMetersPerSecond = prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
+            //set the speed of this module to what the previous speed was plus the change in speed (scaled)
         }
         prevStates = limited;
         //set the "previous" states to what they are now
