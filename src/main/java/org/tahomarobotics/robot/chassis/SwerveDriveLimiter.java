@@ -23,30 +23,25 @@
  */
 package org.tahomarobotics.robot.chassis;
 
-import edu.wpi.first.math.MathSharedStore;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
+import edu.wpi.first.wpilibj.RobotController;
 
 public class SwerveDriveLimiter {
 
     private final SwerveDriveKinematics kinematics;
     private SwerveModuleState[] prevStates;
     private double prevTime;
+    private static final double MICROSECONDS_TO_SECONDS = 0.000001;
 
     private final double accelerationLimit; //in meters per second squared
-
-    public void informCalculatorAboutMotorsBraking() {
-        for(SwerveModuleState prevState : prevStates)
-            prevState.speedMetersPerSecond = 0;
-        prevTime = MathSharedStore.getTimestamp(); //need to switch to the timekeeping the rest of the code uses
-    }
 
     public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
         this.kinematics = kinematics;
         this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
-        prevTime = MathSharedStore.getTimestamp();
+        prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
         prevStates = new SwerveModuleState[4];
         //the prevStates and prevTime will get refreshed when calculate or reset is called
     }
@@ -61,7 +56,7 @@ public class SwerveDriveLimiter {
         System.arraycopy(states, 0, limited, 0, states.length);
         //make "limited" match "states" exactly
 
-        double currentTime = MathSharedStore.getTimestamp();
+        double currentTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
         //get the current time
         double dT = currentTime - prevTime;
         //get the change in time since prevTime
@@ -105,6 +100,6 @@ public class SwerveDriveLimiter {
 
     public void reset(ChassisSpeeds chassisSpeeds) {
         prevStates = kinematics.toSwerveModuleStates(chassisSpeeds);
-        prevTime = MathSharedStore.getTimestamp();
+        prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
     }
 }
