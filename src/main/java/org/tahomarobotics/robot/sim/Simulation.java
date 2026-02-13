@@ -27,6 +27,7 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
+import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.hopper.HopperSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
@@ -108,6 +109,8 @@ public class Simulation {
 
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
 
+        PerformanceMonitor.registerTask("Simulation/Arena/", PerformanceMonitor.PERIOD_FAST_MS);
+
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
         // Set initial robot pose
@@ -140,18 +143,21 @@ public class Simulation {
      */
     public void simulationPeriodic(int subFrame) {
 
-        arena.simulationPeriodic();
-        chassisSimulation.simulationPeriodic(subFrame);
-        visionSimulation.simulationPeriodic(subFrame);
-        collectorSimulation.simulationPeriodic(subFrame);
-        shooterSimulation.simulationPeriodic(subFrame);
-        indexerSimulation.simulationPeriodic(subFrame);
-        hopperSimulation.simulationPeriodic(subFrame);
+        // high rate
+        PerformanceMonitor.logExecutionTime("Simulation/Arena/", () -> arena.simulationPeriodic());
+        chassisSimulation.periodic(subFrame);
+
+        // low rate
+        visionSimulation.periodic(subFrame);
+        collectorSimulation.periodic(subFrame);
+        shooterSimulation.periodic(subFrame);
+        indexerSimulation.periodic(subFrame);
+        hopperSimulation.periodic(subFrame);
         
-        fuelIntakeSimulation.simulationPeriodic(subFrame);
-        hopperGamePieceSimulation.simulationPeriodic(subFrame);
-        shooterGamePieceSimulation.simulationPeriodic(subFrame);
-        gamePieceSimulation.simulationPeriodic(subFrame);
+        fuelIntakeSimulation.periodic(subFrame);
+        hopperGamePieceSimulation.periodic(subFrame);
+        shooterGamePieceSimulation.periodic(subFrame);
+        gamePieceSimulation.periodic(subFrame);
     }
 
     private Command fireShooter() {
