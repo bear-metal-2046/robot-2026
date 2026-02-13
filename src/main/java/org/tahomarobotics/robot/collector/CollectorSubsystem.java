@@ -34,6 +34,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
@@ -116,7 +117,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         currentPivotState = pivotState;
         ControlRequest controlRequest = pivotState.controlRequest;
 
-        Logger.recordOutput("Collector/Pivot/Requested Position", currentPivotState.angle.in(Rotations));
+        Logger.recordOutput("Collector/Pivot/Requested Position", currentPivotState.angle.in(Degrees));
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
         
         rightPivotMotor.setControl(controlRequest);
@@ -155,7 +156,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
-//        setupZeroing();
+        setupZeroing();
     }
 
     RollerState getCurrentRollerState() {
@@ -170,39 +171,46 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return pivotVelocitySignal.getValue();
     }
 
-//    private void zeroPivotMotor() {
-//        rightPivotMotor.setPosition(ZERO_POSITION);
-//        hasBeenZeroed = true;
-//    }
-//
-//    private void setupZeroing() {
-//        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-//                .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-//                .andThen(Commands.waitSeconds(ZEROING_DELAY))
-//                .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-//                .andThen(this.runOnce((this::zeroPivotMotor)))
-//                .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
-//
-//        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-//        RobotModeTriggers.autonomous()
-//                .or(RobotModeTriggers.teleop())
-//                .and(isZeroed.negate())
-//                .onTrue(zeroCommand);
-//    }
+   private void zeroPivotMotor() {
+       rightPivotMotor.setPosition(ZERO_POSITION);
+       hasBeenZeroed = true;
+   }
+
+   private void setupZeroing() {
+       Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+               .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
+               .andThen(Commands.waitSeconds(ZEROING_DELAY))
+               .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+               .andThen(this.runOnce((this::zeroPivotMotor)))
+               .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
+
+       Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
+       RobotModeTriggers.autonomous()
+               .or(RobotModeTriggers.teleop())
+               .and(isZeroed.negate())
+               .onTrue(zeroCommand);
+
+        SmartDashboard.putData("Zero Collector", Commands.runOnce(this::zeroPivotMotor).ignoringDisable(true));
+   }
 
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rollerVoltageSignal, rollerVelocitySignal, rollerCurrentSignal,
                 pivotVoltageSignal, pivotVelocitySignal, pivotCurrentSignal, pivotPositionSignal);
-        Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Roller/Velocity", rollerVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/Voltage", rollerVoltageSignal.getValue());
         Logger.recordOutput("Collector/Roller/Current", rollerCurrentSignal.getValue());
 
-        Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Velocity", pivotVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Pivot/Voltage", pivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Current", pivotCurrentSignal.getValue());
-        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue().in(Rotations));
+        Logger.recordOutput("Collector/Pivot/Position", pivotPositionSignal.getValue().in(Degrees));
+
+        Logger.recordOutput("Collector/Pivot/Left Velocity", leftPivotMotor.getVelocity().getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Collector/Pivot/Left Voltage", leftPivotMotor.getMotorVoltage().getValue());
+        Logger.recordOutput("Collector/Pivot/Left Current", leftPivotMotor.getSupplyCurrent().getValue());
+        Logger.recordOutput("Collector/Pivot/Left Position", leftPivotMotor.getPosition().getValue().in(Degrees));
     }
 
     public CollectorSimulation getSimulation() {
