@@ -32,6 +32,8 @@ import com.jme3.math.Vector3f;
 import com.jme3.system.NativeLibraryLoader;
 
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.Angle;
+
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
@@ -39,6 +41,7 @@ import static edu.wpi.first.units.Units.Radians;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * Simulation of the robot fuel interactions. This uses a different physics engine
@@ -232,7 +235,6 @@ public class FullFuelSimulation extends AbstractSimulation {
     private static final float CORNER_LENGTH = (float)(Inches.of(2.980/2d).in(Meters));
     private static final float SHOOTER_LENGTH = (float)(Inches.of(11.81250/2d).in(Meters));
 
-    private static final Vector3f COLLECTOR_PIVOT = inchesToMeters(0.0, 7.25, 11.937 );
     private static final Vector3f SHOOTER_PIVOT = inchesToMeters(0.0, 18.364, -10.465);
     
     private static final double WALL_HALF_THICKNESS = 0.125/2d;
@@ -430,12 +432,43 @@ public class FullFuelSimulation extends AbstractSimulation {
 
     }
 
+    private static final Vector3f COLLECTOR_PIVOT = inchesToMeters(0.0, 7.25, 11.937 );
+    private static final Vector3f COLLECTOR_PIN = inchesToMeters(0.0, 11.164, 6.501);
+    private static final Vector3f EXPANSION_PIN = inchesToMeters(0.0, 9.405, 1.437);
+    private static final Angle COLLECTOR_MAX_ANGLE = Degrees.of(138.0);
+    private static final Vector3f COLLECTOR_PIN_OFFSET = COLLECTOR_PIN.subtract(COLLECTOR_PIVOT, new Vector3f());
+    private static final float LINKAGE_LENGTH_METERS = COLLECTOR_PIN.distance(EXPANSION_PIN);
+    private static final float LINKAGE_LENGTH_METERS_SQ = LINKAGE_LENGTH_METERS * LINKAGE_LENGTH_METERS;
+    
+    
+    private float calculateExpansionPosition(float collectorAngle) {
+        // collectorAngle is measured from the fully retracted orientation (zero aligns with +Z, positive rotates toward +Y)
+        float cosAngle = (float) Math.cos(collectorAngle);
+        float sinAngle = (float) Math.sin(collectorAngle);
+
+        float rotatedY = COLLECTOR_PIN_OFFSET.y * cosAngle - COLLECTOR_PIN_OFFSET.z * sinAngle;
+        float rotatedZ = COLLECTOR_PIN_OFFSET.y * sinAngle + COLLECTOR_PIN_OFFSET.z * cosAngle;
+
+        float collectorPinY = COLLECTOR_PIVOT.y + rotatedY;
+        float collectorPinZ = COLLECTOR_PIVOT.z + rotatedZ;
+
+        float deltaY = collectorPinY - EXPANSION_PIN.y;
+        float deltaZ = (float)Math.sqrt(Math.max(LINKAGE_LENGTH_METERS_SQ - (deltaY * deltaY), 0f));
+
+        return collectorPinZ - deltaZ - EXPANSION_PIN.z;
+    }
+
+    private Supplier<Angle> collectorPositionSupplier = () -> Degrees.of(0);
 
     @Override
     public void simulationPeriodic(int subFrame) {
 
+
+        // max angle is postive from zero, so a zero input will move the collector forward the full extent.
+        float collectorAngle = (float) COLLECTOR_MAX_ANGLE.minus(collectorPositionSupplier.get()).in(Radians);
+
         // set collecter angle
-        collectorRollers.setRotation(0, COLLECTOR_PIVOT);
+        collectorRollers.setRotation(collectorAngle, COLLECTOR_PIVOT);
 
         // set collector speed
         collectorRollers.setVelocity(0);
@@ -449,7 +482,8 @@ public class FullFuelSimulation extends AbstractSimulation {
         shooterMoveableHood.setRotation(shooterHoodAngleRadians, SHOOTER_PIVOT, Vector3f.UNIT_X);
 
         // set wall position for moveable hopper walls
-        expandingWalls.setLocation(inchesToMeters(0, 0, 0)); //
+        float expansionPosition = calculateExpansionPosition(collectorAngle);
+        expandingWalls.setLocation(new Vector3f(0, 0, expansionPosition));
 
         // set shooter speed
         shooterRollers.setVelocity(0);
