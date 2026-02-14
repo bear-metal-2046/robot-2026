@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
 import static edu.wpi.first.units.Units.*;
 
@@ -33,10 +35,10 @@ public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
     public static final double HOOD_GEAR_RATIO = 170.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(1);
+    public static final Voltage HOOD_ZERO_VOLTAGE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Volts.of(1) : Volts.of(-1); 
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
-    public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = RotationsPerSecond.of(0);
-    public static final Angle HOOD_ZERO_ANGLE = Degrees.of(25.6);
+    public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
+    public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(0);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
