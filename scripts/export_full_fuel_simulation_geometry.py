@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterable, List, Sequence, Tuple
 
@@ -24,6 +24,28 @@ UNIT_SCALES = {
 }
 
 
+def inches_vec(x: float, y: float, z: float) -> Tuple[float, float, float]:
+    return (x * INCH_TO_METER, y * INCH_TO_METER, z * INCH_TO_METER)
+
+
+COLLECTOR_PIVOT = inches_vec(0.0, 7.25, 11.937)
+COLLECTOR_PIN = inches_vec(0.0, 11.164, 6.501)
+EXPANSION_PIN = inches_vec(0.0, 9.405, 1.437)
+SHOOTER_PIVOT = inches_vec(0.0, 18.364, -10.465)
+COLLECTOR_PIN_OFFSET = (
+    COLLECTOR_PIN[0] - COLLECTOR_PIVOT[0],
+    COLLECTOR_PIN[1] - COLLECTOR_PIVOT[1],
+    COLLECTOR_PIN[2] - COLLECTOR_PIVOT[2],
+)
+LINKAGE_LENGTH_METERS = math.dist(COLLECTOR_PIN, EXPANSION_PIN)
+LINKAGE_LENGTH_METERS_SQ = LINKAGE_LENGTH_METERS * LINKAGE_LENGTH_METERS
+VECTOR_LITERAL_OVERRIDES = {
+    "COLLECTOR_PIVOT": COLLECTOR_PIVOT,
+    "COLLECTOR_PIN": COLLECTOR_PIN,
+    "EXPANSION_PIN": EXPANSION_PIN,
+}
+
+
 @dataclass
 class Cylinder:
     name: str
@@ -32,6 +54,7 @@ class Cylinder:
     axis: str
     radius: float
     half_length: float
+    orientation: Tuple[float, float, float, float] = field(default_factory=lambda: (0.0, 0.0, 0.0, 1.0))
 
 
 @dataclass
@@ -110,6 +133,16 @@ def eval_expression(expr: str, constants: dict[str, float]) -> float:
     cleaned = sanitize_numeric(cleaned)
     cleaned = cleaned.replace(".in(", "._in(")
     cleaned = cleaned.replace("Units.inchesToMeters", "_units_inches_to_meters")
+    compact = cleaned.replace(" ", "")
+    distance_match = re.fullmatch(r"(?P<a>\w+)\.distance\((?P<b>\w+)\)", compact)
+    if distance_match:
+        name_a = distance_match.group('a')
+        name_b = distance_match.group('b')
+        vec_a = VECTOR_LITERAL_OVERRIDES.get(name_a)
+        vec_b = VECTOR_LITERAL_OVERRIDES.get(name_b)
+        if vec_a is None or vec_b is None:
+            raise ValueError(f"Unknown vector literal in distance(): {expr}")
+        return float(math.dist(vec_a, vec_b))
     env = {
         **constants,
         "Inches": INCHES,
@@ -177,8 +210,22 @@ def parse_vector(
     vector_constants: dict[str, Tuple[float, float, float]],
 ) -> Tuple[float, float, float]:
     expr = expr.strip()
+    compact = expr.replace(" ", "")
     if expr in vector_constants:
         return vector_constants[expr]
+    if ".subtract(" in expr:
+        match = re.fullmatch(r"(?P<a>\w+)\.subtract\((?P<b>\w+),newVector3f\(\)\)", compact)
+        if not match:
+            raise ValueError(f"Unsupported subtract expression: {expr}")
+        vec_a = vector_constants.get(match.group('a'))
+        vec_b = vector_constants.get(match.group('b'))
+        if vec_a is None or vec_b is None:
+            raise ValueError(f"Unknown vector reference in expression: {expr}")
+        return (
+            vec_a[0] - vec_b[0],
+            vec_a[1] - vec_b[1],
+            vec_a[2] - vec_b[2],
+        )
     if "inchesToMeters" in expr:
         return parse_inch_vector(expr, constants)
     if expr in {"Vector3f.ZERO"}:
@@ -222,9 +269,10 @@ def parse_cylinders(
         axis = AXIS_MAP.get(axis_token)
         if axis is None:
             raise ValueError(f"Unsupported axis token: {axis_token}")
+        orientation = axis_to_quaternion(axis)
         counters[var_name] = counters.get(var_name, 0) + 1
         label = f"{var_name}_{counters[var_name]:02d}"
-        cylinders.append(Cylinder(label, var_name, center, axis, radius, half_length))
+        cylinders.append(Cylinder(label, var_name, center, axis, radius, half_length, orientation))
     return cylinders
 
 
@@ -298,6 +346,31 @@ def quaternion_to_euler_xyz(q: Tuple[float, float, float, float]) -> Tuple[float
     return roll, pitch, yaw
 
 
+def euler_to_quaternion(roll: float, pitch: float, yaw: float) -> Tuple[float, float, float, float]:
+    cr = math.cos(roll / 2.0)
+    sr = math.sin(roll / 2.0)
+    cp = math.cos(pitch / 2.0)
+    sp = math.sin(pitch / 2.0)
+    cy = math.cos(yaw / 2.0)
+    sy = math.sin(yaw / 2.0)
+
+    w = cr * cp * cy + sr * sp * sy
+    x = sr * cp * cy - cr * sp * sy
+    y = cr * sp * cy + sr * cp * sy
+    z = cr * cp * sy - sr * sp * cy
+    return (x, y, z, w)
+
+
+def axis_to_quaternion(axis: str) -> Tuple[float, float, float, float]:
+    if axis == "x":
+        return (0.0, 0.0, 0.0, 1.0)
+    if axis == "y":
+        return quaternion_from_axis_angle((0.0, 0.0, 1.0), math.pi / 2.0)
+    if axis == "z":
+        return quaternion_from_axis_angle((0.0, 1.0, 0.0), -math.pi / 2.0)
+    raise ValueError(f"Unsupported axis '{axis}'")
+
+
 def _auto_curved_half_height(
     inner_radius: float,
     half_thickness: float,
@@ -309,6 +382,22 @@ def _auto_curved_half_height(
     segment_angle = arc_sweep if segments == 1 else arc_sweep / (segments - 1)
     radius_to_center = inner_radius + half_thickness
     return radius_to_center * math.sin(segment_angle / 2.0)
+
+
+def calculate_expansion_position(collector_angle: float) -> float:
+    cos_angle = math.cos(collector_angle)
+    sin_angle = math.sin(collector_angle)
+
+    rotated_y = COLLECTOR_PIN_OFFSET[1] * cos_angle - COLLECTOR_PIN_OFFSET[2] * sin_angle
+    rotated_z = COLLECTOR_PIN_OFFSET[1] * sin_angle + COLLECTOR_PIN_OFFSET[2] * cos_angle
+
+    collector_pin_y = COLLECTOR_PIVOT[1] + rotated_y
+    collector_pin_z = COLLECTOR_PIVOT[2] + rotated_z
+
+    delta_y = collector_pin_y - EXPANSION_PIN[1]
+    delta_z = math.sqrt(max(LINKAGE_LENGTH_METERS_SQ - (delta_y * delta_y), 0.0))
+
+    return collector_pin_z - delta_z - EXPANSION_PIN[2]
 
 
 def parse_curved_walls(
@@ -388,6 +477,10 @@ def vector_sub(a: Sequence[float], b: Sequence[float]) -> Tuple[float, float, fl
     return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 
+def vector_add(a: Sequence[float], b: Sequence[float]) -> Tuple[float, float, float]:
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
 def vector_cross(a: Sequence[float], b: Sequence[float]) -> Tuple[float, float, float]:
     return (
         a[1] * b[2] - a[2] * b[1],
@@ -403,65 +496,121 @@ def normalize(vec: Sequence[float]) -> Tuple[float, float, float]:
     return (vec[0] / length, vec[1] / length, vec[2] / length)
 
 
-def circle_points(cyl: Cylinder, segments: int) -> Tuple[List[Tuple[float, float, float]], List[Tuple[float, float, float]]]:
-    top: List[Tuple[float, float, float]] = []
-    bottom: List[Tuple[float, float, float]] = []
+def clone_cylinders(cylinders: Sequence[Cylinder]) -> List[Cylinder]:
+    return [replace(cyl) for cyl in cylinders]
+
+
+def clone_boxes(boxes: Sequence[Box]) -> List[Box]:
+    return [replace(box) for box in boxes]
+
+
+def rotate_group_cylinders(
+    cylinders: Sequence[Cylinder],
+    group: str,
+    pivot: Sequence[float],
+    axis: Sequence[float],
+    angle: float,
+) -> None:
+    if abs(angle) < 1e-6:
+        return
+    rotation = quaternion_from_axis_angle(axis, angle)
+    for cyl in cylinders:
+        if cyl.group != group:
+            continue
+        relative = vector_sub(cyl.center, pivot)
+        rotated = rotate_vector_by_quaternion(relative, rotation)
+        cyl.center = vector_add(pivot, rotated)
+        cyl.orientation = quaternion_multiply(rotation, cyl.orientation)
+
+
+def rotate_group_boxes(
+    boxes: Sequence[Box],
+    group: str,
+    pivot: Sequence[float],
+    axis: Sequence[float],
+    angle: float,
+) -> None:
+    if abs(angle) < 1e-6:
+        return
+    rotation = quaternion_from_axis_angle(axis, angle)
+    for box in boxes:
+        if box.group != group:
+            continue
+        relative = vector_sub(box.center, pivot)
+        rotated = rotate_vector_by_quaternion(relative, rotation)
+        box.center = vector_add(pivot, rotated)
+        current = euler_to_quaternion(*box.rotation)
+        combined = quaternion_multiply(rotation, current)
+        box.rotation = quaternion_to_euler_xyz(combined)
+
+
+def translate_group_boxes(
+    boxes: Sequence[Box],
+    group: str,
+    translation: Sequence[float],
+) -> None:
+    if translation == (0.0, 0.0, 0.0):
+        return
+    for box in boxes:
+        if box.group != group:
+            continue
+        box.center = vector_add(box.center, translation)
+
+
+def build_state(
+    cylinders: Sequence[Cylinder],
+    boxes: Sequence[Box],
+    collector_angle: float,
+    hood_angle: float,
+) -> Tuple[List[Cylinder], List[Box]]:
+    state_cylinders = clone_cylinders(cylinders)
+    state_boxes = clone_boxes(boxes)
+    rotate_group_cylinders(state_cylinders, "collectorRollers", COLLECTOR_PIVOT, (1.0, 0.0, 0.0), collector_angle)
+    rotate_group_boxes(state_boxes, "shooterMoveableHood", SHOOTER_PIVOT, (1.0, 0.0, 0.0), hood_angle)
+    extension = calculate_expansion_position(collector_angle)
+    translate_group_boxes(state_boxes, "expandingWalls", (0.0, 0.0, extension))
+    return state_cylinders, state_boxes
+
+
+def transform_vertex(vertex: Tuple[float, float, float], orientation: Tuple[float, float, float, float], translation: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    rotated = rotate_vector_by_quaternion(vertex, orientation)
+    return rotated[0] + translation[0], rotated[1] + translation[1], rotated[2] + translation[2]
+
+
+def cylinder_facets(
+    cyl: Cylinder,
+    segments: int,
+) -> Iterable[Tuple[Tuple[float, float, float], Tuple[float, float, float], Tuple[float, float, float], Tuple[float, float, float]]]:
+    radius = cyl.radius
+    half = cyl.half_length
+    top_center = (half, 0.0, 0.0)
+    bottom_center = (-half, 0.0, 0.0)
+
     for idx in range(segments):
-        angle = 2 * math.pi * idx / segments
-        cos_a = math.cos(angle)
-        sin_a = math.sin(angle)
-        if cyl.axis == 'x':
-            top.append((cyl.center[0] + cyl.half_length, cyl.center[1] + cyl.radius * cos_a, cyl.center[2] + cyl.radius * sin_a))
-            bottom.append((cyl.center[0] - cyl.half_length, cyl.center[1] + cyl.radius * cos_a, cyl.center[2] + cyl.radius * sin_a))
-        elif cyl.axis == 'y':
-            top.append((cyl.center[0] + cyl.radius * cos_a, cyl.center[1] + cyl.half_length, cyl.center[2] + cyl.radius * sin_a))
-            bottom.append((cyl.center[0] + cyl.radius * cos_a, cyl.center[1] - cyl.half_length, cyl.center[2] + cyl.radius * sin_a))
-        else:  # axis z
-            top.append((cyl.center[0] + cyl.radius * cos_a, cyl.center[1] + cyl.radius * sin_a, cyl.center[2] + cyl.half_length))
-            bottom.append((cyl.center[0] + cyl.radius * cos_a, cyl.center[1] + cyl.radius * sin_a, cyl.center[2] - cyl.half_length))
-    return top, bottom
+        angle1 = 2.0 * math.pi * idx / segments
+        angle2 = 2.0 * math.pi * (idx + 1) / segments
+        cos1, sin1 = math.cos(angle1), math.sin(angle1)
+        cos2, sin2 = math.cos(angle2), math.sin(angle2)
 
+        b1 = (-half, radius * cos1, radius * sin1)
+        b2 = (-half, radius * cos2, radius * sin2)
+        t1 = (half, radius * cos1, radius * sin1)
+        t2 = (half, radius * cos2, radius * sin2)
 
-def cap_center(cyl: Cylinder, positive: bool) -> Tuple[float, float, float]:
-    offset = cyl.half_length if positive else -cyl.half_length
-    if cyl.axis == 'x':
-        return (cyl.center[0] + offset, cyl.center[1], cyl.center[2])
-    if cyl.axis == 'y':
-        return (cyl.center[0], cyl.center[1] + offset, cyl.center[2])
-    return (cyl.center[0], cyl.center[1], cyl.center[2] + offset)
+        # Side quads (two triangles)
+        local_tris = [
+            (b1, t1, t2),
+            (b1, t2, b2),
+            (bottom_center, b2, b1),
+            (top_center, t1, t2),
+        ]
 
-
-def cap_normal(cyl: Cylinder, positive: bool) -> Tuple[float, float, float]:
-    direction = 1.0 if positive else -1.0
-    if cyl.axis == 'x':
-        return (direction, 0.0, 0.0)
-    if cyl.axis == 'y':
-        return (0.0, direction, 0.0)
-    return (0.0, 0.0, direction)
-
-
-def cylinder_facets(cyl: Cylinder, segments: int) -> Iterable[Tuple[Tuple[float, float, float], Tuple[float, float, float], Tuple[float, float, float], Tuple[float, float, float]]]:
-    top, bottom = circle_points(cyl, segments)
-    count = len(top)
-    for idx in range(count):
-        nxt = (idx + 1) % count
-        p0 = bottom[idx]
-        p1 = top[idx]
-        p2 = top[nxt]
-        p3 = bottom[nxt]
-        normal_side = normalize(vector_cross(vector_sub(p1, p0), vector_sub(p2, p0)))
-        yield normal_side, p0, p1, p2
-        normal_side = normalize(vector_cross(vector_sub(p2, p0), vector_sub(p3, p0)))
-        yield normal_side, p0, p2, p3
-
-    top_center = cap_center(cyl, True)
-    bottom_center = cap_center(cyl, False)
-    top_normal = cap_normal(cyl, True)
-    bottom_normal = cap_normal(cyl, False)
-    for idx in range(count):
-        nxt = (idx + 1) % count
-        yield top_normal, top_center, top[nxt], top[idx]
-        yield bottom_normal, bottom_center, bottom[idx], bottom[nxt]
+        for tri in local_tris:
+            v1 = transform_vertex(tri[0], cyl.orientation, cyl.center)
+            v2 = transform_vertex(tri[1], cyl.orientation, cyl.center)
+            v3 = transform_vertex(tri[2], cyl.orientation, cyl.center)
+            normal = normalize(vector_cross(vector_sub(v2, v1), vector_sub(v3, v1)))
+            yield normal, v1, v2, v3
 
 
 def box_vertices(box: Box) -> List[Tuple[float, float, float]]:
@@ -637,6 +786,47 @@ def parse_args() -> argparse.Namespace:
         default="meters",
         help="Units to bake into the STL/CSV (controls scale factor)",
     )
+    parser.add_argument(
+        "--collector-angle-deg",
+        type=float,
+        default=0.0,
+        help="Collector rotation angle (degrees, matches FullFuelSimulation input).",
+    )
+    parser.add_argument(
+        "--hood-angle-deg",
+        type=float,
+        default=0.0,
+        help="Movable shooter hood rotation angle (degrees).",
+    )
+    parser.add_argument(
+        "--skip-extra-view",
+        action="store_true",
+        help="Disable the automatic extended-state STL (collector 138°, hood -30°).",
+    )
+    parser.add_argument(
+        "--extra-output",
+        type=Path,
+        default=None,
+        help="Output path for the extended-state STL (defaults to *_extended.stl).",
+    )
+    parser.add_argument(
+        "--extra-manifest",
+        type=Path,
+        default=None,
+        help="Manifest path for the extended-state CSV (defaults to *_extended.csv).",
+    )
+    parser.add_argument(
+        "--extra-collector-angle-deg",
+        type=float,
+        default=138.0,
+        help="Collector angle (degrees) for the extended-state STL.",
+    )
+    parser.add_argument(
+        "--extra-hood-angle-deg",
+        type=float,
+        default=-30.0,
+        help="Movable hood angle (degrees) for the extended-state STL.",
+    )
     return parser.parse_args()
 
 
@@ -647,15 +837,40 @@ def main() -> None:
     vector_constants = parse_vector_constants(java_source, constants)
     cylinders = parse_cylinders(java_source, constants, vector_constants)
     boxes = parse_walls(java_source, constants, vector_constants)
+    collector_angle = math.radians(args.collector_angle_deg)
+    hood_angle = math.radians(args.hood_angle_deg)
+    state_cylinders, state_boxes = build_state(cylinders, boxes, collector_angle, hood_angle)
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.manifest.parent.mkdir(parents=True, exist_ok=True)
     unit_scale = UNIT_SCALES[args.units]
-    write_stl(cylinders, boxes, args.output, args.segments, unit_scale)
-    write_manifest(cylinders, boxes, args.manifest, unit_scale, args.units)
-    print(f"Wrote {len(cylinders)} cylinders and {len(boxes)} boxes to {args.output} ({args.units})")
+    write_stl(state_cylinders, state_boxes, args.output, args.segments, unit_scale)
+    write_manifest(state_cylinders, state_boxes, args.manifest, unit_scale, args.units)
+    print(f"Wrote {len(state_cylinders)} cylinders and {len(state_boxes)} boxes to {args.output} ({args.units})")
     print(f"CSV manifest: {args.manifest}")
     if not args.skip_per_part:
-        count = write_group_stls(cylinders, boxes, args.per_part_dir, args.segments, unit_scale)
+        count = write_group_stls(state_cylinders, state_boxes, args.per_part_dir, args.segments, unit_scale)
         print(f"Wrote {count} per-set STL files to {args.per_part_dir}")
+    if not args.skip_extra_view:
+        extra_output = args.extra_output
+        if extra_output is None:
+            extra_output = args.output.with_name(f"{args.output.stem}_extended{args.output.suffix}")
+        extra_output.parent.mkdir(parents=True, exist_ok=True)
+        extra_manifest = args.extra_manifest
+        if extra_manifest is None:
+            extra_manifest = args.manifest.with_name(f"{args.manifest.stem}_extended{args.manifest.suffix}")
+        extra_collector_angle = math.radians(args.extra_collector_angle_deg)
+        extra_hood_angle = math.radians(args.extra_hood_angle_deg)
+        extra_cylinders, extra_boxes = build_state(cylinders, boxes, extra_collector_angle, extra_hood_angle)
+        write_stl(extra_cylinders, extra_boxes, extra_output, args.segments, unit_scale)
+        if extra_manifest:
+            extra_manifest.parent.mkdir(parents=True, exist_ok=True)
+            write_manifest(extra_cylinders, extra_boxes, extra_manifest, unit_scale, args.units)
+        print(
+            f"Wrote extended-state STL to {extra_output} "
+            f"(collector {args.extra_collector_angle_deg}°, hood {args.extra_hood_angle_deg}°)"
+        )
+        if extra_manifest:
+            print(f"Extended CSV manifest: {extra_manifest}")
 
 
 if __name__ == "__main__":

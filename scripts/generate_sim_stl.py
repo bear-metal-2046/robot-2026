@@ -37,11 +37,26 @@ WALL_HALF_HEIGHT      = 16.0  / 2.0
 SIDE_WALL_HALF_LENGTH = 27.0  / 2.0
 FRONT_WALL_LENGTH     = 27.0  / 2.0
 TOP_OF_WALLS          = 21.375
+MOVEABLE_SIDE_WALL_HALF_LENGTH = 19.561 / 2.0
+MOVEABLE_FRONT_WALL_HALF_LENGTH = 25.963 / 2.0
+MOVEABLE_FRONT_WALL_POSITION_Z = 13.358
+MOVEABLE_WALL_HALF_HEIGHT = 12.688 / 2.0
 
 # Axis constants
 AXIS_X = 0
 AXIS_Y = 1
 AXIS_Z = 2
+
+# Linkage / hood constants (inches, matches FullFuelSimulation.java source values)
+COLLECTOR_PIVOT = (0.0, 7.25, 11.937)
+COLLECTOR_PIN = (0.0, 11.164, 6.501)
+EXPANSION_PIN = (0.0, 9.405, 1.437)
+SHOOTER_PIVOT = (0.0, 18.364, -10.465)
+SHOOTER_HOOD_RADIUS = 7.285
+SHOOTER_HOOD_PANEL_HALF_THICKNESS = WALL_HALF_THICKNESS
+SHOOTER_HOOD_SEGMENTS = 9
+SHOOTER_HOOD_ARC_SWEEP_DEG = 30.0
+SHOOTER_LENGTH_HALF = 11.81250 / 2.0
 
 # ─── Shape definitions ─────────────────────────────────────────────────
 
@@ -93,13 +108,29 @@ rollers = [
 ]
 
 # Each wall: (name, (half_x, half_y, half_z), (cx, cy, cz))
-walls = [
+stationary_walls = [
     ("left_wall",
      (WALL_HALF_THICKNESS, WALL_HALF_HEIGHT, SIDE_WALL_HALF_LENGTH),
      (-FRONT_WALL_LENGTH, TOP_OF_WALLS - WALL_HALF_HEIGHT, 0.0)),
     ("right_wall",
      (WALL_HALF_THICKNESS, WALL_HALF_HEIGHT, SIDE_WALL_HALF_LENGTH),
      ( FRONT_WALL_LENGTH, TOP_OF_WALLS - WALL_HALF_HEIGHT, 0.0)),
+]
+
+expanding_walls = [
+    ("exp_front_wall",
+     (MOVEABLE_FRONT_WALL_HALF_LENGTH, MOVEABLE_WALL_HALF_HEIGHT, WALL_HALF_THICKNESS),
+     (0.0, TOP_OF_WALLS - MOVEABLE_WALL_HALF_HEIGHT, MOVEABLE_FRONT_WALL_POSITION_Z)),
+    ("exp_left_wall",
+     (WALL_HALF_THICKNESS, MOVEABLE_WALL_HALF_HEIGHT, MOVEABLE_SIDE_WALL_HALF_LENGTH),
+     (-MOVEABLE_FRONT_WALL_HALF_LENGTH,
+      TOP_OF_WALLS - MOVEABLE_WALL_HALF_HEIGHT,
+      MOVEABLE_FRONT_WALL_POSITION_Z - MOVEABLE_SIDE_WALL_HALF_LENGTH)),
+    ("exp_right_wall",
+     (WALL_HALF_THICKNESS, MOVEABLE_WALL_HALF_HEIGHT, MOVEABLE_SIDE_WALL_HALF_LENGTH),
+     (MOVEABLE_FRONT_WALL_HALF_LENGTH,
+      TOP_OF_WALLS - MOVEABLE_WALL_HALF_HEIGHT,
+      MOVEABLE_FRONT_WALL_POSITION_Z - MOVEABLE_SIDE_WALL_HALF_LENGTH)),
 ]
 
 
@@ -208,24 +239,164 @@ def write_binary_stl(filename, all_triangles):
     print(f"Wrote {len(all_triangles)} triangles to {filename}")
 
 
+def normalize_vector(vec):
+    length = math.sqrt(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2])
+    if length == 0.0:
+        raise ValueError("Axis vector cannot be zero length")
+    return (vec[0] / length, vec[1] / length, vec[2] / length)
+
+
+def rotate_vector(vec, axis, angle_rad):
+    ax, ay, az = normalize_vector(axis)
+    cos_a = math.cos(angle_rad)
+    sin_a = math.sin(angle_rad)
+    dot = vec[0] * ax + vec[1] * ay + vec[2] * az
+    cross = (
+        ay * vec[2] - az * vec[1],
+        az * vec[0] - ax * vec[2],
+        ax * vec[1] - ay * vec[0],
+    )
+    return (
+        vec[0] * cos_a + cross[0] * sin_a + ax * dot * (1 - cos_a),
+        vec[1] * cos_a + cross[1] * sin_a + ay * dot * (1 - cos_a),
+        vec[2] * cos_a + cross[2] * sin_a + az * dot * (1 - cos_a),
+    )
+
+
+def rotate_point(point, pivot, axis, angle_rad):
+    offset = (point[0] - pivot[0], point[1] - pivot[1], point[2] - pivot[2])
+    rotated = rotate_vector(offset, axis, angle_rad)
+    return (pivot[0] + rotated[0], pivot[1] + rotated[1], pivot[2] + rotated[2])
+
+
+def rotate_triangles(triangles, pivot, axis, angle_rad):
+    if abs(angle_rad) < 1e-6:
+        return triangles
+    rotated = []
+    for tri in triangles:
+        rotated.append(tuple(rotate_point(vertex, pivot, axis, angle_rad) for vertex in tri))
+    return rotated
+
+
+def oriented_box_triangles(half_extents, center, axis, angle_rad):
+    """Generate triangles for a box rotated about an arbitrary axis."""
+    base_tris = box_triangles(half_extents, (0.0, 0.0, 0.0))
+    rotated_tris = []
+    for tri in base_tris:
+        rotated = [rotate_point(vertex, (0.0, 0.0, 0.0), axis, angle_rad) for vertex in tri]
+        translated = [(vx + center[0], vy + center[1], vz + center[2]) for (vx, vy, vz) in rotated]
+        rotated_tris.append(tuple(translated))
+    return rotated_tris
+
+
+COLLECTOR_PIN_OFFSET = (
+    COLLECTOR_PIN[0] - COLLECTOR_PIVOT[0],
+    COLLECTOR_PIN[1] - COLLECTOR_PIVOT[1],
+    COLLECTOR_PIN[2] - COLLECTOR_PIVOT[2],
+)
+LINKAGE_LENGTH_IN = math.dist(COLLECTOR_PIN, EXPANSION_PIN)
+def calculate_expansion_extension(collector_angle_deg):
+    """Mirror FullFuelSimulation.calculateExpansionPosition."""
+    angle_rad = math.radians(collector_angle_deg)
+    cos_a = math.cos(angle_rad)
+    sin_a = math.sin(angle_rad)
+
+    rotated_y = COLLECTOR_PIN_OFFSET[1] * cos_a - COLLECTOR_PIN_OFFSET[2] * sin_a
+    rotated_z = COLLECTOR_PIN_OFFSET[1] * sin_a + COLLECTOR_PIN_OFFSET[2] * cos_a
+
+    collector_pin_y = COLLECTOR_PIVOT[1] + rotated_y
+    collector_pin_z = COLLECTOR_PIVOT[2] + rotated_z
+
+    delta_y = collector_pin_y - EXPANSION_PIN[1]
+    delta_z = math.sqrt(max(LINKAGE_LENGTH_IN ** 2 - (delta_y * delta_y), 0.0))
+
+    return collector_pin_z - delta_z - EXPANSION_PIN[2]
+
+
+COLLECTOR_ROLLER_PREFIXES = ("collector_",)
+
+
+def generate_rollers(collector_angle_deg):
+    """Generate roller geometry with the collector rotated about the pivot axis."""
+    collector_angle_rad = math.radians(collector_angle_deg)
+    collector_axis = (1.0, 0.0, 0.0)
+    tris = []
+    for name, radius, height, pos, axis in rollers:
+        cyl_tris = cylinder_triangles(radius, height, pos, axis)
+        if name.startswith(COLLECTOR_ROLLER_PREFIXES):
+            cyl_tris = rotate_triangles(cyl_tris, COLLECTOR_PIVOT, collector_axis, collector_angle_rad)
+        tris.extend(cyl_tris)
+    return tris
+
+
+def generate_stationary_walls():
+    tris = []
+    for name, half_ext, pos in stationary_walls:
+        tris.extend(box_triangles(half_ext, pos))
+    return tris
+
+
+def generate_expanding_walls(extension_inches):
+    tris = []
+    for name, half_ext, pos in expanding_walls:
+        shifted = (pos[0], pos[1], pos[2] + extension_inches)
+        tris.extend(box_triangles(half_ext, shifted))
+    return tris
+
+
+def generate_curved_wall_segments(angle_offset_deg):
+    """Build curved shooter hood panels using box segments."""
+    radius_to_center = SHOOTER_HOOD_RADIUS + SHOOTER_HOOD_PANEL_HALF_THICKNESS
+    sweep_rad = math.radians(SHOOTER_HOOD_ARC_SWEEP_DEG)
+    step = sweep_rad / (SHOOTER_HOOD_SEGMENTS - 1) if SHOOTER_HOOD_SEGMENTS > 1 else 0.0
+    half_height = radius_to_center * math.sin(step / 2.0) if step != 0.0 else SHOOTER_HOOD_PANEL_HALF_THICKNESS
+    axis = (1.0, 0.0, 0.0)
+    offset_rad = math.radians(angle_offset_deg)
+
+    tris = []
+    for idx in range(SHOOTER_HOOD_SEGMENTS):
+        segment_angle = -sweep_rad / 2.0 + step * idx + offset_rad
+        center_offset = rotate_vector((0.0, 0.0, radius_to_center), axis, segment_angle)
+        center = (
+            SHOOTER_PIVOT[0] + center_offset[0],
+            SHOOTER_PIVOT[1] + center_offset[1],
+            SHOOTER_PIVOT[2] + center_offset[2],
+        )
+        tris.extend(oriented_box_triangles(
+            (SHOOTER_LENGTH_HALF, half_height, SHOOTER_HOOD_PANEL_HALF_THICKNESS),
+            center,
+            axis,
+            segment_angle))
+    return tris
+
+
+def generate_shooter_hoods(moveable_angle_deg):
+    """Generate both fixed and movable shooter hood segments."""
+    tris = []
+    tris.extend(generate_curved_wall_segments(0.0))  # fixed hood
+    tris.extend(generate_curved_wall_segments(moveable_angle_deg))  # movable hood
+    return tris
+
+
+def build_geometry(collector_angle_deg, moveable_hood_angle_deg):
+    extension = calculate_expansion_extension(collector_angle_deg)
+    tris = []
+    tris.extend(generate_rollers(collector_angle_deg))
+    tris.extend(generate_stationary_walls())
+    tris.extend(generate_expanding_walls(extension))
+    tris.extend(generate_shooter_hoods(moveable_hood_angle_deg))
+    return tris
+
+
 # ─── Main ──────────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
-    all_tris = []
+    print("Generating base (stowed) geometry...")
+    base_tris = build_geometry(collector_angle_deg=0.0, moveable_hood_angle_deg=0.0)
+    write_binary_stl("fuel_sim_shapes.stl", base_tris)
 
-    print("Generating rollers...")
-    for name, radius, height, pos, axis in rollers:
-        tris = cylinder_triangles(radius, height, pos, axis)
-        all_tris.extend(tris)
-        print(f"  {name:25s}  r={radius:.3f}  h={height:.3f}  pos={pos}  axis={'XYZ'[axis]}  ({len(tris)} tris)")
+    print("\nGenerating extended geometry (collector 138 deg, hood -30 deg)...")
+    deployed_tris = build_geometry(collector_angle_deg=138.0, moveable_hood_angle_deg=-30.0)
+    write_binary_stl("fuel_sim_shapes_extended.stl", deployed_tris)
 
-    print("Generating walls...")
-    for name, half_ext, pos in walls:
-        tris = box_triangles(half_ext, pos)
-        all_tris.extend(tris)
-        print(f"  {name:25s}  half={half_ext}  pos={pos}  ({len(tris)} tris)")
-
-    output_file = "fuel_sim_shapes.stl"
-    write_binary_stl(output_file, all_tris)
-    print(f"\nDone! Open '{output_file}' in Inventor.")
-    print("When prompted for units, select INCHES.")
+    print("\nDone! Open both 'fuel_sim_shapes.stl' and 'fuel_sim_shapes_extended.stl' in Inventor (units: INCHES) to compare the assemblies.")

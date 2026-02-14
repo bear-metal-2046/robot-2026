@@ -160,6 +160,8 @@ fabric.properties
 ### Java ###
 
 __pycache__/
+**/__pycache__/
+.venv/
 # Compiled class file
 *.class
 
