@@ -24,13 +24,17 @@
 package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
+import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
+
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
@@ -39,9 +43,9 @@ import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -77,9 +81,18 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(new ChassisSpeeds(MathUtil.applyDeadband(forward.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  MathUtil.applyDeadband(strafe.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND),
-                                                                  MathUtil.applyDeadband(rotate.getAsDouble(), ChassisConstants.CONTROLLER_DEADBAND)))));
+        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
+            new ChassisSpeeds(
+                // x velocity
+                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
+                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                // y velocity
+                desensitizePowerBased(-strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
+                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                // angular velocity
+                desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
+                    * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
+            .withName("Chassis::TeleopDrive"));
     }
 
     public Command aimChassis() {
@@ -156,6 +169,23 @@ public class Chassis implements AutoCloseable {
                 : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
         });
+    }
+
+    /**
+     * Applies a controller deadband to an input value, then raises that value to the
+     * input power to decrease it (a number less than 1 to a power greater than 1 will
+     * get smaller).
+     * @param value a double from -1.0 to 1.0, likely from a joystick axis
+     * @param power the power that the value will be raised to. Values should be greater
+     *              than 1.0, with larger values being more desensitized (likely won't be
+     *              much greater than 2.0)
+     * @return a double from -1.0 to 1.0 that will be less than value (or equal to it
+     * if value was at -1.0 or 1.0)
+     */
+    private double desensitizePowerBased(double value, double power) {
+        value = MathUtil.applyDeadband(value, CONTROLLER_DEADBAND);
+        value = Math.pow(Math.abs(value), power) * Math.signum(value);
+        return value;
     }
 
     public Distance getDistanceToTarget() {

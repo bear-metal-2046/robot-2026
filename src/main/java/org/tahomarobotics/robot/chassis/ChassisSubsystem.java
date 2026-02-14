@@ -120,7 +120,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         oldOffsets = new Angle[drivetrain.getModules().length];
 
-        simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules()) : null;
+        simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
         registerSysIdRoutine("Chassis Drive", createDriveSysID());
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
@@ -146,7 +146,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // }
         // ).ignoringDisable(true));
 
-        
+
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -179,10 +179,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
      */
     public void resetPose(Pose2d pose) {
         drivetrain.resetPose(pose);
-
-        if (Robot.isSimulation()) {
-            simulation.setPose(pose);
-        }
     }
 
     /*
@@ -245,6 +241,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private void setSteerNeutralMode(NeutralModeValue mode) {
         Arrays.stream(drivetrain.getModules()).forEach(module ->
             module.getSteerMotor().setNeutralMode(mode));
+        
     }
 
     public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
@@ -274,7 +271,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
         else {
             ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
+    public void drive(ChassisSpeeds speeds) {
+        if (aimingMode != AimingMode.NO_AIM) {
+
+            setControl(driveAiming
+                        .withVelocityX(speeds.vxMetersPerSecond)
+                            .withVelocityY(speeds.vyMetersPerSecond)
+                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                                    .rotateBy(getOperatorPerspectiveForward()))
+                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+        } else {
             setControl(driveFieldCentric
+                    .withVelocityX(speeds.vxMetersPerSecond)
+                    .withVelocityY(speeds.vyMetersPerSecond)
+                    .withRotationalRate(speeds.omegaRadiansPerSecond));
                     .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
                     .withVelocityY(-limited.vyMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
                     .withRotationalRate(-limited.omegaRadiansPerSecond * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
@@ -322,7 +332,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveRequest.SysIdSwerveTranslation sysIdTranslation = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains sysIdSteer = new SwerveRequest.SysIdSwerveSteerGains();
-
 
     private void driveVoltageControl(Voltage volts) {
         drivetrain.setControl(sysIdTranslation.withVolts(volts));

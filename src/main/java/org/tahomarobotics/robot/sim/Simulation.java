@@ -27,13 +27,23 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
+import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.hopper.HopperSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
 
+import com.pathplanner.lib.util.FlippingUtil;
+
 import static edu.wpi.first.units.Units.*;
 
+import java.util.Optional;
+
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -41,9 +51,12 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 public class Simulation {
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
+    
+    private static final Pose2d BLUE_START_POSE = new Pose2d(3, 3, Rotation2d.fromDegrees(0));
+    private static final Pose2d RED_START_POSE = FlippingUtil.flipFieldPose(BLUE_START_POSE);
 
     private final SimulatedArena arena;
-
+    
     // Simulations for subsystems
     private final ChassisSimulation chassisSimulation;
     private final VisionSimulation visionSimulation;
@@ -58,13 +71,20 @@ public class Simulation {
     private final ShooterGamePieceSimulation shooterGamePieceSimulation;
     private final HopperGamePieceSimulation hopperGamePieceSimulation;
 
-    
+    // Alliance change detection
+    private Optional<Alliance> lastAlliance = Optional.empty();
+    private final Trigger allianceChangedTrigger = new Trigger(() -> {
+        Optional<Alliance> current = DriverStation.getAlliance();
+        boolean changed = current.isPresent() && !current.equals(lastAlliance);
+        lastAlliance = current;
+        return changed;
+    });
 
     public Simulation(
             SimulatedArena arena,
             ChassisSimulation chassisSimulation,
             VisionSimulation visionSimulation,
-            CollectorSimulation collectorSimulation, 
+            CollectorSimulation collectorSimulation,
             ShooterSimulation shooterSimulation,
             IndexerSimulation indexerSimulation,
             HopperSimulation hopperSimulation) {
@@ -89,8 +109,27 @@ public class Simulation {
 
         this.gamePieceSimulation = new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
 
+        PerformanceMonitor.registerTask("Simulation/Arena/", PerformanceMonitor.PERIOD_FAST_MS);
+
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
+        // Set initial robot pose
+        chassisSimulation.setPose(
+            DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ?
+                RED_START_POSE :
+                BLUE_START_POSE
+        );
+
+        // Reset robot pose when alliance changes
+        allianceChangedTrigger.onTrue(
+            Commands.runOnce(() -> 
+                chassisSimulation.setPose(
+                    DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ? 
+                        RED_START_POSE : 
+                        BLUE_START_POSE
+                )
+            ).ignoringDisable(true)
+        );
     }
 
     public void resetFieldForAuto() {
@@ -104,18 +143,21 @@ public class Simulation {
      */
     public void simulationPeriodic(int subFrame) {
 
-        arena.simulationPeriodic();
-        chassisSimulation.simulationPeriodic(subFrame);
-        visionSimulation.simulationPeriodic(subFrame);
-        collectorSimulation.simulationPeriodic(subFrame);
-        shooterSimulation.simulationPeriodic(subFrame);
-        indexerSimulation.simulationPeriodic(subFrame);
-        hopperSimulation.simulationPeriodic(subFrame);
+        // high rate
+        PerformanceMonitor.logExecutionTime("Simulation/Arena/", () -> arena.simulationPeriodic());
+        chassisSimulation.periodic(subFrame);
+
+        // low rate
+        visionSimulation.periodic(subFrame);
+        collectorSimulation.periodic(subFrame);
+        shooterSimulation.periodic(subFrame);
+        indexerSimulation.periodic(subFrame);
+        hopperSimulation.periodic(subFrame);
         
-        fuelIntakeSimulation.simulationPeriodic(subFrame);
-        hopperGamePieceSimulation.simulationPeriodic(subFrame);
-        shooterGamePieceSimulation.simulationPeriodic(subFrame);
-        gamePieceSimulation.simulationPeriodic(subFrame);
+        fuelIntakeSimulation.periodic(subFrame);
+        hopperGamePieceSimulation.periodic(subFrame);
+        shooterGamePieceSimulation.periodic(subFrame);
+        gamePieceSimulation.periodic(subFrame);
     }
 
     private Command fireShooter() {

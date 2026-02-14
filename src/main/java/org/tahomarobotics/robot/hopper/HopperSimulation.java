@@ -60,7 +60,7 @@ public class HopperSimulation extends AbstractSimulation {
         super("HopperSimulation");
 
         this.simState = simState;
-        simState.Orientation = ChassisReference.CounterClockwise_Positive;
+        simState.Orientation = ChassisReference.Clockwise_Positive;
 
         DCMotor motor = DCMotor.getKrakenX60(1);
         this.motorSim = new DCMotorSim(

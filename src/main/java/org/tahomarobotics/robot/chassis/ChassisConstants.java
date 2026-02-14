@@ -50,6 +50,7 @@ import org.ironmaple.simulation.drivesims.configs.DriveTrainSimulationConfig;
 import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.util.Identity;
 import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
@@ -72,8 +73,24 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
         private static final SwerveModuleConstants.ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
 
-        private static final Distance TRACK_WIDTH = Inches.of(20.75);
-        private static final Distance WHEELBASE = Inches.of(20.75);
+        private static final Distance TRACK_WIDTH;
+        private static final Distance WHEELBASE;
+        static {
+                switch (Identity.getIdentity()) {
+                        case BETA_BOT -> {
+                                TRACK_WIDTH = Inches.of(23.75);
+                                WHEELBASE = Inches.of(19.75);
+                        }
+                        case CAMERA_BOT -> {
+                                TRACK_WIDTH = Inches.of(20.75);
+                                WHEELBASE = Inches.of(20.75);
+                        }
+                        default -> {
+                                TRACK_WIDTH = Inches.of(23.75);
+                                WHEELBASE = Inches.of(19.75);
+                        }
+                }
+        }
 
         private static final Distance HALF_TRACK_WIDTH = TRACK_WIDTH.div(2d);
         private static final Distance HALF_WHEELBASE = WHEELBASE.div(2d);

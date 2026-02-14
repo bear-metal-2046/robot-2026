@@ -79,4 +79,9 @@ public class Shooter implements ShooterIF {
     public ShooterSimulation getSimulation() {
         return shooter.simulation;
     }
+
+    @Override
+    public Supplier<Angle> getHoodAngleSupplier() {
+        return shooter.getHoodAngleSupplier();
+    }
 }

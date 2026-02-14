@@ -54,6 +54,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     public AbstractSubsystem() {
         name = this.getClass().getSimpleName();
         allSubsystems.add(this);
+        PerformanceMonitor.registerTask("Subsystem/" + name, PerformanceMonitor.PERIOD_SLOW_MS);
     }
 
     public void registerSysIdRoutine(String routineName, SysIdRoutine routine) {
@@ -73,7 +74,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     }
 
     public final void periodic() {
-        ExecutionTimeLogger.logExecutionTime("Subsystem/" + name, this::subsystemPeriodic);
+        PerformanceMonitor.logExecutionTime("Subsystem/" + name, this::subsystemPeriodic);
     }
 
     public final void simulationPeriodic() {}

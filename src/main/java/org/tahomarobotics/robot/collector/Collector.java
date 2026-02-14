@@ -23,11 +23,14 @@
  */
 package org.tahomarobotics.robot.collector;
 
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
+
+import java.util.function.Supplier;
 
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
@@ -52,15 +55,19 @@ public class Collector implements CollectorIF {
     }
 
     public Command collect() {
-        return collector.runOnce(() -> collector.setRollerState(COLLECTING));
+        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
 
     public Command eject() {
         return collector.runOnce(() -> collector.setRollerState(EJECTING));
     }
 
+    private void idleBase() {
+        collector.setRollerState(IDLE);
+    }
+
     public Command idle() {
-        return collector.runOnce(() -> collector.setRollerState(IDLE));
+        return collector.runOnce(this::idleBase);
     }
 
     public Command deploy() {
@@ -90,5 +97,9 @@ public class Collector implements CollectorIF {
 
     public CollectorSimulation getSimulation() {
         return collector.getSimulation();
+    }
+
+    public Supplier<Angle> getPivotAngleSupplier() {
+        return collector.getPivotAngleSupplier();
     }
 }
