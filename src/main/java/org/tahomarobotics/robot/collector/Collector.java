@@ -55,15 +55,19 @@ public class Collector implements CollectorIF {
     }
 
     public Command collect() {
-        return collector.runOnce(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idle);
+        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
 
     public Command eject() {
         return collector.runOnce(() -> collector.setRollerState(EJECTING));
     }
 
+    private void idleBase() {
+        collector.setRollerState(IDLE);
+    }
+
     public Command idle() {
-        return collector.runOnce(() -> collector.setRollerState(IDLE));
+        return collector.runOnce(this::idleBase);
     }
 
     public Command deploy() {

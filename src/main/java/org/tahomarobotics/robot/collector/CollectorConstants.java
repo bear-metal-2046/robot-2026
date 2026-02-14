@@ -44,14 +44,14 @@ public class CollectorConstants {
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     static final double PIVOT_GEAR_RATIO = 72d / 9d * 36d / 12d;
-    static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
-    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
+    static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20);
+    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(4); 
 
-    static final Voltage ZEROING_VOLTAGE = Volts.of(1);
+    static final Voltage ZEROING_VOLTAGE = Volts.of(0.5);
 
     //placeholder values, deployed should be at 0 according to Davis
-    static final Angle DEPLOYED_POSITION = Degrees.of(0);
-    static final Angle STOWED_POSITION = Degrees.of(122);
+    static final Angle DEPLOYED_POSITION = Degrees.of(6);
+    static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
     static final double ZEROING_DELAY = 0.1; //seconds
@@ -81,12 +81,12 @@ public class CollectorConstants {
     static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(50)
-                            .withKI(0)
-                            .withKS(0)
-                            .withKV(2.88)
-                            .withKA(0)
-                            .withKG(0.23)
+                            .withKP(62.077)
+                        //     .withKD(1.906)
+                        //     .withKS(0.22321)
+                            .withKV(1.0615)
+                        //     .withKA(1.0943)
+                            .withKG(0.18457)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction
