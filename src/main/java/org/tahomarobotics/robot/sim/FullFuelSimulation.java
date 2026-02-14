@@ -93,7 +93,6 @@ public class FullFuelSimulation extends AbstractSimulation {
             Vector3f rotationAxis,
             float innerRadius,
             float halfWidth,
-            float halfHeight,
             float halfThickness,
             int segmentCount,
             float arcSweepRadians) {
@@ -101,7 +100,9 @@ public class FullFuelSimulation extends AbstractSimulation {
             Vector3f axis = rotationAxis.normalize();
             float radiusToCenter = innerRadius + halfThickness;
             float startAngle = -arcSweepRadians / 2f;
-            float step = segmentCount > 1 ? arcSweepRadians / (segmentCount - 1) : 0f;
+            float step = segmentCount > 1 ? arcSweepRadians / (segmentCount - 1) : arcSweepRadians;
+
+            float halfHeight = radiusToCenter * (float)Math.sin(step / 2d);
 
             for (int i = 0; i < segmentCount; i++) {
                 float angle = startAngle + (step * i);
@@ -264,9 +265,8 @@ public class FullFuelSimulation extends AbstractSimulation {
 
     private static final float SHOOTER_HOOD_RADIUS = (float)Units.inchesToMeters(7.285);
     private static final float SHOOTER_HOOD_PANEL_HALF_THICKNESS = (float)Units.inchesToMeters(WALL_HALF_THICKNESS);
-    private static final float SHOOTER_HOOD_HALF_HEIGHT = (float)(Inches.of(2.5).in(Meters));
     private static final int SHOOTER_HOOD_SEGMENTS = 9;
-    private static final float SHOOTER_HOOD_ARC_SWEEP = (float)Degrees.of(80).in(Radians);
+    private static final float SHOOTER_HOOD_ARC_SWEEP = (float)Degrees.of(30).in(Radians);
 
     private final PhysicsSpace physicsSpace;
     private final RollerSet collectorRollers;
@@ -411,7 +411,6 @@ public class FullFuelSimulation extends AbstractSimulation {
             Vector3f.UNIT_X,
             SHOOTER_HOOD_RADIUS,
             SHOOTER_LENGTH,
-            SHOOTER_HOOD_HALF_HEIGHT,
             SHOOTER_HOOD_PANEL_HALF_THICKNESS,
             SHOOTER_HOOD_SEGMENTS,
             SHOOTER_HOOD_ARC_SWEEP);
@@ -424,7 +423,6 @@ public class FullFuelSimulation extends AbstractSimulation {
             Vector3f.UNIT_X,
             SHOOTER_HOOD_RADIUS,
             SHOOTER_LENGTH,
-            SHOOTER_HOOD_HALF_HEIGHT,
             SHOOTER_HOOD_PANEL_HALF_THICKNESS,
             SHOOTER_HOOD_SEGMENTS,
             SHOOTER_HOOD_ARC_SWEEP);

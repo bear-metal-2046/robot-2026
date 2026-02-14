@@ -158,6 +158,8 @@ fabric.properties
 !.idea/runConfigurations
 
 ### Java ###
+
+__pycache__/
 # Compiled class file
 *.class
 

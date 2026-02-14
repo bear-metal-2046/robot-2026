@@ -16,6 +16,12 @@ INCH_TO_METER = 0.0254
 AXIS_MAP = {"AXIS_X": "x", "AXIS_Y": "y", "AXIS_Z": "z", "0": "x", "1": "y", "2": "z"}
 METERS = object()
 RADIANS = object()
+UNIT_SCALES = {
+    "meters": 1.0,
+    "centimeters": 100.0,
+    "millimeters": 1000.0,
+    "inches": 39.37007874015748,
+}
 
 
 @dataclass
@@ -292,6 +298,19 @@ def quaternion_to_euler_xyz(q: Tuple[float, float, float, float]) -> Tuple[float
     return roll, pitch, yaw
 
 
+def _auto_curved_half_height(
+    inner_radius: float,
+    half_thickness: float,
+    segments: int,
+    arc_sweep: float,
+) -> float:
+    if segments <= 0:
+        return 0.0
+    segment_angle = arc_sweep if segments == 1 else arc_sweep / (segments - 1)
+    radius_to_center = inner_radius + half_thickness
+    return radius_to_center * math.sin(segment_angle / 2.0)
+
+
 def parse_curved_walls(
     java_source: str,
     constants: dict[str, float],
@@ -303,16 +322,27 @@ def parse_curved_walls(
     for match in pattern.finditer(java_source):
         var_name = match.group('var')
         args = split_args(match.group('args'))
-        if len(args) != 8:
+        if len(args) not in (7, 8):
             continue
         pivot = parse_vector(args[0], constants, vector_constants)
         axis = parse_vector(args[1], constants, vector_constants)
         inner_radius = resolve_value(args[2], constants)
         half_width = resolve_value(args[3], constants)
-        half_height = resolve_value(args[4], constants)
-        half_thickness = resolve_value(args[5], constants)
-        segments = int(round(resolve_value(args[6], constants)))
-        arc_sweep = resolve_value(args[7], constants)
+        if len(args) == 8:
+            half_height = resolve_value(args[4], constants)
+            half_thickness = resolve_value(args[5], constants)
+            segments = int(round(resolve_value(args[6], constants)))
+            arc_sweep = resolve_value(args[7], constants)
+        else:
+            half_thickness = resolve_value(args[4], constants)
+            segments = int(round(resolve_value(args[5], constants)))
+            arc_sweep = resolve_value(args[6], constants)
+            half_height = _auto_curved_half_height(
+                inner_radius,
+                half_thickness,
+                segments,
+                arc_sweep,
+            )
 
         radius_to_center = inner_radius + half_thickness
         start_angle = -arc_sweep / 2.0
@@ -487,46 +517,63 @@ def box_facets(box: Box) -> Iterable[Tuple[Tuple[float, float, float], Tuple[flo
         yield normal, verts[tri2[0]], verts[tri2[1]], verts[tri2[2]]
 
 
+def scale_vertex(vertex: Tuple[float, float, float], scale: float) -> Tuple[float, float, float]:
+    return (vertex[0] * scale, vertex[1] * scale, vertex[2] * scale)
+
+
 def write_stl(
     cylinders: Sequence[Cylinder],
     boxes: Sequence[Box],
     path: Path,
     segments: int,
+    scale: float,
     solid_name: str = "FullFuelSimulation",
 ) -> None:
     with path.open('w', encoding='ascii') as stl:
         stl.write(f"solid {solid_name}\n")
         for cyl in cylinders:
             for normal, v1, v2, v3 in cylinder_facets(cyl, segments):
+                v1s = scale_vertex(v1, scale)
+                v2s = scale_vertex(v2, scale)
+                v3s = scale_vertex(v3, scale)
                 stl.write(f"  facet normal {normal[0]:.6e} {normal[1]:.6e} {normal[2]:.6e}\n")
                 stl.write("    outer loop\n")
-                stl.write(f"      vertex {v1[0]:.6e} {v1[1]:.6e} {v1[2]:.6e}\n")
-                stl.write(f"      vertex {v2[0]:.6e} {v2[1]:.6e} {v2[2]:.6e}\n")
-                stl.write(f"      vertex {v3[0]:.6e} {v3[1]:.6e} {v3[2]:.6e}\n")
+                stl.write(f"      vertex {v1s[0]:.6e} {v1s[1]:.6e} {v1s[2]:.6e}\n")
+                stl.write(f"      vertex {v2s[0]:.6e} {v2s[1]:.6e} {v2s[2]:.6e}\n")
+                stl.write(f"      vertex {v3s[0]:.6e} {v3s[1]:.6e} {v3s[2]:.6e}\n")
                 stl.write("    endloop\n")
                 stl.write("  endfacet\n")
         for box in boxes:
             for normal, v1, v2, v3 in box_facets(box):
+                v1s = scale_vertex(v1, scale)
+                v2s = scale_vertex(v2, scale)
+                v3s = scale_vertex(v3, scale)
                 stl.write(f"  facet normal {normal[0]:.6e} {normal[1]:.6e} {normal[2]:.6e}\n")
                 stl.write("    outer loop\n")
-                stl.write(f"      vertex {v1[0]:.6e} {v1[1]:.6e} {v1[2]:.6e}\n")
-                stl.write(f"      vertex {v2[0]:.6e} {v2[1]:.6e} {v2[2]:.6e}\n")
-                stl.write(f"      vertex {v3[0]:.6e} {v3[1]:.6e} {v3[2]:.6e}\n")
+                stl.write(f"      vertex {v1s[0]:.6e} {v1s[1]:.6e} {v1s[2]:.6e}\n")
+                stl.write(f"      vertex {v2s[0]:.6e} {v2s[1]:.6e} {v2s[2]:.6e}\n")
+                stl.write(f"      vertex {v3s[0]:.6e} {v3s[1]:.6e} {v3s[2]:.6e}\n")
                 stl.write("    endloop\n")
                 stl.write("  endfacet\n")
         stl.write(f"endsolid {solid_name}\n")
 
 
-def write_manifest(cylinders: Sequence[Cylinder], boxes: Sequence[Box], path: Path) -> None:
+def write_manifest(
+    cylinders: Sequence[Cylinder],
+    boxes: Sequence[Box],
+    path: Path,
+    scale: float,
+    units_label: str,
+) -> None:
     with path.open('w', encoding='utf-8') as manifest:
-        manifest.write("type,name,center_x,center_y,center_z,dim_a,dim_b,dim_c,axis,rot_x,rot_y,rot_z\n")
+        manifest.write("type,name,center_x,center_y,center_z,dim_a,dim_b,dim_c,axis,rot_x,rot_y,rot_z,units\n")
         for cyl in cylinders:
             manifest.write(
-                f"cylinder,{cyl.name},{cyl.center[0]:.6f},{cyl.center[1]:.6f},{cyl.center[2]:.6f},{cyl.radius:.6f},{cyl.half_length:.6f},0.000000,{cyl.axis},0.000000,0.000000,0.000000\n"
+                f"cylinder,{cyl.name},{cyl.center[0]*scale:.6f},{cyl.center[1]*scale:.6f},{cyl.center[2]*scale:.6f},{cyl.radius*scale:.6f},{cyl.half_length*scale:.6f},0.000000,{cyl.axis},0.000000,0.000000,0.000000,{units_label}\n"
             )
         for box in boxes:
             manifest.write(
-                f"box,{box.name},{box.center[0]:.6f},{box.center[1]:.6f},{box.center[2]:.6f},{box.half_extents[0]:.6f},{box.half_extents[1]:.6f},{box.half_extents[2]:.6f},,{box.rotation[0]:.6f},{box.rotation[1]:.6f},{box.rotation[2]:.6f}\n"
+                f"box,{box.name},{box.center[0]*scale:.6f},{box.center[1]*scale:.6f},{box.center[2]*scale:.6f},{box.half_extents[0]*scale:.6f},{box.half_extents[1]*scale:.6f},{box.half_extents[2]*scale:.6f},,{box.rotation[0]:.6f},{box.rotation[1]:.6f},{box.rotation[2]:.6f},{units_label}\n"
             )
 
 
@@ -535,6 +582,7 @@ def write_group_stls(
     boxes: Sequence[Box],
     directory: Path,
     segments: int,
+    scale: float,
 ) -> int:
     grouped: dict[str, dict[str, List]] = {}
     for cyl in cylinders:
@@ -545,7 +593,14 @@ def write_group_stls(
         return 0
     directory.mkdir(parents=True, exist_ok=True)
     for group_name, data in grouped.items():
-        write_stl(data["c"], data["b"], directory / f"{group_name}.stl", segments, solid_name=group_name)
+        write_stl(
+            data["c"],
+            data["b"],
+            directory / f"{group_name}.stl",
+            segments,
+            scale,
+            solid_name=group_name,
+        )
     return len(grouped)
 
 
@@ -576,6 +631,12 @@ def parse_args() -> argparse.Namespace:
         help="Disable per-set STL generation",
     )
     parser.add_argument("--segments", type=int, default=48, help="Side facets per cylinder")
+    parser.add_argument(
+        "--units",
+        choices=sorted(UNIT_SCALES.keys()),
+        default="meters",
+        help="Units to bake into the STL/CSV (controls scale factor)",
+    )
     return parser.parse_args()
 
 
@@ -587,12 +648,13 @@ def main() -> None:
     cylinders = parse_cylinders(java_source, constants, vector_constants)
     boxes = parse_walls(java_source, constants, vector_constants)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    write_stl(cylinders, boxes, args.output, args.segments)
-    write_manifest(cylinders, boxes, args.manifest)
-    print(f"Wrote {len(cylinders)} cylinders and {len(boxes)} boxes to {args.output}")
+    unit_scale = UNIT_SCALES[args.units]
+    write_stl(cylinders, boxes, args.output, args.segments, unit_scale)
+    write_manifest(cylinders, boxes, args.manifest, unit_scale, args.units)
+    print(f"Wrote {len(cylinders)} cylinders and {len(boxes)} boxes to {args.output} ({args.units})")
     print(f"CSV manifest: {args.manifest}")
     if not args.skip_per_part:
-        count = write_group_stls(cylinders, boxes, args.per_part_dir, args.segments)
+        count = write_group_stls(cylinders, boxes, args.per_part_dir, args.segments, unit_scale)
         print(f"Wrote {count} per-set STL files to {args.per_part_dir}")
 
 
