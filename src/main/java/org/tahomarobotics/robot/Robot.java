@@ -30,6 +30,7 @@ import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.tahomarobotics.robot.util.CommandLogger;
+import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
@@ -44,10 +45,14 @@ public class Robot extends LoggedRobot {
     Robot() {
         super(Robot.isSimulation() ? 0.002 : 0.02);
 
+        PerformanceMonitor.registerTask("Subsystem/Total", PerformanceMonitor.PERIOD_SLOW_MS);
+        if (Robot.isSimulation()) {
+            PerformanceMonitor.registerTask("Simulation/Total", PerformanceMonitor.PERIOD_SLOW_MS);
+        }
+
         Logger.addDataReceiver(new NT4Publisher());
 
         this.robotContainer = new RobotContainer();
-
 
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
@@ -78,8 +83,7 @@ public class Robot extends LoggedRobot {
             }
         }
 
-        CommandScheduler.getInstance().run();
-        robotContainer.visualization.subsystemPeriodic();
+        PerformanceMonitor.logExecutionTime("Subsystem/Total", CommandScheduler.getInstance()::run);
     }
 
     @Override
@@ -118,7 +122,13 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void simulationPeriodic() {
-        robotContainer.simulation.simulationPeriodic(subFrame);
+        if (subFrame == 0) {
+            PerformanceMonitor.logExecutionTime("Simulation/Total", () -> {
+                robotContainer.simulation.simulationPeriodic(subFrame);
+            });
+        } else {
+            robotContainer.simulation.simulationPeriodic(subFrame);
+        }
     }
 
     @Override

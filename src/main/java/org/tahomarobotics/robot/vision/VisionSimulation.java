@@ -64,7 +64,7 @@ public class VisionSimulation extends AbstractSimulation {
     private final VisionSystemSim aprilTagSimulation;
 
     VisionSimulation(List<Limelight> limelights) {
-        super("Vision Simulation");
+        super("Vision Simulation", 1);
 
         arena = Arena2026Rebuilt.getInstance();
         aprilTagSimulation = new VisionSystemSim("aprilTagSimulation");
@@ -79,7 +79,7 @@ public class VisionSimulation extends AbstractSimulation {
      * add april-tag camera (photonVision) to sim
      */
     private void addAprilTagCamera(Limelight limelight) {
-        CameraConfiguration config = limelight.getCameraConfiguration();
+        CameraConfiguration config = limelight.getCameraConfiguration();  
         LimelightCameraSim cameraSim = new LimelightCameraSim(limelight.getName(), VisionConstants.LL4_1280_800, APRIL_TAG_LAYOUT);
         cameraSim.enableProcessedStream(false);
         cameraSim.enableRawStream(false);
@@ -91,9 +91,6 @@ public class VisionSimulation extends AbstractSimulation {
      */
     @Override
     public void simulationPeriodic(int subFrame) {
-        if (subFrame != 0) {
-            return;
-        }  
         
         // update and process targets
         aprilTagSimulation.update(arena.getRobotPose());
