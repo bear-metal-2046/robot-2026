@@ -254,16 +254,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void drive(ChassisSpeeds speeds) {
-         if (aimingMode != AimingMode.NO_AIM) {
+        if (aimingMode != AimingMode.NO_AIM) {
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
 
-             setControl(driveAiming
-                    .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-limited.vyMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                            .rotateBy(getOperatorPerspectiveForward()))
-                    .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+            setControl(driveAiming
+                        .withVelocityX(limited.vxMetersPerSecond)
+                            .withVelocityY(limited.vyMetersPerSecond)
+                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                                    .rotateBy(getOperatorPerspectiveForward()))
+                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             swerveDriveLimiter.reset(getSpeeds());
@@ -271,23 +271,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
         else {
             ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
-    public void drive(ChassisSpeeds speeds) {
-        if (aimingMode != AimingMode.NO_AIM) {
-
-            setControl(driveAiming
-                        .withVelocityX(speeds.vxMetersPerSecond)
-                            .withVelocityY(speeds.vyMetersPerSecond)
-                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                                    .rotateBy(getOperatorPerspectiveForward()))
-                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
-        } else {
             setControl(driveFieldCentric
-                    .withVelocityX(speeds.vxMetersPerSecond)
-                    .withVelocityY(speeds.vyMetersPerSecond)
-                    .withRotationalRate(speeds.omegaRadiansPerSecond));
-                    .withVelocityX(-limited.vxMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withVelocityY(-limited.vyMetersPerSecond * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond))
-                    .withRotationalRate(-limited.omegaRadiansPerSecond * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)));
+                    .withVelocityX(limited.vxMetersPerSecond)
+                    .withVelocityY(limited.vyMetersPerSecond)
+                    .withRotationalRate(limited.omegaRadiansPerSecond));
         }
     }
 

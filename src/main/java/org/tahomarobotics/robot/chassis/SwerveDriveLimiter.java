@@ -28,6 +28,7 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
+import org.littletonrobotics.junction.Logger;
 
 
 public class SwerveDriveLimiter {
@@ -94,8 +95,12 @@ public class SwerveDriveLimiter {
             limited[i].speedMetersPerSecond = prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
             //set the speed of this module to what the previous speed was plus the change in speed (scaled)
         }
+
+
         prevStates = limited;
-        //set the "previous" states to what they are now
+        SwerveDriveKinematics.desaturateWheelSpeeds(prevStates,ChassisConstants.MAX_LINEAR_VELOCITY);
+        //Set the "previous" states to what they are now. Those states will get desaturated by default in
+        //ChassisSubsystem, so that detail is added to prevStates to ensure accuracy
         return kinematics.toChassisSpeeds(limited);
         //return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
     }
