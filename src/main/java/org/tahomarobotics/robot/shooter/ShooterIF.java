@@ -52,7 +52,7 @@ public interface ShooterIF {
     default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
         return Commands.none();
     }
-
+    
     default ShooterSimulation getSimulation() {
         return null;
     }

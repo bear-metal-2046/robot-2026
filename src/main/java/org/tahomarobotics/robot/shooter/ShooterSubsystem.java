@@ -32,6 +32,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -140,6 +141,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
+
+        SmartDashboard.putNumber("Shooter Angle (deg)", 20);
+        SmartDashboard.putNumber("Shooter Speed (rps)", 55);
 
         setupZeroing();
     }

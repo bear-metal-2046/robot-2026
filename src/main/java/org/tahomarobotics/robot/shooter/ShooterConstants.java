@@ -27,6 +27,8 @@ import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
@@ -43,7 +45,11 @@ public class ShooterConstants {
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
-    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
+    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
+
+    static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
+    static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
+
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -58,7 +64,7 @@ public class ShooterConstants {
                     .withInverted(InvertedValue.CounterClockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000)
             )
             .withFeedback(new FeedbackConfigs()
@@ -79,8 +85,8 @@ public class ShooterConstants {
                     .withNeutralMode(NeutralModeValue.Brake)
                     .withInverted(InvertedValue.Clockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                    .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                    .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000)
             )
             .withFeedback(new FeedbackConfigs()
@@ -88,10 +94,10 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(20);
+        return Degrees.of(SmartDashboard.getNumber("Shooter Angle (deg)", 20));
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(55);
+        return RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Speed (rps)", 55));
     }
 }
