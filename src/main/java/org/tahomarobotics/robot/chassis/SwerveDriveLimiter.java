@@ -28,7 +28,7 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
-import org.littletonrobotics.junction.Logger;
+
 
 public class SwerveDriveLimiter {
 
@@ -38,10 +38,12 @@ public class SwerveDriveLimiter {
     private static final double MICROSECONDS_TO_SECONDS = 0.000001;
 
     private final double accelerationLimit; //in meters per second squared
+    private final double decelerationLimit; //in meters per second squared
 
-    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
+    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration, LinearAcceleration maxDeceleration) {
         this.kinematics = kinematics;
         this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
+        this.decelerationLimit = -maxDeceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
         prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
         prevStates = new SwerveModuleState[4];
         //the prevStates and prevTime will get refreshed when calculate or reset is called
@@ -68,18 +70,21 @@ public class SwerveDriveLimiter {
         //create a double at zero
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
-            acceleration[i] = (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
+            acceleration[i] = Math.signum(states[i].speedMetersPerSecond) *
+                    (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
             //set the double in our empty acceleration list to
             //(difference in this module's speed since last measured) / (difference in time), aka the derivative
-            averageAcceleration += acceleration[i] * Math.signum(states[i].speedMetersPerSecond);
+            //The value will be positive for acceleration, negative for deceleration, positive for a mix of both
+            averageAcceleration += acceleration[i];
             //add that calculated difference to this double, and if the change is negative while
             //the speeds are negative, treats it as acceleration as opposed to deceleration
         }
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
 
-        boolean requiresLimiting = averageAcceleration > accelerationLimit;
-        // returns true if the requested acceleration is larger than the limit, otherwise false
+        boolean requiresLimiting = !((decelerationLimit < averageAcceleration) && (averageAcceleration < accelerationLimit));
+        // returns false if averageAcceleration is within the range between
+        // the deceleration lower bound and the acceleration higher bound. Otherwise true.
         double scale = requiresLimiting ? accelerationLimit / averageAcceleration : 1.0;
         //set scale to 1 if the requested acceleration is fine,
         //but if it's not, set scale to the max/avg, which will be less than 1

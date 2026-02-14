@@ -254,4 +254,5 @@ public class ChassisConstants {
                         MODULE_POSITIONS);
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
+        public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
 }
