@@ -47,15 +47,19 @@ public class Hopper implements HopperIF {
     }
 
     public Command index() {
-        return hopper.runOnce(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idle);
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase);
     }
 
     public Command eject() {
         return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
     }
 
+    public void idleBase() {
+        hopper.setState(HopperState.IDLE);
+    }
+
     public Command idle() {
-        return hopper.runOnce(() -> hopper.setState(HopperState.IDLE));
+        return hopper.runOnce(this::idleBase);
     }
 
     public Trigger isIndexing() {
