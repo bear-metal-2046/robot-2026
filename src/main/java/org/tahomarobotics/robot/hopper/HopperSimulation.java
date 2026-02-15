@@ -23,14 +23,9 @@
  */
 package org.tahomarobotics.robot.hopper;
 
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
-
-import java.util.function.Consumer;
 
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
@@ -39,8 +34,7 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
@@ -48,13 +42,11 @@ public class HopperSimulation extends AbstractSimulation {
 
     private static final double SIM_PERIOD_SECONDS = 0.02;
     private static final double ROLLER_MOI = 0.001;
-    private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
-    
     private final TalonFXSimState simState;
 
     private final DCMotorSim motorSim;
 
-    private Consumer<LinearVelocity> hopperVelocityConsumer;
+    private AngularVelocity hopperRollerVelocity = RadiansPerSecond.of(0);
 
     public HopperSimulation(TalonFXSimState simState) {
         super("HopperSimulation");
@@ -94,13 +86,10 @@ public class HopperSimulation extends AbstractSimulation {
         simState.setRawRotorPosition(Radians.of(angularPositionRad * HopperConstants.HOPPER_GEAR_RATIO));
         simState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * HopperConstants.HOPPER_GEAR_RATIO));
         
-        if (hopperVelocityConsumer != null) {
-            double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
-            hopperVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
-        }
+        hopperRollerVelocity = RadiansPerSecond.of(angularVelocityRadPerSec);
     }
 
-    public void setHopperVelocityConsumer(Consumer<LinearVelocity> hopperVelocityConsumer) {
-        this.hopperVelocityConsumer = hopperVelocityConsumer;
+    public AngularVelocity getHopperRollerVelocity() {
+        return hopperRollerVelocity;
     }
 }

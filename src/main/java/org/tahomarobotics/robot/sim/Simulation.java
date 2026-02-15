@@ -24,6 +24,9 @@
 package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.gamepieces.GamePiece;
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
+import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
@@ -35,9 +38,12 @@ import com.pathplanner.lib.util.FlippingUtil;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -50,7 +56,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 public class Simulation {
 
     private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
-    
+    private static final String FUEL_TYPE = RebuiltFuelOnField.REBUILT_FUEL_INFO.type();
     private static final Pose2d BLUE_START_POSE = new Pose2d(3, 3, Rotation2d.fromDegrees(0));
     private static final Pose2d RED_START_POSE = FlippingUtil.flipFieldPose(BLUE_START_POSE);
 
@@ -63,12 +69,12 @@ public class Simulation {
     private final ShooterSimulation shooterSimulation;
     private final IndexerSimulation indexerSimulation;
     private final HopperSimulation hopperSimulation;
-
+    
     // Simulations for game pieces and interactions
-    private final GamePieceSimulation gamePieceSimulation;
     private final FuelIntakeSimulation fuelIntakeSimulation;
     private final ShooterGamePieceSimulation shooterGamePieceSimulation;
     private final HopperGamePieceSimulation hopperGamePieceSimulation;
+    private final FuelSimulation fullFuelSimulation;
 
     // Alliance change detection
     private Optional<Alliance> lastAlliance = Optional.empty();
@@ -96,17 +102,28 @@ public class Simulation {
         this.indexerSimulation = indexerSimulation;
         this.hopperSimulation = hopperSimulation;
 
+        
         this.hopperGamePieceSimulation = new HopperGamePieceSimulation();
         this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperGamePieceSimulation);
 
+        // create full fuel simulation and hook up to all relevant subsystems
+        fullFuelSimulation = new FuelSimulation(
+            collectorSimulation::getCollectorPivotPosition,
+            collectorSimulation::getCollectorRollerVelocity,
+            hopperSimulation::getHopperRollerVelocity,
+            indexerSimulation::getIndexerRollerVelocity,
+            shooterSimulation::getShooterRollerVelocity,
+            shooterSimulation::getHoodAngle
+        );
 
+        // intake fuel from collector and feed into full fuel simulation
         // create fuel intake and hook up to collector simulation
-        this.fuelIntakeSimulation = new FuelIntakeSimulation(hopperGamePieceSimulation);
-        collectorSimulation.setCollectorPositionConsumer(fuelIntakeSimulation.getIntakePositionConsumer());
-        collectorSimulation.setCollectorVelocityConsumer(fuelIntakeSimulation.getIntakeVelocityConsumer());
-        
+        fuelIntakeSimulation = new FuelIntakeSimulation();
+        fuelIntakeSimulation.setCollectorPivotPositionSupplier(collectorSimulation::getCollectorPivotPosition);
+        fuelIntakeSimulation.setCollectorRollerVelocitySupplier(collectorSimulation::getCollectorRollerVelocity);
+        fuelIntakeSimulation.setIntakePositionConsumer(fullFuelSimulation::intakeFuel);
 
-        this.gamePieceSimulation = new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
+
 
         SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
@@ -149,9 +166,15 @@ public class Simulation {
         hopperSimulation.simulationPeriodic(subFrame);
         
         fuelIntakeSimulation.simulationPeriodic(subFrame);
-        hopperGamePieceSimulation.simulationPeriodic(subFrame);
-        shooterGamePieceSimulation.simulationPeriodic(subFrame);
-        gamePieceSimulation.simulationPeriodic(subFrame);
+        fullFuelSimulation.simulationPeriodic(subFrame);
+       
+        publishFuelLocations();
+    }
+
+    private void publishFuelLocations() {
+        List<Pose3d> fuels = SimulatedArena.getInstance().getGamePiecesByType(FUEL_TYPE).stream().map(GamePiece::getPose3d).collect(Collectors.toList());
+        fuels.addAll(fullFuelSimulation.getFuelPoses());
+        Logger.recordOutput("Sim/Fuels", fuels.toArray(Pose3d[]::new));
     }
 
     private Command fireShooter() {

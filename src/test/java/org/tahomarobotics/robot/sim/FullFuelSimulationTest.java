@@ -15,13 +15,13 @@ import edu.wpi.first.math.util.Units;
 @TestInstance(Lifecycle.PER_CLASS)
 class FullFuelSimulationTest {
 
-    private FullFuelSimulation simulation;
+    private FuelSimulation simulation;
     private Method calculateExpansionPosition;
 
     @BeforeAll
     void setup() throws Exception {
-        simulation = new FullFuelSimulation();
-        calculateExpansionPosition = FullFuelSimulation.class
+        simulation = new FuelSimulation( null, null, null, null, null, null);
+        calculateExpansionPosition = FuelSimulation.class
             .getDeclaredMethod("calculateExpansionPosition", float.class);
         calculateExpansionPosition.setAccessible(true);
     }

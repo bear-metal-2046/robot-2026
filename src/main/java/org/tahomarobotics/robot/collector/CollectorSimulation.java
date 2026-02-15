@@ -27,13 +27,11 @@ import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Kilograms;
 import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
-import java.util.function.Consumer;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 import com.ctre.phoenix6.sim.ChassisReference;
@@ -41,8 +39,8 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -53,7 +51,6 @@ public class CollectorSimulation extends AbstractSimulation {
     private static final double SIM_PERIOD_SECONDS = 0.02;
 
     private static final DCMotor ROLLER_MOTOR = DCMotor.getKrakenX60(1);
-    private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
     private static final double ROLLER_MOI = 0.001;
 
     private static final DCMotor PIVOT_MOTOR = DCMotor.getKrakenX44(2);
@@ -62,15 +59,23 @@ public class CollectorSimulation extends AbstractSimulation {
     private static final Angle MAX_PIVOT_ANGLE = Degrees.of(125.0);
     private static final Mass COLLECTOR_MASS = Pounds.of(7.303);
 
-
     private final TalonFXSimState collectorMotorSimState;
     private final TalonFXSimState pivotMotorSimState;
 
     private final DCMotorSim motorSim;
     private final SingleJointedArmSim pivotSim;
 
-    private Consumer<LinearVelocity> collectorVelocityConsumer;
-    private Consumer<Angle> collectorPositionConsumer;
+    private Angle collectorPivotPosition = Degrees.of(0);
+    private AngularVelocity collectorRollerVelocity = RadiansPerSecond.of(0);
+
+    /**
+     * Creates a new CollectorSimulation.
+     * 
+     * @param collectorMotorSimState the TalonFXSimState for the collector roller
+     *                               motor
+     * @param pivotMotorSimState     the TalonFXSimState for the collector pivot
+     *                               motor
+     */
 
     public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState pivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
@@ -78,40 +83,29 @@ public class CollectorSimulation extends AbstractSimulation {
         // setup collector motor simulation
         this.collectorMotorSimState = collectorMotorSimState;
         this.collectorMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
-        
+
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
-                    ROLLER_MOTOR, 
-                    ROLLER_MOI, 
-                    CollectorConstants.ROLLER_GEAR_RATIO),
+                        ROLLER_MOTOR,
+                        ROLLER_MOI,
+                        CollectorConstants.ROLLER_GEAR_RATIO),
                 ROLLER_MOTOR);
 
         // setup pivot motor simulation
         this.pivotMotorSimState = pivotMotorSimState;
         this.pivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
-        
+
         pivotSim = new SingleJointedArmSim(
-            PIVOT_MOTOR,
-            CollectorConstants.PIVOT_GEAR_RATIO,
-            SingleJointedArmSim.estimateMOI(
-                ARM_LENGTH.in(Meters), 
-                COLLECTOR_MASS.in(Kilograms)),
-            ARM_LENGTH.in(Meters),
-            MIN_PIVOT_ANGLE.in(Radians),
-            MAX_PIVOT_ANGLE.in(Radians),
-            true,
-            MAX_PIVOT_ANGLE.in(Radians)
-        );
-    }
-
-    public void setCollectorVelocityConsumer(Consumer<LinearVelocity> collectorVelocityConsumer) {
-        assert (this.collectorVelocityConsumer == null);
-        this.collectorVelocityConsumer = collectorVelocityConsumer;
-    }
-
-    public void setCollectorPositionConsumer(Consumer<Angle> collectorPositionConsumer) {
-        assert (this.collectorPositionConsumer == null);
-        this.collectorPositionConsumer = collectorPositionConsumer;
+                PIVOT_MOTOR,
+                CollectorConstants.PIVOT_GEAR_RATIO,
+                SingleJointedArmSim.estimateMOI(
+                        ARM_LENGTH.in(Meters),
+                        COLLECTOR_MASS.in(Kilograms)),
+                ARM_LENGTH.in(Meters),
+                MIN_PIVOT_ANGLE.in(Radians),
+                MAX_PIVOT_ANGLE.in(Radians),
+                true,
+                MAX_PIVOT_ANGLE.in(Radians));
     }
 
     /**
@@ -127,7 +121,6 @@ public class CollectorSimulation extends AbstractSimulation {
             return;
         }
 
-
         // update collector roller simulation
         collectorMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
@@ -139,16 +132,10 @@ public class CollectorSimulation extends AbstractSimulation {
         double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
         double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        collectorMotorSimState
-                .setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
-        collectorMotorSimState
-                .setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
+        collectorMotorSimState.setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
+        collectorMotorSimState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
 
-        if (collectorVelocityConsumer != null) {
-            double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
-            collectorVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
-        }
-
+        collectorRollerVelocity = RadiansPerSecond.of(angularVelocityRadPerSec);
 
         // update collector pivot simulation
         pivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
@@ -161,13 +148,18 @@ public class CollectorSimulation extends AbstractSimulation {
         double pivotAngularVelocityRadPerSec = pivotSim.getVelocityRadPerSec();
         double pivotAngularPositionRad = pivotSim.getAngleRads();
 
-        pivotMotorSimState.setRawRotorPosition(
-            Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
-        pivotMotorSimState.setRotorVelocity(
-            RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
+        pivotMotorSimState.setRawRotorPosition(Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
+        pivotMotorSimState.setRotorVelocity(RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
 
-        if (collectorPositionConsumer != null) {
-            collectorPositionConsumer.accept(Radians.of(pivotAngularPositionRad));
-        }
+        collectorPivotPosition = Radians.of(pivotAngularPositionRad);
+
+    }
+
+    public Angle getCollectorPivotPosition() {
+        return collectorPivotPosition;
+    }
+
+    public AngularVelocity getCollectorRollerVelocity() {
+        return collectorRollerVelocity;
     }
 }

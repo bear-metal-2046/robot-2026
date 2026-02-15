@@ -31,13 +31,17 @@ import com.jme3.math.Quaternion;
 import com.jme3.math.Vector3f;
 import com.jme3.system.NativeLibraryLoader;
 
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +51,7 @@ import java.util.function.Supplier;
  * Simulation of the robot fuel interactions. This uses a different physics engine
  * than the rest of the robot simulation.  Coordinates +Z is forward, +Y is up and +X is right.
  */
-public class FullFuelSimulation extends AbstractSimulation {
+public class FuelSimulation extends AbstractSimulation {
 
     // Load native Bullet physics library before any physics objects are created
     static {
@@ -282,8 +286,29 @@ public class FullFuelSimulation extends AbstractSimulation {
     private WallSet indexerWalls;
     private WallSet expandingWalls;
 
-    public FullFuelSimulation() {
-        super(FullFuelSimulation.class.getSimpleName());
+    private final Supplier<Angle> collectorPivotPositionSupplier;
+    private final Supplier<AngularVelocity> collectorRollerVelocitySupplier;
+    private final Supplier<AngularVelocity> hopperRollerVelocitySupplier;
+    private final Supplier<AngularVelocity> indexerRollerVelocitySupplier;
+    private final Supplier<AngularVelocity> shooterRollerVelocitySupplier;
+    private final Supplier<Angle> shooterHoodAngleSupplier;
+
+    public FuelSimulation(
+        Supplier<Angle> collectorPivotPositionSupplier,
+        Supplier<AngularVelocity> collectorRollerVelocitySupplier,
+        Supplier<AngularVelocity> hopperRollerVelocitySupplier,
+        Supplier<AngularVelocity> indexerRollerVelocitySupplier,
+        Supplier<AngularVelocity> shooterRollerVelocitySupplier,
+        Supplier<Angle> shooterHoodAngleSupplier
+    ) {
+        super(FuelSimulation.class.getSimpleName());
+
+        this.collectorPivotPositionSupplier = collectorPivotPositionSupplier;
+        this.collectorRollerVelocitySupplier = collectorRollerVelocitySupplier;
+        this.hopperRollerVelocitySupplier = hopperRollerVelocitySupplier;
+        this.indexerRollerVelocitySupplier = indexerRollerVelocitySupplier;
+        this.shooterRollerVelocitySupplier = shooterRollerVelocitySupplier;
+        this.shooterHoodAngleSupplier = shooterHoodAngleSupplier;
 
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
         physicsSpace.setGravity(new Vector3f(0, -9.81f, 0));
@@ -332,7 +357,6 @@ public class FullFuelSimulation extends AbstractSimulation {
         indexerRollers.addRoller(INDEXER_SMALLER_RADIUS, INDEXER_LENGTH, inchesToMeters(0, 13.653, -3.783), AXIS_X, -1.0f);
 
         // front indexer flapper roller
-        // TODO: need to make it very compliant
         indexerRollers.addRoller(INDEXER_FLAPPER_RADIUS, FLAPPER_LENGTH, inchesToMeters(0, 13.869, 0.157), AXIS_X, -1.0f);
 
         // vertical indexer corner rollers
@@ -458,38 +482,42 @@ public class FullFuelSimulation extends AbstractSimulation {
         return collectorPinZ - deltaZ - EXPANSION_PIN.z;
     }
 
-    private Supplier<Angle> collectorPositionSupplier = () -> Degrees.of(0);
 
     @Override
     public void simulationPeriodic(int subFrame) {
 
-
-        // max angle is postive from zero, so a zero input will move the collector forward the full extent.
-        float collectorAngle = (float) COLLECTOR_MAX_ANGLE.minus(collectorPositionSupplier.get()).in(Radians);
-
-        // set collecter angle
+        // set collecter angle, max angle is postive from zero, so a zero input will move the collector forward the full extent
+         float collectorAngle = (float) COLLECTOR_MAX_ANGLE.minus(collectorPivotPositionSupplier.get()).in(Radians);
         collectorRollers.setRotation(collectorAngle, COLLECTOR_PIVOT);
 
         // set collector speed
-        collectorRollers.setVelocity(0);
+        float collectorVelocity = (float)collectorRollerVelocitySupplier.get().in(RadiansPerSecond);
+        collectorRollers.setVelocity(collectorVelocity);
 
         // set hopper speed
-        hopperRollers.setVelocity(0);
+        float hopperVelocity = (float)hopperRollerVelocitySupplier.get().in(RadiansPerSecond);
+        hopperRollers.setVelocity(hopperVelocity);
+        
         // set indexer speed
-        indexerRollers.setVelocity(0);
+        float indexerVelocity = (float)indexerRollerVelocitySupplier.get().in(RadiansPerSecond);
+        indexerRollers.setVelocity(indexerVelocity);
         
         // set shooter hood angle
-        shooterMoveableHood.setRotation(shooterHoodAngleRadians, SHOOTER_PIVOT, Vector3f.UNIT_X);
+        float shooterHoodAngle = (float)shooterHoodAngleSupplier.get().in(Radians);
+        shooterMoveableHood.setRotation(shooterHoodAngle, SHOOTER_PIVOT, Vector3f.UNIT_X);
 
         // set wall position for moveable hopper walls
         float expansionPosition = calculateExpansionPosition(collectorAngle);
         expandingWalls.setLocation(new Vector3f(0, 0, expansionPosition));
 
         // set shooter speed
-        shooterRollers.setVelocity(0);
+        float shooterVelocity = (float)shooterRollerVelocitySupplier.get().in(RadiansPerSecond);
+        shooterRollers.setVelocity(shooterVelocity);
 
         // detect shooter, collector and hopper overflow fuel exits
 
+
+        physicsSpace.update(0.02f);
 
     }
 
@@ -513,5 +541,16 @@ public class FullFuelSimulation extends AbstractSimulation {
     public void setShooterHoodAngleRadians(float angleRadians) {
         shooterHoodAngleRadians = angleRadians;
         shooterMoveableHood.setRotation(shooterHoodAngleRadians, SHOOTER_PIVOT, Vector3f.UNIT_X);
+    }
+
+    public List<Pose3d> getFuelPoses() {
+        // iterate through all fuel ball rigid bodies in the physics space
+        // for each fuel ball, get its current position and velocity
+        // return a list of fuel ball poses (position + velocity)
+        return List.of();
+    }
+
+    public void intakeFuel(Distance collectorPosition) {
+
     }
 }
