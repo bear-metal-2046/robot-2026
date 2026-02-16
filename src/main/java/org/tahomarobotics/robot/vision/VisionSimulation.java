@@ -37,7 +37,7 @@ import org.dyn4j.world.result.RaycastResult;
 import org.ironmaple.utils.mathutils.GeometryConvertor;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
-import org.tahomarobotics.robot.sim.FuelIntakeSimulation;
+import org.tahomarobotics.robot.sim.FuelSimulationConstants;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
@@ -144,7 +144,7 @@ public class VisionSimulation extends AbstractSimulation {
             Filter excludeIntakeFilter = new Filter() {
                 @Override
                 public boolean isAllowed(Filter filter) {
-                    return filter != FuelIntakeSimulation.COLLECTOR_INTAKE_FILTER;
+                    return filter != FuelSimulationConstants.COLLECTOR_INTAKE_FILTER;
                 }
             };
             DetectFilter<Body, BodyFixture> filter = new DetectFilter<>(false, false, excludeIntakeFilter);

@@ -29,6 +29,7 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 
 /**
  * Extended the default Arena to include some needed functionality
@@ -60,6 +61,14 @@ public class Arena2026Rebuilt extends org.ironmaple.simulation.seasonspecific.re
             return driveTrainSimulation.getSimulatedDriveTrainPose();
         } else {
             return new Pose2d();
+        }
+    }
+
+    public ChassisSpeeds getRobotChassisSpeeds() {
+        if (driveTrainSimulation != null) {
+            return driveTrainSimulation.getDriveTrainSimulatedChassisSpeedsFieldRelative();
+        } else {
+            return new ChassisSpeeds();
         }
     }
 

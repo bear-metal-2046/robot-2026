@@ -20,7 +20,7 @@ class FullFuelSimulationTest {
 
     @BeforeAll
     void setup() throws Exception {
-        simulation = new FuelSimulation( null, null, null, null, null, null);
+        simulation = new FuelSimulation(null, null, null, null, null, null, null);
         calculateExpansionPosition = FuelSimulation.class
             .getDeclaredMethod("calculateExpansionPosition", float.class);
         calculateExpansionPosition.setAccessible(true);
