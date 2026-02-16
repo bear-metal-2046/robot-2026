@@ -227,5 +227,16 @@ public class FuelSimulationConstants {
                 inchesToMeters(WALL_HALF_THICKNESS, MOVEABLE_WALL_HALF_HEIGHT, MOVEABLE_SIDE_WALL_HALF_LENGTH),
                 inchesToMeters(MOVEABLE_FRONT_WALL_HALF_LENGTH, TOP_OF_WALLS - MOVEABLE_WALL_HALF_HEIGHT,
                         MOVEABLE_FRONT_WALL_POSITION_Z - MOVEABLE_SIDE_WALL_HALF_LENGTH));
+                        
+    static final Vector3f LEFT_OUTER_FRONT_FUEL = inchesToMeters(-8.85, 9.0, 3.8);
+    static final Vector3f LEFT_INNER_FRONT_FUEL = inchesToMeters(-2.95, 9.0, 3.8);
+    static final Vector3f RIGHT_INNER_FRONT_FUEL = inchesToMeters(2.95, 9.0, 3.8);
+    static final Vector3f RIGHT_OUTER_FRONT_FUEL = inchesToMeters(8.85, 9.0, 3.8);
+    static final Vector3f LEFT_MIDDLE_FUEL = inchesToMeters(-5.9, 8.637, -1.317);
+    static final Vector3f RIGHT_MIDDLE_FUEL = inchesToMeters(5.9, 8.637, -1.317);
+    static final Vector3f LEFT_BACK_FUEL = inchesToMeters(-5.9, 9.207, -7.226);
+    static final Vector3f RIGHT_BACK_FUEL = inchesToMeters(5.9, 9.207, -7.226);
 
+    static final Vector3f INITIAL_BOUNDING_BOX_CENTER = inchesToMeters(0, 21.375f/2f, 0);
+    static final Vector3f INITIAL_BOUNDING_BOX_EXTENTS = inchesToMeters(27f/2f, 21.375f, 27f/2f);
 }

@@ -333,13 +333,14 @@ public class FuelSimulation extends AbstractSimulation {
         publishFuelLocations();
     }
     
-    // TODO: implement
     private void adjustFuelBoundingBox(float expansionPosition) {
 
-        fuelBoundingBox.setCenter(new Vector3f(0f, 0f, expansionPosition - EXPANSION_ZERO));
-        fuelBoundingBox.setXExtent(0f);
-        fuelBoundingBox.setYExtent(0f);
-        fuelBoundingBox.setZExtent(0f);
+        float frontAdjustment = (expansionPosition - EXPANSION_ZERO)/2f;
+
+        fuelBoundingBox.setCenter(new Vector3f(INITIAL_BOUNDING_BOX_CENTER.x, INITIAL_BOUNDING_BOX_CENTER.y, INITIAL_BOUNDING_BOX_CENTER.z + frontAdjustment));
+        fuelBoundingBox.setXExtent(INITIAL_BOUNDING_BOX_EXTENTS.x);
+        fuelBoundingBox.setYExtent(INITIAL_BOUNDING_BOX_EXTENTS.y);
+        fuelBoundingBox.setZExtent(INITIAL_BOUNDING_BOX_EXTENTS.z + frontAdjustment);
     }
 
 
@@ -377,9 +378,15 @@ public class FuelSimulation extends AbstractSimulation {
         }
     }
 
-    // TODO: implement
     public void loadFuelForAuto() {
-
+        addFuel(LEFT_OUTER_FRONT_FUEL);
+        addFuel(LEFT_INNER_FRONT_FUEL);
+        addFuel(RIGHT_INNER_FRONT_FUEL);
+        addFuel(RIGHT_OUTER_FRONT_FUEL);
+        addFuel(LEFT_MIDDLE_FUEL);
+        addFuel(RIGHT_MIDDLE_FUEL);
+        addFuel(LEFT_BACK_FUEL);
+        addFuel(RIGHT_BACK_FUEL);
     }
     
     public void dischargeFuel() {
