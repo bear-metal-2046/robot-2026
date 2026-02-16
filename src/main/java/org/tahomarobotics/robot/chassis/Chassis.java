@@ -57,7 +57,7 @@ public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
 
-    final Trigger isAiming;;
+    final Trigger isAiming;
 
     public Chassis() {
         this(new ChassisSubsystem());
