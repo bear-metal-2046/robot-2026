@@ -61,7 +61,10 @@ public class Shooter implements ShooterIF {
         }).withName("Idle Shooter");
     }
 
-    public Command aimShooter(Supplier<Distance> distanceSupplier) {
+    /**
+     * @return A command that will aim and fire the shooter until some outside code disables it
+     */
+    public Command aimShooterUntilCanceled(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
             Distance distance = distanceSupplier.get();
 
