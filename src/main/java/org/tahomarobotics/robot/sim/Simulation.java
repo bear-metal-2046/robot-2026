@@ -146,8 +146,7 @@ public class Simulation {
         shooterSimulation.periodic(subFrame);
         indexerSimulation.periodic(subFrame);
         hopperSimulation.periodic(subFrame);
-        
-        fullFuelSimulation.simulationPeriodic(subFrame);
+        fullFuelSimulation.periodic(subFrame);
     }
 
     
