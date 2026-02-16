@@ -20,8 +20,8 @@
         "y": 7.058333333333334
       },
       "prevControl": {
-        "x": 1.1235562885696089,
-        "y": 7.114884678230077
+        "x": 1.1235565426831307,
+        "y": 7.114881907493743
       },
       "nextControl": null,
       "isLocked": false,
@@ -42,7 +42,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": -90.0
   },
   "reversed": false,
   "folder": "Depot Auto",
