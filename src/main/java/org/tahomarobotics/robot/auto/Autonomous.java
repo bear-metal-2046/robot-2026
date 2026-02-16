@@ -47,9 +47,8 @@ public class Autonomous {
         Command depotAuto;
             depotAuto =
                     chassis.pathCommand("Start to Depot")
-                    .andThen(collector.collect())
                     .andThen(chassis.pathCommand("Plow Through Depot"))
-                    .andThen(collector.idle())
+                            .raceWith(collector.collectUntilCanceled())
                     .andThen(chassis.pathCommand("Depot to Hub"))
                     .andThen(container.shooter.aimShooter(chassis::getDistanceToTarget))
                     .andThen(Commands.waitSeconds(1.5))

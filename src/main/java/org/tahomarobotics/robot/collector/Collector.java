@@ -54,7 +54,10 @@ public class Collector implements CollectorIF {
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
     }
 
-    public Command collect() {
+    /**
+     * @return A command that will keep the collector deployed until some outside code disables it
+     */
+    public Command collectUntilCanceled() {
         return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
 
