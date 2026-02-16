@@ -31,13 +31,15 @@ import static edu.wpi.first.units.Units.Radians;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.util.AbstractSubsystem;
+
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 
-public class RobotVisualization {
+public class RobotVisualization extends AbstractSubsystem{
 
     private static final Pose3d ZEROED_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
     private static final Pose3d VISABLE_BUMPER_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
@@ -54,6 +56,7 @@ public class RobotVisualization {
         this.hoodAngleSupplier = hoodAngleSupplier;
     }
 
+    @Override
     public void subsystemPeriodic() {
 
         Logger.recordOutput("RobotVisualization/Zeroed/Robot", ZEROED_POSE);
