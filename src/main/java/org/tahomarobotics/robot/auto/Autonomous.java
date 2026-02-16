@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -38,6 +39,7 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tinylog.Logger;
 
 import java.util.ArrayList;
+import java.util.Optional;
 
 public class Autonomous {
     final SendableChooser<AutoPath> autoChooser = new SendableChooser<>();
@@ -46,6 +48,7 @@ public class Autonomous {
     private final CollectorIF collector;
     private final ShooterIF shooter;
 
+    private Optional<DriverStation.Alliance> previousAlliance = Optional.empty();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
@@ -57,6 +60,19 @@ public class Autonomous {
         autoChooser.onChange((auto) ->
             {if (!RobotState.isEnabled()) autoChooser.getSelected().resetToStartingPosition(chassis);}
         );
+
+        previousAlliance = DriverStation.getAlliance();
+        new Trigger(() -> {
+            Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
+            if (!currentAlliance.equals(previousAlliance)) {
+                previousAlliance = currentAlliance;
+                return true;
+            }
+            return false;
+        }).whileTrue(Commands.run(() -> {
+            autoChooser.getSelected().resetToStartingPosition(chassis);
+        }));
+
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
