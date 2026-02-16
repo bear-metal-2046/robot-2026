@@ -268,7 +268,7 @@ public class FuelSimulation extends AbstractSimulation {
     }
 
 
-    private static float calculateExpansionPosition(float collectorAngle) {
+    static float calculateExpansionPosition(float collectorAngle) {
         // collectorAngle is measured from the fully retracted orientation (zero aligns
         // with +Z, positive rotates toward +Y)
         float cosAngle = (float) Math.cos(collectorAngle);
@@ -320,7 +320,7 @@ public class FuelSimulation extends AbstractSimulation {
         shooterRollers.setVelocity(shooterVelocity);
 
         // deploy/retract intakes and intake fuel based on collector angle and roller speed
-        processIntake(collectorAngle, collectorVelocity, expansionPosition);
+        processIntake(collectorAngle, collectorVelocity);
 
         // update physics
         physicsSpace.update(0.02f);
@@ -343,9 +343,7 @@ public class FuelSimulation extends AbstractSimulation {
         fuelBoundingBox.setZExtent(INITIAL_BOUNDING_BOX_EXTENTS.z + frontAdjustment);
     }
 
-
-
-    private void processIntake(Angle collectorAngle, AngularVelocity collectorVelocity, float expansionPosition) {
+    private void processIntake(Angle collectorAngle, AngularVelocity collectorVelocity) {
         
         if (collectorAngle.lt(DEPLOYED_COLLECTOR_ANGLE)) {
 
