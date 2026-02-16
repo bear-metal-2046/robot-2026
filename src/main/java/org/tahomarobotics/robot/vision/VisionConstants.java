@@ -48,8 +48,8 @@ public class VisionConstants {
     public static final CameraConfiguration TEST_CAMERA = new CameraConfiguration(
             "limelight",
             new Transform3d(
-                new Translation3d(Inches.of(11.169), Inches.of(2.969), Inches.of(14.397)),
-                new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0))
+                new Translation3d(Inches.of(10.313), Inches.of(2.969), Inches.of(14.836)),
+                new Rotation3d(Degrees.of(0), Degrees.of(54.0), Degrees.of(0))
             )
     );
 
