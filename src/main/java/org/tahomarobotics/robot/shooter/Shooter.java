@@ -62,7 +62,8 @@ public class Shooter implements ShooterIF {
     }
 
     /**
-     * @return A command that will aim and fire the shooter until some outside code disables it
+     * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
+     * @return A command that will aim and spin the shooter until some outside code disables it
      */
     public Command aimShooterUntilCanceled(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {

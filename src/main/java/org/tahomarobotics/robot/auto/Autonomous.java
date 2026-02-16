@@ -51,7 +51,10 @@ public class Autonomous {
                             .raceWith(collector.collectUntilCanceled())
                     .andThen(chassis.pathCommand("Depot to Hub"))
                     .andThen(container.shooter.aimShooterUntilCanceled(chassis::getDistanceToTarget)
-                            .withTimeout(1.5))
+                            .withTimeout(1.5)
+                            .alongWith(container.indexer.turnOn())
+                            .alongWith(container.hopper.index()))
+                    .andThen(container.indexer.turnOff().alongWith(container.hopper.idle()))
                     .andThen(chassis.pathCommand("Hub to Climb Line-Up")
                     );
         autoChooser.addOption("Depot Auto", depotAuto);
