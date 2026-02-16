@@ -42,7 +42,6 @@ import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
-import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 
@@ -56,7 +55,6 @@ public class OI {
     private final Chassis chassis;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
-    private final Simulation simulation;
 
     private enum Bindings {
         TELEOP,
@@ -73,7 +71,6 @@ public class OI {
         chassis = robotContainer.chassis;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
-        simulation = robotContainer.simulation;
 
         bindTeleopControls();
     }

@@ -48,7 +48,6 @@ import static edu.wpi.first.units.Units.RadiansPerSecond;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -103,7 +102,7 @@ public class FuelSimulation extends AbstractSimulation {
 
     private final BoundingBox fuelBoundingBox;
 
-    private static final float EXPANSION_ZERO =calculateExpansionPosition(0f);
+    private static final float EXPANSION_ZERO = calculateExpansionPosition(0f);
  
     public FuelSimulation(
             Arena2026Rebuilt arena,
@@ -327,7 +326,7 @@ public class FuelSimulation extends AbstractSimulation {
         physicsSpace.update(0.02f);
 
         // check for discharged fuel
-        adjustFuelBoundingBox(pivotAngle);
+        adjustFuelBoundingBox(expansionPosition);
         dischargeFuel();
 
         // publish to AdvantageScope
@@ -335,12 +334,14 @@ public class FuelSimulation extends AbstractSimulation {
     }
     
     // TODO: implement
-    private void adjustFuelBoundingBox(float pivotAngle) {
-        fuelBoundingBox.setCenter(new Vector3f(0f, 0f, 0f));
+    private void adjustFuelBoundingBox(float expansionPosition) {
+
+        fuelBoundingBox.setCenter(new Vector3f(0f, 0f, expansionPosition - EXPANSION_ZERO));
         fuelBoundingBox.setXExtent(0f);
         fuelBoundingBox.setYExtent(0f);
         fuelBoundingBox.setZExtent(0f);
     }
+
 
 
     private void processIntake(Angle collectorAngle, AngularVelocity collectorVelocity, float expansionPosition) {
