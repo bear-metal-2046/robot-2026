@@ -32,10 +32,14 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+
+import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
+
 import org.tinylog.Logger;
 
 import java.util.ArrayList;
@@ -48,7 +52,7 @@ public class Autonomous {
     private final CollectorIF collector;
     private final ShooterIF shooter;
 
-    private Optional<DriverStation.Alliance> previousAlliance = Optional.empty();
+    private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
@@ -61,18 +65,18 @@ public class Autonomous {
             {if (!RobotState.isEnabled()) autoChooser.getSelected().resetToStartingPosition(chassis);}
         );
 
-        previousAlliance = DriverStation.getAlliance();
-        new Trigger(() -> {
-            Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
-            if (!currentAlliance.equals(previousAlliance)) {
-                previousAlliance = currentAlliance;
-                return true;
-            }
-            return false;
-        }).whileTrue(Commands.run(() -> {
-            autoChooser.getSelected().resetToStartingPosition(chassis);
-        }));
-
+        if (Robot.isSimulation()) {
+            new Trigger(() -> {
+                Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
+                if (!currentAlliance.equals(previousAlliance)) {
+                    previousAlliance = currentAlliance;
+                    return true;
+                }
+                return false;
+            }).onTrue(Commands.runOnce(() -> {
+                autoChooser.getSelected().resetToStartingPosition(chassis);
+            }).ignoringDisable(true));
+        }
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
