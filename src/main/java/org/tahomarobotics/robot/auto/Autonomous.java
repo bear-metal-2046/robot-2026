@@ -40,8 +40,7 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 
 import org.tinylog.Logger;
-
-import java.util.ArrayList;
+import com.pathplanner.lib.util.FlippingUtil;
 import java.util.Optional;
 
 public class Autonomous {
@@ -59,6 +58,18 @@ public class Autonomous {
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
+        
+        var selected = autoChooser.getSelected();
+
+        if (selected == null) {
+            Logger.error("Selected AutoPath was null during Autonomous initialization");
+        } else if (selected.startingPoints().isEmpty()) {
+            Logger.warn("Selected AutoPath had no starting position reset command.");
+        } else if(selected.startingPoints().isPresent()) {
+            Logger.info("Selected AutoPath has starting position reset command.");
+        } else {
+                Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
+        }
 
         autoChooser.onChange((auto) ->
             {if (!RobotState.isEnabled()) autoChooser.getSelected().resetToStartingPosition(chassis);}
@@ -94,7 +105,7 @@ public class Autonomous {
 
     private AutoPath getDepotAuto() {
         String name = "Depot Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        Optional<Pose2d> startingPoints = Optional.empty();
         Command depotAuto =
                 chassis.pathCommand("Start to Depot", startingPoints)
                         .andThen(collector.collect())
@@ -110,15 +121,18 @@ public class Autonomous {
         return new AutoPath(name, depotAuto, startingPoints);
     }
 
-    record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
+    record AutoPath(String name, Command autoCommand, Optional<Pose2d> startingPoints) {
         //No-op
         AutoPath() {
-            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<>());
+            this ("nothingburger", Commands.none().withName("nothingburger"), Optional.empty());
         }
 
         void resetToStartingPosition(Chassis chassis) {
-            if (startingPoints.isEmpty()) return;
-            CommandScheduler.getInstance().schedule(chassis.resetRobotPose(startingPoints.get(0)));
+            Pose2d originalPose = startingPoints.get();
+            boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+            Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
+
+            CommandScheduler.getInstance().schedule(chassis.resetRobotPose(poseToSet));
         }
     }
 }
