@@ -53,6 +53,14 @@ public class VisionConstants {
             )
     );
 
+    public static final CameraConfiguration FLAT_CAMERA = new CameraConfiguration(
+            "Flat Camera",
+            new Transform3d(
+                    new Translation3d(Inches.of(-10.704), Inches.of(-2.938), Inches.of(17.355)),
+                    new Rotation3d(Degrees.of(0), Degrees.of(54.0), Degrees.of(180))
+            )
+    );
+
 
     public record CameraConfiguration(String name, Transform3d offset){
         public double[] getTransformArray() {
