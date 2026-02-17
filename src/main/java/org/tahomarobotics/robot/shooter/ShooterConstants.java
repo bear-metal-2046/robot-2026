@@ -40,6 +40,7 @@ public class ShooterConstants {
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
     public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(0);
+    public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
