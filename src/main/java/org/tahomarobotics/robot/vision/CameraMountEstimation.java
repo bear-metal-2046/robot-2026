@@ -41,7 +41,7 @@ public class CameraMountEstimation {
 
     // Whether to estimate the next AprilTag update from each camera.
     private static final Map<String, Boolean> estimate =
-                Stream.of(VisionConstants.TEST_CAMERA.name())
+                Stream.of(VisionConstants.ANGLED_CAMERA.name())
                         .collect(Collectors.toMap(s -> s, $ -> false));
 
     public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
