@@ -200,9 +200,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
                 hoodVoltage, hoodCurrent, hoodPosition
         );
-
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
+
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));

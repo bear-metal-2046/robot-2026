@@ -57,7 +57,7 @@ public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
 
-    final Trigger isAiming;;
+    final Trigger isAiming;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -84,7 +84,7 @@ public class Chassis implements AutoCloseable {
         chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
             new ChassisSpeeds(
                 // x velocity
-                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY) 
+                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
                     * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
                 // y velocity
                 desensitizePowerBased(-strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
