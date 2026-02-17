@@ -138,7 +138,7 @@ public class Autonomous {
                 return;
             }
             
-            Pose2d originalPose = startingPoints.get();
+            Pose2d originalPose = startingPoints.get(0);
             boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
             Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
 
