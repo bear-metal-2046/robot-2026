@@ -33,7 +33,6 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
@@ -154,13 +153,13 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-    public Command pathCommand(String pathName, Optional<Pose2d> startingPoints) {
+     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
 
-            if (startingPoints.isEmpty()) {
+            if (startingPoints != null && startingPoints.isEmpty()) {
                 Pose2d startPose = path.getStartingHolonomicPose().orElse(new Pose2d());
-                startingPoints = Optional.of(startPose);
+                startingPoints.add(startPose);
             }
 
             return AutoBuilder.followPath(path);

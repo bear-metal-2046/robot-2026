@@ -41,6 +41,8 @@ import org.tahomarobotics.robot.chassis.Chassis;
 
 import org.tinylog.Logger;
 import com.pathplanner.lib.util.FlippingUtil;
+
+import java.util.ArrayList;
 import java.util.Optional;
 
 public class Autonomous {
@@ -65,7 +67,7 @@ public class Autonomous {
             Logger.error("Selected AutoPath was null during Autonomous initialization");
         } else if (selected.startingPoints().isEmpty()) {
             Logger.warn("Selected AutoPath had no starting position reset command.");
-        } else if(selected.startingPoints().isPresent()) {
+        } else if(!selected.startingPoints().isEmpty()) {
             Logger.info("Selected AutoPath has starting position reset command.");
         } else {
                 Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
@@ -105,7 +107,7 @@ public class Autonomous {
 
     private AutoPath getDepotAuto() {
         String name = "Depot Auto";
-        Optional<Pose2d> startingPoints = Optional.empty();
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command depotAuto =
                 chassis.pathCommand("Start to Depot", startingPoints)
                         .andThen(collector.collect())
@@ -121,10 +123,10 @@ public class Autonomous {
         return new AutoPath(name, depotAuto, startingPoints);
     }
 
-    record AutoPath(String name, Command autoCommand, Optional<Pose2d> startingPoints) {
+    record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
         //No-op
         AutoPath() {
-            this ("nothingburger", Commands.none().withName("nothingburger"), Optional.empty());
+            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<>());
         }
 
         void resetToStartingPosition(Chassis chassis) {
