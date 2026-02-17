@@ -179,6 +179,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
      */
     public void resetPose(Pose2d pose) {
         drivetrain.resetPose(pose);
+        if (simulation != null) {
+            simulation.resetPose(pose);
+        }
     }
 
     /*

@@ -32,6 +32,7 @@ import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
+import java.util.ArrayList;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
@@ -52,6 +53,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 
 public class Chassis implements AutoCloseable {
 
@@ -151,15 +153,22 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-    public Command pathCommand(String pathName) {
+     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+
+            if (startingPoints != null && startingPoints.isEmpty()) {
+                Pose2d startPose = path.getStartingHolonomicPose().orElse(new Pose2d());
+                startingPoints.add(startPose);
+            }
+
             return AutoBuilder.followPath(path);
         } catch (Exception e) {
             Logger.error("Failed to load path: " + pathName + " with error {}", e);
             return Commands.waitSeconds(0.1);
         }
     }
+
 
     public Command resetPoseCommand(PathPlannerPath path) {
         return runOnce(() -> {
