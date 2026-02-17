@@ -260,5 +260,4 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public Supplier<Angle> getHoodAngleSupplier() {
         return hoodPosition::getValue;
     }
-
 }

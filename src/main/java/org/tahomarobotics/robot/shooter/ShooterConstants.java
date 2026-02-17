@@ -97,6 +97,7 @@ public class ShooterConstants {
     static Angle getAngleForDistance(Distance distance) {
         return Degrees.of(20);
     }
+
     static AngularVelocity getVelocityForDistance(Distance distance) {
         return RotationsPerSecond.of(55);
     }
