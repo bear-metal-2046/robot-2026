@@ -37,6 +37,7 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
+import org.tahomarobotics.robot.chassis.Chassis;
 
 import org.tinylog.Logger;
 
