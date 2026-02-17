@@ -35,6 +35,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -45,6 +46,7 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RevolutionsPerSecond;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +57,6 @@ import org.dyn4j.geometry.Rectangle;
 import org.dyn4j.geometry.Vector2;
 import org.ironmaple.simulation.IntakeSimulation;
 import org.ironmaple.simulation.IntakeSimulation.IntakeSide;
-import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
 import org.ironmaple.simulation.gamepieces.GamePiece;
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
@@ -123,6 +124,9 @@ public class FuelSimulation extends AbstractSimulation {
         this.shooterHoodAngleSupplier = shooterHoodAngleSupplier;
 
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
+        // Substepping and solver iterations can be increased for better accuracy at the cost of CPU time.
+        // The default settings work well for our purposes, but can be tweaked if needed.
+        physicsSpace.setAccuracy(1f/120f); // x2 default accuracy for better stability
         physicsSpace.setGravity(new Vector3f(0, -9.81f, 0));
 
         // ---- collector ----
@@ -263,6 +267,14 @@ public class FuelSimulation extends AbstractSimulation {
         body.setRestitution(0.03f);
         body.setDamping(0.05f, 0.1f);
         body.setSleepingThresholds(0.04f, 0.04f);
+
+        // Lower the contact processing threshold to improve stability when fuel is resting on surfaces
+        body.setContactProcessingThreshold(0.01f);
+
+        // CCD (Continuous Collision Detection) to prevent tunneling through walls at high speed
+        body.setCcdMotionThreshold(FUEL_RADIUS);
+        body.setCcdSweptSphereRadius(FUEL_RADIUS * 0.5f);
+
         physicsSpace.addCollisionObject(body);
         fuelBodies.add(body);
     }
@@ -298,15 +310,18 @@ public class FuelSimulation extends AbstractSimulation {
         // set collector speed
         AngularVelocity collectorVelocity = collectorRollerVelocitySupplier.get();
         collectorRollers.setVelocity((float) collectorVelocity.in(RadiansPerSecond));
+        Logger.recordOutput("Sim/CollectorVelocity", collectorVelocity.in(RevolutionsPerSecond));
 
         // set hopper speed
         float hopperVelocity = (float) hopperRollerVelocitySupplier.get().in(RadiansPerSecond);
         hopperRollers.setVelocity(hopperVelocity);
+        Logger.recordOutput("Sim/HopperVelocity", hopperRollerVelocitySupplier.get().in(RevolutionsPerSecond));
 
         // set indexer speed
         float indexerVelocity = (float) indexerRollerVelocitySupplier.get().in(RadiansPerSecond);
         indexerRollers.setVelocity(indexerVelocity);
-
+        Logger.recordOutput("Sim/IndexerVelocity", indexerRollerVelocitySupplier.get().in(RevolutionsPerSecond));
+        
         // set shooter hood angle
         float shooterHoodAngle = (float) shooterHoodAngleSupplier.get().in(Radians);
         shooterMoveableHood.setRotation(shooterHoodAngle, SHOOTER_PIVOT, Vector3f.UNIT_X);
@@ -318,6 +333,7 @@ public class FuelSimulation extends AbstractSimulation {
         // set shooter speed
         float shooterVelocity = (float) shooterRollerVelocitySupplier.get().in(RadiansPerSecond);
         shooterRollers.setVelocity(shooterVelocity);
+        Logger.recordOutput("Sim/ShooterVelocity", shooterRollerVelocitySupplier.get().in(RevolutionsPerSecond));
 
         // deploy/retract intakes and intake fuel based on collector angle and roller speed
         processIntake(collectorAngle, collectorVelocity);
@@ -422,8 +438,9 @@ public class FuelSimulation extends AbstractSimulation {
 
         // derive projectile direction/speed from velocity vector (robot frame has +Z forward, +X right)
         Translation2d fuelHorizontalVelocity = new Translation2d(velocity.z, -velocity.x).rotateBy(robotHeading);
-        Rotation2d dischargeYaw = fuelHorizontalVelocity.getAngle();
-        Angle dischargePitch = Radians.of(Math.atan2(velocity.y, fuelHorizontalVelocity.getNorm()));
+        double horizontalSpeed = fuelHorizontalVelocity.getNorm();
+        Rotation2d dischargeYaw = horizontalSpeed < 1e-6 ? Rotation2d.fromDegrees(0) : fuelHorizontalVelocity.getAngle();
+        Angle dischargePitch = Radians.of(Math.atan2(velocity.y, horizontalSpeed));
 
         LinearVelocity dischargeVelocity = MetersPerSecond.of(velocity.length());
 
@@ -440,11 +457,24 @@ public class FuelSimulation extends AbstractSimulation {
     }
 
     private void publishFuelLocations() {
-        List<Pose3d> fuels = SimulatedArena.getInstance().getGamePiecesByType(FUEL_TYPE).stream().map(GamePiece::getPose3d).collect(Collectors.toList());
+
+        List<Pose3d> fuels = arena.getGamePiecesByType(FUEL_TYPE).stream()
+        .map(GamePiece::getPose3d)
+        .collect(Collectors.toList());
+
+        Pose3d robotPose3d = new Pose3d(arena.getRobotPose());
         for(PhysicsRigidBody fuelBody : fuelBodies) {
             Vector3f location = fuelBody.getPhysicsLocation(null);
-            fuels.add(new Pose3d(location.z, location.x, location.y, Rotation3d.kZero));
+            fuels.add(getFuelPose(location, robotPose3d));
         }
         Logger.recordOutput("Sim/Fuels", fuels.toArray(Pose3d[]::new));
+    }
+
+     private Pose3d getFuelPose(Vector3f fuelLocation, Pose3d robotPose3d) {
+        // Convert from hopper coordinates to robot coordinates
+        Translation3d robotRelative = new Translation3d(fuelLocation.z, -fuelLocation.x, fuelLocation.y);
+
+        // Transform to field coordinates: rotate by robot heading, then add robot position
+        return new Pose3d(robotPose3d.getTranslation().plus(robotRelative.rotateBy(robotPose3d.getRotation())), new Rotation3d());
     }
 }

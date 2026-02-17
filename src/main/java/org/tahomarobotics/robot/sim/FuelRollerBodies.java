@@ -73,7 +73,7 @@ public class FuelRollerBodies {
         body.setCollideWithGroups(GROUP_SPHERE);
 
         Vector3f axisVec = switch (axis) {
-            case AXIS_X -> new Vector3f(velScaler, 0, 0);
+            case AXIS_X -> new Vector3f(-velScaler, 0, 0); // Negate X axis to match motor direction convention
             case AXIS_Y -> new Vector3f(0, velScaler, 0);
             case AXIS_Z -> new Vector3f(0, 0, velScaler);
             default -> throw new IllegalArgumentException("Invalid axis: " + axis);
