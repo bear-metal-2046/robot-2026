@@ -128,6 +128,14 @@ public class Autonomous {
         }
 
         void resetToStartingPosition(Chassis chassis) {
+            if (startingPoints == null) {
+                Logger.warn("AutoPath has no starting points to reset NULL", name);
+                return;
+            } else if (startingPoints.isEmpty()) {
+                Logger.warn("AutoPath has no starting points to reset EMPTY", name);
+                return;
+            }
+            
             Pose2d originalPose = startingPoints.get();
             boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
             Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
