@@ -46,7 +46,7 @@ import static edu.wpi.first.units.Units.Degrees;
 public class VisionConstants {
 
     public static final CameraConfiguration ANGLED_CAMERA = new CameraConfiguration(
-            "Angled Camera",
+            "limelight",
             new Transform3d(
                 new Translation3d(Inches.of(-9.372), Inches.of(2.938), Inches.of(17.873)),
                 new Rotation3d(Degrees.of(0), Degrees.of(-144), Degrees.of(180))
