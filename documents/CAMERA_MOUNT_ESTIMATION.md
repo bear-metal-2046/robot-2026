@@ -11,29 +11,34 @@ This guide explains how to use the `CameraMountEstimation` class in the `org.tah
 
 ## Measurement Reference & Definitions (What to Measure and From Where)
 
-**All measurements are taken from the center of the AprilTag to the center of the camera lens (the camera is the reference point).**
+**All measurements are taken from the center of the AprilTag to the center of the robot chassis (the chassis is the reference point for these measurements).**
 
 The axes and angles are defined from the tag's perspective:
 
 - **Out from Tag (Meters):**
-  - The straight-line distance from the tag's center to the camera, measured perpendicular to the tag's face (along the tag's +X axis).
-  - *How to measure:* Stand facing the tag. Measure from the tag's center straight out (perpendicular to the tag face) to the center of the camera lens (not at an angle).
+  - The straight-line distance from the tag's center to the robot chassis center, measured perpendicular to the tag's face (along the tag's +X axis).
+  - *How to measure:* Stand facing the tag. Measure from the tag's center straight out (perpendicular to the tag face) to the center of the robot chassis (not at an angle).
 
 - **Left of Tag (Meters):**
-  - The distance from the tag's center to the camera, measured to the left from the tag's perspective (along the tag's +Y axis).
-  - *How to measure:* Stand facing the tag. Measure from the tag's center to your left to the center of the camera lens.
+  - The distance from the tag's center to the robot chassis center, measured to the left from the tag's perspective (along the tag's +Y axis).
+  - *How to measure:* Stand facing the tag. Measure from the tag's center to your left to the center of the robot chassis.
+
+- **Chassis Height from Ground (Meters):**
+  - The vertical distance from the ground to the center of the robot chassis (reference point).
+  - *How to measure:* Use a tape measure from the floor to the chassis center (or reference point).
 
 - **Tag Height from Ground (Meters):**
   - The vertical distance from the ground to the center of the tag.
   - *How to measure:* Use a tape measure from the floor to the tag's center.
+  - *Note:* This value is for reference only and is not used in the transform math. The vision system already accounts for the tag's height in its pose calculations.
 
 - **Actual Chassis Pose Heading compared to Tag (Degrees):**
-  - The angle between the camera's forward direction and the direction directly facing the tag.
+  - The angle between the robot chassis's forward direction and the direction directly facing the tag.
   - *How to measure:*
-    - If the camera is facing directly at the tag (the camera's lens is pointed straight at the tag), this value is 0°.
-    - If the camera is rotated to the left (counterclockwise) from facing the tag, the value is positive.
-    - If the camera is rotated to the right (clockwise), the value is negative.
-    - Imagine drawing a straight line from the camera to the tag. The heading is the angle you’d need to turn the camera from its current heading to point directly at the tag.
+    - If the robot chassis is facing directly at the tag (the front of the robot is pointed straight at the tag), this value is 0°.
+    - If the robot is rotated to the left (counterclockwise) from facing the tag, the value is positive.
+    - If the robot is rotated to the right (clockwise), the value is negative.
+    - Imagine drawing a straight line from the robot chassis center to the tag. The heading is the angle you’d need to turn the robot from its current heading to point directly at the tag.
 
 **Visual Reference:**
 ```
@@ -42,7 +47,7 @@ The axes and angles are defined from the tag's perspective:
    v
   +Y (Left of Tag)
 
-If the camera is here:      [Camera]
+If the robot is here:      [Robot Chassis]
                              |
                              v
 [Tag]-----------------------> (Out from Tag)
@@ -52,12 +57,13 @@ If the camera is here:      [Camera]
 ```
 
 **Summary Table:**
-| Field Name                                 | What to Measure (From/To)                | How to Measure                                                      |
-|--------------------------------------------|------------------------------------------|---------------------------------------------------------------------|
-| Actual Chassis Pose Out from Tag (Meters)  | Tag center → Camera center (perpendicular)| Stand facing tag, measure straight out to camera                    |
-| Actual Chassis Pose Left of Tag (Meters)   | Tag center → Camera center (left)         | Stand facing tag, measure to your left to camera                    |
-| Tag Height from Ground (Meters)            | Floor → Tag center                        | Tape measure from floor to tag center                               |
-| Actual Chassis Pose Heading compared to Tag (Degrees) | Camera heading → Tag direction           | 0° if camera faces tag, positive left, negative right               |
+| Field Name                                 | What to Measure (From/To)                | How to Measure                                                      | Used in Math? |
+|--------------------------------------------|------------------------------------------|---------------------------------------------------------------------|---------------|
+| Actual Chassis Pose Out from Tag (Meters)  | Tag center → Chassis center (perpendicular)| Stand facing tag, measure straight out to chassis center            | Yes           |
+| Actual Chassis Pose Left of Tag (Meters)   | Tag center → Chassis center (left)         | Stand facing tag, measure to your left to chassis center            | Yes           |
+| Chassis Height from Ground (Meters)        | Floor → Chassis center                     | Tape measure from floor to chassis center                           | Yes           |
+| Tag Height from Ground (Meters)            | Floor → Tag center                         | Tape measure from floor to tag center                               | No (reference)|
+| Actual Chassis Pose Heading compared to Tag (Degrees) | Chassis heading → Tag direction           | 0° if chassis faces tag, positive left, negative right              | Yes           |
 
 ---
 
@@ -74,7 +80,8 @@ If the camera is here:      [Camera]
    - On SmartDashboard, enter the following values based on your robot's actual position relative to an AprilTag:
      - `Actual Chassis Pose Out from Tag (Meters)`
      - `Actual Chassis Pose Left of Tag (Meters)`
-     - `Tag Height from Ground (Meters)`
+     - `Chassis Height from Ground (Meters)`
+     - `Tag Height from Ground (Meters)` (for reference only)
      - `Actual Chassis Pose Heading compared to Tag (Degrees)`
 
 3. **Trigger Estimation**
@@ -86,7 +93,7 @@ If the camera is here:      [Camera]
      - If estimation is enabled, the system:
        - Reads your SmartDashboard measurements.
        - Retrieves the camera's pose relative to the tag from vision data.
-       - Computes the transform from the camera to the robot chassis.
+       - Computes the transform from the camera to the robot chassis using only the chassis height (not tag height).
        - Stores the estimated mount position internally.
        - Disables further estimation until re-armed.
 
@@ -126,7 +133,8 @@ CameraMountEstimation.publishCameraMountEstimationCommands(applyEstimatedCameraO
   - Input fields for real-world measurements:
     - `Actual Chassis Pose Out from Tag (Meters)`
     - `Actual Chassis Pose Left from Tag (Meters)`
-    - `Tag Height from Ground (Meters)`
+    - `Chassis Height from Ground (Meters)`
+    - `Tag Height from Ground (Meters)` (for reference)
     - `Actual Chassis Pose Heading compared to Tag (Degrees)`
 
 ### 2. `estimateMountPositions`
@@ -141,7 +149,7 @@ CameraMountEstimation.estimateMountPositions(estimatedRobotPose);
 - **Behavior:**
   - Checks if estimation is enabled for the camera.
   - Reads real-world measurements from SmartDashboard.
-  - Computes the transform from the camera to the robot chassis.
+  - Computes the transform from the camera to the robot chassis using only the chassis height.
   - Stores the result in an internal map for later retrieval.
 
 ### 3. `getEstimatedMountPose`
