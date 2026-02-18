@@ -125,7 +125,7 @@ public final class Limelight {
         // so we need to convert from their coordinates to standard coordinates here.
         Pose3d realCameraPose = new Pose3d(
                 new Translation3d(-cameraPoseTargetSpace.getZ(), cameraPoseTargetSpace.getX(),
-                        cameraPoseTargetSpace.getY()),
+                        -cameraPoseTargetSpace.getY()),
                 new Rotation3d(cameraPoseTargetSpace.getRotation().getZ(), cameraPoseTargetSpace.getRotation().getX(),
                         cameraPoseTargetSpace.getRotation().getY()));
 
