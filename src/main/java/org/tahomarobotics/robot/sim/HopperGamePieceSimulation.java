@@ -41,6 +41,8 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
+
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
@@ -69,7 +71,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     }
 
     // Hopper dimensions in meters
-    private static final float WIDTH = 0.45085f;           // X dimension
+    private static final float WIDTH = (float) Units.inchesToMeters(28.0);           // X dimension
     private static final float LENGTH = 0.381f;            // Z dimension
     private static final float FRONT_WALL_HEIGHT = 0.333f;
     private static final float BACK_WALL_HEIGHT = 0.222f;

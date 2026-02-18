@@ -74,12 +74,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
 
-    public ShooterGamePieceSimulation(HopperGamePieceSimulation hopperSimulation) {
-        this(hopperSimulation,
-                () -> shooterVelocityValue,
-                () -> DEFAULT_FEEDER_VELOCITY,
-                () -> DEFAULT_SHOOTER_ANGLE);
-    }
+
 
     public ShooterGamePieceSimulation(
             HopperGamePieceSimulation hopperSimulation,
@@ -100,10 +95,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
     @Override
     public void simulationPeriodic(int subFrame) {
 
-        if (subFrame != 0) {
-            return;
-        }
-
+       
         if (shooterVelocity.get().in(MetersPerSecond) <= 0 || feederVelocity.get().in(MetersPerSecond) <= 0) {
             return;
         }
@@ -141,13 +133,4 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
                 shooterAngle.get());
         arena.addGamePieceProjectile(fuel);
     }
-
-    public void shoot(boolean enable) {
-        if (enable) {
-            shooterVelocityValue = DEFAULT_SHOOTER_VELOCITY;
-        } else {
-            shooterVelocityValue = MetersPerSecond.of(0d);
-        }
-    }
-
 }

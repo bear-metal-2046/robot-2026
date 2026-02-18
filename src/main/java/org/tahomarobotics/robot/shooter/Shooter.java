@@ -28,7 +28,13 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.RevolutionsPerSecond;
+import static edu.wpi.first.units.Units.Seconds;
+
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -64,14 +70,15 @@ public class Shooter implements ShooterIF {
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
             Distance distance = distanceSupplier.get();
+            ShooterConstants.ShooterSolution solution = ShooterConstants.getShooterSolution(distance);
+            shooter.setHoodAngle(solution.hoodAngle());
+            shooter.setAngularVelocity(solution.velocity());
+                Logger.recordOutput("Shooter/LUT/Distance", distance);
+                Logger.recordOutput("Shooter/LUT/HoodAngle", solution.hoodAngle().in(Degrees));
+                Logger.recordOutput("Shooter/LUT/WheelVelocity", solution.velocity().in((RevolutionsPerSecond)));
+                Logger.recordOutput("Shooter/LUT/TimeOfFlight", solution.timeOfFlight().in(Seconds));
+            
 
-            Logger.recordOutput("Shooter/Aiming Distance", distance.in(Meters));
-
-            Angle targetAngle = ShooterConstants.getAngleForDistance(distance);
-            shooter.setHoodAngle(targetAngle);
-
-            AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
-            shooter.setAngularVelocity(targetVelocity);
         }).finallyDo(this::idleBase)
         .withName("Aim Shooter");
     }

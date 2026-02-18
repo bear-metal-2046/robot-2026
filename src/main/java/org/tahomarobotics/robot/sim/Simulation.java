@@ -44,7 +44,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
@@ -98,7 +97,11 @@ public class Simulation {
         this.hopperSimulation = hopperSimulation;
 
         this.hopperGamePieceSimulation = new HopperGamePieceSimulation();
-        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperGamePieceSimulation);
+        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(
+            hopperGamePieceSimulation,
+            shooterSimulation::getShooterVelocity,
+            indexerSimulation::getIndexerVelocity,
+            shooterSimulation::getShooterAngle);
 
 
         // create fuel intake and hook up to collector simulation
@@ -160,14 +163,8 @@ public class Simulation {
         gamePieceSimulation.periodic(subFrame);
     }
 
-    private Command fireShooter() {
-        return Commands.runEnd(
-            () -> shooterGamePieceSimulation.shoot(true), 
-            () -> shooterGamePieceSimulation.shoot(false));
-    }
 
     public void bindControls(CommandXboxController driverController) {
         driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
-        driverController.rightBumper().whileTrue(fireShooter());
     }
 }
