@@ -29,6 +29,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
+import org.tahomarobotics.robot.util.InterpolatingLookupTable;
+
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
@@ -50,6 +52,27 @@ public class ShooterConstants {
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
+
+    public static double metersPerSecondToRPS(double metersPerSecond) {
+        double radiusMeters = SHOOTER_WHEEL_RADIUS.in(Meters);
+        return metersPerSecond / (2 * Math.PI * radiusMeters);
+    }
+
+    private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
+            new InterpolatingLookupTable() {{
+                addEntry(1.5, metersPerSecondToRPS(6.2), 60.0, 1.0);
+                addEntry(2.0, metersPerSecondToRPS(6.8), 57.0, 1.1);
+                addEntry(2.5, metersPerSecondToRPS(7.4), 53.0, 1.2);
+                addEntry(3.0, metersPerSecondToRPS(8.0), 50.0, 1.3);
+                addEntry(3.5, metersPerSecondToRPS(8.7), 46.5, 1.4);
+            }};
+
+    public record ShooterSolution(
+            AngularVelocity velocity,
+            Angle hoodAngle,
+            Time flightTime
+    ) {}
+
 
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
