@@ -110,6 +110,8 @@ public class Autonomous {
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command depotAuto =
                 chassis.pathCommand("Start to Depot", startingPoints)
+                .alongWith(collector.zeroCollectorCommand())
+                .alongWith(shooter.zeroHoodCommand())
                         .andThen(collector.collect())
                         .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
                         .andThen(collector.idle())
