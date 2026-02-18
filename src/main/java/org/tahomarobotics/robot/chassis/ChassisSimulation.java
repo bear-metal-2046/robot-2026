@@ -118,11 +118,14 @@ public class ChassisSimulation extends AbstractSimulation {
         }
     }
 
+    public void resetPose(Pose2d pose) {
+        driveSimulation.setSimulationWorldPose(pose);
+    }
+
     /**
      * Resets the robot pose
      */
     public void setPose(Pose2d pose) {
-        driveSimulation.setSimulationWorldPose(pose);
         poseResetter.accept(pose);
     }
 

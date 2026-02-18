@@ -77,7 +77,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
-    private final PositionVoltage hoodPositionRequest = new PositionVoltage(0);
+    private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
     final ShooterSimulation simulation;
 
     ShooterSubsystem() {
@@ -154,7 +154,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
                 .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
                 .andThen(this.runOnce(this::zeroHoodMotor))
-                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(Volts.of(0))));
+                .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
 
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
         RobotModeTriggers.autonomous()
@@ -202,11 +202,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 rightCurrent, rightVoltage, rightVelocity,
                 leftCurrent, leftVoltage, leftVelocity,
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
-                hoodVoltage, hoodCurrent, hoodPosition
+                hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
-
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
+
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
@@ -220,6 +220,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
+
+        Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
     }
 
     // SysID

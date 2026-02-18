@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
@@ -35,17 +37,18 @@ public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
     public static final double HOOD_GEAR_RATIO = 170.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-0.5);
+    public static final Voltage HOOD_ZERO_VOLTAGE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Volts.of(1) : Volts.of(-1); 
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
-    public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = RotationsPerSecond.of(0.1);
-    public static final Angle HOOD_ZERO_ANGLE = Degrees.of(-3.4);
+    public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
+    public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(0);
+    public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
-    static final AngularVelocity MAX_VELOCITY = RotationsPerSecond.of(100);
+    static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
-    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(1000);
+    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -63,7 +66,7 @@ public class ShooterConstants {
                     .withNeutralMode(NeutralModeValue.Coast)
                     .withInverted(InvertedValue.CounterClockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_VELOCITY)
+                    .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
                     .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000)
             )
@@ -76,8 +79,8 @@ public class ShooterConstants {
                     new Slot0Configs()
                             .withKP(135.0)
                             .withKI(0)
-                            .withKD(2.0)
-                            .withKS(0.1)
+                            .withKD(4.0)
+                        //     .withKS(0.1)
                             .withKV(2.5)
                             .withKA(0)
                             .withKG(0.6)
