@@ -54,6 +54,10 @@ public class Collector implements CollectorIF {
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
     }
 
+    public Command zeroCollectorCommand() {
+        return collector.getSetupZeroingCommand();
+    }
+
     public Command collect() {
         return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
