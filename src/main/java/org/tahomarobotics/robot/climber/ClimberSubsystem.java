@@ -25,6 +25,9 @@ package org.tahomarobotics.robot.climber;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Angle;
@@ -52,6 +55,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> climberVoltage;
     private final StatusSignal<Current> climberCurrent;
 
+    // -- States --
+    private ClimberState currentClimberState = ClimberState.STOWED;
+
     ClimberSubsystem() {
         // Configure climber motor
         RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, CLIMBER_MOTOR_CONFIG);
@@ -71,5 +77,21 @@ public class ClimberSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Climber/Climber Motor/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Climber/Climber Motor/Voltage", climberVoltage.getValue());
         Logger.recordOutput("Climber/Climber Motor/Current", climberCurrent.getValue());
+    }
+
+    // -- States --
+    enum ClimberState {
+        ZEROING(new VoltageOut(CLIMBER_ZEROING_VOLTAGE), CLIMBER_ZEROING_ANGLE),
+        STOWED(new MotionMagicVoltage(CLIMBER_STOWED_ANGLE), CLIMBER_STOWED_ANGLE),
+        DEPLOYED(new MotionMagicVoltage(CLIMBER_DEPLOYED_ANGLE), CLIMBER_DEPLOYED_ANGLE),
+        CLIMBED(new MotionMagicVoltage(CLIMBER_CLIMBED_ANGLE), CLIMBER_CLIMBED_ANGLE);
+
+        private final ControlRequest controlRequest;
+        private final Angle angle;
+
+        ClimberState(ControlRequest controlRequest, Angle angle) {
+            this.controlRequest = controlRequest;
+            this.angle = angle;
+        }
     }
 }

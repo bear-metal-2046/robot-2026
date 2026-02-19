@@ -26,15 +26,24 @@ package org.tahomarobotics.robot.climber;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Voltage;
 
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.*;
 
 public class ClimberConstants {
+    // TODO: Replace placeholder angles
+    public static final Angle CLIMBER_ZEROING_ANGLE = Degrees.of(0);
+    public static final Angle CLIMBER_STOWED_ANGLE = Degrees.of(0);
+    public static final Angle CLIMBER_DEPLOYED_ANGLE = Degrees.of(0);
+    public static final Angle CLIMBER_CLIMBED_ANGLE = Degrees.of(0);
+
+    public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-2);
+
     public static final Distance CLIMBER_HEIGHT = Inches.of(7.28712 - 0.4752);
     public static final Distance SPOOL_RADIUS = Inches.of(0.562);
 
