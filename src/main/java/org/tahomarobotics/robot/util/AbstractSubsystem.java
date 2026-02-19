@@ -23,12 +23,17 @@
  */
 package org.tahomarobotics.robot.util;
 
+import static edu.wpi.first.units.Units.Amps;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -80,4 +85,67 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     public final void simulationPeriodic() {}
 
     public abstract void subsystemPeriodic();
+
+    class SystemCheckMotor {
+        String name;
+        TalonFX motor;
+        Current minNominal;
+        Current maxNominal;
+
+        SystemCheckMotor(String name, TalonFX motor, Current minNominal, Current maxNominal) {
+            this.name = name;
+            this.motor = motor;
+            this.minNominal = minNominal;
+            this.maxNominal = maxNominal;
+        }
+
+        private Current total = Amps.of(0);
+        private int count = 0;
+
+        Current getSupplyCurrent() {
+            return motor.getSupplyCurrent().getValue();
+        }
+
+        void measureCurrent() {
+            total = total.plus(getSupplyCurrent());
+            count++;
+        }
+
+        void clearAverage() {
+            total = Amps.of(0);
+            count = 0;
+        }
+
+        Current getAverageCurrent() {
+            return count > 0 ? total.div(count) : Amps.of(0);
+        }
+
+        boolean getIsNominal() {
+            Current avg = getAverageCurrent();
+            return avg.gt(minNominal) && avg.lt(maxNominal);
+        }
+    }
+
+    class SystemCheckRoutine {
+        String name;
+        Command command;
+        SystemCheckMotor[] motors;
+
+        SystemCheckRoutine(String name,  SystemCheckMotor... motors) {
+            this.name = name;
+            this.motors = motors;
+        }
+
+        private void measureCurrents() {
+            for (SystemCheckMotor motor : motors) {
+                motor.measureCurrent();
+            }
+        }
+
+        private void clearAverages() {
+            for (SystemCheckMotor motor : motors) {
+                motor.clearAverage();
+            }
+        }
+    }
 }
