@@ -46,7 +46,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
         Logger.recordOutput("Climber/Climber Motor/Position", climberPosition.getValue().in(Degrees));
         Logger.recordOutput("Climber/Climber Motor/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("CLimber/Climber Motor/Voltage", climberVoltage.getValue());
+        Logger.recordOutput("Climber/Climber Motor/Voltage", climberVoltage.getValue());
         Logger.recordOutput("Climber/Climber Motor/Current", climberCurrent.getValue());
     }
 }

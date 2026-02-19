@@ -78,7 +78,7 @@ public class ShooterConstants {
                             .withKP(135.0)
                             .withKI(0)
                             .withKD(4.0)
-                        //    .withKS(0.1)
+                        //     .withKS(0.1)
                             .withKV(2.5)
                             .withKA(0)
                             .withKG(0.6)

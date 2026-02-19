@@ -57,6 +57,9 @@ public class OI {
     private final Chassis chassis;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
+    // TODO: Unsuppress warning
+    @SuppressWarnings("UnusedPrivateField")
+    private final ClimberIF climber;
      // private final ClimberIF climber;
     private final Simulation simulation;
 
