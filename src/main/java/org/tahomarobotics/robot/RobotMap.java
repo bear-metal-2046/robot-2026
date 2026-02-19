@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import edu.wpi.first.units.measure.Angle;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide
@@ -62,6 +63,7 @@ public final class RobotMap {
         public final static ModuleId BACK_RIGHT_MODULE  = new ModuleId("Back Right Module",  4, 14, 24);
 
         public static final int CLIMBER_MOTOR = 1;
+
 
         public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {
         }
