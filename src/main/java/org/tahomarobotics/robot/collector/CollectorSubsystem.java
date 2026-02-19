@@ -195,7 +195,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return this.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
             .andThen(this.runOnce(() -> rightPivotMotor.setControl(new VoltageOut(TUSH_PUSH_VOLTAGE)))
             .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-            .andThen(this.runOnce(() -> setPivotState(PivotState.DEPLOYED))));
+            .andThen(this.runOnce(() -> setPivotState(PivotState.DEPLOYED))))
+            .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
     }
 
 

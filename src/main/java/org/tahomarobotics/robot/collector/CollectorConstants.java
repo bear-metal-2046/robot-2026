@@ -48,7 +48,7 @@ public class CollectorConstants {
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(4); 
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(0.5);
-    static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(1.0);
+    static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(6);
