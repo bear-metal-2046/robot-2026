@@ -99,13 +99,14 @@ public class OI {
 
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
         // Hold LT - collector rollers
-        driverController.leftTrigger().whileTrue(collector.collect()
-            .alongWith(hopper.index()));
+        driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
+
+        hopper.bindToTriggers(collector.isCollecting(), indexer.isIndexing());
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
