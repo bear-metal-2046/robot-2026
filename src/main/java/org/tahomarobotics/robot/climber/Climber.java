@@ -1,6 +1,8 @@
 package org.tahomarobotics.robot.climber;
 
 public class Climber implements ClimberIF {
+
+
     private final ClimberSubsystem climber;
 
     public Climber() {
@@ -10,4 +12,5 @@ public class Climber implements ClimberIF {
     Climber(ClimberSubsystem climber) {
         this.climber = climber;
     }
+
 }

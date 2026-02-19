@@ -21,7 +21,7 @@ import static org.tahomarobotics.robot.climber.ClimberConstants.*;
 
 public class ClimberSubsystem extends AbstractSubsystem {
     // -- Motors --
-    private final TalonFX climberMotor = new TalonFX(RobotMap.CLIMBER_MOTOR);
+    private final TalonFX climberMotor = new TalonFX(RobotMap.CLIMBER_MOTOR_ID);
 
     // -- Status signals --
     private final StatusSignal<Angle> climberPosition;
