@@ -102,7 +102,8 @@ public class OI {
             .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
 
         // Hold LT - collector rollers
-        driverController.leftTrigger().whileTrue(collector.collect());
+        driverController.leftTrigger().whileTrue(collector.collect()
+            .alongWith(hopper.index()));
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
