@@ -58,8 +58,10 @@ public class Autonomous {
         collector = container.collector;
         shooter = container.shooter;
 
+        //todo: sim this in 3d on computer that wont die
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
+        autoChooser.addOption("Trench Auto", getTrenchAuto());
         
         var selected = autoChooser.getSelected();
 
@@ -96,7 +98,7 @@ public class Autonomous {
 
     public Command getAutonomousCommand() {
         Command selected = autoChooser.getSelected().autoCommand();
-        Logger.info("Choosing autonomous command: {}", selected);
+        Logger.info("Choosing autonomous command: {}", selected.getName());
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
             DriverStation.reportError("ERROR: CANNOT FIND AUTONOMOUS COMMAND!", false);
@@ -121,6 +123,35 @@ public class Autonomous {
                         ).withName(name);
 
         return new AutoPath(name, depotAuto, startingPoints);
+    }
+
+    private AutoPath getTrenchAuto() {
+        String name = "Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        Command startToShoot = chassis.pathCommand("Start to Shoot", startingPoints).withName("sts");
+        Command trenchAuto =
+                startToShoot
+                        .andThen(() -> Logger.info("1"))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
+                        .andThen(() -> Logger.info("1.25"))
+                        .andThen(Commands.waitSeconds(1.0))
+                        .andThen(() -> Logger.info("1.5"))
+                        .andThen(shooter.turnOff())
+                        .andThen(() -> Logger.info("1.75"))
+                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(() -> Logger.info("2"))
+                        .andThen(collector.collect())
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints))
+                        .andThen(() -> Logger.info("3"))
+                        .andThen(collector.idle())
+                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
+                        .andThen(() -> Logger.info("4"))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
+                        .andThen(Commands.waitSeconds(1.5))
+                        .andThen(shooter.turnOff())
+                        .withName(name)
+                        .handleInterrupt(() -> Logger.info("INTERRUPTED :("));
+        return new AutoPath(name, trenchAuto, startingPoints);
     }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
