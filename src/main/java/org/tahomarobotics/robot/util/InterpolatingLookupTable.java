@@ -4,16 +4,6 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * A multi-output lookup table (LUT) that linearly interpolates between points.
- *
- * Keys are sorted automatically. Each entry stores N output columns (double[]).
- *
- * Example:
- *   table.addEntry(2.0, 50.0, 30.0); // input=2.0 -> outputs=[50, 30]
- *   table.addEntry(4.0, 70.0, 20.0);
- *   double[] out = table.get(3.0);   // interpolates halfway -> [60, 25]
- */
 public class InterpolatingLookupTable {
     private final TreeMap<Double, double[]> map = new TreeMap<>();
     private int columns = -1;
