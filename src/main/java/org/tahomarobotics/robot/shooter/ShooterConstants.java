@@ -53,32 +53,24 @@ public class ShooterConstants {
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
-    public static double metersPerSecondToRPS(double metersPerSecond) {
-        double radiusMeters = SHOOTER_WHEEL_RADIUS.in(Meters);
-        return metersPerSecond / (2 * Math.PI * radiusMeters);
-    }
-
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
-                addEntry(1.5, metersPerSecondToRPS(6.2), 60.0, 1.0);
-                addEntry(2.0, metersPerSecondToRPS(6.8), 57.0, 1.1);
-                addEntry(2.5, metersPerSecondToRPS(7.4), 53.0, 1.2);
-                addEntry(3.0, metersPerSecondToRPS(8.0), 50.0, 1.3);
-                addEntry(3.5, metersPerSecondToRPS(8.7), 46.5, 1.4);
+                addEntry(11, 60, 15);
+                addEntry(9, 55, 15);
+                addEntry(6, 55, 5);
+                addEntry(4, 50, 2.5);
             }};
 
     public record ShooterSolution(
             AngularVelocity velocity,
-            Angle hoodAngle,
-            Time flightTime
+            Angle hoodAngle
     ) {}
     static ShooterSolution getShooterSolution(Distance distance) {
-        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Meters));
+        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
 
         return new ShooterSolution(
                 RotationsPerSecond.of(values[0]), // column 0 = RPS
-                Degrees.of(values[1]),            // column 1 = degrees
-                Seconds.of(values[2])             // column 2 = seconds
+                Degrees.of(values[1])          // column 1 = degrees
         );
     }
 
