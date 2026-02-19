@@ -32,8 +32,8 @@ import java.util.function.Supplier;
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
 
-    private final Trigger indexerOffTrigger;
-    private boolean indexerOff = true;
+    private final Trigger isIndexingTrigger;
+    private boolean isIndexing = false;
 
     public Indexer() {
         this(new IndexerSubsystem());
@@ -42,7 +42,7 @@ public class Indexer implements IndexerIF {
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
 
-        indexerOffTrigger = new Trigger(()-> indexerOff);
+        isIndexingTrigger = new Trigger(()-> isIndexing);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
@@ -51,21 +51,21 @@ public class Indexer implements IndexerIF {
         return indexer.run(() -> {
             AngularVelocity indexerSpeed = IndexerConstants.getVelocityForDistance(distanceSupplier.get());
             indexer.setAngularVelocity(indexerSpeed);
-            indexerOff = false;
+            isIndexing = true;
         }).finallyDo((this::turnOffBase));
     }
 
     public void turnOffBase() {
         indexer.stopMotor();
-        indexerOff = true;
+        isIndexing = false;
     }
 
     public Command turnOff(){
         return indexer.runOnce(this::turnOffBase);
     }
 
-    public Trigger isOff() {
-        return indexerOffTrigger;
+    public Trigger isIndexing() {
+        return isIndexingTrigger;
     }
 
     public void removeDefaultCommand() {

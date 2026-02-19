@@ -38,8 +38,8 @@ public interface IndexerIF {
     default Command turnOff() {
         return Commands.none();
     }
-
-    default Trigger isOff() {
+    
+    default Trigger isIndexing() {
         return new Trigger(() -> false);
     }
 

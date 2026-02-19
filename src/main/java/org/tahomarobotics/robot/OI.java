@@ -39,7 +39,6 @@ import java.util.Set;
 
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
-import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -52,7 +51,6 @@ public class OI {
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final CollectorIF collector;
-    private final HopperIF hopper;
     private final Chassis chassis;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
@@ -69,7 +67,6 @@ public class OI {
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         collector = robotContainer.collector;
-        hopper = robotContainer.hopper;
         chassis = robotContainer.chassis;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
@@ -99,7 +96,7 @@ public class OI {
 
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
         // Hold RT - tush push, by repeatedly moving collector up and down to push out any stuck game pieces. Ends when RT is released
         driverController.rightTrigger().whileTrue(collector.tushPush());
