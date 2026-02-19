@@ -23,9 +23,11 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import org.tahomarobotics.robot.climber.ClimberSubsystem.ClimberState;
+
+import edu.wpi.first.wpilibj2.command.Command;
+
 public class Climber implements ClimberIF {
-    // TODO: Unsuppress warning
-    @SuppressWarnings("UnusedPrivateField")
     private final ClimberSubsystem climber;
 
     public Climber() {
@@ -36,4 +38,15 @@ public class Climber implements ClimberIF {
         this.climber = climber;
     }
 
+    public Command stow() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.STOWED));
+    }
+
+    public Command deploy() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.DEPLOYED));
+    }
+
+    public Command climb() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
+    }
 }
