@@ -72,7 +72,6 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/AimingDistanceMeters", distance.in(Meters));
                     Logger.recordOutput("Shooter/TargetHoodAngleDeg", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
-                    Logger.recordOutput("Shooter/TargetFlightTimeSec", solution.flightTime().in(Seconds));
 
                 }).finallyDo(this::idleBase)
                 .withName("Aim Shooter");
