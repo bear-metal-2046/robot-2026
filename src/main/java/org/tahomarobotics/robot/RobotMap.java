@@ -23,9 +23,6 @@
  */
 package org.tahomarobotics.robot;
 
-import com.ctre.phoenix6.hardware.TalonFX;
-import edu.wpi.first.units.measure.Angle;
-
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide
  * numerical or boolean

@@ -17,6 +17,8 @@ import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
+import static org.tahomarobotics.robot.climber.ClimberConstants.*;
+
 public class ClimberSubsystem extends AbstractSubsystem {
     // -- Motors --
     private final TalonFX climberMotor = new TalonFX(RobotMap.CLIMBER_MOTOR);
@@ -29,7 +31,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
     ClimberSubsystem() {
         // Configure climber motor
-        RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, null);
+        RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, CLIMBER_MOTOR_CONFIG);
 
         // Bind status signals
         climberPosition = climberMotor.getPosition();
