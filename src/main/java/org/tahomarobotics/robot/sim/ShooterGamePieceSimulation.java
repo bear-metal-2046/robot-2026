@@ -63,19 +63,10 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
     private final Distance shooterForwardOffset;
     private final Distance initialHeight;
     private final Supplier<LinearVelocity> feederVelocity;
-
-    private static final LinearVelocity DEFAULT_SHOOTER_VELOCITY = MetersPerSecond.of(
-            RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
-
-    private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = DEFAULT_SHOOTER_VELOCITY.div(2d);
-
-    private static final Angle DEFAULT_SHOOTER_ANGLE = Degrees.of(65);
+    
     private static final Time INDEXING_DELAY = Milliseconds.of(75);
 
-    private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
-
-
-
+    
     public ShooterGamePieceSimulation(
             HopperGamePieceSimulation hopperSimulation,
             Supplier<LinearVelocity> shooterVelocity,
