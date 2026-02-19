@@ -64,12 +64,10 @@ public class InterpolatingLookupTable {
         double[] y0 = floor.getValue();
         double[] y1 = ceil.getValue();
 
-        // Exact key match or same bracket key (should be rare unless duplicate key)
         if (x1 == x0) {
             return Arrays.copyOf(y0, columns);
         }
 
-        // Interpolation factor t in [0,1]
         double t = (query - x0) / (x1 - x0);
 
         double[] result = new double[columns];
@@ -79,17 +77,14 @@ public class InterpolatingLookupTable {
         return result;
     }
 
-    /** @return number of output columns per row, or -1 if no entries exist yet. */
     public int getColumnCount() {
         return columns;
     }
 
-    /** @return number of rows in the table. */
     public int size() {
         return map.size();
     }
 
-    /** Removes all entries. */
     public void clear() {
         map.clear();
         columns = -1;

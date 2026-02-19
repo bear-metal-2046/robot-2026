@@ -72,8 +72,15 @@ public class ShooterConstants {
             Angle hoodAngle,
             Time flightTime
     ) {}
+    static ShooterSolution getShooterSolution(Distance distance) {
+        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Meters));
 
-
+        return new ShooterSolution(
+                RotationsPerSecond.of(values[0]), // column 0 = RPS
+                Degrees.of(values[1]),            // column 1 = degrees
+                Seconds.of(values[2])             // column 2 = seconds
+        );
+    }
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -94,6 +101,8 @@ public class ShooterConstants {
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
             );
+
+
 
     static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -118,10 +127,11 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(20);
+        return getShooterSolution(distance).hoodAngle();
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(55);
+        return getShooterSolution(distance).velocity();
     }
+
 }
