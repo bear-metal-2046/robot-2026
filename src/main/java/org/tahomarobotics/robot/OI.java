@@ -39,7 +39,6 @@ import java.util.Set;
 
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
-import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -52,7 +51,6 @@ public class OI {
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final CollectorIF collector;
-    private final HopperIF hopper;
     private final Chassis chassis;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
@@ -69,7 +67,6 @@ public class OI {
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         collector = robotContainer.collector;
-        hopper = robotContainer.hopper;
         chassis = robotContainer.chassis;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
@@ -105,8 +102,6 @@ public class OI {
         driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
-
-        hopper.bindToTriggers(collector.isCollecting(), indexer.isIndexing());
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
