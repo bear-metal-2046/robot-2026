@@ -49,7 +49,7 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default Command aimShooterUntilCanceled(Supplier<Distance> aimDistanceSupplier) {
+    default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
         return Commands.none();
     }
 

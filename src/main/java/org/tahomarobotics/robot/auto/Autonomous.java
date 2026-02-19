@@ -117,9 +117,9 @@ public class Autonomous {
         Command depotAuto =
                 chassis.pathCommand("Start to Depot",startingPoints)
                     .andThen(chassis.pathCommand("Plow Through Depot",startingPoints))
-                        .raceWith(collector.collectUntilCanceled())
+                        .raceWith(collector.collect())
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
-                    .andThen(shooter.aimShooterUntilCanceled(chassis::getDistanceToTarget)
+                    .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                         .alongWith(indexer.index(chassis::getDistanceToTarget))
                         .alongWith(hopper.index())
                             .withTimeout(1.5))

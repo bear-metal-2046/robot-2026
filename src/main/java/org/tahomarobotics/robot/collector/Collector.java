@@ -57,7 +57,7 @@ public class Collector implements CollectorIF {
     /**
      * @return A command that will keep the collector deployed until some outside code disables it
      */
-    public Command collectUntilCanceled() {
+    public Command collect() {
         return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
 

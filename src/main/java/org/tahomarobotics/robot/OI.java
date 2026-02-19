@@ -89,7 +89,7 @@ public class OI {
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-            shooter.aimShooterUntilCanceled(chassis::getDistanceToTarget)
+            shooter.aimShooter(chassis::getDistanceToTarget)
             .alongWith(chassis.aimChassis()));
 
         // Menu Button - Begin and finish swerve alignment sequence
@@ -102,7 +102,7 @@ public class OI {
             .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
 
         // Hold LT - collector rollers
-        driverController.leftTrigger().whileTrue(collector.collectUntilCanceled());
+        driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
