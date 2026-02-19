@@ -65,7 +65,6 @@ public class CollectorSimulation extends AbstractSimulation {
 
     private final TalonFXSimState collectorMotorSimState;
     private final TalonFXSimState rightPivotMotorSimState;
-    private final TalonFXSimState leftPivotMotorSimState;
 
     private final DCMotorSim motorSim;
     private final SingleJointedArmSim pivotSim;
@@ -73,7 +72,7 @@ public class CollectorSimulation extends AbstractSimulation {
     private Consumer<LinearVelocity> collectorVelocityConsumer;
     private Consumer<Angle> collectorPositionConsumer;
 
-    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState rightPivotMotorSimState, TalonFXSimState leftPivotMotorSimState) {
+    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState rightPivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
 
         // setup collector motor simulation
@@ -89,7 +88,6 @@ public class CollectorSimulation extends AbstractSimulation {
 
         // setup pivot motor simulation
         this.rightPivotMotorSimState = rightPivotMotorSimState;
-        this.leftPivotMotorSimState = leftPivotMotorSimState;
         this.rightPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
         
         pivotSim = new SingleJointedArmSim(
