@@ -39,6 +39,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 
@@ -63,10 +64,12 @@ public class RobotVisualization extends AbstractSubsystem{
 
     private final Supplier<Angle> pivotAngleSupplier;
     private final Supplier<Angle> hoodAngleSupplier;
+    private final Supplier<Distance> climberDistanceSupplier;
 
-    public RobotVisualization(Supplier<Angle> pivotAngleSupplier, Supplier<Angle> hoodAngleSupplier) {
+    public RobotVisualization(Supplier<Angle> pivotAngleSupplier, Supplier<Angle> hoodAngleSupplier, Supplier<Distance> climberDistanceSupplier) {
         this.pivotAngleSupplier = pivotAngleSupplier;
         this.hoodAngleSupplier = hoodAngleSupplier;
+        this.climberDistanceSupplier = climberDistanceSupplier;
     }
 
     @Override
@@ -84,7 +87,7 @@ public class RobotVisualization extends AbstractSubsystem{
         Pose3d collector = new Pose3d(COLLECTOR_POSITION, new Rotation3d(0, -collectorAngle, 0));
         Pose3d hopperExtension = new Pose3d(hopperExtensionDistance, 0, 0, new Rotation3d(0, 0, 0));
         Pose3d shooterHood = new Pose3d(HOOD_POSITION, new Rotation3d(0, -hoodAngle, 0));
-        Pose3d climber = new Pose3d(0.0,0,0, new Rotation3d(0, 0, 0));
+        Pose3d climber = new Pose3d(0.0,0,climberDistanceSupplier.get().in(Meters), new Rotation3d(0, 0, 0));
 
         Pose3d[] componentPoses = new Pose3d[] {
             blueBumper, 

@@ -27,6 +27,9 @@ import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.hopper.HopperIF;
+
+import static edu.wpi.first.units.Units.Meters;
+
 import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
@@ -88,7 +91,11 @@ public final class RobotContainer implements AutoCloseable {
         }
 
         vision = new Vision(chassis::addVisionPositionMeasurement);
-        visualization = new RobotVisualization(collector.getPivotAngleSupplier(), shooter.getHoodAngleSupplier());
+        visualization = new RobotVisualization(
+            collector.getPivotAngleSupplier(), 
+            shooter.getHoodAngleSupplier(), 
+            () -> Meters.of(0)
+        );
         
         // Create simulation if needed
         simulation = Robot.isSimulation() ? new Simulation(

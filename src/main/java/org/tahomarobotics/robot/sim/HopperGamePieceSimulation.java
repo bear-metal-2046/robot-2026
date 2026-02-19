@@ -72,7 +72,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
     // Hopper dimensions in meters
     private static final float WIDTH = (float) Units.inchesToMeters(28.0);           // X dimension
-    private static final float LENGTH = 0.381f;            // Z dimension
+    private static final float LENGTH = (float) Units.feetToMeters(WIDTH);            // Z dimension
     private static final float FRONT_WALL_HEIGHT = 0.333f;
     private static final float BACK_WALL_HEIGHT = 0.222f;
     private static final float TOP_PLANE_HEIGHT = 0.492f;  // Y height of top edge
