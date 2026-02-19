@@ -69,9 +69,9 @@ public class Shooter implements ShooterIF {
                     shooter.setHoodAngle(solution.hoodAngle());
                     shooter.setAngularVelocity(solution.velocity());
 
-                    Logger.recordOutput("Shooter/AimingDistanceMeters", distance.in(Feet));
-                    Logger.recordOutput("Shooter/TargetHoodAngleDeg", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
+                    Logger.recordOutput("Shooter/Aiming Distance Feet", distance.in(Feet));
+                    Logger.recordOutput("Shooter/Target Hood Angle ", solution.hoodAngle().in(Degrees));
+                    Logger.recordOutput("Shooter/Target Velocity RPS", solution.velocity().in(RotationsPerSecond));
 
                 }).finallyDo(this::idleBase)
                 .withName("Aim Shooter");
