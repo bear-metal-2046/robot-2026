@@ -8,24 +8,24 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.601838246494247,
-        "y": 7.256768472979703
+        "x": 2.7074970344009497,
+        "y": 6.8485290628707
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 0.5069618055555558,
-        "y": 7.058333333333334
+        "x": 1.2227283511269282,
+        "y": 5.966275207591934
       },
       "prevControl": {
-        "x": 1.1235565426831307,
-        "y": 7.114881907493743
+        "x": 1.7822064056939508,
+        "y": 6.299810201660736
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Front of depot"
     }
   ],
   "rotationTargets": [],
@@ -42,7 +42,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -90.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Depot Auto",

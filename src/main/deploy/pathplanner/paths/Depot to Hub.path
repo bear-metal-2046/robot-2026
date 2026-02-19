@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 0.507,
-        "y": 4.77
+        "x": 1.2227283511269282,
+        "y": 5.966
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.1265005931198107,
-        "y": 5.6650177935943065
+        "x": 1.3748770853228367,
+        "y": 5.767629733370692
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Front of depot"
     },
     {
       "anchor": {
@@ -20,8 +20,8 @@
         "y": 4.066
       },
       "prevControl": {
-        "x": 2.566688994531273,
-        "y": 4.168497622150992
+        "x": 2.748229761538945,
+        "y": 4.251346019883678
       },
       "nextControl": null,
       "isLocked": false,
@@ -48,7 +48,7 @@
   "folder": "Depot Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -90.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }
