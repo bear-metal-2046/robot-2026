@@ -35,6 +35,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -129,10 +130,12 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     class SystemCheckRoutine {
         String name;
         Command command;
+        Subsystem requirement;
         SystemCheckMotor[] motors;
 
-        SystemCheckRoutine(String name,  SystemCheckMotor... motors) {
+        SystemCheckRoutine(String name, Subsystem requirement,  SystemCheckMotor... motors) {
             this.name = name;
+            this.requirement = requirement;
             this.motors = motors;
         }
 
@@ -146,6 +149,21 @@ public abstract class AbstractSubsystem extends SubsystemBase {
             for (SystemCheckMotor motor : motors) {
                 motor.clearAverage();
             }
+        }
+
+        Command getCommand() {
+            Command measureCommand = requirement.runOnce(this::clearAverages)
+                .andThen(requirement.run(this::measureCurrents));
+            
+            return command.raceWith(measureCommand)
+                .andThen(requirement.runOnce(() -> {
+                    for (SystemCheckMotor motor : motors) {
+                        System.out.println(name + " - " + motor.name + " average current: " + motor.getAverageCurrent());
+                        if (!motor.getIsNominal()) {
+                            System.out.println(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal + "A to " + motor.maxNominal + "A");
+                        }
+                    }
+            }));
         }
     }
 }
