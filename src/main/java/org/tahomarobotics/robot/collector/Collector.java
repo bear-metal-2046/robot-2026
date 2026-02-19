@@ -78,6 +78,9 @@ public class Collector implements CollectorIF {
         return collector.runOnce(() -> collector.setPivotState(STOWED));
     }
 
+    public Command tushPush() {
+        return collector.tushPushCommand().repeatedly();
+    }
 
     public Trigger isCollecting() {
         return isCollecting;

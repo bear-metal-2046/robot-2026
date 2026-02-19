@@ -101,6 +101,9 @@ public class OI {
         driverController.rightTrigger().and(driverController.rightBumper())
             .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
 
+        // Hold RT - tush push, by repeatedly moving collector up and down to push out any stuck game pieces. Ends when RT is released
+        driverController.rightTrigger().whileTrue(collector.tushPush());
+
         // Hold LT - collector rollers
         driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
