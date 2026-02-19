@@ -71,22 +71,18 @@ public final class RobotContainer implements AutoCloseable {
 
         switch (Identity.getIdentity()) {
             case CAMERA_BOT -> {
-                indexer = new IndexerIF() {
-                };
-                collector = new CollectorIF() {
-                };
-                hopper = new HopperIF() {
-                };
-                shooter = new ShooterIF() {
-                };
-                climber = new ClimberIF() {};
+                indexer = new IndexerIF() {};
+                collector = new CollectorIF() {};
+                hopper = new HopperIF() {};
+                shooter = new ShooterIF() {};
+                climber = new Climber() {};
             }
             case BETA_BOT -> {
                 indexer = new Indexer();
                 shooter = new Shooter();
                 hopper = new Hopper();
                 collector = new Collector();
-                climber = new Climber();
+                climber = new ClimberIF() {};
             }
             default -> {
                 indexer = new Indexer();
