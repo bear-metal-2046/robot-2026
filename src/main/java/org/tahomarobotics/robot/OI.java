@@ -38,6 +38,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import java.util.Set;
 
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.climber.ClimberIF;
 // import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
@@ -78,7 +79,7 @@ public class OI {
         chassis = robotContainer.chassis;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
-       // climber = robotContainer.climber;
+        climber = robotContainer.climber;
         simulation = robotContainer.simulation;
 
         bindTeleopControls();
