@@ -39,7 +39,7 @@ public class ClimberConstants {
     public static final Angle CLIMBER_ZEROING_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_STOWED_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_DEPLOYED_ANGLE = Rotations.of(1.9);
-    public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(1.9);
+    public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(1.8);
 
     public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-2);
 
