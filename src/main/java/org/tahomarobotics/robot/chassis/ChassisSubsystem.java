@@ -264,10 +264,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         
     }
 
+
     public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
         org.littletonrobotics.junction.Logger.recordOutput("Auto Speeds",
                 ChassisSpeeds.fromRobotRelativeSpeeds(speeds, drivetrain.getState().Pose.getRotation()));
-        if (aimingMode != AimingMode.NO_AIM) {
+        if (aimingMode != AimingMode.NO_AIM) { //pasted frmo drive() method, WILL need to be updated
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
             drivetrain.setControl(driveAiming
