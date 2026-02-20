@@ -249,5 +249,8 @@ public Command getZeroingCommand() {
         return () -> pivotPositionSignal.getValue();
     }
 
-
+    @Override
+    public Current getTotalCurrent() {
+        return rollerCurrentSignal.getValue().plus(pivotCurrentSignal.getValue().plus(leftPivotMotor.getSupplyCurrent().getValue()));
+    }
 }

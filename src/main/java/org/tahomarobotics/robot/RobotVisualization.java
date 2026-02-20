@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot;
 
+import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
@@ -40,6 +41,7 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 
@@ -102,4 +104,8 @@ public class RobotVisualization extends AbstractSubsystem{
 
     }
     
+    @Override
+    public Current getTotalCurrent() {
+        return Amps.of(0);
+    }
 }
