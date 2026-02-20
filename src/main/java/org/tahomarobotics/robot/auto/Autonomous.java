@@ -58,7 +58,6 @@ public class Autonomous {
         collector = container.collector;
         shooter = container.shooter;
 
-        //todo: sim this in 3d on computer that wont die
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
         autoChooser.addOption("Trench Auto", getTrenchAuto());
@@ -98,7 +97,7 @@ public class Autonomous {
 
     public Command getAutonomousCommand() {
         Command selected = autoChooser.getSelected().autoCommand();
-        Logger.info("Choosing autonomous command: {}", selected.getName());
+        Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
             DriverStation.reportError("ERROR: CANNOT FIND AUTONOMOUS COMMAND!", false);
@@ -128,8 +127,6 @@ public class Autonomous {
     private AutoPath getTrenchAuto() {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
-//somehow schedule aimShooter and the timer sequentially, then run shooter.idle when the timer ends?
-        //pair of commands where c2 cancels c1 when c2 ends?
         Command trenchAuto =
                 chassis.pathCommand("Start to Shoot", startingPoints)
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
