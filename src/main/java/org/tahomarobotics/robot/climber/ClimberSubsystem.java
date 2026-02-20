@@ -79,12 +79,12 @@ public class ClimberSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(climberPosition, climberVelocity, climberVoltage, climberCurrent);
 
-        Logger.recordOutput("Climber/Climber Motor/Position", climberPosition.getValue().in(Rotations));
-        Logger.recordOutput("Climber/Climber Motor/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Climber/Climber Motor/Voltage", climberVoltage.getValue());
-        Logger.recordOutput("Climber/Climber Motor/Current", climberCurrent.getValue());
-        Logger.recordOutput("Climber/Climber Motor/Requested Position", currentClimberState.angle.in(Rotations));
-        Logger.recordOutput("Climber/Climber Motor/State", currentClimberState);
+        Logger.recordOutput("Climber/Position", climberPosition.getValue().in(Rotations));
+        Logger.recordOutput("Climber/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Climber/Voltage", climberVoltage.getValue());
+        Logger.recordOutput("Climber/Current", climberCurrent.getValue());
+        Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
+        Logger.recordOutput("Climber/State", currentClimberState);
     }
 
     // -- Setters --
