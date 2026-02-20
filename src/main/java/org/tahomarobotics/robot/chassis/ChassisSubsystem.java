@@ -46,6 +46,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -125,6 +126,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Drive", createDriveSysID());
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
+        registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
 
         // SmartDashboard.putNumber("Steer kP", 0);
@@ -279,6 +281,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withVelocityY(limited.vyMetersPerSecond)
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
+        Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                .rotateBy(getOperatorPerspectiveForward()));
     }
 
     public void setAimingMode(AimingMode mode) {
@@ -322,6 +326,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveRequest.SysIdSwerveTranslation sysIdTranslation = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains sysIdSteer = new SwerveRequest.SysIdSwerveSteerGains();
+    private final SwerveRequest.SysIdSwerveRotation sysIdRotation = new SwerveRequest.SysIdSwerveRotation();
+
 
     private void driveVoltageControl(Voltage volts) {
         drivetrain.setControl(sysIdTranslation.withVolts(volts));
@@ -329,6 +335,26 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private void steerVoltageControl(Voltage volts) {
         drivetrain.setControl(sysIdSteer.withVolts(volts));
+    }
+
+    private void rotationControl(Voltage rotations){
+        drivetrain.setControl(sysIdRotation.withRotationalRate(rotations.in(Volts)));
+        SignalLogger.writeDouble("Rotational Rate", rotations.in(Volts));
+
+    }
+
+    private SysIdRoutine createRotationSysID(){
+        return new SysIdRoutine(
+                new SysIdRoutine.Config(
+                        Volts.of(1).per(Second),
+                        Volts.of(4),
+                        Seconds.of(10),
+                        state -> SignalLogger.writeString("state", state.toString())),
+                new SysIdRoutine.Mechanism(
+                        this::rotationControl,
+                        null,
+                        this));
+
     }
 
     private SysIdRoutine createSteerSysID() {
@@ -348,7 +374,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return new SysIdRoutine(
                 new SysIdRoutine.Config(
                         Volts.of(1).per(Second),
-                        Volts.of(4),
+                                                Volts.of(4),
                         Seconds.of(10),
                         state -> SignalLogger.writeString("state", state.toString())),
                 new SysIdRoutine.Mechanism(
