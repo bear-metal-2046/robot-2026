@@ -29,6 +29,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
+import org.tahomarobotics.robot.util.InterpolatingLookupTable;
+
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
@@ -51,6 +53,26 @@ public class ShooterConstants {
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
+    private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
+            new InterpolatingLookupTable() {{
+                addEntry(11, 60, 15);
+                addEntry(9, 55, 15);
+                addEntry(6, 55, 5);
+                addEntry(4, 50, 2.5);
+            }};
+
+    public record ShooterSolution(
+            AngularVelocity velocity,
+            Angle hoodAngle
+    ) {}
+    static ShooterSolution getShooterSolution(Distance distance) {
+        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
+
+        return new ShooterSolution(
+                RotationsPerSecond.of(values[0]), // column 0 = RPS
+                Degrees.of(values[1])          // column 1 = degrees
+        );
+    }
 
     static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -71,6 +93,8 @@ public class ShooterConstants {
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
             );
+
+
 
     static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
             .withSlot0(
@@ -95,10 +119,11 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(20);
+        return getShooterSolution(distance).hoodAngle();
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(55);
+        return getShooterSolution(distance).velocity();
     }
+
 }

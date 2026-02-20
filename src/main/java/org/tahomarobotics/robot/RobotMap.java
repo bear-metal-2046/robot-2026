@@ -53,6 +53,7 @@ public final class RobotMap {
         public static final int HOPPER_MOTOR_ID = 16;
         public static final int COLLECTOR_RIGHT_PIVOT_MOTOR_ID = 17;
         public static final int COLLECTOR_LEFT_PIVOT_MOTOR_ID = 18;
+        public static final int CLIMBER_MOTOR_ID = 19;
 
         public final static ModuleId FRONT_LEFT_MODULE  = new ModuleId("Front Left Module",  1, 11, 21);
         public final static ModuleId FRONT_RIGHT_MODULE = new ModuleId("Front Right Module", 2, 12, 22);
