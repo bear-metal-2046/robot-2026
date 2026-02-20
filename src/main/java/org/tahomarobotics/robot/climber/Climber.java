@@ -70,4 +70,8 @@ public class Climber implements ClimberIF {
     public Supplier<Distance> getClimberPositionSupplier() {
         return climber.getClimberPositionSupplier();
     }
+
+    public ClimberSimulation getSimulation() {
+        return climber.simulation;
+    }
 }

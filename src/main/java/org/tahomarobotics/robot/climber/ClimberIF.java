@@ -60,4 +60,8 @@ public interface ClimberIF {
     default Supplier<Distance> getClimberPositionSupplier() {
         return () -> Meters.zero();
     }
+
+    default ClimberSimulation getSimulation() {
+        return null;
+    }
 }
