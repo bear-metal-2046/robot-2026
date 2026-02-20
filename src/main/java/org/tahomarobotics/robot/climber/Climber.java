@@ -24,8 +24,7 @@
 package org.tahomarobotics.robot.climber;
 
 public class Climber implements ClimberIF {
-    // TODO: Unsuppress warning
-    @SuppressWarnings("UnusedPrivateField")
+   
     private final ClimberSubsystem climber;
 
     public Climber() {
@@ -34,6 +33,10 @@ public class Climber implements ClimberIF {
 
     Climber(ClimberSubsystem climber) {
         this.climber = climber;
+    }
+
+    public ClimberSimulation getSimulation() {
+        return climber.simulation;
     }
 
 }
