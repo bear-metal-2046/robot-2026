@@ -264,7 +264,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             setControl(driveAiming
                         .withVelocityX(limited.vxMetersPerSecond)
                             .withVelocityY(limited.vyMetersPerSecond)
-                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                            .withTargetDirection(getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle()
                                     .rotateBy(getOperatorPerspectiveForward()))
                             .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
         }

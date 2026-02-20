@@ -43,9 +43,8 @@ import edu.wpi.first.wpilibj.RobotController;
 public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     public enum ShooterPosition {
-        LEFT(Inches.of(6)),
-        CENTER(Inches.of(0)),
-        RIGHT(Inches.of(-6));
+        LEFT(Inches.of(8)),
+        RIGHT(Inches.of(-8));
 
         public final Distance lateralOffset;
 
@@ -79,8 +78,8 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
         this.shooterAngle = shooterAngle;
         this.hopperSimulation = hopperSimulation;
 
-        this.shooterForwardOffset = Inches.of(10);
-        this.initialHeight = Inches.of(18);
+        this.shooterForwardOffset = Inches.of(-7.0);
+        this.initialHeight = Inches.of(21.8);
     }
 
     @Override
@@ -107,7 +106,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     private void shootFromPosition(ShooterPosition position) {
         Translation2d robotPosition = arena.getRobotPose().getTranslation();
-        Rotation2d shooterFacing = arena.getRobotPose().getRotation();
+        Rotation2d shooterFacing = arena.getRobotPose().getRotation().plus(Rotation2d.k180deg);
         LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
 
         Translation2d shooterPositionOnRobot = new Translation2d(
@@ -121,7 +120,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
                 shooterFacing,
                 initialHeight,
                 launchingSpeed,
-                shooterAngle.get());
+                Degrees.of(90).minus(shooterAngle.get()));
         arena.addGamePieceProjectile(fuel);
     }
 }

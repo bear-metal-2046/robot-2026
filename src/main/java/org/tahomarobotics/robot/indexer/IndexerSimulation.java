@@ -50,7 +50,7 @@ public class IndexerSimulation extends AbstractSimulation {
     private final TalonFXSimState simState;
     private final DCMotorSim motorSim;
 
-    private LinearVelocity shooterVelocity = MetersPerSecond.of(0);
+    private LinearVelocity indexerVelocity = MetersPerSecond.of(0);
     
     public IndexerSimulation(TalonFXSimState simState) {
         super(IndexerSimulation.class.getSimpleName());
@@ -88,10 +88,10 @@ public class IndexerSimulation extends AbstractSimulation {
         simState.setRawRotorPosition(Radians.of(angularPositionRad * IndexerConstants.INDEXER_GEAR_RATIO));
         simState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * IndexerConstants.INDEXER_GEAR_RATIO));
 
-        shooterVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters));
+        indexerVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters));
     }
 
     public LinearVelocity getIndexerVelocity() {
-        return shooterVelocity;
+        return indexerVelocity;
     }
 }

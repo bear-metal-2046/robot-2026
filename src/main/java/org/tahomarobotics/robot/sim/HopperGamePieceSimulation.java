@@ -93,7 +93,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private static final float BACK_FLOOR_Y = TOP_PLANE_HEIGHT - BACK_WALL_HEIGHT;    // 0.270m
     
     // Sensor dimensions - three sensors on the front wall (left, center, right)
-    private static final float SENSOR_WIDTH = 0.05f;
+    private static final float SENSOR_WIDTH = 0.2f;
     private static final float SENSOR_HEIGHT = 0.05f;  // tall enough to detect fuel
     private static final float SENSOR_DEPTH = 0.01f;   // extends back into hopper to detect contact
 
@@ -114,7 +114,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private BoundingBox hopperSpillageBoundingBox;
     private final Vector3f hopperBoundingBoxBaseCenter = new Vector3f(0f, TOP_PLANE_HEIGHT, CENTER_Z);
     private final float hopperBoundingBoxXExtent = WIDTH;
-    private final float hopperBoundingBoxYExtent = TOP_PLANE_HEIGHT * 2f;
+    private final float hopperBoundingBoxYExtent = FRONT_WALL_HEIGHT * 2f;
     private final float hopperBoundingBoxZExtent = LENGTH;
     private float lastAppliedAdjustment = 0f;
     private List<Pose3d> hopperFuelPoses = Collections.emptyList();
@@ -199,7 +199,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
         // create sensors on the front wall for detecting fuel
         for (ShooterPosition position : ShooterPosition.values()) {
-            PhysicsRigidBody sensor = createFrontWallSensor(position);
+            PhysicsRigidBody sensor = createBackWallSensor(position);
             sensors.put(position, new ArrayDeque<>());
             physicsSpace.addCollisionObject(sensor);
         }
@@ -249,7 +249,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
      * Creates a ghost object sensor on the front wall for the specified shooter position.
      * The sensor detects when fuel is in contact with it.
      */
-    private PhysicsRigidBody createFrontWallSensor(ShooterPosition position) {
+    private PhysicsRigidBody createBackWallSensor(ShooterPosition position) {
         BoxCollisionShape shape = new BoxCollisionShape(
             SENSOR_WIDTH / 2f,
             SENSOR_HEIGHT / 2f,
@@ -272,13 +272,10 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         float xPosition;
         switch (position) {
             case LEFT:
-                xPosition = -FUEL_RADIUS * 2f;
-                break;
-            case CENTER:
-                xPosition = 0f;
+                xPosition = -WIDTH / 4f;
                 break;
             case RIGHT:
-                xPosition = FUEL_RADIUS * 2f;
+                xPosition = WIDTH / 4f;
                 break;
             default:
                 xPosition = 0f;
@@ -286,8 +283,8 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
         sensor.setPhysicsLocation(new Vector3f(
             xPosition,
-            FRONT_FLOOR_Y + 0.096f,
-            FRONT_WALL_Z - SENSOR_DEPTH
+            BACK_FLOOR_Y + 0.096f,
+            BACK_WALL_Z + SENSOR_DEPTH
         ));
 
         return sensor;
