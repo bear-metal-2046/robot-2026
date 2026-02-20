@@ -42,6 +42,8 @@ public class ClimberConstants {
     public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(1.8);
 
     public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-2);
+    public static final double CLIMBER_ZEROING_DELAY = 0.1;
+    public static final AngularVelocity CLIMBER_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1);
 
     public static final Distance CLIMBER_HEIGHT = Inches.of(7.28712 - 0.4752);
     public static final Distance SPOOL_RADIUS = Inches.of(0.562);

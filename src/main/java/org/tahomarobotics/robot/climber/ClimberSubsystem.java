@@ -35,6 +35,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -59,6 +61,8 @@ public class ClimberSubsystem extends AbstractSubsystem {
     // -- States --
     private ClimberState currentClimberState = ClimberState.STOWED;
 
+    private boolean isZeroed = false;
+
     final ClimberSimulation simulation;
     
     ClimberSubsystem() {
@@ -73,6 +77,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
         // Initialize simulation
         simulation = new ClimberSimulation(climberMotor.getSimState());
+
+        // Create and bind a zeroing command to run the first time the robot is enabled
+        setupZeroing();
     }
 
     @Override
@@ -85,6 +92,25 @@ public class ClimberSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Climber/Current", climberCurrent.getValue());
         Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
         Logger.recordOutput("Climber/State", currentClimberState);
+    }
+
+    private void setupZeroing() {
+        
+    }
+
+    private Command getZeroingCommand() {
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing climber motor ..."))
+            .andThen(this.runOnce(() -> setClimberState(ClimberState.ZEROING)))
+            .andThen(Commands.waitSeconds(CLIMBER_ZEROING_DELAY))
+            .andThen(Commands.waitUntil(() ->
+                getClimberVelocity().isNear(RotationsPerSecond.of(0), CLIMBER_ZERO_VELOCITY_THRESHOLD))
+            .andThen(this.runOnce(this::zeroClimberMotor))
+            .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED))));
+    }
+
+    private void zeroClimberMotor() {
+        climberMotor.setPosition(CLIMBER_ZEROING_ANGLE);
+        isZeroed = true;
     }
 
     // -- Setters --
@@ -103,6 +129,10 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
     public Supplier<Distance> getClimberPositionSupplier() {
         return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
+    }
+
+    private AngularVelocity getClimberVelocity() {
+        return climberVelocity.getValue();
     }
 
     // -- States --
