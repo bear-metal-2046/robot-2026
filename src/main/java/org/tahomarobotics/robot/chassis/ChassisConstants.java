@@ -81,9 +81,9 @@ public class ChassisConstants {
                                 TRACK_WIDTH = Inches.of(23.75);
                                 WHEELBASE = Inches.of(19.75);
                         }
-                        case CAMERA_BOT -> {
-                                TRACK_WIDTH = Inches.of(20.75);
-                                WHEELBASE = Inches.of(20.75);
+                        case COMP_BOT_B -> {
+                                TRACK_WIDTH = Inches.of(21.75);
+                                WHEELBASE = Inches.of(21.75);
                         }
                         default -> {
                                 TRACK_WIDTH = Inches.of(23.75);

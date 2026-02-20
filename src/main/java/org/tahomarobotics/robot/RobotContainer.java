@@ -70,7 +70,7 @@ public final class RobotContainer implements AutoCloseable {
         chassis = new Chassis();
 
         switch (Identity.getIdentity()) {
-            case CAMERA_BOT -> {
+            case COMP_BOT_B -> {
                 indexer = new IndexerIF() {};
                 collector = new CollectorIF() {};
                 hopper = new HopperIF() {};
