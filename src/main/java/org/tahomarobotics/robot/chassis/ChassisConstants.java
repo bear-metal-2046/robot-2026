@@ -82,8 +82,8 @@ public class ChassisConstants {
                                 WHEELBASE = Inches.of(19.75);
                         }
                         case COMP_BOT_B -> {
-                                TRACK_WIDTH = Inches.of(23.75);
-                                WHEELBASE = Inches.of(19.75);
+                                TRACK_WIDTH = Inches.of(21.75);
+                                WHEELBASE = Inches.of(21.75);
                         }
                         default -> {
                                 TRACK_WIDTH = Inches.of(23.75);
