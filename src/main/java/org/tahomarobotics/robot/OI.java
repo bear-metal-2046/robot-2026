@@ -110,6 +110,9 @@ public class OI {
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
+        // Start - Deploy/climb climber
+        driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isClimbed().or(climber.isStowed())));
+
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
         }
