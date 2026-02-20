@@ -34,6 +34,8 @@ import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.climber.Climber;
+import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
@@ -56,6 +58,7 @@ public final class RobotContainer implements AutoCloseable {
     public final HopperIF hopper;
     public final CollectorIF collector;
     public final IndexerIF indexer;
+    public final ClimberIF climber;
 
     final OI oi;
     final RobotVisualization visualization;
@@ -72,24 +75,27 @@ public final class RobotContainer implements AutoCloseable {
                 collector = new CollectorIF() {};
                 hopper = new HopperIF() {};
                 shooter = new ShooterIF() {};
+                climber = new Climber() {};
             }
             case BETA_BOT -> {
                 indexer = new Indexer();
                 shooter = new Shooter();
                 hopper = new Hopper();
                 collector = new Collector();
+                climber = new ClimberIF() {};
             }
             default -> {
                 indexer = new Indexer();
                 shooter = new Shooter();
                 hopper = new Hopper();
                 collector = new Collector();
+                climber = new Climber();
             }
         }
 
         vision = new Vision(chassis::addVisionPositionMeasurement);
         visualization = new RobotVisualization(collector.getPivotAngleSupplier(), shooter.getHoodAngleSupplier());
-        
+
         // Create simulation if needed
         simulation = Robot.isSimulation() ? new Simulation(
                 arena,
@@ -106,6 +112,8 @@ public final class RobotContainer implements AutoCloseable {
 
         // Create autonomous
         auto = new Autonomous(this);
+
+        hopper.bindToTriggers(collector.isCollecting(), indexer.isIndexing());
     }
 
     @Override
