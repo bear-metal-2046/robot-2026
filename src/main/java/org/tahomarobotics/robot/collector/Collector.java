@@ -82,13 +82,12 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        Command tushPushCommand =
-                collector.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
+
+        return collector.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
                 .andThen(collector.runOnce(()-> collector.setPivotState(CollectorSubsystem.PivotState.PUSHING))
                 .andThen(Commands.waitUntil(() -> collector.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
                 .andThen(collector.runOnce(() -> collector.setPivotState(CollectorSubsystem.PivotState.DEPLOYED))))
                 .andThen(Commands.waitUntil(() -> collector.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
-        return tushPushCommand.repeatedly();
     }
 
     public Trigger isCollecting() {

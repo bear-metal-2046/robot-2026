@@ -95,7 +95,7 @@ public class OI {
                 .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
         // Hold RT - tush push, by repeatedly moving collector up and down to push out any stuck game pieces. Ends when RT is released
-        driverController.rightTrigger().whileTrue(collector.tushPush());
+        driverController.rightTrigger().whileTrue(collector.tushPush().repeatedly());
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
