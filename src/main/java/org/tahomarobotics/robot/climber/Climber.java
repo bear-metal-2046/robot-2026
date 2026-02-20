@@ -23,8 +23,11 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import java.util.function.Supplier;
+
 import org.tahomarobotics.robot.climber.ClimberSubsystem.ClimberState;
 
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class Climber implements ClimberIF {
@@ -48,5 +51,10 @@ public class Climber implements ClimberIF {
 
     public Command climb() {
         return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
+    }
+
+    @Override
+    public Supplier<Distance> getClimberPositionSupplier() {
+        return climber.getClimberPositionSupplier();
     }
 }

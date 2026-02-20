@@ -23,6 +23,14 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import static edu.wpi.first.units.Units.Meters;
+
+import java.util.function.Supplier;
+
+import edu.wpi.first.units.measure.Distance;
+
 public interface ClimberIF {
-    
+    default Supplier<Distance> getClimberPositionSupplier() {
+        return () -> Meters.zero();
+    }
 }

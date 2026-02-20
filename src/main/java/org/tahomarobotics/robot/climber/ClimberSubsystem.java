@@ -33,17 +33,18 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
-
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
+import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.climber.ClimberConstants.*;
+
+import java.util.function.Supplier;
 
 public class ClimberSubsystem extends AbstractSubsystem {
     // -- Motors --
@@ -85,6 +86,12 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
     void setClimberState(ClimberState climberState) {
         climberMotor.setControl(climberState.controlRequest);
+    }
+
+    // -- Getters --
+
+    public Supplier<Distance> getClimberPositionSupplier() {
+        return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
     }
 
     // -- States --
