@@ -28,7 +28,6 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
-import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 import edu.wpi.first.units.measure.*;
 import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
@@ -47,7 +46,6 @@ public class ShooterConstants {
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
-    
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(500);
