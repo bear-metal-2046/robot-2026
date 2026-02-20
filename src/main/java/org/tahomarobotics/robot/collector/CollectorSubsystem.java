@@ -156,8 +156,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotPositionSignal = leftPivotMotor.getPosition();
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
-        registerSysIdRoutine("Collector Right Pivot", createRightPivotSysIdRoutine());
-        registerSysIdRoutine("Collector Left Pivot", createLeftPivotSysIdRoutine());
+        registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
+        registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
                 rollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
@@ -245,7 +245,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-    private SysIdRoutine createRightPivotSysIdRoutine() {
+    private SysIdRoutine createPivotSysIdRoutine() {
         return new SysIdRoutine(new SysIdRoutine.Config(
                 Volts.of(0.25).per(Second),
                 Volts.of(1.5),
@@ -254,20 +254,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         ),
                 new SysIdRoutine.Mechanism(
                         (volts) -> rightPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
-                        null,
-                        this)
-        );
-    }
-
-    private SysIdRoutine createLeftPivotSysIdRoutine() {
-        return new SysIdRoutine(new SysIdRoutine.Config(
-                Volts.of(0.25).per(Second),
-                Volts.of(1.5),
-                null,
-                state -> SignalLogger.writeString("State", state.toString())
-        ),
-                new SysIdRoutine.Mechanism(
-                        (volts) -> leftPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
                         null,
                         this)
         );
