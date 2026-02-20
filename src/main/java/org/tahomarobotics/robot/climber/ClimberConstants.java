@@ -36,11 +36,10 @@ import edu.wpi.first.units.measure.Voltage;
 import static edu.wpi.first.units.Units.*;
 
 public class ClimberConstants {
-    // TODO: Replace placeholder angles
-    public static final Angle CLIMBER_ZEROING_ANGLE = Degrees.of(0);
-    public static final Angle CLIMBER_STOWED_ANGLE = Degrees.of(0);
-    public static final Angle CLIMBER_DEPLOYED_ANGLE = Degrees.of(0);
-    public static final Angle CLIMBER_CLIMBED_ANGLE = Degrees.of(0);
+    public static final Angle CLIMBER_ZEROING_ANGLE = Rotations.of(0);
+    public static final Angle CLIMBER_STOWED_ANGLE = Rotations.of(0);
+    public static final Angle CLIMBER_DEPLOYED_ANGLE = Rotations.of(1.9);
+    public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(1.9);
 
     public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-2);
 
