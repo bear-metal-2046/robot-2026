@@ -42,10 +42,12 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.Angle;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Radians;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.tahomarobotics.robot.sim.ShooterGamePieceSimulation.ShooterPosition;
@@ -58,6 +60,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.Supplier;
 
 /**
  * Simulation of the hopper fuel interactions. This uses a different physics engine 
@@ -72,11 +75,11 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
     // Hopper dimensions in meters
     private static final float WIDTH = (float) Units.inchesToMeters(28.0);           // X dimension
-    private static final float LENGTH = (float) Units.feetToMeters(WIDTH);            // Z dimension
-    private static final float FRONT_WALL_HEIGHT = 0.333f;
-    private static final float BACK_WALL_HEIGHT = 0.222f;
-    private static final float TOP_PLANE_HEIGHT = 0.492f;  // Y height of top edge
-    private static final float BACK_WALL_Z = -0.313f;      // Z position of back wall (toward back of robot)
+    private static final float LENGTH = (float) Units.inchesToMeters(13.5);            // Z dimension
+    private static final float FRONT_WALL_HEIGHT = (float) Units.inchesToMeters(21.375);
+    private static final float BACK_WALL_HEIGHT = (float) Units.inchesToMeters(15.5);
+    private static final float TOP_PLANE_HEIGHT = (float) Units.inchesToMeters(14.0);  // Y height of top edge
+    private static final float BACK_WALL_Z = 0.0f;      // Z position of back wall (toward back of robot)
     private static final float WALL_THICKNESS = 0.003f;
 
     // Fuel game piece properties
@@ -123,9 +126,12 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private record Fuel(PhysicsRigidBody body, int id) {}
     private record Tag(TagType type, Object id) {}
 
+    private final Supplier<Angle> collectorAngleSupplier;
 
-    public HopperGamePieceSimulation() {
+    public HopperGamePieceSimulation(Supplier<Angle> collectorAngleSupplier) {
         super(HopperGamePieceSimulation.class.getSimpleName());
+
+        this.collectorAngleSupplier = collectorAngleSupplier;
 
         // Create physics space with gravity pointing down
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
@@ -246,7 +252,14 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         if (subFrame != 0) {
             return;
         }
-        
+
+        Angle collectorAngle = collectorAngleSupplier.get();
+        float pivotAngle = (float) COLLECTOR_MAX_ANGLE.minus(collectorAngle).in(Radians);
+        float expansionPosition = calculateExpansionPosition(pivotAngle);
+        float frontAdjustment = (expansionPosition - EXPANSION_ZERO)/2f;
+
+        // Adjust front floor and wall positions based on collector expansion to simulate fuel shifting
+
         // Step the physics simulation (20ms timestep for 50Hz update rate)
         physicsSpace.update(0.02f);
         // Manually stepped space needs explicit event distribution for collision listeners
@@ -279,6 +292,37 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
             removeFuel(fuel);
             
         }
+    }
+
+    static Vector3f inchesToMeters(double x, double y, double z) {
+        return new Vector3f((float)Units.inchesToMeters(x), (float)Units.inchesToMeters(y), (float)Units.inchesToMeters(z));
+    }
+    static final Vector3f COLLECTOR_PIVOT = inchesToMeters(0.0, 7.25, 11.937);
+    static final Vector3f COLLECTOR_PIN = inchesToMeters(0.0, 11.164, 6.501);
+    static final Vector3f EXPANSION_PIN = inchesToMeters(0.0, 9.405, 1.437);
+    static final Angle COLLECTOR_MAX_ANGLE = Degrees.of(138.0);
+    static final Vector3f COLLECTOR_PIN_OFFSET = COLLECTOR_PIN.subtract(COLLECTOR_PIVOT, new Vector3f());
+    static final float LINKAGE_LENGTH_METERS = COLLECTOR_PIN.distance(EXPANSION_PIN);
+    static final float LINKAGE_LENGTH_METERS_SQ = LINKAGE_LENGTH_METERS * LINKAGE_LENGTH_METERS;
+    
+    private static final float EXPANSION_ZERO = calculateExpansionPosition(0f);
+
+    static float calculateExpansionPosition(float collectorAngle) {
+        // collectorAngle is measured from the fully retracted orientation (zero aligns
+        // with +Z, positive rotates toward +Y)
+        float cosAngle = (float) Math.cos(collectorAngle);
+        float sinAngle = (float) Math.sin(collectorAngle);
+
+        float rotatedY = COLLECTOR_PIN_OFFSET.y * cosAngle - COLLECTOR_PIN_OFFSET.z * sinAngle;
+        float rotatedZ = COLLECTOR_PIN_OFFSET.y * sinAngle + COLLECTOR_PIN_OFFSET.z * cosAngle;
+
+        float collectorPinY = COLLECTOR_PIVOT.y + rotatedY;
+        float collectorPinZ = COLLECTOR_PIVOT.z + rotatedZ;
+
+        float deltaY = collectorPinY - EXPANSION_PIN.y;
+        float deltaZ = (float) Math.sqrt(Math.max(LINKAGE_LENGTH_METERS_SQ - (deltaY * deltaY), 0f));
+
+        return collectorPinZ - deltaZ - EXPANSION_PIN.z;
     }
 
     private Pose3d getFuelPose(Vector3f fuelLocation, Pose3d robotPose3d) {

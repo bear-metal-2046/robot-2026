@@ -96,7 +96,9 @@ public class Simulation {
         this.indexerSimulation = indexerSimulation;
         this.hopperSimulation = hopperSimulation;
 
-        this.hopperGamePieceSimulation = new HopperGamePieceSimulation();
+        this.hopperGamePieceSimulation = new HopperGamePieceSimulation(
+            collectorSimulation::getCollectorAngle);
+            
         this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(
             hopperGamePieceSimulation,
             shooterSimulation::getShooterVelocity,
