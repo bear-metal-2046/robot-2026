@@ -25,6 +25,7 @@ package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
+import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
@@ -63,6 +64,7 @@ public class Simulation {
     private final ShooterSimulation shooterSimulation;
     private final IndexerSimulation indexerSimulation;
     private final HopperSimulation hopperSimulation;
+    private final ClimberSimulation climberSimulation;
 
     // Simulations for game pieces and interactions
     private final GamePieceSimulation gamePieceSimulation;
@@ -86,7 +88,8 @@ public class Simulation {
             CollectorSimulation collectorSimulation,
             ShooterSimulation shooterSimulation,
             IndexerSimulation indexerSimulation,
-            HopperSimulation hopperSimulation) {
+            HopperSimulation hopperSimulation,
+        ClimberSimulation climberSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
@@ -95,7 +98,7 @@ public class Simulation {
         this.shooterSimulation = shooterSimulation;
         this.indexerSimulation = indexerSimulation;
         this.hopperSimulation = hopperSimulation;
-
+        this.climberSimulation = climberSimulation; 
         this.hopperGamePieceSimulation = new HopperGamePieceSimulation(
             collectorSimulation::getCollectorAngle);
             
@@ -158,6 +161,7 @@ public class Simulation {
         shooterSimulation.periodic(subFrame);
         indexerSimulation.periodic(subFrame);
         hopperSimulation.periodic(subFrame);
+        climberSimulation.periodic(subFrame);
         
         fuelIntakeSimulation.periodic(subFrame);
         hopperGamePieceSimulation.periodic(subFrame);

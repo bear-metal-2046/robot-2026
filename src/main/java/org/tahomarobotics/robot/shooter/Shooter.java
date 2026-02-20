@@ -26,14 +26,10 @@ package org.tahomarobotics.robot.shooter;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.RevolutionsPerSecond;
-import static edu.wpi.first.units.Units.Seconds;
-
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
+import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
@@ -65,19 +61,22 @@ public class Shooter implements ShooterIF {
 
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
-            Distance distance = distanceSupplier.get();
-            ShooterConstants.ShooterSolution solution = ShooterConstants.getShooterSolution(distance);
-            shooter.setHoodAngle(solution.hoodAngle());
-            shooter.setAngularVelocity(solution.velocity());
-                Logger.recordOutput("Shooter/LUT/Distance", distance);
-                Logger.recordOutput("Shooter/LUT/HoodAngle", solution.hoodAngle().in(Degrees));
-                Logger.recordOutput("Shooter/LUT/WheelVelocity", solution.velocity().in((RevolutionsPerSecond)));
-                Logger.recordOutput("Shooter/LUT/TimeOfFlight", solution.timeOfFlight().in(Seconds));
-            
+                    Distance distance = distanceSupplier.get();
 
-        }).finallyDo(this::idleBase)
-        .withName("Aim Shooter");
+                    ShooterConstants.ShooterSolution solution =
+                            ShooterConstants.getShooterSolution(distance);
+
+                    shooter.setHoodAngle(solution.hoodAngle());
+                    shooter.setAngularVelocity(solution.velocity());
+
+                    Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+                    Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
+                    Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
+
+                }).finallyDo(this::idleBase)
+                .withName("Aim Shooter");
     }
+
 
     public ShooterSimulation getSimulation() {
         return shooter.simulation;

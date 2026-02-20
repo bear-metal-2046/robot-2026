@@ -79,7 +79,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
         // setup collector motor simulation
         this.collectorMotorSimState = collectorMotorSimState;
-        this.collectorMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.collectorMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
         
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
