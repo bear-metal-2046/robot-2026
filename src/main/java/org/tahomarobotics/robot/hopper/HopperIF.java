@@ -28,10 +28,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface HopperIF {
-    default Command index() {
-        return Commands.none();
-    }
-
     default Command eject() {
         return Commands.none();
     }
@@ -51,6 +47,8 @@ public interface HopperIF {
     default Trigger isIdle() {
         return new Trigger(() -> false);
     }
+
+    default void bindToTriggers(Trigger... indexTriggers) {}
 
     default void removeDefaultCommand() {}
 
