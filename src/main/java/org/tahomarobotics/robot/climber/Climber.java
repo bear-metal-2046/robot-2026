@@ -29,6 +29,7 @@ import org.tahomarobotics.robot.climber.ClimberSubsystem.ClimberState;
 
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class Climber implements ClimberIF {
     private final ClimberSubsystem climber;
@@ -51,6 +52,18 @@ public class Climber implements ClimberIF {
 
     public Command climb() {
         return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
+    }
+
+    public Trigger isStowed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.STOWED);
+    }
+
+    public Trigger isDeployed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.DEPLOYED);
+    }
+
+    public Trigger isClimbed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.CLIMBED);
     }
 
     @Override

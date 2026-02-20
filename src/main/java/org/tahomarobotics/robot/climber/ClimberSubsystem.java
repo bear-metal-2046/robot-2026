@@ -90,6 +90,10 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
     // -- Getters --
 
+    public ClimberState getCurrentClimberState() {
+        return currentClimberState;
+    }
+
     public Supplier<Distance> getClimberPositionSupplier() {
         return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
     }
