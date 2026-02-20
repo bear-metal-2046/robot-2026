@@ -25,22 +25,26 @@ package org.tahomarobotics.robot.climber;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
-
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
+import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.climber.ClimberConstants.*;
+
+import java.util.function.Supplier;
 
 public class ClimberSubsystem extends AbstractSubsystem {
     // -- Motors --
@@ -51,6 +55,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> climberVelocity;
     private final StatusSignal<Voltage> climberVoltage;
     private final StatusSignal<Current> climberCurrent;
+
+    // -- States --
+    private ClimberState currentClimberState = ClimberState.STOWED;
 
     final ClimberSimulation simulation;
     
@@ -72,9 +79,45 @@ public class ClimberSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(climberPosition, climberVelocity, climberVoltage, climberCurrent);
 
-        Logger.recordOutput("Climber/Climber Motor/Position", climberPosition.getValue().in(Degrees));
-        Logger.recordOutput("Climber/Climber Motor/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Climber/Climber Motor/Voltage", climberVoltage.getValue());
-        Logger.recordOutput("Climber/Climber Motor/Current", climberCurrent.getValue());
+        Logger.recordOutput("Climber/Position", climberPosition.getValue().in(Rotations));
+        Logger.recordOutput("Climber/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Climber/Voltage", climberVoltage.getValue());
+        Logger.recordOutput("Climber/Current", climberCurrent.getValue());
+        Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
+        Logger.recordOutput("Climber/State", currentClimberState);
+    }
+
+    // -- Setters --
+
+    void setClimberState(ClimberState climberState) {
+        currentClimberState = climberState;
+
+        climberMotor.setControl(climberState.controlRequest);
+    }
+
+    // -- Getters --
+
+    public ClimberState getCurrentClimberState() {
+        return currentClimberState;
+    }
+
+    public Supplier<Distance> getClimberPositionSupplier() {
+        return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
+    }
+
+    // -- States --
+    enum ClimberState {
+        ZEROING(new VoltageOut(CLIMBER_ZEROING_VOLTAGE), CLIMBER_ZEROING_ANGLE),
+        STOWED(new MotionMagicVoltage(CLIMBER_STOWED_ANGLE), CLIMBER_STOWED_ANGLE),
+        DEPLOYED(new MotionMagicVoltage(CLIMBER_DEPLOYED_ANGLE), CLIMBER_DEPLOYED_ANGLE),
+        CLIMBED(new MotionMagicVoltage(CLIMBER_CLIMBED_ANGLE), CLIMBER_CLIMBED_ANGLE);
+
+        private final ControlRequest controlRequest;
+        private final Angle angle;
+
+        ClimberState(ControlRequest controlRequest, Angle angle) {
+            this.controlRequest = controlRequest;
+            this.angle = angle;
+        }
     }
 }

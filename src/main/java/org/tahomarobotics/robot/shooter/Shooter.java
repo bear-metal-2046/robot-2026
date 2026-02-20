@@ -77,6 +77,9 @@ public class Shooter implements ShooterIF {
                 .withName("Aim Shooter");
     }
 
+    public Command zeroHoodCommand() {
+        return shooter.getZeroingCommand();
+    }
 
     public ShooterSimulation getSimulation() {
         return shooter.simulation;
