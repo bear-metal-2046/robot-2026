@@ -37,6 +37,8 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -78,7 +80,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
         // Initialize simulation
         simulation = new ClimberSimulation(climberMotor.getSimState());
 
-        // Create and bind a zeroing command to run the first time the robot is enabled
+        // Create and bind a zeroing command to run the first time the robot is enabled in teleop
         setupZeroing();
     }
 
@@ -94,8 +96,13 @@ public class ClimberSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Climber/State", currentClimberState);
     }
 
+    // -- Zeroing --
+
     private void setupZeroing() {
-        
+        Trigger isZeroedTrigger = new Trigger(() -> isZeroed);
+        RobotModeTriggers.teleop()
+            .and(isZeroedTrigger.negate())
+            .onTrue(getZeroingCommand());
     }
 
     private Command getZeroingCommand() {
