@@ -124,7 +124,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         org.tinylog.Logger.info("Collector set to position: " + pivotState);
     }
 
-
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
@@ -191,8 +190,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                .and(isZeroed.negate())
                .onTrue(zeroCommand);
    }
-
-
 
 
     @Override

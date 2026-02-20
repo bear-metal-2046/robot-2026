@@ -92,7 +92,7 @@ public class OI {
         driverController.a().onTrue(shooter.turnOff());
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-                .whileTrue(indexer.index(chassis::getDistanceToTarget));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
         // Hold RT - tush push, by repeatedly moving collector up and down to push out any stuck game pieces. Ends when RT is released
         driverController.rightTrigger().whileTrue(collector.tushPush().repeatedly());
