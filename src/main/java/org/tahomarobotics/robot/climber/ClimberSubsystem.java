@@ -90,6 +90,8 @@ public class ClimberSubsystem extends AbstractSubsystem {
     // -- Setters --
 
     void setClimberState(ClimberState climberState) {
+        currentClimberState = climberState;
+
         climberMotor.setControl(climberState.controlRequest);
     }
 
