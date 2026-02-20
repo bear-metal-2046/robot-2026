@@ -128,29 +128,21 @@ public class Autonomous {
     private AutoPath getTrenchAuto() {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        Command startToShoot = chassis.pathCommand("Start to Shoot", startingPoints).withName("sts");
+//somehow schedule aimShooter and the timer sequentially, then run shooter.idle when the timer ends?
+        //pair of commands where c2 cancels c1 when c2 ends?
         Command trenchAuto =
-                startToShoot
-                        .andThen(() -> Logger.info("1"))
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
-                        .andThen(() -> Logger.info("1.25"))
-                        .andThen(Commands.waitSeconds(1.0))
-                        .andThen(() -> Logger.info("1.5"))
-                        .andThen(shooter.turnOff())
-                        .andThen(() -> Logger.info("1.75"))
+                chassis.pathCommand("Start to Shoot", startingPoints)
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                            .raceWith(Commands.waitSeconds(0.5)))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
-                        .andThen(() -> Logger.info("2"))
-                        .andThen(collector.collect())
-                        .andThen(chassis.pathCommand("Collect Center", startingPoints))
-                        .andThen(() -> Logger.info("3"))
+                        .andThen(collector.collect()
+                            .raceWith(chassis.pathCommand("Collect Center", startingPoints)))
                         .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
-                        .andThen(() -> Logger.info("4"))
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
-                        .andThen(Commands.waitSeconds(1.5))
-                        .andThen(shooter.turnOff())
-                        .withName(name)
-                        .handleInterrupt(() -> Logger.info("INTERRUPTED :("));
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                            .raceWith(Commands.waitSeconds(1.5)))
+                        .andThen(shooter.idle())
+                        .withName(name);
         return new AutoPath(name, trenchAuto, startingPoints);
     }
 
