@@ -91,7 +91,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
+        PUSHING(new VoltageOut(TUSH_PUSH_VOLTAGE), DEPLOYED_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
@@ -191,13 +192,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                .onTrue(zeroCommand);
    }
 
-   public Command tushPushCommand() {
-        return this.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
-            .andThen(this.runOnce(() -> rightPivotMotor.setControl(new VoltageOut(TUSH_PUSH_VOLTAGE)))
-            .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-            .andThen(this.runOnce(() -> setPivotState(PivotState.DEPLOYED))))
-            .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
-    }
+
 
 
     @Override
