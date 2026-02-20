@@ -131,8 +131,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
 
-        SmartDashboard.putData("Chassis Roation PID", driveAiming.HeadingController);
-
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
         // SmartDashboard.putNumber("Steer kD", 0);
