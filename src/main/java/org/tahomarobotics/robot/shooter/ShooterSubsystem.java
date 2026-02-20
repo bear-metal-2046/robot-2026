@@ -146,13 +146,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private void setupZeroing() {
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
-        RobotModeTriggers.autonomous()
-                .or(RobotModeTriggers.teleop())
-                .and(isHoodZeroedTrigger.negate())
-                .onTrue(getSetupZeroingCommand());
+        RobotModeTriggers.teleop()
+            .and(isHoodZeroedTrigger.negate())
+            .onTrue(getZeroingCommand());
     }
 
-public Command getSetupZeroingCommand() {
+public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
                         .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))

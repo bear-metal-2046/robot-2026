@@ -177,13 +177,12 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
    private void setupZeroing() {
        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-       RobotModeTriggers.autonomous()
-               .or(RobotModeTriggers.teleop())
-               .and(isZeroed.negate())
-               .onTrue(getSetupZeroingCommand());
+        RobotModeTriggers.teleop()
+            .and(isZeroed.negate())
+            .onTrue(getZeroingCommand());
    }
 
-public Command getSetupZeroingCommand() {
+public Command getZeroingCommand() {
     return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
             .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
             .andThen(Commands.waitSeconds(ZEROING_DELAY))

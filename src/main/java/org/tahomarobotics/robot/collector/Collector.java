@@ -55,7 +55,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command zeroCollectorCommand() {
-        return collector.getSetupZeroingCommand();
+        return collector.getZeroingCommand();
     }
 
     public Command collect() {
