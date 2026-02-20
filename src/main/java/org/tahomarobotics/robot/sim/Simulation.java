@@ -25,7 +25,6 @@ package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
-import org.tahomarobotics.robot.climber.Climber;
 import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
