@@ -52,6 +52,8 @@ public class ClimberSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> climberVoltage;
     private final StatusSignal<Current> climberCurrent;
 
+    final ClimberSimulation simulation;
+    
     ClimberSubsystem() {
         // Configure climber motor
         RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, CLIMBER_MOTOR_CONFIG);
@@ -61,6 +63,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
         climberVelocity = climberMotor.getVelocity();
         climberVoltage = climberMotor.getMotorVoltage();
         climberCurrent = climberMotor.getSupplyCurrent();
+
+        // Initialize simulation
+        simulation = new ClimberSimulation(climberMotor.getSimState());
     }
 
     @Override

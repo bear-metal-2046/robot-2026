@@ -24,5 +24,7 @@
 package org.tahomarobotics.robot.climber;
 
 public interface ClimberIF {
-    
+    default ClimberSimulation getSimulation() {
+        return null;
+    }
 }
