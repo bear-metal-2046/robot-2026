@@ -55,6 +55,10 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+    default Command zeroCollectorCommand() {
+        return Commands.none();
+    }
+
     default Trigger isCollecting() {return new Trigger(()-> false);}
 
     default Trigger isEjecting() {return new Trigger(()-> false);}

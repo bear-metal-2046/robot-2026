@@ -190,22 +190,22 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
    private void setupZeroing() {
-       Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-               .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-               .andThen(Commands.waitSeconds(ZEROING_DELAY))
-               .andThen(Commands.waitUntil(() ->
-                    this.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)
-                    && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-               .andThen(this.runOnce((this::zeroPivotMotor)))
-               .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
-
        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-       RobotModeTriggers.autonomous()
-               .or(RobotModeTriggers.teleop())
-               .and(isZeroed.negate())
-               .onTrue(zeroCommand);
+        RobotModeTriggers.teleop()
+            .and(isZeroed.negate())
+            .onTrue(getZeroingCommand());
    }
 
+public Command getZeroingCommand() {
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
+            .andThen(Commands.waitSeconds(ZEROING_DELAY))
+            .andThen(Commands.waitUntil(() ->
+                    this.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)
+                    && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+            .andThen(this.runOnce(this::zeroPivotMotor))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED)));
+}
 
     @Override
     public void subsystemPeriodic() {

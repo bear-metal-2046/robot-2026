@@ -24,14 +24,12 @@
 package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-
-import static edu.wpi.first.units.Units.Meters;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
+import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
@@ -63,17 +61,24 @@ public class Shooter implements ShooterIF {
 
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
-            Distance distance = distanceSupplier.get();
+                    Distance distance = distanceSupplier.get();
 
-            Logger.recordOutput("Shooter/Aiming Distance", distance.in(Meters));
+                    ShooterConstants.ShooterSolution solution =
+                            ShooterConstants.getShooterSolution(distance);
 
-            Angle targetAngle = ShooterConstants.getAngleForDistance(distance);
-            shooter.setHoodAngle(targetAngle);
+                    shooter.setHoodAngle(solution.hoodAngle());
+                    shooter.setAngularVelocity(solution.velocity());
 
-            AngularVelocity targetVelocity = ShooterConstants.getVelocityForDistance(distance);
-            shooter.setAngularVelocity(targetVelocity);
-        }).finallyDo(this::idleBase)
-        .withName("Aim Shooter");
+                    Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+                    Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
+                    Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
+
+                }).finallyDo(this::idleBase)
+                .withName("Aim Shooter");
+    }
+
+    public Command zeroHoodCommand() {
+        return shooter.getZeroingCommand();
     }
 
     public ShooterSimulation getSimulation() {
