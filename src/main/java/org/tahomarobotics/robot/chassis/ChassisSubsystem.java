@@ -52,6 +52,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -91,7 +92,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
-
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
     private final SwerveDriveLimiter swerveDriveLimiter;
@@ -103,6 +103,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 ChassisConstants.getModuleConfig(FRONT_RIGHT_MODULE),
                 ChassisConstants.getModuleConfig(BACK_LEFT_MODULE),
                 ChassisConstants.getModuleConfig(BACK_RIGHT_MODULE));
+
+
     }
 
     ChassisSubsystem(DeviceConstructor<TalonFX> driveMotorConstructor,
@@ -128,6 +130,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
+
+        SmartDashboard.putData("Chassis Roation PID", driveAiming.HeadingController);
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -170,6 +174,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
+
+        Logger.recordOutput("Drive/SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+
+
     }
 
     public ChassisSimulation getSimulation() {
@@ -231,6 +242,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // set new offsets
         getAndSetOffset(newOffsets);
         org.tinylog.Logger.info("Swerve Modules Aligned");
+        org.tinylog.Logger.info("Swerve Modules Aligned");
     }
 
     public Consumer<Boolean> finishAlign() {
@@ -267,8 +279,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         .withVelocityX(limited.vxMetersPerSecond)
                             .withVelocityY(limited.vyMetersPerSecond)
                             .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                                    .rotateBy(getOperatorPerspectiveForward()))
-                            .withHeadingPID(ChassisConstants.HEADING_CONTROL_KP, ChassisConstants.HEADING_CONTROL_KI, ChassisConstants.HEADING_CONTROL_KD));
+                                    .rotateBy(getOperatorPerspectiveForward())));
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             swerveDriveLimiter.reset(getSpeeds());
@@ -281,8 +292,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withVelocityY(limited.vyMetersPerSecond)
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
-        Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                .rotateBy(getOperatorPerspectiveForward()));
+        Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
     public void setAimingMode(AimingMode mode) {
