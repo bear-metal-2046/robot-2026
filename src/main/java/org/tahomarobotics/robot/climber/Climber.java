@@ -54,6 +54,10 @@ public class Climber implements ClimberIF {
         return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
     }
 
+    public Command zeroClimberCommand() {
+        return climber.getZeroingCommand();
+    }
+
     public Trigger isStowed() {
         return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.STOWED);
     }
