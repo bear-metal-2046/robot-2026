@@ -95,6 +95,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
+    private Rotation2d angleToFace;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
     private final SwerveDriveLimiter swerveDriveLimiter;
@@ -125,6 +126,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         moduleIdMap.put(drivetrain.getModule(3), BACK_RIGHT_MODULE);
 
         oldOffsets = new Angle[drivetrain.getModules().length];
+        angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
@@ -182,7 +184,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-
+        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Degrees));
+        Logger.recordOutput("Chassis/Target Shooting Angle", angleToFace.getMeasure().in(Degrees));
     }
 
     public ChassisSimulation getSimulation() {
@@ -277,8 +280,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
 
-            Rotation2d angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
             double targetRateFeedforward = profiledPIDController.getSetpoint().velocity;
+            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
             double toApplyOmega = targetRateFeedforward + profiledPIDController.calculate(
                 drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Radians),
@@ -313,6 +316,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
         Logger.recordOutput("Drive/Aiming Mode", mode.toString());
+    }
+
+    public boolean isAtShootingAngle() {
+        return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(1));
     }
 
     public boolean isAiming() {
