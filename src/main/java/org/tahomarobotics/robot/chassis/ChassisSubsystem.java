@@ -37,6 +37,7 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.FlippingUtil;
 
@@ -280,10 +281,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
 
-            double targetRateFeedforward = 0;
-            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
+            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
+                .rotateBy(getOperatorPerspectiveForward());
 
-            double toApplyOmega = targetRateFeedforward + profiledPIDController.calculate(
+            angleToFace = angleToFace.rotateBy(getOperatorPerspectiveForward());
+
+            double toApplyOmega = profiledPIDController.calculate(
                 drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Radians),
                 angleToFace.getMeasure().in(Radians));
 
@@ -319,7 +322,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public boolean isAtShootingAngle() {
-        return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(1));
+        return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(5));
     }
 
     public boolean isAiming() {
