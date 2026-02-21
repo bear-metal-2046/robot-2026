@@ -56,10 +56,7 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.RobotMap.*;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.CONSTRAINTS;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.HEADING_CONTROL_KD;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.HEADING_CONTROL_KI;
-import static org.tahomarobotics.robot.chassis.ChassisConstants.HEADING_CONTROL_KP;
+import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -137,6 +134,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
+        profiledPIDController.enableContinuousInput(-180, 180);
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -185,8 +183,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Degrees));
-        Logger.recordOutput("Chassis/Target Shooting Angle", angleToFace.getMeasure().in(Degrees));
+        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getDegrees());
+        Logger.recordOutput("Chassis/Target Shooting Angle", angleToFace.getDegrees());
     }
 
     public ChassisSimulation getSimulation() {
@@ -287,8 +285,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             angleToFace = angleToFace.rotateBy(getOperatorPerspectiveForward());
 
             double toApplyOmega = profiledPIDController.calculate(
-                drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Radians),
-                angleToFace.getMeasure().in(Radians));
+                drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+                angleToFace.getRadians());
 
             setControl(driveFieldCentric
                 .withVelocityX(limited.vxMetersPerSecond)
@@ -322,7 +320,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public boolean isAtShootingAngle() {
-        return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(5));
+        return profiledPIDController.atGoal();
+        // return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(1));
     }
 
     public boolean isAiming() {

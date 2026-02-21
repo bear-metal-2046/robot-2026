@@ -128,7 +128,7 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 0.5;
+        public static final double HEADING_CONTROL_KP = 10; // 0.5;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0;
 
