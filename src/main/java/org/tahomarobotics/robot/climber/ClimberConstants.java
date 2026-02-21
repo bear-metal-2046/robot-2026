@@ -53,6 +53,7 @@ public class ClimberConstants {
     static final Current CLIMBER_CURRENT_LIMIT = Amps.of(10);
     static final Current CLIMBER_ZEROING_CURRENT_LIMIT = Amps.of(1);
     static final double CLIMBER_GEAR_RATIO = 23d / 1d * (60d / 10d);
+    static final InvertedValue CLIMBER_INVERTED_VALUE = InvertedValue.Clockwise_Positive;
 
     static final TalonFXConfiguration CLIMBER_MOTOR_CONFIG = new TalonFXConfiguration()
         .withSlot0(new Slot0Configs()
@@ -65,7 +66,7 @@ public class ClimberConstants {
             .withKG(0.17))
         .withMotorOutput(new MotorOutputConfigs()
             .withNeutralMode(NeutralModeValue.Brake)
-            .withInverted(InvertedValue.Clockwise_Positive))
+            .withInverted(CLIMBER_INVERTED_VALUE))
         .withCurrentLimits(new CurrentLimitsConfigs()
             .withStatorCurrentLimit(CLIMBER_CURRENT_LIMIT))
         .withMotionMagic(new MotionMagicConfigs()

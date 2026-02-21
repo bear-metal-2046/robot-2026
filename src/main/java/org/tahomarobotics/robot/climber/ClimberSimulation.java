@@ -35,6 +35,8 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -59,6 +61,8 @@ public class ClimberSimulation extends AbstractSimulation {
     public ClimberSimulation(TalonFXSimState motorSimState) {
         super(ClimberSimulation.class.getSimpleName());
         this.motorSimState = motorSimState;
+        this.motorSimState.Orientation = ClimberConstants.CLIMBER_INVERTED_VALUE == InvertedValue.Clockwise_Positive ?
+                ChassisReference.Clockwise_Positive : ChassisReference.CounterClockwise_Positive;
         this.climberSim = new ElevatorSim(
                     MOTOR,
                     ClimberConstants.CLIMBER_GEAR_RATIO,
