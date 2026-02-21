@@ -27,10 +27,7 @@ import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.units.measure.*;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -48,6 +45,9 @@ public class CollectorConstants {
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(4); 
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(0.5);
+    static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
+
+    static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(6);
@@ -96,5 +96,6 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO));
+                    .withSensorToMechanismRatio(PIVOT_GEAR_RATIO))
+            .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT));
 }

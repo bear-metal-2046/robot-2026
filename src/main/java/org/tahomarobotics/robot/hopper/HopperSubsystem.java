@@ -60,6 +60,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
         velocitySignal = hopperMotor.getVelocity();
         currentSignal = hopperMotor.getSupplyCurrent();
 
+        BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal);
+
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
         
         simulation = new HopperSimulation(hopperMotor.getSimState());
@@ -126,5 +128,10 @@ public final class HopperSubsystem extends AbstractSubsystem {
         public ControlRequest getControlRequest() {
             return controlRequest;
         }
+    }
+
+    @Override
+    public Current getTotalCurrent() {
+        return currentSignal.getValue();
     }
 }

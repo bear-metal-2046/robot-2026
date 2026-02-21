@@ -40,7 +40,7 @@ public class ClimberConstants {
     public static final Angle CLIMBER_ZEROING_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_STOWED_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_DEPLOYED_ANGLE = Rotations.of(1.9);
-    public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(1.8);
+    public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(0.2);
 
     public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-1.0);
     public static final double CLIMBER_ZEROING_DELAY = 0.1;
@@ -57,13 +57,13 @@ public class ClimberConstants {
 
     static final TalonFXConfiguration CLIMBER_MOTOR_CONFIG = new TalonFXConfiguration()
         .withSlot0(new Slot0Configs()
-            .withKP(0)
+            .withKP(55d)
             .withKI(0)
             .withKD(0)
             .withKS(0)
-            .withKV(0)
-            .withKA(0)
-            .withKG(0))
+            .withKV(16.6)
+            .withKA(0.0016)
+            .withKG(0.17))
         .withMotorOutput(new MotorOutputConfigs()
             .withNeutralMode(NeutralModeValue.Brake)
             .withInverted(InvertedValue.Clockwise_Positive))

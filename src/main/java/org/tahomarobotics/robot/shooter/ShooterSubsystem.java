@@ -261,4 +261,9 @@ public Command getZeroingCommand() {
     public Supplier<Angle> getHoodAngleSupplier() {
         return hoodPosition::getValue;
     }
+
+    @Override
+    public Current getTotalCurrent() {
+        return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
+    }
 }

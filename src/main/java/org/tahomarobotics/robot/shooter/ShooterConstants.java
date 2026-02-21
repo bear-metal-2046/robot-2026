@@ -34,7 +34,7 @@ import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
-    public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
+    public static final double SHOOTER_GEAR_RATIO = 36.0/30.0;
     public static final double HOOD_GEAR_RATIO = 170.0/10.0;
 
     public static final Voltage HOOD_ZERO_VOLTAGE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Volts.of(1) : Volts.of(-1); 

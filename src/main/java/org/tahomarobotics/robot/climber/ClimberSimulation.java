@@ -29,6 +29,7 @@ import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Pounds;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Rotations;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
@@ -46,7 +47,7 @@ import edu.wpi.first.wpilibj.simulation.ElevatorSim;
 
 public class ClimberSimulation extends AbstractSimulation {
     
-    private static final DCMotor MOTOR = DCMotor.getKrakenX60(2);
+    private static final DCMotor MOTOR = DCMotor.getKrakenX60(1);
     private static final Distance MIN_HEIGHT = Inches.of(0.0);
     private static final Distance MAX_HEIGHT = ClimberConstants.CLIMBER_HEIGHT;
     private static final Distance START_HEIGHT = Inches.of(0.0);
@@ -69,6 +70,7 @@ public class ClimberSimulation extends AbstractSimulation {
                     START_HEIGHT.in(Meters)
             );
 
+       
     }
 
     @Override
@@ -79,13 +81,14 @@ public class ClimberSimulation extends AbstractSimulation {
             climberSim.setInputVoltage(voltage);
             climberSim.update(Robot.defaultPeriodSecs);
 
-            Angle encoderAngle = Radians.of(climberSim.getPositionMeters() / ClimberConstants.SPOOL_RADIUS.in(Meters));
-            AngularVelocity encoderVelocity = RadiansPerSecond.of(climberSim.getVelocityMetersPerSecond()/ClimberConstants.SPOOL_RADIUS.in(Meters));
+            Angle motorAngle = Radians.of(climberSim.getPositionMeters() / ClimberConstants.SPOOL_RADIUS.in(Meters));
+            AngularVelocity motorVelocity = RadiansPerSecond.of(climberSim.getVelocityMetersPerSecond()/ClimberConstants.SPOOL_RADIUS.in(Meters));
 
-            motorSimState.setRawRotorPosition(encoderAngle);
-            motorSimState.setRotorVelocity(encoderVelocity);
+            motorSimState.setRawRotorPosition(motorAngle.times(ClimberConstants.CLIMBER_GEAR_RATIO));
+            motorSimState.setRotorVelocity(motorVelocity.times(ClimberConstants.CLIMBER_GEAR_RATIO));
            
-            Logger.recordOutput("Climber/SimPosition", climberSim.getPositionMeters());
+            Logger.recordOutput("Climber/SimPosition (Rev)", motorAngle.in(Rotations));
+            Logger.recordOutput("Climber/SimPosition (Meters)", climberSim.getPositionMeters());
     }
 
 }
