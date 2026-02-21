@@ -25,6 +25,7 @@ package org.tahomarobotics.robot.climber;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -103,12 +104,20 @@ public class ClimberSubsystem extends AbstractSubsystem {
     }
 
     public Command getZeroingCommand() {
+        CurrentLimitsConfigs currentLimitsConfigs = new CurrentLimitsConfigs();
+
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing climber motor ..."))
+            .andThen(() ->
+                climberMotor.getConfigurator().apply(currentLimitsConfigs
+                    .withStatorCurrentLimit(CLIMBER_ZEROING_CURRENT_LIMIT)))
             .andThen(this.runOnce(() -> setClimberState(ClimberState.ZEROING)))
             .andThen(Commands.waitSeconds(CLIMBER_ZEROING_DELAY))
             .andThen(Commands.waitUntil(() ->
                 getClimberVelocity().isNear(RotationsPerSecond.of(0), CLIMBER_ZERO_VELOCITY_THRESHOLD))
             .andThen(this.runOnce(this::zeroClimberMotor))
+            .andThen(() ->
+                climberMotor.getConfigurator().apply(currentLimitsConfigs
+                    .withStatorCurrentLimit(CLIMBER_CURRENT_LIMIT)))
             .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED))))
             .onlyIf(() -> !isZeroed);
     }
