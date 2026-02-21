@@ -36,6 +36,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.hopper.HopperIF;
+import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 
@@ -51,12 +53,16 @@ public class Autonomous {
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
+    private final IndexerIF indexer;
+    private final HopperIF hopper;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
+        indexer = container.indexer;
+        hopper = container.hopper;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
@@ -130,6 +136,8 @@ public class Autonomous {
         Command trenchAuto =
                 chassis.pathCommand("Start to Shoot", startingPoints)
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(hopper.eject())
                             .raceWith(Commands.waitSeconds(0.5)))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(collector.collect()
@@ -137,6 +145,8 @@ public class Autonomous {
                         .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(hopper.eject())
                             .raceWith(Commands.waitSeconds(1.5)))
                         .andThen(shooter.idle())
                         .withName(name);
