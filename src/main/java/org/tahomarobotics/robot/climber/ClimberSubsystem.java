@@ -105,7 +105,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
             .onTrue(getZeroingCommand());
     }
 
-    private Command getZeroingCommand() {
+    public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing climber motor ..."))
             .andThen(this.runOnce(() -> setClimberState(ClimberState.ZEROING)))
             .andThen(Commands.waitSeconds(CLIMBER_ZEROING_DELAY))
