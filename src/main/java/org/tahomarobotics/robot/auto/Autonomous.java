@@ -140,7 +140,7 @@ public class Autonomous {
                         .andThen(chassis.pathCommand("Start to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
-                                .alongWith(hopper.eject())
+                                .alongWith(hopper.index())
                             .raceWith(Commands.waitSeconds(0.5)))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(collector.collect()
@@ -149,7 +149,7 @@ public class Autonomous {
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
-                                .alongWith(hopper.eject())
+                                .alongWith(hopper.index())
                             .raceWith(Commands.waitSeconds(1.5)))
                         .andThen(shooter.idle())
                         .withName(name);
