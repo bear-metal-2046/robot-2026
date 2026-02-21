@@ -37,7 +37,6 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.FlippingUtil;
 
@@ -88,12 +87,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private boolean isOperatorPerspectiveApplied;
     private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.FieldCentric driveFieldCentric = new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-    private final SwerveRequest.FieldCentricFacingAngle driveAiming = new SwerveRequest.FieldCentricFacingAngle().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-
 
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
-    private Rotation2d angleToFace;
+    private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
     private final SwerveDriveLimiter swerveDriveLimiter;
@@ -124,7 +121,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         moduleIdMap.put(drivetrain.getModule(3), BACK_RIGHT_MODULE);
 
         oldOffsets = new Angle[drivetrain.getModules().length];
-        angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
+        aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
@@ -184,7 +181,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
         Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getDegrees());
-        Logger.recordOutput("Chassis/Target Shooting Angle", angleToFace.getDegrees());
+        Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
+        Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
     }
 
     public ChassisSimulation getSimulation() {
@@ -279,25 +277,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
 
-            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                .rotateBy(getOperatorPerspectiveForward());
+            aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
 
-            angleToFace = angleToFace.rotateBy(getOperatorPerspectiveForward());
-
-            double toApplyOmega = profiledPIDController.calculate(
+            double omegaRadiansPerSecond = profiledPIDController.calculate(
                 drivetrain.getStateCopy().Pose.getRotation().getRadians(),
-                angleToFace.getRadians());
+                aimingTargetAngle.getRadians());
 
             setControl(driveFieldCentric
                 .withVelocityX(limited.vxMetersPerSecond)
                 .withVelocityY(limited.vyMetersPerSecond)
-                .withRotationalRate(toApplyOmega));
-
-            /*setControl(driveAiming
-                        .withVelocityX(limited.vxMetersPerSecond)
-                            .withVelocityY(limited.vyMetersPerSecond)
-                            .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                                    .rotateBy(getOperatorPerspectiveForward())));*/
+                .withRotationalRate(omegaRadiansPerSecond));
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             swerveDriveLimiter.reset(getSpeeds());
@@ -321,7 +310,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public boolean isAtShootingAngle() {
         return profiledPIDController.atGoal();
-        // return drivetrain.getStateCopy().Pose.getRotation().getMeasure().isNear(angleToFace.getMeasure(), Degrees.of(1));
     }
 
     public boolean isAiming() {
