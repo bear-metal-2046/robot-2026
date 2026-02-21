@@ -274,5 +274,8 @@ public class ChassisConstants {
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
 
-        public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(MAX_ANGULAR_VELOCITY.in(RadiansPerSecond), MAX_ACCELERATION.in(MetersPerSecondPerSecond));
+        public static final double CONSTRAINTS_LIMIT = 0.5;
+        public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
+                CONSTRAINTS_LIMIT * MAX_ANGULAR_VELOCITY.in(RadiansPerSecond),
+                CONSTRAINTS_LIMIT * MAX_ACCELERATION.in(MetersPerSecondPerSecond));
 }
