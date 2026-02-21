@@ -110,4 +110,9 @@ public final class IndexerSubsystem extends AbstractSubsystem {
             )
         );
     }
+
+    @Override
+    public Current getTotalCurrent() {
+        return currentSignal.getValue();
+    }
 }

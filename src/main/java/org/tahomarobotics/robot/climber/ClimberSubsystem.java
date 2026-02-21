@@ -123,4 +123,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
             this.angle = angle;
         }
     }
+
+    @Override
+    public Current getTotalCurrent() {
+        return climberCurrent.getValue();
+    }
 }
