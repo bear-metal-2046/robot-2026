@@ -72,6 +72,8 @@ public class CollectorSimulation extends AbstractSimulation {
     private Consumer<LinearVelocity> collectorVelocityConsumer;
     private Consumer<Angle> collectorPositionConsumer;
 
+    private Angle collectorAngle = Degrees.of(0);
+
     public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState pivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
 
@@ -112,6 +114,10 @@ public class CollectorSimulation extends AbstractSimulation {
     public void setCollectorPositionConsumer(Consumer<Angle> collectorPositionConsumer) {
         assert (this.collectorPositionConsumer == null);
         this.collectorPositionConsumer = collectorPositionConsumer;
+    }
+
+    public Angle getCollectorAngle() {
+        return collectorAngle;
     }
 
     /**
@@ -166,8 +172,10 @@ public class CollectorSimulation extends AbstractSimulation {
         pivotMotorSimState.setRotorVelocity(
             RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
 
+        collectorAngle = Radians.of(pivotAngularPositionRad);
+
         if (collectorPositionConsumer != null) {
-            collectorPositionConsumer.accept(Radians.of(pivotAngularPositionRad));
+            collectorPositionConsumer.accept(collectorAngle);
         }
     }
 }

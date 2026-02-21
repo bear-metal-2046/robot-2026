@@ -41,9 +41,13 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.measure.Angle;
+
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
+import static edu.wpi.first.units.Units.Radians;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.tahomarobotics.robot.sim.ShooterGamePieceSimulation.ShooterPosition;
@@ -56,6 +60,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.function.Supplier;
 
 /**
  * Simulation of the hopper fuel interactions. This uses a different physics engine 
@@ -69,12 +74,12 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     }
 
     // Hopper dimensions in meters
-    private static final float WIDTH = 0.45085f;           // X dimension
-    private static final float LENGTH = 0.381f;            // Z dimension
-    private static final float FRONT_WALL_HEIGHT = 0.333f;
-    private static final float BACK_WALL_HEIGHT = 0.222f;
-    private static final float TOP_PLANE_HEIGHT = 0.492f;  // Y height of top edge
-    private static final float BACK_WALL_Z = -0.313f;      // Z position of back wall (toward back of robot)
+    private static final float WIDTH = (float) Units.inchesToMeters(28.0);           // X dimension
+    private static final float LENGTH = (float) Units.inchesToMeters(13.5);            // Z dimension
+    private static final float FRONT_WALL_HEIGHT = (float) Units.inchesToMeters(14.0);
+    private static final float BACK_WALL_HEIGHT = (float) Units.inchesToMeters(15.5);
+    private static final float TOP_PLANE_HEIGHT = (float) Units.inchesToMeters(21.375);  // Y height of top edge
+    private static final float BACK_WALL_Z = 0.0f;      // Z position of back wall (toward back of robot)
     private static final float WALL_THICKNESS = 0.003f;
 
     // Fuel game piece properties
@@ -86,9 +91,9 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private static final float CENTER_Z = (BACK_WALL_Z + FRONT_WALL_Z) / 2f;
     private static final float FRONT_FLOOR_Y = TOP_PLANE_HEIGHT - FRONT_WALL_HEIGHT;  // 0.159m
     private static final float BACK_FLOOR_Y = TOP_PLANE_HEIGHT - BACK_WALL_HEIGHT;    // 0.270m
-
+    
     // Sensor dimensions - three sensors on the front wall (left, center, right)
-    private static final float SENSOR_WIDTH = 0.05f;
+    private static final float SENSOR_WIDTH = 0.2f;
     private static final float SENSOR_HEIGHT = 0.05f;  // tall enough to detect fuel
     private static final float SENSOR_DEPTH = 0.01f;   // extends back into hopper to detect contact
 
@@ -98,6 +103,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
     private final PhysicsSpace physicsSpace;
     private final List<Fuel> fuelBodies = new ArrayList<>();
+    private final List<AdjustableHopperComponent> adjustableComponents = new ArrayList<>();
 
     private final static float POLYCARBONATE_FRICTION = 0.08f;
 
@@ -105,7 +111,12 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private static final int GROUP_SPHERE = 1 << 2; // 0x4
     private static final int GROUP_HOPPER = 1 << 3; // 0x8
 
-    private final BoundingBox hopperSpillageBoundingBox;
+    private BoundingBox hopperSpillageBoundingBox;
+    private final Vector3f hopperBoundingBoxBaseCenter = new Vector3f(0f, TOP_PLANE_HEIGHT, CENTER_Z);
+    private final float hopperBoundingBoxXExtent = WIDTH;
+    private final float hopperBoundingBoxYExtent = FRONT_WALL_HEIGHT * 2f;
+    private final float hopperBoundingBoxZExtent = LENGTH;
+    private float lastAppliedAdjustment = 0f;
     private List<Pose3d> hopperFuelPoses = Collections.emptyList();
 
     // Sensors on the front wall for detecting fuel at each shooter position (FIFO queues)
@@ -120,10 +131,57 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
     private record Fuel(PhysicsRigidBody body, int id) {}
     private record Tag(TagType type, Object id) {}
+    private enum AdjustmentMode {
+        STRETCH_POSITIVE_Z,
+        TRANSLATE_POSITIVE_Z
+    }
 
+    private static final class AdjustableHopperComponent {
 
-    public HopperGamePieceSimulation() {
+        private final PhysicsRigidBody body;
+        private final Vector3f baseCenter;
+        private final Vector3f baseHalfExtents;
+        private final AdjustmentMode mode;
+
+        private AdjustableHopperComponent(
+            PhysicsRigidBody body,
+            Vector3f baseCenter,
+            Vector3f baseHalfExtents,
+            AdjustmentMode mode
+        ) {
+            this.body = body;
+            this.baseCenter = baseCenter;
+            this.baseHalfExtents = baseHalfExtents;
+            this.mode = mode;
+        }
+
+        private void applyAdjustment(float adjustmentMeters) {
+            Vector3f adjustedCenter = baseCenter.clone();
+            Vector3f adjustedHalfExtents = baseHalfExtents.clone();
+            switch (mode) {
+                case STRETCH_POSITIVE_Z -> {
+                    float halfAdjustment = adjustmentMeters / 2f;
+                    adjustedCenter.z += halfAdjustment;
+                    adjustedHalfExtents.z += halfAdjustment;
+                }
+                case TRANSLATE_POSITIVE_Z -> adjustedCenter.z += adjustmentMeters;
+            }
+
+            body.setCollisionShape(new BoxCollisionShape(
+                adjustedHalfExtents.x,
+                adjustedHalfExtents.y,
+                adjustedHalfExtents.z));
+            body.setPhysicsLocation(adjustedCenter);
+            body.activate();
+        }
+    }
+
+    private final Supplier<Angle> collectorAngleSupplier;
+
+    public HopperGamePieceSimulation(Supplier<Angle> collectorAngleSupplier) {
         super(HopperGamePieceSimulation.class.getSimpleName());
+
+        this.collectorAngleSupplier = collectorAngleSupplier;
 
         // Create physics space with gravity pointing down
         physicsSpace = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
@@ -137,11 +195,11 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         physicsSpace.addCollisionObject(createHopperSideWall(false));
 
         // create bounding box for fuel spillage
-        hopperSpillageBoundingBox = createHopperSpillageBoundingBox();
+        hopperSpillageBoundingBox = buildHopperSpillageBoundingBox(0f);
 
         // create sensors on the front wall for detecting fuel
         for (ShooterPosition position : ShooterPosition.values()) {
-            PhysicsRigidBody sensor = createFrontWallSensor(position);
+            PhysicsRigidBody sensor = createBackWallSensor(position);
             sensors.put(position, new ArrayDeque<>());
             physicsSpace.addCollisionObject(sensor);
         }
@@ -191,7 +249,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
      * Creates a ghost object sensor on the front wall for the specified shooter position.
      * The sensor detects when fuel is in contact with it.
      */
-    private PhysicsRigidBody createFrontWallSensor(ShooterPosition position) {
+    private PhysicsRigidBody createBackWallSensor(ShooterPosition position) {
         BoxCollisionShape shape = new BoxCollisionShape(
             SENSOR_WIDTH / 2f,
             SENSOR_HEIGHT / 2f,
@@ -214,13 +272,10 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         float xPosition;
         switch (position) {
             case LEFT:
-                xPosition = -FUEL_RADIUS * 2f;
-                break;
-            case CENTER:
-                xPosition = 0f;
+                xPosition = -WIDTH / 4f;
                 break;
             case RIGHT:
-                xPosition = FUEL_RADIUS * 2f;
+                xPosition = WIDTH / 4f;
                 break;
             default:
                 xPosition = 0f;
@@ -228,8 +283,8 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
         sensor.setPhysicsLocation(new Vector3f(
             xPosition,
-            FRONT_FLOOR_Y + 0.096f,
-            FRONT_WALL_Z - SENSOR_DEPTH
+            BACK_FLOOR_Y + 0.096f,
+            BACK_WALL_Z + SENSOR_DEPTH
         ));
 
         return sensor;
@@ -244,7 +299,14 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         if (subFrame != 0) {
             return;
         }
-        
+
+        Angle collectorAngle = collectorAngleSupplier.get();
+        float pivotAngle = (float) COLLECTOR_MAX_ANGLE.minus(collectorAngle).in(Radians);
+        float expansionPosition = calculateExpansionPosition(pivotAngle);
+        float adjustment = expansionPosition - EXPANSION_ZERO;
+
+        applyGeometryAdjustment(adjustment);
+
         // Step the physics simulation (20ms timestep for 50Hz update rate)
         physicsSpace.update(0.02f);
         // Manually stepped space needs explicit event distribution for collision listeners
@@ -277,6 +339,37 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
             removeFuel(fuel);
             
         }
+    }
+
+    static Vector3f inchesToMeters(double x, double y, double z) {
+        return new Vector3f((float)Units.inchesToMeters(x), (float)Units.inchesToMeters(y), (float)Units.inchesToMeters(z));
+    }
+    static final Vector3f COLLECTOR_PIVOT = inchesToMeters(0.0, 7.25, 11.937);
+    static final Vector3f COLLECTOR_PIN = inchesToMeters(0.0, 11.164, 6.501);
+    static final Vector3f EXPANSION_PIN = inchesToMeters(0.0, 9.405, 1.437);
+    static final Angle COLLECTOR_MAX_ANGLE = Degrees.of(138.0);
+    static final Vector3f COLLECTOR_PIN_OFFSET = COLLECTOR_PIN.subtract(COLLECTOR_PIVOT, new Vector3f());
+    static final float LINKAGE_LENGTH_METERS = COLLECTOR_PIN.distance(EXPANSION_PIN);
+    static final float LINKAGE_LENGTH_METERS_SQ = LINKAGE_LENGTH_METERS * LINKAGE_LENGTH_METERS;
+    
+    private static final float EXPANSION_ZERO = calculateExpansionPosition(0f);
+
+    static float calculateExpansionPosition(float collectorAngle) {
+        // collectorAngle is measured from the fully retracted orientation (zero aligns
+        // with +Z, positive rotates toward +Y)
+        float cosAngle = (float) Math.cos(collectorAngle);
+        float sinAngle = (float) Math.sin(collectorAngle);
+
+        float rotatedY = COLLECTOR_PIN_OFFSET.y * cosAngle - COLLECTOR_PIN_OFFSET.z * sinAngle;
+        float rotatedZ = COLLECTOR_PIN_OFFSET.y * sinAngle + COLLECTOR_PIN_OFFSET.z * cosAngle;
+
+        float collectorPinY = COLLECTOR_PIVOT.y + rotatedY;
+        float collectorPinZ = COLLECTOR_PIVOT.z + rotatedZ;
+
+        float deltaY = collectorPinY - EXPANSION_PIN.y;
+        float deltaZ = (float) Math.sqrt(Math.max(LINKAGE_LENGTH_METERS_SQ - (deltaY * deltaY), 0f));
+
+        return collectorPinZ - deltaZ - EXPANSION_PIN.z;
     }
 
     private Pose3d getFuelPose(Vector3f fuelLocation, Pose3d robotPose3d) {
@@ -332,36 +425,60 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
      * This is not a collision object and is used for detecting fuel spillage.  The height of
      * the bounding box extends from the floor to well above the rim of the hopper.
      * 
+     * @param adjustmentMeters current extension distance to apply along +Z
      * @return the bounding box for fuel spillage
      */
-    private BoundingBox createHopperSpillageBoundingBox() {
-        return new BoundingBox(new Vector3f(
-            // center from left to right
-            0f, 
-            // halfway up the top plane
-            TOP_PLANE_HEIGHT, 
-            // center from front to back
-            CENTER_Z), 
-            // hopper width
-            WIDTH, 
-            // hopper height
-            TOP_PLANE_HEIGHT * 2f, 
-            // hopper length
-            LENGTH);
+    private BoundingBox buildHopperSpillageBoundingBox(float adjustmentMeters) {
+        Vector3f center = hopperBoundingBoxBaseCenter.clone();
+        center.z += adjustmentMeters / 2f;
+        return new BoundingBox(
+            center, 
+            hopperBoundingBoxXExtent, 
+            hopperBoundingBoxYExtent, 
+            hopperBoundingBoxZExtent + adjustmentMeters);
     }
+
+    private void applyGeometryAdjustment(float requestedAdjustmentMeters) {
+        
+        if (Math.abs(lastAppliedAdjustment - requestedAdjustmentMeters) < 0.001f) {
+            return;
+        }
+
+        for (AdjustableHopperComponent component : adjustableComponents) {
+            component.applyAdjustment(requestedAdjustmentMeters);
+        }
+
+        hopperSpillageBoundingBox = buildHopperSpillageBoundingBox(requestedAdjustmentMeters);
+        lastAppliedAdjustment = requestedAdjustmentMeters;
+    }
+    private void registerAdjustableComponent(
+        PhysicsRigidBody body,
+        Vector3f baseCenter,
+        Vector3f baseHalfExtents,
+        AdjustmentMode mode
+    ) {
+        adjustableComponents.add(
+            new AdjustableHopperComponent(body, baseCenter.clone(), baseHalfExtents.clone(), mode));
+    }
+
     /**
      * creates a rigid body for the floor and adds it to the physics space given the defined slope and dimensions
      */
     private PhysicsRigidBody createHopperFloor() {
         
         // Create the box shape for the floor
-        BoxCollisionShape shape = new BoxCollisionShape(
+        Vector3f halfExtents = new Vector3f(
             // width of the hopper
             WIDTH / 2f, 
             // thickness of the material
             WALL_THICKNESS / 2f, 
             // length of the floor adjusted for slope
             LENGTH / (float) Math.cos(FLOOR_SLOPE_ANGLE) / 2f 
+        );
+        BoxCollisionShape shape = new BoxCollisionShape(
+            halfExtents.x,
+            halfExtents.y,
+            halfExtents.z
         );
         
         // Create the rigid body for the floor (polycarbonate friction)
@@ -374,14 +491,17 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position and slope of the floor
-        body.setPhysicsLocation(new Vector3f(
+        Vector3f center = new Vector3f(
             // center position
             0f, 
             // centered half way between front and back floor
             (FRONT_FLOOR_Y + BACK_FLOOR_Y) / 2f, 
             // centered between front and back walls
-            CENTER_Z));
+            CENTER_Z);
+        body.setPhysicsLocation(center.clone());
         body.setPhysicsRotation(new Quaternion().fromAngles(FLOOR_SLOPE_ANGLE, 0f, 0f));
+
+        registerAdjustableComponent(body, center, halfExtents, AdjustmentMode.STRETCH_POSITIVE_Z);
         
         return body;
     }
@@ -389,13 +509,17 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private PhysicsRigidBody createHopperFrontWall() {
 
         // Create the box shape for the front wall
-        BoxCollisionShape shape = new BoxCollisionShape(
+        Vector3f halfExtents = new Vector3f(
             // width of the front wall
             WIDTH / 2f, 
             // height of the front wall
             FRONT_WALL_HEIGHT / 2f, 
             // thickness of the front wall
             WALL_THICKNESS / 2f);
+        BoxCollisionShape shape = new BoxCollisionShape(
+            halfExtents.x,
+            halfExtents.y,
+            halfExtents.z);
 
         // Create the rigid body for the front wall
         PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
@@ -406,13 +530,16 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position of the front wall
-        body.setPhysicsLocation(new Vector3f(
+        Vector3f center = new Vector3f(
             // center position
             0f, 
             // centered half way between floor and top of wall
             FRONT_FLOOR_Y + FRONT_WALL_HEIGHT / 2f, 
             // just forward of center of robot
-            FRONT_WALL_Z));
+            FRONT_WALL_Z);
+        body.setPhysicsLocation(center.clone());
+
+        registerAdjustableComponent(body, center, halfExtents, AdjustmentMode.TRANSLATE_POSITIVE_Z);
 
         return body;
     }
@@ -420,13 +547,17 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private PhysicsRigidBody createHopperBackWall() {
         
         // create the box shape for the back wall
-        BoxCollisionShape shape = new BoxCollisionShape(
+        Vector3f halfExtents = new Vector3f(
             // width of the back wall
             WIDTH / 2f, 
             // height of the back wall
             BACK_WALL_HEIGHT / 2f,
             // thickness of the back wall
             WALL_THICKNESS / 2f);
+        BoxCollisionShape shape = new BoxCollisionShape(
+            halfExtents.x,
+            halfExtents.y,
+            halfExtents.z);
 
         // Create the rigid body for the back wall
         PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
@@ -437,13 +568,14 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         body.setCollideWithGroups(GROUP_SPHERE);
 
         // Set the position of the back wall
-        body.setPhysicsLocation(new Vector3f(
+        Vector3f center = new Vector3f(
             // center position
             0f, 
             // centered half way between floor and top of wall
             BACK_FLOOR_Y + BACK_WALL_HEIGHT / 2f,
             // all the way back
-            BACK_WALL_Z));
+            BACK_WALL_Z);
+        body.setPhysicsLocation(center.clone());
 
         return body;
     }
@@ -451,13 +583,17 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     private PhysicsRigidBody createHopperSideWall(boolean isRightSide) {
 
         // Create the box shape for the side wall
-        BoxCollisionShape shape = new BoxCollisionShape(
+        Vector3f halfExtents = new Vector3f(
             // thickness of the side wall
             WALL_THICKNESS / 2f, 
             // height of the side wall
             FRONT_WALL_HEIGHT / 2f, 
             // length of the side wall
             LENGTH / 2f);
+        BoxCollisionShape shape = new BoxCollisionShape(
+            halfExtents.x,
+            halfExtents.y,
+            halfExtents.z);
 
         // Create the rigid body for the side wall
         PhysicsRigidBody body = new PhysicsRigidBody(shape, 0f);
@@ -468,13 +604,16 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         body.setCollideWithGroups(GROUP_SPHERE);
 
         // set the position of the side wall
-        body.setPhysicsLocation(new Vector3f(
+        Vector3f center = new Vector3f(
             // left or right of center
             isRightSide ? WIDTH / 2f : -WIDTH / 2f, 
             // centered half way between floor and top of wall
             FRONT_FLOOR_Y + FRONT_WALL_HEIGHT / 2f,
             // centered between front and back walls
-            CENTER_Z));
+            CENTER_Z);
+        body.setPhysicsLocation(center.clone());
+
+        registerAdjustableComponent(body, center, halfExtents, AdjustmentMode.STRETCH_POSITIVE_Z);
 
         return body;
 
@@ -581,7 +720,7 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
             // vertical above floor
             0.36f,
             // back from center to avoid sensors
-            -0.02f));
+            0.263f));
     }
 
    

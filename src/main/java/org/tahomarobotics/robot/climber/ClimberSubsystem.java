@@ -85,6 +85,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Climber/Current", climberCurrent.getValue());
         Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
         Logger.recordOutput("Climber/State", currentClimberState);
+
+        
+        climberMotor.getAppliedControl().getControlInfo().entrySet().forEach(entry -> Logger.recordOutput("Climber/ControlInfo/" + entry.getKey(), entry.getValue()));
     }
 
     // -- Setters --
