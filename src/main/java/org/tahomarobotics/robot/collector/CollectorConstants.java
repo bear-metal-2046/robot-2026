@@ -77,7 +77,10 @@ public class CollectorConstants {
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
 
-    static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
+    private static final MotorOutputConfigs PIVOT_MOTOR_OUTPUT_CONFIG = new MotorOutputConfigs()
+                    .withNeutralMode(NeutralModeValue.Coast);
+
+    private static final TalonFXConfiguration BASE_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
                             .withKP(62.077)
@@ -86,11 +89,7 @@ public class CollectorConstants {
                             .withKV(1.0615)
                         //     .withKA(1.0943)
                             .withKG(0.18457)
-            ).withMotorOutput(new MotorOutputConfigs()
-                    .withNeutralMode(NeutralModeValue.Coast)
-                    // NOTE: Clockwise_Positive is a placeholder, find the real direction
-                    .withInverted(InvertedValue.Clockwise_Positive))
-            .withMotionMagic(new MotionMagicConfigs()
+            ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(PIVOT_MAX_ANGULAR_VELOCITY)
                     .withMotionMagicAcceleration(PIVOT_MAX_ANGULAR_ACCELERATION)
                     .withMotionMagicJerk(5000))
@@ -98,4 +97,10 @@ public class CollectorConstants {
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(PIVOT_GEAR_RATIO))
             .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT));
+
+    static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_PIVOT_MOTOR_CONFIG
+            .withMotorOutput(PIVOT_MOTOR_OUTPUT_CONFIG.withInverted(InvertedValue.Clockwise_Positive));
+
+    static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_PIVOT_MOTOR_CONFIG
+            .withMotorOutput(PIVOT_MOTOR_OUTPUT_CONFIG.withInverted(InvertedValue.CounterClockwise_Positive));
 }

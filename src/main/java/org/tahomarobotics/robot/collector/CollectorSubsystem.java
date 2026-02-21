@@ -138,8 +138,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotVoltageOut = new VoltageOut(0.0);
 
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG);
+
+        org.tinylog.Logger.info("==============LEFT CONFIG DIRECTION==========: " + COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG.MotorOutput.Inverted.toString());
+        org.tinylog.Logger.info("==============RIGHT CONFIG DIRECTION==========: " + COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG.MotorOutput.Inverted.toString());
 
 
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
@@ -254,7 +257,10 @@ public Command getZeroingCommand() {
                 state -> SignalLogger.writeString("State", state.toString())
         ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> rightPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> {
+                            rightPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts)));
+                            leftPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts)));
+                        },
                         null,
                         this)
         );
