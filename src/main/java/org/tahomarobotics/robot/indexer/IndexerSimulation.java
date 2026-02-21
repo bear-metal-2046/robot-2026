@@ -30,8 +30,6 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
-import java.util.function.Consumer;
-
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 import com.ctre.phoenix6.sim.ChassisReference;
@@ -52,8 +50,8 @@ public class IndexerSimulation extends AbstractSimulation {
     private final TalonFXSimState simState;
     private final DCMotorSim motorSim;
 
-    private Consumer<LinearVelocity> indexerVelocityConsumer;
-
+    private LinearVelocity indexerVelocity = MetersPerSecond.of(0);
+    
     public IndexerSimulation(TalonFXSimState simState) {
         super(IndexerSimulation.class.getSimpleName());
         this.simState = simState;
@@ -63,11 +61,6 @@ public class IndexerSimulation extends AbstractSimulation {
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, IndexerConstants.INDEXER_GEAR_RATIO),
                 motor);
-    }
-
-    public void setIndexerVelocityConsumer(Consumer<LinearVelocity> indexerVelocityConsumer) {
-        assert (this.indexerVelocityConsumer == null);
-        this.indexerVelocityConsumer = indexerVelocityConsumer;
     }
 
     /**
@@ -95,9 +88,10 @@ public class IndexerSimulation extends AbstractSimulation {
         simState.setRawRotorPosition(Radians.of(angularPositionRad * IndexerConstants.INDEXER_GEAR_RATIO));
         simState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * IndexerConstants.INDEXER_GEAR_RATIO));
 
-        if (indexerVelocityConsumer != null) {
-            double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
-            indexerVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
-        }
+        indexerVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters));
+    }
+
+    public LinearVelocity getIndexerVelocity() {
+        return indexerVelocity;
     }
 }

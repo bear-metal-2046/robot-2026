@@ -59,6 +59,10 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+    default Command tushPush() {
+        return Commands.none();
+    }
+
     default Trigger isCollecting() {return new Trigger(()-> false);}
 
     default Trigger isEjecting() {return new Trigger(()-> false);}
@@ -74,5 +78,4 @@ public interface CollectorIF {
     default Supplier<Angle> getPivotAngleSupplier() {
         return () -> Degrees.zero();
     }
-
 }
