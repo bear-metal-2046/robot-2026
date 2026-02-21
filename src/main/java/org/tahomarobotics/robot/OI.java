@@ -96,10 +96,12 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // A - Turn off shooter
         driverController.a().onTrue(shooter.turnOff());
-
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(collector.tushPush().repeatedly()));
+
+        // Menu Button - Begin and finish swerve alignment sequence
+        driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         // Hold LT - collector rollers
         driverController.leftTrigger().whileTrue(collector.collect());
