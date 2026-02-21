@@ -280,8 +280,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
                     drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
 
-            double targetRateFeedforward = profiledPIDController.getSetpoint().velocity;
-            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
+            double targetRateFeedforward = 0;
+            angleToFace = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
 
             double toApplyOmega = targetRateFeedforward + profiledPIDController.calculate(
                 drivetrain.getStateCopy().Pose.getRotation().getMeasure().in(Radians),
