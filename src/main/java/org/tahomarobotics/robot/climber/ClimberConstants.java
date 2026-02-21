@@ -32,7 +32,6 @@ import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Voltage;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -42,7 +41,7 @@ public class ClimberConstants {
     public static final Angle CLIMBER_DEPLOYED_ANGLE = Rotations.of(1.9);
     public static final Angle CLIMBER_CLIMBED_ANGLE = Rotations.of(0.2);
 
-    public static final Voltage CLIMBER_ZEROING_VOLTAGE = Volts.of(-1.0);
+    public static final double CLIMBER_ZEROING_OUTPUT = -1;
     public static final double CLIMBER_ZEROING_DELAY = 0.1;
     public static final AngularVelocity CLIMBER_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.1);
 

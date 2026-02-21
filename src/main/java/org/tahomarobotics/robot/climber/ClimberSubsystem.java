@@ -27,8 +27,8 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Angle;
@@ -154,7 +154,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
 
     // -- States --
     enum ClimberState {
-        ZEROING(new VoltageOut(CLIMBER_ZEROING_VOLTAGE), CLIMBER_ZEROING_ANGLE),
+        ZEROING(new DutyCycleOut(CLIMBER_ZEROING_OUTPUT), CLIMBER_ZEROING_ANGLE),
         STOWED(new MotionMagicVoltage(CLIMBER_STOWED_ANGLE), CLIMBER_STOWED_ANGLE),
         DEPLOYED(new MotionMagicVoltage(CLIMBER_DEPLOYED_ANGLE), CLIMBER_DEPLOYED_ANGLE),
         CLIMBED(new MotionMagicVoltage(CLIMBER_CLIMBED_ANGLE), CLIMBER_CLIMBED_ANGLE);
