@@ -38,6 +38,7 @@ import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 
@@ -134,14 +135,16 @@ public class Autonomous {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command trenchAuto =
-                chassis.pathCommand("Start to Shoot", startingPoints)
+        collector.stow()
+                .alongWith(shooter.setHoodAngle(ShooterConstants.HOOD_ZERO_ANGLE))
+                        .andThen(chassis.pathCommand("Start to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .alongWith(hopper.eject())
                             .raceWith(Commands.waitSeconds(0.5)))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(collector.collect()
-                            .raceWith(chassis.pathCommand("Collect Center", startingPoints)))
+                        .raceWith(chassis.pathCommand("Collect Center", startingPoints)))
                         .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
