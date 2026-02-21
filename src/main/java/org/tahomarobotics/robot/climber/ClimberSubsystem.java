@@ -38,7 +38,6 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
@@ -99,9 +98,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
     // -- Zeroing --
 
     private void setupZeroing() {
-        Trigger isZeroedTrigger = new Trigger(() -> isZeroed);
         RobotModeTriggers.teleop()
-            .and(isZeroedTrigger.negate())
             .onTrue(getZeroingCommand());
     }
 
@@ -112,7 +109,8 @@ public class ClimberSubsystem extends AbstractSubsystem {
             .andThen(Commands.waitUntil(() ->
                 getClimberVelocity().isNear(RotationsPerSecond.of(0), CLIMBER_ZERO_VELOCITY_THRESHOLD))
             .andThen(this.runOnce(this::zeroClimberMotor))
-            .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED))));
+            .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED))))
+            .onlyIf(() -> !isZeroed);
     }
 
     private void zeroClimberMotor() {
