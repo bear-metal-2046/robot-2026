@@ -60,6 +60,10 @@ public class Indexer implements IndexerIF {
         isIndexing = false;
     }
 
+    public Command turnOn() {
+        return indexer.run(() -> indexer.setAngularVelocity(IndexerConstants.INDEX_SPEED));
+    }
+
     public Command turnOff(){
         return indexer.runOnce(this::turnOffBase);
     }

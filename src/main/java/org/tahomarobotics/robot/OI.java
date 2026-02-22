@@ -40,6 +40,7 @@ import java.util.Set;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -56,6 +57,7 @@ public class OI {
     private final ShooterIF shooter;
     private final IndexerIF indexer;
     private final ClimberIF climber;
+    private final HopperIF hopper;
     private final Simulation simulation;
 
     private enum Bindings {
@@ -73,6 +75,7 @@ public class OI {
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
         climber = robotContainer.climber;
+        hopper = robotContainer.hopper;
         simulation = robotContainer.simulation;
 
         bindTeleopControls();
@@ -110,6 +113,10 @@ public class OI {
 
         // Start - Deploy/climb climber
         driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
+
+        // Test indexer and hopper
+        driverController.b().whileTrue(indexer.turnOn()
+            .alongWith(hopper.index()));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
