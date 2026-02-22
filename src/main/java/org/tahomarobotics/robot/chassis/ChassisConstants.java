@@ -33,6 +33,7 @@ import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -127,7 +128,7 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 0.5;
+        public static final double HEADING_CONTROL_KP = 10; // 0.5;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0;
 
@@ -272,4 +273,9 @@ public class ChassisConstants {
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
+
+        public static final double CONSTRAINTS_LIMIT = 0.5;
+        public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
+                CONSTRAINTS_LIMIT * MAX_ANGULAR_VELOCITY.in(RadiansPerSecond),
+                CONSTRAINTS_LIMIT * MAX_ACCELERATION.in(MetersPerSecondPerSecond));
 }
