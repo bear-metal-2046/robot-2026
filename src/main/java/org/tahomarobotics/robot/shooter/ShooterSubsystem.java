@@ -79,6 +79,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
     final ShooterSimulation simulation;
 
+    private ShooterMode shooterMode = ShooterMode.SHOOTING;
+
     ShooterSubsystem() {
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
@@ -266,4 +268,17 @@ public Command getZeroingCommand() {
     public Current getTotalCurrent() {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
+
+    enum ShooterMode {
+        SHOOTING(HOOD_ZERO_ANGLE),
+        PASSING(HOOD_ZERO_ANGLE),
+        PROTECTED(MIN_HOOD_ANGLE);
+
+        final Angle angle;
+
+        ShooterMode(Angle angle) {
+            this.angle = angle;
+        }
+    }
+
 }
