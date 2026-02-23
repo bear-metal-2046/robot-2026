@@ -270,15 +270,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Auto Speeds",
                 ChassisSpeeds.fromRobotRelativeSpeeds(speeds, drivetrain.getState().Pose.getRotation()));
 
-        if (aimingMode != AimingMode.NO_AIM) { //pasted from drive() method, WILL need to be updated
-            /* ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
-                    drivetrain.getStateCopy().Speeds.omegaRadiansPerSecond));
-            drivetrain.setControl(driveAiming
-                    .withVelocityX(limited.vxMetersPerSecond)
-                    .withVelocityY(limited.vyMetersPerSecond)
-                    .withTargetDirection(aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle()
-                            .rotateBy(getOperatorPerspectiveForward()))); */
-
+        if (aimingMode != AimingMode.NO_AIM) {
             aimChassis(speeds);
         }
         else {
