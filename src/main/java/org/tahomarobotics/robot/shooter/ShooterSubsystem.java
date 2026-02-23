@@ -81,10 +81,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         // Configure motors
-        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
-        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
-        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
-        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, CREATE_HOOD_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, HOOD_MOTOR_CONFIG);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
@@ -141,7 +141,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
-        setupZeroing();
+        // setupZeroing();
     }
 
     private void setupZeroing() {

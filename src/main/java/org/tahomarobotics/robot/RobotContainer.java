@@ -75,8 +75,8 @@ public final class RobotContainer implements AutoCloseable {
                 indexer = new IndexerIF() {};
                 collector = new CollectorIF() {};
                 hopper = new HopperIF() {};
-                shooter = new ShooterIF() {};
-                climber = new Climber() {};
+                shooter = new Shooter() {};
+                climber = new ClimberIF() {};
             }
             case BETA_BOT -> {
                 indexer = new Indexer();

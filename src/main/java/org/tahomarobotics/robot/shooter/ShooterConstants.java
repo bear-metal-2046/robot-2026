@@ -74,7 +74,7 @@ public class ShooterConstants {
         );
     }
 
-    static final TalonFXConfiguration CREATE_SHOOTER_MOTOR_CONFIGS = new TalonFXConfiguration()
+    static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
                             .withKP(0.13779)
@@ -96,7 +96,7 @@ public class ShooterConstants {
 
 
 
-    static final TalonFXConfiguration CREATE_HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+    static final TalonFXConfiguration HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
                             .withKP(135.0)
