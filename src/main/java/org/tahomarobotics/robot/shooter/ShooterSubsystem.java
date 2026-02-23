@@ -81,10 +81,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         // Configure motors
-        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
+        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
+        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, CREATE_SHOOTER_MOTOR_CONFIGS);
+        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, CREATE_HOOD_MOTOR_CONFIG);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
