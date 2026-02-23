@@ -36,7 +36,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
-import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
@@ -52,7 +51,6 @@ public class Autonomous {
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
-    private final IndexerIF indexer;
     private final ClimberIF climber;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
@@ -60,12 +58,10 @@ public class Autonomous {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
-        indexer = container.indexer;
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
-        autoChooser.addOption("Aim Chassis", getAimChassisTest());
         
         var selected = autoChooser.getSelected();
 
@@ -109,21 +105,6 @@ public class Autonomous {
             return Commands.none();
         }
         return selected;
-    }
-
-    // Auto for testing aiming mode using auto drive
-    private AutoPath getAimChassisTest() {
-        String name = "Aim Chassis Test";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        Command aimChassisTest = chassis.aimChassis()
-            .andThen(Commands.waitUntil(chassis.isAtShootingAngle()));
-            // TODO: Remove indexer field if unused
-            /* .andThen(indexer.index(chassis::getDistanceToTarget)
-                .raceWith(Commands.waitSeconds(2)))
-            .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                .raceWith(Commands.waitSeconds(3))); */
-
-        return new AutoPath(name, aimChassisTest, startingPoints);
     }
 
     private AutoPath getDepotAuto() {
