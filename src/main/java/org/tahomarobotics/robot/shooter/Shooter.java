@@ -43,20 +43,16 @@ public class Shooter implements ShooterIF {
     }
 
     public Command turnOff() {
-        return shooter.runOnce(() -> {
-            shooter.stopShooterWheel();
-        }).withName("Turn Off Shooter");
+        return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
     }
 
     private void idleBase() {
-        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.stopShooterWheel();
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
     public Command idle() {
-        return shooter.runOnce(() -> {
-            idleBase();
-        }).withName("Idle Shooter");
+        return shooter.runOnce(this::idleBase).withName("Idle Shooter");
     }
 
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
@@ -73,7 +69,7 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
 
-                }).finallyDo(this::idleBase)
+                }) .finallyDo(shooter::stopShooterWheel)
                 .withName("Aim Shooter");
     }
 
