@@ -131,7 +131,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
-        swerveDriveLimiter.reset(getSpeeds()); // Fixes null point exception
+        swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-180, 180);
 
@@ -305,17 +305,17 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         if (aimingMode != AimingMode.NO_AIM) {
             aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
 
-            double omegaRadiansPerSecond = profiledPIDController.calculate(
+            speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
                 drivetrain.getStateCopy().Pose.getRotation().getRadians(),
                 aimingTargetAngle.getRadians());
 
             ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
-                omegaRadiansPerSecond));
+                speeds.omegaRadiansPerSecond));
 
             setControl(driveFieldCentric
                 .withVelocityX(limited.vxMetersPerSecond)
                 .withVelocityY(limited.vyMetersPerSecond)
-                .withRotationalRate(omegaRadiansPerSecond));
+                .withRotationalRate(speeds.omegaRadiansPerSecond));
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             swerveDriveLimiter.reset(getSpeeds());
