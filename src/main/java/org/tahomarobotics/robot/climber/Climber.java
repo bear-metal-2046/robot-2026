@@ -23,9 +23,15 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import java.util.function.Supplier;
+
+import org.tahomarobotics.robot.climber.ClimberSubsystem.ClimberState;
+
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 public class Climber implements ClimberIF {
-    // TODO: Unsuppress warning
-    @SuppressWarnings("UnusedPrivateField")
     private final ClimberSubsystem climber;
 
     public Climber() {
@@ -36,4 +42,40 @@ public class Climber implements ClimberIF {
         this.climber = climber;
     }
 
+    public Command stow() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.STOWED));
+    }
+
+    public Command deploy() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.DEPLOYED));
+    }
+
+    public Command climb() {
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
+    }
+
+    public Command zeroClimberCommand() {
+        return climber.getZeroingCommand();
+    }
+
+    public Trigger isStowed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.STOWED);
+    }
+
+    public Trigger isDeployed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.DEPLOYED);
+    }
+
+    public Trigger isClimbed() {
+        return new Trigger(() -> climber.getCurrentClimberState() == ClimberState.CLIMBED);
+    }
+
+    @Override
+    public Supplier<Distance> getClimberPositionSupplier() {
+        return climber.getClimberPositionSupplier();
+    }
+
+    public ClimberSimulation getSimulation() {
+        return climber.simulation;
+    }
 }

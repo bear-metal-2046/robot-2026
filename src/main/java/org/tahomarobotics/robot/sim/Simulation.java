@@ -25,6 +25,7 @@ package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
+import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
@@ -44,7 +45,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
@@ -64,6 +64,7 @@ public class Simulation {
     private final ShooterSimulation shooterSimulation;
     private final IndexerSimulation indexerSimulation;
     private final HopperSimulation hopperSimulation;
+    private final ClimberSimulation climberSimulation;
 
     // Simulations for game pieces and interactions
     private final GamePieceSimulation gamePieceSimulation;
@@ -87,7 +88,8 @@ public class Simulation {
             CollectorSimulation collectorSimulation,
             ShooterSimulation shooterSimulation,
             IndexerSimulation indexerSimulation,
-            HopperSimulation hopperSimulation) {
+            HopperSimulation hopperSimulation,
+        ClimberSimulation climberSimulation) {
 
         this.arena = arena;
         this.chassisSimulation = chassisSimulation;
@@ -96,9 +98,15 @@ public class Simulation {
         this.shooterSimulation = shooterSimulation;
         this.indexerSimulation = indexerSimulation;
         this.hopperSimulation = hopperSimulation;
-
-        this.hopperGamePieceSimulation = new HopperGamePieceSimulation();
-        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(hopperGamePieceSimulation);
+        this.climberSimulation = climberSimulation; 
+        this.hopperGamePieceSimulation = new HopperGamePieceSimulation(
+            collectorSimulation::getCollectorAngle);
+            
+        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(
+            hopperGamePieceSimulation,
+            shooterSimulation::getShooterVelocity,
+            indexerSimulation::getIndexerVelocity,
+            shooterSimulation::getShooterAngle);
 
 
         // create fuel intake and hook up to collector simulation
@@ -153,6 +161,7 @@ public class Simulation {
         shooterSimulation.periodic(subFrame);
         indexerSimulation.periodic(subFrame);
         hopperSimulation.periodic(subFrame);
+        climberSimulation.periodic(subFrame);
         
         fuelIntakeSimulation.periodic(subFrame);
         hopperGamePieceSimulation.periodic(subFrame);
@@ -160,14 +169,8 @@ public class Simulation {
         gamePieceSimulation.periodic(subFrame);
     }
 
-    private Command fireShooter() {
-        return Commands.runEnd(
-            () -> shooterGamePieceSimulation.shoot(true), 
-            () -> shooterGamePieceSimulation.shoot(false));
-    }
 
     public void bindControls(CommandXboxController driverController) {
         driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
-        driverController.rightBumper().whileTrue(fireShooter());
     }
 }

@@ -23,6 +23,49 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import static edu.wpi.first.units.Units.Meters;
+
+import java.util.function.Supplier;
+
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 public interface ClimberIF {
-    
+    default Command stow() {
+        return Commands.none();
+    }
+
+    default Command deploy() {
+        return Commands.none();
+    }
+
+    default Command climb() {
+        return Commands.none();
+    }
+
+    default Command zeroClimberCommand() {
+        return Commands.none();
+    }
+
+    default Trigger isStowed() {
+        return new Trigger(() -> false);
+    }
+
+    default Trigger isDeployed() {
+        return new Trigger(() -> false);
+    }
+
+    default Trigger isClimbed() {
+        return new Trigger(() -> false);
+    }
+
+    default Supplier<Distance> getClimberPositionSupplier() {
+        return () -> Meters.zero();
+    }
+
+    default ClimberSimulation getSimulation() {
+        return null;
+    }
 }

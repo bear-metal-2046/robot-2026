@@ -91,7 +91,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
+        PUSHING(new VoltageOut(TUSH_PUSH_VOLTAGE), STOWED_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
@@ -176,20 +177,21 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
    private void setupZeroing() {
-       Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-               .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-               .andThen(Commands.waitSeconds(ZEROING_DELAY))
-               .andThen(Commands.waitUntil(() -> this.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-               .andThen(this.runOnce((this::zeroPivotMotor)))
-               .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
-
        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-       RobotModeTriggers.autonomous()
-               .or(RobotModeTriggers.teleop())
-               .and(isZeroed.negate())
-               .onTrue(zeroCommand);
+        RobotModeTriggers.teleop()
+            .and(isZeroed.negate())
+            .onTrue(getZeroingCommand());
    }
 
+public Command getZeroingCommand() {
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
+            .andThen(Commands.waitSeconds(ZEROING_DELAY))
+            .andThen(Commands.waitUntil(() ->
+                    getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+            .andThen(this.runOnce(this::zeroPivotMotor))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED)));
+}
 
     @Override
     public void subsystemPeriodic() {
@@ -247,5 +249,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return () -> pivotPositionSignal.getValue();
     }
 
-
+    @Override
+    public Current getTotalCurrent() {
+        return rollerCurrentSignal.getValue().plus(pivotCurrentSignal.getValue().plus(leftPivotMotor.getSupplyCurrent().getValue()));
+    }
 }

@@ -145,19 +145,20 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     private void setupZeroing() {
-        Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
-                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC)) // Wait for a moment to allow time for some movement to occur
-                .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(this.runOnce(this::zeroHoodMotor))
-                .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
-
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
-        RobotModeTriggers.autonomous()
-                .or(RobotModeTriggers.teleop())
-                .and(isHoodZeroedTrigger.negate())
-                .onTrue(zeroCommand);
+        RobotModeTriggers.teleop()
+            .and(isHoodZeroedTrigger.negate())
+            .onTrue(getZeroingCommand());
     }
+
+public Command getZeroingCommand() {
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
+                        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                        .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
+                        .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                        .andThen(this.runOnce(this::zeroHoodMotor))
+                        .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
+}       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
@@ -259,5 +260,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public Supplier<Angle> getHoodAngleSupplier() {
         return hoodPosition::getValue;
+    }
+
+    @Override
+    public Current getTotalCurrent() {
+        return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
 }

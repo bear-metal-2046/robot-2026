@@ -106,6 +106,10 @@ public class Chassis implements AutoCloseable {
         return isAiming;
     }
 
+    public Trigger isAtShootingAngle() {
+        return new Trigger(chassis::isAtShootingAngle);
+    }
+
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
                 chassis::initAlign,
