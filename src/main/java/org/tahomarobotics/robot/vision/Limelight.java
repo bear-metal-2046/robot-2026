@@ -26,9 +26,11 @@ package org.tahomarobotics.robot.vision;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -51,13 +53,15 @@ public final class Limelight {
 
     // --- Fields and Constants ---
     private final String name;
+    private final Supplier<Rotation2d> chassisHeadingSupplier;
     private Transform3d offset;
 
     private boolean usingVisionHeading;
     // --- Constructor ---
 
-    public Limelight(CameraConfiguration config) {
+    public Limelight(CameraConfiguration config, Supplier<Rotation2d> chassisHeadingSupplier) {
         this.name = config.name();
+        this.chassisHeadingSupplier = chassisHeadingSupplier;
         loadCameraOffset(config.offset());
     }
 

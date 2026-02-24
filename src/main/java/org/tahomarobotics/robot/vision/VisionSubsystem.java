@@ -27,6 +27,8 @@ import static edu.wpi.first.units.Units.Amps;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -34,6 +36,7 @@ import org.tahomarobotics.robot.util.TriConsumer;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -45,8 +48,8 @@ public class VisionSubsystem extends AbstractSubsystem {
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
     public final VisionSimulation simulation;
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer) {
-        this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA));
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
+        this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA, chassisHeadingSupplier));
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
