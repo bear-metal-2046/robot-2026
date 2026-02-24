@@ -306,7 +306,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return BLUE_SHOOTING_REGION;
     }
 
-    private FieldRegion getTrenchRegion(Pose2d pose, ChassisSpeeds speeds) {
+    private FieldRegion getTrenchRegion(ChassisSpeeds speeds) {
         boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
         FieldRegion baseTrench = isRed ? BASE_RED_TRENCH_REGION : BASE_BLUE_TRENCH_REGION;
 
@@ -328,7 +328,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
         if (isShooterSetUp) return;
 
-        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(poseSupplier.get(), speedSupplier.get()).contains(poseSupplier.get()));
+        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(speedSupplier.get()).contains(poseSupplier.get()));
         Trigger shootingTrigger = new Trigger(() -> getShootingRegion().contains(poseSupplier.get()));
 
         trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
