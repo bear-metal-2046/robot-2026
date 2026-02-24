@@ -121,20 +121,10 @@ public class Autonomous {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command depotAuto =
-                chassis.pathCommand("Start to Depot", startingPoints)
-                .alongWith(collector.zeroCollectorCommand())
-                .alongWith(shooter.zeroHoodCommand())
-                .alongWith(climber.zeroClimberCommand())
-                        .andThen(collector.collect())
-                        .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
-                        .andThen(collector.idle())
-                        .andThen(chassis.pathCommand("Depot to Hub", startingPoints))
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
-                        .andThen(Commands.waitSeconds(1.5))
-                        .andThen(shooter.turnOff())
-                        .andThen(chassis.pathCommand("Hub to Climb Line-Up", startingPoints)
-                        ).withName(name);
                 chassis.pathCommand("Start to Depot",startingPoints)
+                        .alongWith(collector.zeroCollectorCommand())
+                        .alongWith(shooter.zeroHoodCommand())
+                        .alongWith(climber.zeroClimberCommand())
                     .andThen(chassis.pathCommand("Plow Through Depot",startingPoints))
                         .raceWith(collector.collect())
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
