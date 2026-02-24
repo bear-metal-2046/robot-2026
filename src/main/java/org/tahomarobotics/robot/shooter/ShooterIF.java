@@ -67,5 +67,6 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    void setUpShooter(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier);
+    default void setUpShooter(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
+    }
 }
