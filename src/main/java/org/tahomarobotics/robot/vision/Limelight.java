@@ -93,7 +93,7 @@ public final class Limelight {
     }
 
     public void useVisionHeading() {
-        LimelightHelpers.SetIMUMode(name, 1);
+        LimelightHelpers.SetIMUMode(name, 4);
         usingVisionHeading = true;
     }
 
