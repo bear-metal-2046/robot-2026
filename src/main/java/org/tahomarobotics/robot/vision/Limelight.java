@@ -183,12 +183,7 @@ public final class Limelight {
     }
 
     private void seedHeading() {
-        Optional<EstimatedRobotPose> mt1 = getEstimatedRobotPoseMegaTag1();
-        if (!mt1.isPresent()) {
-            return;
-        }
-
-        Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
+        Angle yaw = chassisHeadingSupplier.get().getMeasure();
         LimelightHelpers.SetRobotOrientation(name, 
             yaw.in(Degrees), 0, 
             0, 0, 
