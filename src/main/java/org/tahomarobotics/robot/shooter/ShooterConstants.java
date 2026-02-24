@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import org.tahomarobotics.robot.util.FieldRegion;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
@@ -125,5 +126,15 @@ public class ShooterConstants {
     static AngularVelocity getVelocityForDistance(Distance distance) {
         return getShooterSolution(distance).velocity();
     }
+
+
+    // Shooting regions (alliance-dependent, units in meters)
+    public static final FieldRegion BLUE_SHOOTING_REGION = new FieldRegion(0.0, 0.0, 8.27, 8.02); // Blue half
+    public static final FieldRegion RED_SHOOTING_REGION = new FieldRegion(8.27, 0.0, 16.54, 8.02); // Red half
+
+    // Trench region (base size, expands with velocity)
+    public static final FieldRegion BASE_TRENCH_REGION = new FieldRegion(0,0,0,0);
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.0;
+    public static final double TRENCH_EXPAND_AMOUNT = 1.0;
 
 }

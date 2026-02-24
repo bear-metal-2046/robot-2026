@@ -6,7 +6,10 @@ import edu.wpi.first.math.geometry.Pose2d;
  * Represents a rectangular region (bounding box) on the field.
  */
 public class FieldRegion {
-    private final double minX, minY, maxX, maxY;
+    public final double minX;
+    private final double minY;
+    private final double maxX;
+    private final double maxY;
 
     /**
      * Creates a rectangular region.
@@ -39,6 +42,22 @@ public class FieldRegion {
      */
     public boolean contains(Pose2d pose) {
         return contains(pose.getX(), pose.getY());
+    }
+
+    public double minX() {
+    return this.minX;
+    }
+
+    public double minY() {
+        return this.minY;
+    }
+
+    public double maxX() {
+        return this.maxX;
+    }
+
+    public double maxY() {
+        return this.maxY;
     }
 }
 
