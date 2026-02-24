@@ -46,15 +46,6 @@ public class Shooter implements ShooterIF {
         return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
     }
 
-    private void idleBase() {
-        shooter.stopShooterWheel();
-        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-    }
-
-    public Command idle() {
-        return shooter.runOnce(this::idleBase).withName("Idle Shooter");
-    }
-
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
                     Distance distance = distanceSupplier.get();
