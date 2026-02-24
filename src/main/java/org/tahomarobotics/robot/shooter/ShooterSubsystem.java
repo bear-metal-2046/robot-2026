@@ -38,8 +38,12 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.DriverStation;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.FieldRegion;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import static edu.wpi.first.units.Units.*;
@@ -163,6 +167,9 @@ public Command getZeroingCommand() {
 }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
+        if (shooterMode == ShooterMode.PROTECTED) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(0.0));
+        }
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
@@ -187,6 +194,9 @@ public Command getZeroingCommand() {
     }
 
     void setHoodAngle(Angle angle) {
+        if (shooterMode == ShooterMode.PROTECTED) {
+            hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
+        }
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
@@ -281,4 +291,47 @@ public Command getZeroingCommand() {
         }
     }
 
+    private FieldRegion getShootingRegion() {
+        if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+            return RED_SHOOTING_REGION;
+        }
+        return BLUE_SHOOTING_REGION;
+    }
+
+    private FieldRegion getTrenchRegion(double velocity) {
+        double expand = (velocity > TRENCH_EXPAND_VELOCITY_THRESHOLD) ? TRENCH_EXPAND_AMOUNT : 0.0;
+        if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+            return new FieldRegion(
+                    BASE_RED_TRENCH_REGION.minX() - expand,
+                    BASE_RED_TRENCH_REGION.minY() - expand,
+                    BASE_RED_TRENCH_REGION.maxX() + expand,
+                    BASE_RED_TRENCH_REGION.maxY() + expand
+            );
+        } else
+            return new FieldRegion(
+                    BASE_BLUE_TRENCH_REGION.minX() - expand,
+                    BASE_BLUE_TRENCH_REGION.minY() - expand,
+                    BASE_BLUE_TRENCH_REGION.maxX() + expand,
+                    BASE_BLUE_TRENCH_REGION.maxY() + expand
+            );
+    }
+
+    private boolean isInShootingRegion(Pose2d pose) {
+        return getShootingRegion().contains(pose);
+    }
+
+    private boolean isInTrenchRegion(Pose2d pose, double velocity) {
+        return getTrenchRegion(velocity).contains(pose);
+    }
+
+    public boolean isInPassingRegion(Pose2d pose, double velocity) {
+        return !isInShootingRegion(pose) && !isInTrenchRegion(pose, velocity);
+    }
+
+    ShooterMode determineShooterMode(Pose2d pose, ChassisSpeeds speeds) {
+        double velocity = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        if (isInTrenchRegion(pose, velocity)) return ShooterMode.PROTECTED;
+        if (isInShootingRegion(pose)) return ShooterMode.SHOOTING;
+        return ShooterMode.PASSING;
+    }
 }
