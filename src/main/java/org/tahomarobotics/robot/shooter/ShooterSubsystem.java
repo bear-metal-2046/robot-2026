@@ -167,9 +167,7 @@ public Command getZeroingCommand() {
 }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
-        if (shooterMode == ShooterMode.PROTECTED) {
-            rightShooterMotor.setControl(velocityRequest.withVelocity(0.0));
-        }
+        if (shooterMode == ShooterMode.PROTECTED) return;
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
@@ -194,15 +192,13 @@ public Command getZeroingCommand() {
     }
 
     void setHoodAngle(Angle angle) {
-        if (shooterMode == ShooterMode.PROTECTED) {
-            hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
-        }
+        if (shooterMode == ShooterMode.PROTECTED) return;
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
                 org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
-        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+        hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
     }
 
     @Override
@@ -251,7 +247,6 @@ public Command getZeroingCommand() {
                         )
                 );
     }
-
     private final SysIdRoutine createHoodSysid() {
         return
                 new SysIdRoutine(
@@ -277,6 +272,16 @@ public Command getZeroingCommand() {
     @Override
     public Current getTotalCurrent() {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
+    }
+
+    void setShooterMode(ShooterMode mode) {
+        if (shooterMode == mode) return;
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Mode", mode.name());
+        if (mode == ShooterMode.PROTECTED) {
+            hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
+            stopShooterWheel();
+        }
     }
 
     enum ShooterMode {
@@ -324,14 +329,24 @@ public Command getZeroingCommand() {
         return getTrenchRegion(velocity).contains(pose);
     }
 
-    public boolean isInPassingRegion(Pose2d pose, double velocity) {
-        return !isInShootingRegion(pose) && !isInTrenchRegion(pose, velocity);
+    Trigger isInShootingRegionTrigger(Supplier<Pose2d> poseSupplier) {
+        return new Trigger(() -> isInShootingRegion(poseSupplier.get()));
     }
 
-    ShooterMode determineShooterMode(Pose2d pose, ChassisSpeeds speeds) {
-        double velocity = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-        if (isInTrenchRegion(pose, velocity)) return ShooterMode.PROTECTED;
-        if (isInShootingRegion(pose)) return ShooterMode.SHOOTING;
-        return ShooterMode.PASSING;
+    Trigger isInTrenchRegionTrigger(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
+        return new Trigger(() -> isInTrenchRegion(poseSupplier.get(), Math.hypot(speedSupplier.get().vxMetersPerSecond, speedSupplier.get().vyMetersPerSecond)));
+    }
+
+    public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
+        Trigger trenchTrigger = isInTrenchRegionTrigger(poseSupplier, speedSupplier);
+        Trigger shootingTrigger = isInShootingRegionTrigger(poseSupplier);
+
+        trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
+
+        shootingTrigger.and(trenchTrigger.negate())
+            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
+
+        trenchTrigger.negate().and(shootingTrigger.negate())
+            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
     }
 }
