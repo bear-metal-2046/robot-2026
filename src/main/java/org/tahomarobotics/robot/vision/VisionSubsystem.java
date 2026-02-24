@@ -68,35 +68,62 @@ public class VisionSubsystem extends AbstractSubsystem {
             limelight.cameraPeriodic();
 
             limelight.getEstimatedRobotPoseMegaTag1()
-                .ifPresent(positionMeasurement -> {
-                    processVisionMeasurement(positionMeasurement);
+                .ifPresent(headingMeasurement -> {
+                    limelight.getEstimatedRobotPoseMegaTag2()
+                        .ifPresent(positionMeasurement ->
+                            processVisionMeasurement(headingMeasurement, positionMeasurement)
+                        );
                 }
             );
 
             if (Robot.isSimulation()) {
                 limelight.publishCameraPose();
 
-                var estimatedPose = limelight.getEstimatedRobotPoseMegaTag1();
-                if (estimatedPose.isPresent()) {
-                    var p = estimatedPose.get();
-                    limelight.publishTargets(p);
-                    processVisionMeasurement(p);
+                var mt1Pose = limelight.getEstimatedRobotPoseMegaTag1();
+                var mt2Pose = limelight.getEstimatedRobotPoseMegaTag2();
+
+                if (mt1Pose.isPresent() && mt2Pose.isPresent()) {
+                    var headingMeasurement = mt1Pose.get();
+                    var positionMeasurement = mt2Pose.get();
+
+                    limelight.publishTargets(positionMeasurement);
+                    processVisionMeasurement(headingMeasurement, positionMeasurement);
                 }
             }
         }
     }
 
-    public void processVisionMeasurement(Limelight.EstimatedRobotPose pose) {
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Position", pose.poseEstimate().pose);
+    public void processVisionMeasurement(Limelight.EstimatedRobotPose mt1Pose, Limelight.EstimatedRobotPose mt2Pose) {
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/Position", mt1Pose.poseEstimate().pose);
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
-        int[] tagIDs = Arrays.asList(pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/IDs Seen", tagIDs);
+        int[] mt1TagIDs = Arrays.asList(mt1Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/IDs Seen", mt1TagIDs);
+        int[] mt2TagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/IDs Seen", mt2TagIDs);
 
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Timestamp", pose.poseEstimate().timestampSeconds);
-        visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/Timestamp", mt1Pose.poseEstimate().timestampSeconds);
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
 
-        CameraMountEstimation.estimateMountPositions(pose);
+        Pose2d integratedPose = new Pose2d(
+            mt2Pose.poseEstimate().pose.getTranslation(),
+            mt1Pose.poseEstimate().pose.getRotation());
+        visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+
+        var integratedPoseEstimate = new LimelightHelpers.PoseEstimate(
+            integratedPose,
+            mt2Pose.poseEstimate().timestampSeconds,
+            mt2Pose.poseEstimate().latency,
+            mt2Pose.poseEstimate().tagCount,
+            mt2Pose.poseEstimate().tagSpan,
+            mt2Pose.poseEstimate().avgTagDist,
+            mt2Pose.poseEstimate().avgTagArea,
+            mt2Pose.poseEstimate().rawFiducials,
+            mt2Pose.poseEstimate().isMegaTag2);
+
+        Limelight.EstimatedRobotPose integratedEstimatedRobotPose = new Limelight.EstimatedRobotPose(integratedPoseEstimate, mt1Pose.camera(), VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+        CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
     }
 
     public void useVisionHeading() {
