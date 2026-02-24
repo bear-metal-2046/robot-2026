@@ -125,6 +125,9 @@ public class Autonomous {
                         .alongWith(collector.zeroCollectorCommand())
                         .alongWith(shooter.zeroHoodCommand())
                         .alongWith(climber.zeroClimberCommand())
+                        //will zero regardless of if the robot has already zeroed, because
+                        //we want to test how an auto will work in a match and auto will be called
+                        //first and only once, so it isn't a problem for actual matches
                     .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
                         .raceWith(collector.collect()))
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
@@ -142,13 +145,17 @@ public class Autonomous {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command trenchAuto =
-        collector.stow()
-                .alongWith(shooter.setHoodAngle(ShooterConstants.HOOD_ZERO_ANGLE))
-                        .andThen(chassis.pathCommand("Start to Shoot", startingPoints))
+                chassis.pathCommand("Start to Shoot", startingPoints)
+                            .alongWith(collector.zeroCollectorCommand())
+                            .alongWith(shooter.zeroHoodCommand())
+                            .alongWith(climber.zeroClimberCommand())
+                            //will zero regardless of if the robot has already zeroed, because
+                            //we want to test how an auto will work in a match and auto will be called
+                            //first and only once, so it isn't a problem for actual matches
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
-                                .alongWith(hopper.index())
-                            .raceWith(Commands.waitSeconds(0.5)))
+                            .alongWith(indexer.index(chassis::getDistanceToTarget))
+                            .alongWith(hopper.index())
+                                .raceWith(Commands.waitSeconds(0.5)))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(collector.collect()
                         .raceWith(chassis.pathCommand("Collect Center", startingPoints)))
