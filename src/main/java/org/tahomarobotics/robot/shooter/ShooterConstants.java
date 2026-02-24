@@ -132,10 +132,14 @@ public class ShooterConstants {
     public static final FieldRegion BLUE_SHOOTING_REGION = new FieldRegion(0.0, 0.0, 3.75, 8.0); // Blue half
     public static final FieldRegion RED_SHOOTING_REGION = new FieldRegion(12.75, 0.0, 16.5, 8.0); // Red half
 
-    // Trench region (base size, expands with velocity)
+    // Trench region (base size, expands dynamically with velocity when moving towards trench)
     public static final FieldRegion BASE_BLUE_TRENCH_REGION = new FieldRegion(3.75,0.0,5.75,8.0);
     public static final FieldRegion BASE_RED_TRENCH_REGION = new FieldRegion(10.75,0.0,12.75,8.0);
-    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.0;
-    public static final double TRENCH_EXPAND_AMOUNT = 1.0;
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 0.5; // m/s - minimum velocity to start expanding
+    public static final double TRENCH_EXPAND_SCALE = 0.5; // meters per m/s of velocity
+
+    // Passing mode configuration (plug in values when determined)
+    public static final Angle PASSING_HOOD_ANGLE = MID_HOOD_ANGLE; // Placeholder
+    public static final AngularVelocity PASSING_SHOOTER_VELOCITY = IDLE_VELOCITY; // Placeholder
 
 }

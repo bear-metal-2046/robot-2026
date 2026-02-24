@@ -153,21 +153,27 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private void setupZeroing() {
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
         RobotModeTriggers.teleop()
-            .and(isHoodZeroedTrigger.negate())
-            .onTrue(getZeroingCommand());
+                .and(isHoodZeroedTrigger.negate())
+                .onTrue(getZeroingCommand());
     }
 
-public Command getZeroingCommand() {
+    public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
-                        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-                        .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
-                        .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-                        .andThen(this.runOnce(this::zeroHoodMotor))
-                        .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
-}       
+                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
+                .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                .andThen(this.runOnce(this::zeroHoodMotor))
+                .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
+    }
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
-        if (shooterMode == ShooterMode.PROTECTED) return;
+        if (shooterMode == ShooterMode.PROTECTED) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(0.0));
+            return;
+        } else if (shooterMode == ShooterMode.PASSING) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(PASSING_SHOOTER_VELOCITY));
+            return;
+        }
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
@@ -196,7 +202,7 @@ public Command getZeroingCommand() {
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
-                org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
+            org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
         hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
     }
@@ -247,6 +253,7 @@ public Command getZeroingCommand() {
                         )
                 );
     }
+
     private final SysIdRoutine createHoodSysid() {
         return
                 new SysIdRoutine(
@@ -281,6 +288,8 @@ public Command getZeroingCommand() {
         if (mode == ShooterMode.PROTECTED) {
             hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
             stopShooterWheel();
+        } else if (mode == ShooterMode.PASSING) {
+            hoodMotor.setControl(hoodPositionRequest.withPosition(PASSING_HOOD_ANGLE));
         }
     }
 
@@ -297,21 +306,29 @@ public Command getZeroingCommand() {
         return BLUE_SHOOTING_REGION;
     }
 
-    private FieldRegion getTrenchRegion(double velocity) {
-        double expand = (velocity > TRENCH_EXPAND_VELOCITY_THRESHOLD) ? TRENCH_EXPAND_AMOUNT : 0.0;
-        if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
-            return BASE_RED_TRENCH_REGION.expandRegion(expand);
-        } else
-            return BASE_BLUE_TRENCH_REGION.expandRegion(expand);
+    private FieldRegion getTrenchRegion(Pose2d pose, ChassisSpeeds speeds) {
+        boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+        FieldRegion baseTrench = isRed ? BASE_RED_TRENCH_REGION : BASE_BLUE_TRENCH_REGION;
+
+        // Blue trench is +x direction from blue side, Red trench is -x direction from red side
+        double velocityTowardsTrench = isRed ? -speeds.vxMetersPerSecond : speeds.vxMetersPerSecond;
+
+        // Only expand if moving towards trench above threshold
+        if (velocityTowardsTrench <= TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+            return baseTrench;
+        }
+
+        // Dynamic expansion proportional to velocity
+        double expand = (velocityTowardsTrench - TRENCH_EXPAND_VELOCITY_THRESHOLD) * TRENCH_EXPAND_SCALE;
+        return baseTrench.expandRegion(expand);
     }
 
     boolean isShooterSetUp = false;
 
     public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
         if (isShooterSetUp) return;
-        Supplier<Double> velocitySupplier = () -> Math.hypot(speedSupplier.get().vxMetersPerSecond, speedSupplier.get().vyMetersPerSecond);
 
-        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(velocitySupplier.get()).contains(poseSupplier.get()));
+        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(poseSupplier.get(), speedSupplier.get()).contains(poseSupplier.get()));
         Trigger shootingTrigger = new Trigger(() -> getShootingRegion().contains(poseSupplier.get()));
 
         trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
