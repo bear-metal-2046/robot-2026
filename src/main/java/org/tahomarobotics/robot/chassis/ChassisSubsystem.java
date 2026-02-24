@@ -438,6 +438,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
+    public Rotation2d getChassisHeading() {
+        return drivetrain.getStateCopy().Pose.getRotation();
+    }
+
     public void setControl(SwerveRequest request) {
         drivetrain.setControl(request);
     }

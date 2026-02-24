@@ -94,7 +94,7 @@ public final class RobotContainer implements AutoCloseable {
             }
         }
 
-        vision = new Vision(chassis::addVisionPositionMeasurement);
+        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading);
         visualization = new RobotVisualization(
             collector.getPivotAngleSupplier(), 
             shooter.getHoodAngleSupplier(), 
