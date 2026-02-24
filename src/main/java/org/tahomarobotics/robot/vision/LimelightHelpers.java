@@ -671,6 +671,10 @@ public class LimelightHelpers {
                 Double.compare(ambiguity, other.ambiguity) == 0;
         }
 
+        @Override
+        public int hashCode() {
+            return 0;
+        }
     }
 
     /**
@@ -695,6 +699,11 @@ public class LimelightHelpers {
             return Double.compare(txnc, other.txnc) == 0 &&
                 Double.compare(tync, other.tync) == 0 &&
                 Double.compare(ta, other.ta) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return 0;
         }
     }
 
@@ -797,6 +806,10 @@ public class LimelightHelpers {
                 && Arrays.equals(rawFiducials, that.rawFiducials);
         }
 
+        @Override
+        public int hashCode() {
+            return 0;
+        }
     }
 
     /**
