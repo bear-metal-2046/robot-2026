@@ -59,5 +59,14 @@ public class FieldRegion {
     public double maxY() {
         return this.maxY;
     }
+
+    public FieldRegion expandRegion(double value) {
+    return new FieldRegion(
+            this.minX - value,
+            this.minY - value,
+            this.maxX + value,
+            this.maxY + value
+    );
+    }
 }
 

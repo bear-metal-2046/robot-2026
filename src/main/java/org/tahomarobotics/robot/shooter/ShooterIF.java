@@ -27,6 +27,8 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -64,4 +66,6 @@ public interface ShooterIF {
     default Supplier<Angle> getHoodAngleSupplier() {
         return () -> Degrees.zero();
     }
+
+    void setUpShooter(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier);
 }

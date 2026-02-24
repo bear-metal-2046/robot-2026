@@ -300,22 +300,15 @@ public Command getZeroingCommand() {
     private FieldRegion getTrenchRegion(double velocity) {
         double expand = (velocity > TRENCH_EXPAND_VELOCITY_THRESHOLD) ? TRENCH_EXPAND_AMOUNT : 0.0;
         if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
-            return new FieldRegion(
-                    BASE_RED_TRENCH_REGION.minX() - expand,
-                    BASE_RED_TRENCH_REGION.minY() - expand,
-                    BASE_RED_TRENCH_REGION.maxX() + expand,
-                    BASE_RED_TRENCH_REGION.maxY() + expand
-            );
+            return BASE_RED_TRENCH_REGION.expandRegion(expand);
         } else
-            return new FieldRegion(
-                    BASE_BLUE_TRENCH_REGION.minX() - expand,
-                    BASE_BLUE_TRENCH_REGION.minY() - expand,
-                    BASE_BLUE_TRENCH_REGION.maxX() + expand,
-                    BASE_BLUE_TRENCH_REGION.maxY() + expand
-            );
+            return BASE_BLUE_TRENCH_REGION.expandRegion(expand);
     }
 
+    boolean isShooterSetUp = false;
+
     public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
+        if (isShooterSetUp) return;
         Supplier<Double> velocitySupplier = () -> Math.hypot(speedSupplier.get().vxMetersPerSecond, speedSupplier.get().vyMetersPerSecond);
 
         Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(velocitySupplier.get()).contains(poseSupplier.get()));
@@ -324,5 +317,7 @@ public Command getZeroingCommand() {
         trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
         shootingTrigger.and(trenchTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
         trenchTrigger.negate().and(shootingTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
+        isShooterSetUp = true;
+        org.tinylog.Logger.info("Set up shooter modes");
     }
 }
