@@ -114,16 +114,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
 
-        // These signals are the ones we want to have a very high resolution for.
-        BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
-                rightVelocity,
-                rightVoltage,
-                leftVelocity,
-                leftVoltage,
-                secondLeftVelocity,
-                secondLeftVoltage);
-
         // These signals are still important, but we don't need resolution higher than the control loop frequency.
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50,
@@ -133,8 +123,19 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 hoodVelocity,
                 hoodVoltage,
                 hoodCurrent,
-                hoodPosition
+                hoodPosition,
+                rightVelocity,
+                rightVoltage,
+                leftVelocity,
+                leftVoltage,
+                secondLeftVelocity,
+                secondLeftVoltage
         );
+
+        hoodMotor.optimizeBusUtilization();
+        leftShooterMotor.optimizeBusUtilization();
+        rightShooterMotor.optimizeBusUtilization();
+        secondLeftShooterMotor.optimizeBusUtilization();
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
