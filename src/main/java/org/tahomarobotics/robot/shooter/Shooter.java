@@ -59,6 +59,10 @@ public class Shooter implements ShooterIF {
         }).withName("Idle Shooter");
     }
 
+    /**
+     * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
+     * @return A command that will aim and spin the shooter until some outside code disables it
+     */
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
                     Distance distance = distanceSupplier.get();

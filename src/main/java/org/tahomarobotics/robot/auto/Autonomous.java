@@ -39,6 +39,8 @@ import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
+import org.tahomarobotics.robot.hopper.HopperIF;
+import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
@@ -70,7 +72,7 @@ public class Autonomous {
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
         autoChooser.addOption("Trench Auto", getTrenchAuto());
-        
+
         var selected = autoChooser.getSelected();
 
         if (selected == null) {
@@ -132,6 +134,16 @@ public class Autonomous {
                         .andThen(shooter.turnOff())
                         .andThen(chassis.pathCommand("Hub to Climb Line-Up", startingPoints)
                         ).withName(name);
+                chassis.pathCommand("Start to Depot",startingPoints)
+                    .andThen(chassis.pathCommand("Plow Through Depot",startingPoints))
+                        .raceWith(collector.collect())
+                    .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
+                    .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                        .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .alongWith(hopper.index())
+                            .withTimeout(1.5))
+                    .andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints)
+                ).withName(name);
 
         return new AutoPath(name, depotAuto, startingPoints);
     }
@@ -175,7 +187,7 @@ public class Autonomous {
                 Logger.warn("AutoPath has no starting points to reset EMPTY", name);
                 return;
             }
-            
+
             Pose2d originalPose = startingPoints.get(0);
             boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
             Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
