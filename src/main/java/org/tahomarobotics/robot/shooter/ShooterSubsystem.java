@@ -285,15 +285,9 @@ public Command getZeroingCommand() {
     }
 
     enum ShooterMode {
-        SHOOTING(HOOD_ZERO_ANGLE),
-        PASSING(HOOD_ZERO_ANGLE),
-        PROTECTED(MIN_HOOD_ANGLE);
-
-        final Angle angle;
-
-        ShooterMode(Angle angle) {
-            this.angle = angle;
-        }
+        SHOOTING,
+        PASSING,
+        PROTECTED
     }
 
     private FieldRegion getShootingRegion() {
@@ -321,32 +315,14 @@ public Command getZeroingCommand() {
             );
     }
 
-    private boolean isInShootingRegion(Pose2d pose) {
-        return getShootingRegion().contains(pose);
-    }
-
-    private boolean isInTrenchRegion(Pose2d pose, double velocity) {
-        return getTrenchRegion(velocity).contains(pose);
-    }
-
-    Trigger isInShootingRegionTrigger(Supplier<Pose2d> poseSupplier) {
-        return new Trigger(() -> isInShootingRegion(poseSupplier.get()));
-    }
-
-    Trigger isInTrenchRegionTrigger(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
-        return new Trigger(() -> isInTrenchRegion(poseSupplier.get(), Math.hypot(speedSupplier.get().vxMetersPerSecond, speedSupplier.get().vyMetersPerSecond)));
-    }
-
     public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
-        Trigger trenchTrigger = isInTrenchRegionTrigger(poseSupplier, speedSupplier);
-        Trigger shootingTrigger = isInShootingRegionTrigger(poseSupplier);
+        Supplier<Double> velocitySupplier = () -> Math.hypot(speedSupplier.get().vxMetersPerSecond, speedSupplier.get().vyMetersPerSecond);
+
+        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion(velocitySupplier.get()).contains(poseSupplier.get()));
+        Trigger shootingTrigger = new Trigger(() -> getShootingRegion().contains(poseSupplier.get()));
 
         trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
-
-        shootingTrigger.and(trenchTrigger.negate())
-            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
-
-        trenchTrigger.negate().and(shootingTrigger.negate())
-            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
+        shootingTrigger.and(trenchTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
+        trenchTrigger.negate().and(shootingTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
     }
 }
