@@ -14,6 +14,67 @@ java {
     targetCompatibility = javaVersion
 }
 
+// Vendor dependencies not available as Maven artifacts are downloaded, compiled, and packaged
+// into a local Maven repository in Gradle user home (~/.gradle/vendor/). This persists across
+// clean builds like any other Maven cache, and the IDE automatically attaches the sources JAR.
+configurations {
+    vendorCompile // WPILib classpath for vendor compilation, isolated to avoid circular deps
+}
+
+def vendorGroupId    = 'com.limelightvision'
+def vendorArtifactId = 'limelight-helpers'
+def vendorVersion    = '1.14'
+def vendorRepoDir    = new File(System.getProperty('user.home'), '.m2/repository')
+def vendorM2Dir      = new File(vendorRepoDir, "${vendorGroupId.replace('.', '/')}/${vendorArtifactId}/${vendorVersion}")
+
+def vendorJarTask = tasks.register('vendorJar') {
+    description = 'Downloads, compiles, and installs vendor source as a Maven artifact'
+    group = 'vendor'
+
+    def binaryJar  = new File(vendorM2Dir, "${vendorArtifactId}-${vendorVersion}.jar")
+    def sourcesJar = new File(vendorM2Dir, "${vendorArtifactId}-${vendorVersion}-sources.jar")
+    outputs.files(binaryJar, sourcesJar)
+    outputs.cacheIf { true }
+
+    doLast {
+        // Download to task temporaryDir — not tracked as a build output, never visible to the IDE
+        def srcRoot = new File(temporaryDir, 'src')
+        def srcFile = new File(srcRoot, 'frc/robot/LimelightHelpers.java')
+        srcFile.parentFile.mkdirs()
+        srcFile.text = new URL('https://github.com/LimelightVision/limelightlib-wpijava/releases/download/v1.14/LimelightHelpers.java').text
+
+        def classesDir = new File(temporaryDir, 'classes')
+        classesDir.mkdirs()
+        ant.javac(
+            srcdir: srcRoot,
+            destdir: classesDir,
+            classpath: configurations.vendorCompile.asPath,
+            release: '17',
+            includeantruntime: false
+        )
+
+        vendorM2Dir.mkdirs()
+        ant.jar(destfile: binaryJar,  basedir: classesDir)
+        ant.jar(destfile: sourcesJar, basedir: srcRoot)
+        new File(vendorM2Dir, "${vendorArtifactId}-${vendorVersion}.pom").text = """\
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>${vendorGroupId}</groupId>
+  <artifactId>${vendorArtifactId}</artifactId>
+  <version>${vendorVersion}</version>
+</project>
+"""
+    }
+}
+
+repositories {
+    maven {
+        name = 'vendorLocal'
+        url  = vendorRepoDir
+    }
+}
+
 def ROBOT_MAIN_CLASS = "org.tahomarobotics.robot.Robot"
 
 // Define my targets (RoboRIO) and artifacts (deployable files)
@@ -57,6 +118,16 @@ wpi.java.debugJni = false
 def includeDesktopSupport = true
 
 dependencies {
+    // Use Maven coordinates when the artifact is already installed (enables IDE source navigation).
+    // Falls back to building from source on first build or after Gradle cache is cleared.
+    if (new File(vendorM2Dir, "${vendorArtifactId}-${vendorVersion}.jar").exists()) {
+        implementation "${vendorGroupId}:${vendorArtifactId}:${vendorVersion}"
+    } else {
+        implementation files(new File(vendorM2Dir, "${vendorArtifactId}-${vendorVersion}.jar")).builtBy(vendorJarTask)
+    }
+    vendorCompile wpi.java.deps.wpilib()
+    vendorCompile wpi.java.vendor.java()
+
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
@@ -152,6 +223,7 @@ tasks.withType(com.github.spotbugs.snom.SpotBugsTask) {
         html.required = true
     }
 }
+
 
 
 idea {
