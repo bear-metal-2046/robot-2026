@@ -30,7 +30,6 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.Supplier;
 
-import org.tahomarobotics.robot.chassis.Chassis;
 
 import org.littletonrobotics.junction.Logger;
 import static edu.wpi.first.units.Units.*;
