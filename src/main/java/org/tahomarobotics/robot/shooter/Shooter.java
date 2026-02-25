@@ -23,13 +23,12 @@
  */
 package org.tahomarobotics.robot.shooter;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
-import java.util.function.Supplier;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 import static edu.wpi.first.units.Units.*;
@@ -88,12 +87,20 @@ public class Shooter implements ShooterIF {
         return shooter.simulation;
     }
 
-    public void setUpShooter(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
-        shooter.setupShooterModeTriggers(poseSupplier, speedSupplier);
-    }
 
     @Override
     public Supplier<Angle> getHoodAngleSupplier() {
         return shooter.getHoodAngleSupplier();
+    }
+
+    public void setupShooterModeTriggers(Trigger protectedTrigger,
+                                          Supplier<Double> poseXSupplier,
+                                          Supplier<Boolean> isRedSupplier) {
+        shooter.setupShooterModeTriggers(protectedTrigger, poseXSupplier, isRedSupplier);
+    }
+
+    /** Returns true if shooter is in protected mode (hood locked, shooting disabled) */
+    public boolean isProtected() {
+        return shooter.isProtected();
     }
 }

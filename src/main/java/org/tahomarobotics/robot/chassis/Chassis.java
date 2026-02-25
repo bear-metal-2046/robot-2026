@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
@@ -211,5 +212,16 @@ public class Chassis implements AutoCloseable {
 
     public void removeDefaultCommand() {
         chassis.removeDefaultCommand();
+    }
+    public Trigger createTrenchProtectionTrigger() {
+        return chassis.createTrenchProtectionTrigger();
+    }
+
+    public double getPoseX() {
+        return chassis.getPose().getX();
+    }
+
+    public boolean isRedAlliance() {
+        return DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
     }
 }

@@ -27,12 +27,11 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface ShooterIF {
     default Command setHoodAngle(Angle targetAngle) {
@@ -67,6 +66,18 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    default void setUpShooter(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
+    /**
+     * Sets up automatic shooter mode switching based on field position and trench proximity.
+     * Default implementation does nothing.
+     */
+    default void setupShooterModeTriggers(Trigger protectedTrigger,
+                                           Supplier<Double> poseXSupplier,
+                                           Supplier<Boolean> isRedSupplier) {
+        // No-op for stub implementations
+    }
+
+    /** Returns true if shooter is in protected mode. Default returns false. */
+    default boolean isProtected() {
+        return false;
     }
 }

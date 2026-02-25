@@ -130,20 +130,22 @@ public class ShooterConstants {
 
 
 
-    public static final RectangleWithCorners BLUE_SHOOTING = new RectangleWithCorners(
-            new Translation2d(0.0, 0.0), new Translation2d(3.75, 8.0));
-    public static final RectangleWithCorners RED_SHOOTING = new RectangleWithCorners(
-            new Translation2d(12.75, 0.0), new Translation2d(16.5, 8.0));
-    public static final RectangleWithCorners BLUE_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 0.0), new Translation2d(5.75, 8.0));
-    public static final RectangleWithCorners RED_TRENCH = new RectangleWithCorners(
-            new Translation2d(10.75, 0.0), new Translation2d(12.75, 8.0));
 
-    // Trench expansion parameters
-    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 0.5; // m/s
-    public static final double TRENCH_EXPAND_SCALE = 0.5; // meters per m/s
+    public static final double BLUE_SHOOTING_LINE_X = 4.75;  // Center of blue trench
+    public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
 
-    /** Rectangle with stored corners for logging */
+    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 0.0), new Translation2d(5.75, 2.0));
+    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 6.0), new Translation2d(5.75, 8.0));
+    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 0.0), new Translation2d(12.75, 2.0));
+    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 6.0), new Translation2d(12.75, 8.0));
+
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
+    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
+
     public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
         public Rectangle2d rect() {
             return new Rectangle2d(ll, ur);
@@ -153,6 +155,10 @@ public class ShooterConstants {
             return new RectangleWithCorners(
                     new Translation2d(ll.getX() - amount, ll.getY() - amount),
                     new Translation2d(ur.getX() + amount, ur.getY() + amount));
+        }
+
+        public boolean contains(Translation2d point) {
+            return rect().contains(point);
         }
     }
 

@@ -38,10 +38,6 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.DriverStation;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
@@ -84,8 +80,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     final ShooterSimulation simulation;
 
     private ShooterMode shooterMode = ShooterMode.SHOOTING;
-    private Supplier<ChassisSpeeds> speedSupplier = ChassisSpeeds::new;
-    private boolean isShooterSetUp = false;
 
     ShooterSubsystem() {
         // Configure motors
@@ -209,24 +203,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
-    /**
-     * Converts a RectangleWithCorners to an array of Pose2d for AdvantageScope visualization.
-     * Returns 5 poses to close the rectangle (first corner repeated at end).
-     */
-    private Pose2d[] rectangleToPoses(RectangleWithCorners rect) {
-        double minX = Math.min(rect.ll().getX(), rect.ur().getX());
-        double minY = Math.min(rect.ll().getY(), rect.ur().getY());
-        double maxX = Math.max(rect.ll().getX(), rect.ur().getX());
-        double maxY = Math.max(rect.ll().getY(), rect.ur().getY());
-        return new Pose2d[] {
-            new Pose2d(minX, minY, new Rotation2d()),
-            new Pose2d(maxX, minY, new Rotation2d()),
-            new Pose2d(maxX, maxY, new Rotation2d()),
-            new Pose2d(minX, maxY, new Rotation2d()),
-            new Pose2d(minX, minY, new Rotation2d()) // Close the loop
-        };
-    }
-
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(
@@ -235,10 +211,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
-
-        // Log regions as Pose2d arrays (shows as paths/polygons in AdvantageScope)
-        Logger.recordOutput("Shooter/Regions/Trench", rectangleToPoses(getTrenchRegion()));
-        Logger.recordOutput("Shooter/Regions/Shooting", rectangleToPoses(getShootingRegion()));
 
         // Log shooter state
         Logger.recordOutput("Shooter/Mode", shooterMode.name());
@@ -310,51 +282,51 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         if (mode == ShooterMode.PROTECTED) {
             hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
             stopShooterWheel();
-        } else if (mode == ShooterMode.PASSING) {
-            hoodMotor.setControl(hoodPositionRequest.withPosition(PASSING_HOOD_ANGLE));
         }
     }
 
     enum ShooterMode {
         SHOOTING,
         PASSING,
-        PROTECTED}
-
-    private boolean isRed() {
-        return DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+        PROTECTED
     }
 
-    private RectangleWithCorners getShootingRegion() {
-        return isRed() ? RED_SHOOTING : BLUE_SHOOTING;
+    public boolean isProtected() {
+        return shooterMode == ShooterMode.PROTECTED;
     }
 
-    private RectangleWithCorners getTrenchRegion() {
-        RectangleWithCorners base = isRed() ? RED_TRENCH : BLUE_TRENCH;
-        ChassisSpeeds speeds = speedSupplier.get();
 
-        // Calculate velocity magnitude (total speed regardless of direction)
-        double speedMagnitude = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+    public void setupShooterModeTriggers(Trigger protectedTrigger,
+                                          Supplier<Double> poseXSupplier,
+                                          Supplier<Boolean> isRedSupplier) {
+        protectedTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
 
-        if (speedMagnitude <= TRENCH_EXPAND_VELOCITY_THRESHOLD) {
-            return base;
+        Trigger onScoringSide = new Trigger(() -> {
+            double x = poseXSupplier.get();
+            boolean isRed = isRedSupplier.get();
+            return isRed ? (x > RED_SHOOTING_LINE_X) : (x < BLUE_SHOOTING_LINE_X);
+        });
+
+        Trigger shootingTrigger = onScoringSide.and(protectedTrigger.negate());
+        Trigger passingTrigger = onScoringSide.negate().and(protectedTrigger.negate());
+
+        shootingTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
+        passingTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
+
+        org.tinylog.Logger.info("Set up shooter mode triggers");
+    }
+
+
+    public void setPassingMode() {
+        if (shooterMode != ShooterMode.PROTECTED) {
+            setShooterMode(ShooterMode.PASSING);
         }
-
-        // Expand proportionally to speed above threshold
-        double expand = (speedMagnitude - TRENCH_EXPAND_VELOCITY_THRESHOLD) * TRENCH_EXPAND_SCALE;
-        return base.expand(expand);
     }
 
-    public void setupShooterModeTriggers(Supplier<Pose2d> poseSupplier, Supplier<ChassisSpeeds> speedSupplier) {
-        if (isShooterSetUp) return;
-        this.speedSupplier = speedSupplier;
 
-        Trigger trenchTrigger = new Trigger(() -> getTrenchRegion().rect().contains(poseSupplier.get().getTranslation()));
-        Trigger shootingTrigger = new Trigger(() -> getShootingRegion().rect().contains(poseSupplier.get().getTranslation()));
-
-        trenchTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
-        shootingTrigger.and(trenchTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
-        trenchTrigger.negate().and(shootingTrigger.negate()).onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
-        isShooterSetUp = true;
-        org.tinylog.Logger.info("Set up shooter modes");
+    public void setShootingMode() {
+        if (shooterMode != ShooterMode.PROTECTED) {
+            setShooterMode(ShooterMode.SHOOTING);
+        }
     }
 }
