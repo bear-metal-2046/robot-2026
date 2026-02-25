@@ -130,7 +130,6 @@ public class Autonomous {
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
-                                .alongWith(hopper.index())
                                 .withTimeout(1.5))
                     .andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints)
                 ).withName(name);
@@ -151,7 +150,6 @@ public class Autonomous {
                             //first and only once, so it isn't a problem for actual matches
                         .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
                             .alongWith(indexer.index(chassis::getDistanceToTarget)))
-                            .alongWith(hopper.index())
                                 .withTimeout(1.5))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(chassis.pathCommand("Collect Center", startingPoints)
@@ -160,7 +158,6 @@ public class Autonomous {
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
-                                .alongWith(hopper.index())
                             .raceWith(Commands.waitSeconds(1.5)))
                         .andThen(shooter.idle())
                         .withName(name);
