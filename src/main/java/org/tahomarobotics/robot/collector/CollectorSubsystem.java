@@ -180,6 +180,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return rightPivotVelocitySignal.getValue();
     }
 
+    public AngularVelocity getLeftPivotVelocity() {
+        return leftPivotVelocitySignal.getValue();
+    }
+
    private void zeroPivotMotor() {
        rightPivotMotor.setPosition(ZERO_POSITION);
        leftPivotMotor.setPosition(ZERO_POSITION);
