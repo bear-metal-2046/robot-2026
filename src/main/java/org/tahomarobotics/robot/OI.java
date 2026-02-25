@@ -131,6 +131,10 @@ public class OI {
         driverController.povDown().whileTrue(deferSysId(sendableChooser, r -> r.dynamic(SysIdRoutine.Direction.kReverse)));
         driverController.povLeft().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kReverse)));
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
+
+        AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
+            SmartDashboard.putData("SystemCheck/" + name, routine.getCommand());
+        });
     }
 
     public void exitTestMode() {

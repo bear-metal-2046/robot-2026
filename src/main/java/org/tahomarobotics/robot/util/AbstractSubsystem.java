@@ -44,6 +44,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     private static final List<AbstractSubsystem> allSubsystems = new ArrayList<>();
     private static final Map<String, SysIdRoutine> sysIdRoutines = new HashMap<>();
+    private static final Map<String, SystemCheckRoutine> systemCheckRoutines = new HashMap<>();
 
     public static List<AbstractSubsystem> getAllSubsystems() {
         return Collections.unmodifiableList(allSubsystems);
@@ -51,6 +52,10 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public static Map<String, SysIdRoutine> getSysIdRoutines() {
         return Collections.unmodifiableMap(sysIdRoutines);
+    }
+
+    public static Map<String, SystemCheckRoutine> getSystemCheckRoutines() {
+        return systemCheckRoutines;
     }
 
     private final String name;
@@ -62,6 +67,10 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         name = this.getClass().getSimpleName();
         allSubsystems.add(this);
         PerformanceMonitor.registerTask("Subsystem/" + name, PerformanceMonitor.PERIOD_SLOW_MS);
+    }
+
+    public void registerSystemCheckRoutine(String routineName, Command command, SystemCheckMotor... motors) {
+        systemCheckRoutines.put(routineName, new SystemCheckRoutine(routineName, this, motors));
     }
 
     public void registerSysIdRoutine(String routineName, SysIdRoutine routine) {
@@ -167,7 +176,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         }
     }
 
-    class SystemCheckRoutine {
+    public class SystemCheckRoutine {
         String name;
         Command command;
         Subsystem requirement;
@@ -191,7 +200,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
             }
         }
 
-        Command getCommand() {
+        public Command getCommand() {
             Command measureCommand = requirement.runOnce(this::clearAverages)
                 .andThen(requirement.run(this::measureCurrents));
             
