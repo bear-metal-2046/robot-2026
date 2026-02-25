@@ -58,7 +58,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
     }
 
     public static Map<String, SystemCheckRoutine> getSystemCheckRoutines() {
-        return systemCheckRoutines;
+        return Collections.unmodifiableMap(systemCheckRoutines);
     }
 
     private final String name;
@@ -100,7 +100,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public abstract void subsystemPeriodic();
 
-    public class SystemCheckMotor {
+    public static class SystemCheckMotor {
         String name;
         TalonFX motor;
         Current minNominal;
@@ -179,7 +179,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         }
     }
 
-    public class SystemCheckRoutine {
+    public static class SystemCheckRoutine {
         String name;
         Supplier<Command> command;
         SystemCheckMotor[] motors;
