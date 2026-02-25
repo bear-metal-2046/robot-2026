@@ -38,9 +38,6 @@ import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
-import org.tahomarobotics.robot.shooter.ShooterConstants;
-import org.tahomarobotics.robot.hopper.HopperIF;
-import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
@@ -131,10 +128,10 @@ public class Autonomous {
                     .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
                         .raceWith(collector.collect()))
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
-                    .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                        .alongWith(indexer.index(chassis::getDistanceToTarget))
-                        .alongWith(hopper.index())
-                            .withTimeout(1.5))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(hopper.index())
+                                .withTimeout(1.5))
                     .andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints)
                 ).withName(name);
 
@@ -152,13 +149,13 @@ public class Autonomous {
                             //will zero regardless of if the robot has already zeroed, because
                             //we want to test how an auto will work in a match and auto will be called
                             //first and only once, so it isn't a problem for actual matches
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                            .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
+                            .alongWith(indexer.index(chassis::getDistanceToTarget)))
                             .alongWith(hopper.index())
-                                .raceWith(Commands.waitSeconds(0.5)))
+                                .withTimeout(1.5))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
-                        .andThen(collector.collect()
-                        .raceWith(chassis.pathCommand("Collect Center", startingPoints)))
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints)
+                                .raceWith(collector.collect()))
                         .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
