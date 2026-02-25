@@ -260,9 +260,26 @@ public Command getZeroingCommand() {
         );
     }
 
+    private SysIdRoutine createLeftPivotSysIdRoutine() {
+        return new SysIdRoutine(new SysIdRoutine.Config(
+                Volts.of(0.25).per(Second),
+                Volts.of(1.5),
+                null,
+                state -> SignalLogger.writeString("State", state.toString())
+        ),
+                new SysIdRoutine.Mechanism(
+                        (volts) -> leftPivotMotor.setControl(pivotVoltageOut.withOutput(volts.in(Volts))),
+                        null,
+                        this)
+        );
+    }
 
     public Supplier<Angle> getPivotAngleSupplier() {
         return () -> rightPivotPositionSignal.getValue();
+    }
+
+    public Supplier<Angle> getLeftPivotAngleSupplier() {
+        return () -> leftPivotPositionSignal.getValue();
     }
 
 
