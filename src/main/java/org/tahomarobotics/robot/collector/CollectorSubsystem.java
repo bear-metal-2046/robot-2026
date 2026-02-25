@@ -138,8 +138,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotVoltageOut = new VoltageOut(0.0);
 
         RobustConfigurator.tryConfigureTalonFX("rollerMotor", rollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
-        RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG);
 
 
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
