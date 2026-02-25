@@ -41,6 +41,7 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
@@ -112,7 +113,13 @@ public class VisionSubsystem extends AbstractSubsystem {
         Pose2d integratedPose = new Pose2d(
             mt2Pose.poseEstimate().pose.getTranslation(),
             mt1Pose.poseEstimate().pose.getRotation());
-        visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+
+
+        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean()
+            ? VisionConstants.DISABLED_STANDARD_DEVIATIONS
+            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        
+
+        visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
 
         var integratedPoseEstimate = new LimelightHelpers.PoseEstimate(
             integratedPose,
@@ -125,7 +132,10 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt2Pose.poseEstimate().rawFiducials,
             mt2Pose.poseEstimate().isMegaTag2);
 
-        Limelight.EstimatedRobotPose integratedEstimatedRobotPose = new Limelight.EstimatedRobotPose(integratedPoseEstimate, mt1Pose.camera(), VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+        Limelight.EstimatedRobotPose integratedEstimatedRobotPose = new Limelight.EstimatedRobotPose(
+            integratedPoseEstimate,
+            mt1Pose.camera(),
+            standardDeviations);
         CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
     }
 

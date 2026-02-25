@@ -67,9 +67,8 @@ public class VisionConstants {
 
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999,99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
-
-    public static final double IMU_ASSIST_ALPHA_DISABLED = 0.001;
-    public static final double IMU_ASSIST_ALPHA_ENABLED = 0.01;
+    public static final Vector<N3> DISABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
+    public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 99999);
 
     public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 

@@ -37,8 +37,6 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.Preferences;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
@@ -185,12 +183,6 @@ public final class Limelight {
     }
 
     private void seedHeading() {
-        RobotModeTriggers.disabled()
-            .onTrue(Commands.runOnce(() ->
-                LimelightHelpers.SetIMUAssistAlpha(name, VisionConstants.IMU_ASSIST_ALPHA_DISABLED)))
-            .onFalse(Commands.runOnce(() ->
-                LimelightHelpers.SetIMUAssistAlpha(name, VisionConstants.IMU_ASSIST_ALPHA_ENABLED)));
-
         Angle yaw = chassisHeadingSupplier.get().getMeasure();
         LimelightHelpers.SetRobotOrientation(name, 
             yaw.in(Degrees), 0, 
