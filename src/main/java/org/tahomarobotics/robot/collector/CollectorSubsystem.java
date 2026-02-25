@@ -271,12 +271,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-    public Supplier<Angle> getRightPivotAngleSupplier() {
+    public Supplier<Angle> getPivotAngleSupplier() {
         return () -> rightPivotPositionSignal.getValue();
-    }
-
-    public Supplier<Angle> getLeftPivotAngleSupplier() {
-        return () -> leftPivotPositionSignal.getValue();
     }
 
 

@@ -67,7 +67,7 @@ public interface CollectorIF {
         return null;
     }
 
-    default Supplier<Angle> getRightPivotAngleSupplier() {
+    default Supplier<Angle> getPivotAngleSupplier() {
         return () -> Degrees.zero();
     }
 
