@@ -54,7 +54,6 @@ public final class Limelight {
 
     // --- Fields and Constants ---
     private final String name;
-    private final IMUMode imuMode = IMUMode.INTERNAL_EXTERNAL_ASSIST;
     private final Supplier<Rotation2d> chassisHeadingSupplier;
     private Transform3d offset;
 
@@ -94,12 +93,12 @@ public final class Limelight {
         // for Limelight IMU modes.
 
         // Ignores LimelightHelpers::SetRobotOrientation
-        LimelightHelpers.SetIMUMode(name, 2);
+        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_ONLY.mode);
         usingVisionHeading = false;
     }
 
     public void useVisionHeading() {
-        LimelightHelpers.SetIMUMode(name, imuMode.mode);
+        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
         usingVisionHeading = true;
     }
 
