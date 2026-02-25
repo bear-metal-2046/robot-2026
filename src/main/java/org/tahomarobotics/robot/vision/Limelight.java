@@ -45,6 +45,7 @@ import static edu.wpi.first.units.Units.Radians;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
+import org.tahomarobotics.robot.vision.VisionConstants.IMUMode;
 
 public final class Limelight {
 
@@ -53,6 +54,7 @@ public final class Limelight {
 
     // --- Fields and Constants ---
     private final String name;
+    private final IMUMode imuMode = IMUMode.INTERNAL_EXTERNAL_ASSIST;
     private final Supplier<Rotation2d> chassisHeadingSupplier;
     private Transform3d offset;
 
@@ -97,7 +99,7 @@ public final class Limelight {
     }
 
     public void useVisionHeading() {
-        LimelightHelpers.SetIMUMode(name, 4);
+        LimelightHelpers.SetIMUMode(name, imuMode.mode);
         usingVisionHeading = true;
     }
 

@@ -93,7 +93,7 @@ public class VisionConstants {
         INTERNAL_MT1_ASSIST(3),
         INTERNAL_EXTERNAL_ASSIST(4);
 
-        private final int mode;
+        final int mode;
 
         IMUMode(int mode) {
             this.mode = mode;
