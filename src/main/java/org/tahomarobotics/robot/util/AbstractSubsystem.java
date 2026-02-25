@@ -224,6 +224,8 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                     }
             }));
         }
+    }
+    
     public abstract Current getTotalCurrent();
     
     public static void logCurrent() {
