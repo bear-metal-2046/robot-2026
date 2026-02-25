@@ -30,13 +30,14 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -69,8 +70,8 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         PerformanceMonitor.registerTask("Subsystem/" + name, PerformanceMonitor.PERIOD_SLOW_MS);
     }
 
-    public void registerSystemCheckRoutine(String routineName, Command command, SystemCheckMotor... motors) {
-        systemCheckRoutines.put(routineName, new SystemCheckRoutine(routineName, this, motors));
+    public void registerSystemCheckRoutine(String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
+        systemCheckRoutines.put(routineName, new SystemCheckRoutine(routineName, command, motors));
     }
 
     public void registerSysIdRoutine(String routineName, SysIdRoutine routine) {
@@ -97,13 +98,13 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public abstract void subsystemPeriodic();
 
-    class SystemCheckMotor {
+    public class SystemCheckMotor {
         String name;
         TalonFX motor;
         Current minNominal;
         Current maxNominal;
 
-        SystemCheckMotor(String name, TalonFX motor, Current minNominal, Current maxNominal) {
+        public SystemCheckMotor(String name, TalonFX motor, Current minNominal, Current maxNominal) {
             this.name = name;
             this.motor = motor;
             this.minNominal = minNominal;
@@ -178,13 +179,12 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public class SystemCheckRoutine {
         String name;
-        Command command;
-        Subsystem requirement;
+        Supplier<Command> command;
         SystemCheckMotor[] motors;
 
-        SystemCheckRoutine(String name, Subsystem requirement,  SystemCheckMotor... motors) {
+        SystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor... motors) {
             this.name = name;
-            this.requirement = requirement;
+            this.command = command;
             this.motors = motors;
         }
 
@@ -201,21 +201,21 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         }
 
         public Command getCommand() {
-            Command measureCommand = requirement.runOnce(this::clearAverages)
-                .andThen(requirement.run(this::measureCurrents));
-            
-            return command.raceWith(measureCommand)
-                .andThen(requirement.runOnce(() -> {
+            Command measureCommand = Commands.runOnce(this::clearAverages)
+                .andThen(Commands.run(this::measureCurrents));
+
+            return command.get().raceWith(measureCommand)
+                .andThen(Commands.runOnce(() -> {
                     boolean motorGood = true;
                     for (SystemCheckMotor motor : motors) {
                         motorGood = true;
-                        System.out.println(name + " - " + motor.name + " average current: " + motor.getAverageCurrent());
+                        org.tinylog.Logger.info(name + " - " + motor.name + " average current: " + motor.getAverageCurrent().in(Amps) + "A");
                         if (!motor.getIsNominal()) {
-                            System.out.println(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal + "A to " + motor.maxNominal + "A");
+                            org.tinylog.Logger.error(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal.in(Amps) + "A to " + motor.maxNominal.in(Amps) + "A");
                             motorGood = false;
                         }
                         if (!motor.notFaulted()) {
-                            System.out.println(name + " - " + motor.name + " has a fault! Check console above for details.");
+                            org.tinylog.Logger.error(name + " - " + motor.name + " has a fault! Check console above for details.");
                             motorGood = false;
                         }
                         SmartDashboard.putBoolean(name + " Good", motorGood);
