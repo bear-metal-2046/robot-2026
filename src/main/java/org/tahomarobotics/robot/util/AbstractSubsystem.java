@@ -34,6 +34,7 @@ import java.util.Map;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -125,6 +126,45 @@ public abstract class AbstractSubsystem extends SubsystemBase {
             Current avg = getAverageCurrent();
             return avg.gt(minNominal) && avg.lt(maxNominal);
         }
+
+        boolean notFaulted() {
+            boolean healthy = true;
+
+            if (motor.getFault_Hardware().getValue()) {
+                org.tinylog.Logger.error("{}: Hardware fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_DeviceTemp().getValue()) {
+                org.tinylog.Logger.error("{}: Device temperature fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_ProcTemp().getValue()) {
+                org.tinylog.Logger.error("{}: Processor temperature fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_UnlicensedFeatureInUse().getValue()) {
+                org.tinylog.Logger.error("{}: Unlicensed feature in use", name);
+                healthy = false;
+            }
+            if (motor.getFault_RemoteSensorDataInvalid().getValue()) {
+                org.tinylog.Logger.error("{}: Remote sensor data invalid", name);
+                healthy = false;
+            }
+            if (motor.getFault_BootDuringEnable().getValue()) {
+                org.tinylog.Logger.error("{}: Device booted while enabled", name);
+                healthy = false;
+            }
+            if (motor.getFault_OverSupplyV().getValue()) {
+                org.tinylog.Logger.error("{}: Over supply voltage fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_RemoteSensorPosOverflow().getValue()) {
+                org.tinylog.Logger.error("{}: Remote sensor position overflow", name);
+                healthy = false;
+            }
+
+            return healthy;
+        }
     }
 
     class SystemCheckRoutine {
@@ -157,11 +197,19 @@ public abstract class AbstractSubsystem extends SubsystemBase {
             
             return command.raceWith(measureCommand)
                 .andThen(requirement.runOnce(() -> {
+                    boolean motorGood = true;
                     for (SystemCheckMotor motor : motors) {
+                        motorGood = true;
                         System.out.println(name + " - " + motor.name + " average current: " + motor.getAverageCurrent());
                         if (!motor.getIsNominal()) {
                             System.out.println(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal + "A to " + motor.maxNominal + "A");
+                            motorGood = false;
                         }
+                        if (!motor.notFaulted()) {
+                            System.out.println(name + " - " + motor.name + " has a fault! Check console above for details.");
+                            motorGood = false;
+                        }
+                        SmartDashboard.putBoolean(name + " Good", motorGood);
                     }
             }));
         }
