@@ -26,7 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import org.tahomarobotics.robot.util.FieldRegion;
+import edu.wpi.first.math.geometry.Rectangle2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
@@ -128,15 +129,32 @@ public class ShooterConstants {
     }
 
 
-    // Shooting regions (alliance-dependent, units in meters)
-    public static final FieldRegion BLUE_SHOOTING_REGION = new FieldRegion(0.0, 0.0, 3.75, 8.0); // Blue half
-    public static final FieldRegion RED_SHOOTING_REGION = new FieldRegion(12.75, 0.0, 16.5, 8.0); // Red half
 
-    // Trench region (base size, expands dynamically with velocity when moving towards trench)
-    public static final FieldRegion BASE_BLUE_TRENCH_REGION = new FieldRegion(3.75,0.0,5.75,8.0);
-    public static final FieldRegion BASE_RED_TRENCH_REGION = new FieldRegion(10.75,0.0,12.75,8.0);
-    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 0.5; // m/s - minimum velocity to start expanding
-    public static final double TRENCH_EXPAND_SCALE = 0.5; // meters per m/s of velocity
+    public static final RectangleWithCorners BLUE_SHOOTING = new RectangleWithCorners(
+            new Translation2d(0.0, 0.0), new Translation2d(3.75, 8.0));
+    public static final RectangleWithCorners RED_SHOOTING = new RectangleWithCorners(
+            new Translation2d(12.75, 0.0), new Translation2d(16.5, 8.0));
+    public static final RectangleWithCorners BLUE_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 0.0), new Translation2d(5.75, 8.0));
+    public static final RectangleWithCorners RED_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 0.0), new Translation2d(12.75, 8.0));
+
+    // Trench expansion parameters
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 0.5; // m/s
+    public static final double TRENCH_EXPAND_SCALE = 0.5; // meters per m/s
+
+    /** Rectangle with stored corners for logging */
+    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
+        public Rectangle2d rect() {
+            return new Rectangle2d(ll, ur);
+        }
+
+        public RectangleWithCorners expand(double amount) {
+            return new RectangleWithCorners(
+                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
+                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
+        }
+    }
 
     // Passing mode configuration (plug in values when determined)
     public static final Angle PASSING_HOOD_ANGLE = MID_HOOD_ANGLE; // Placeholder
