@@ -81,9 +81,9 @@ public class ChassisConstants {
                                 TRACK_WIDTH = Inches.of(23.75);
                                 WHEELBASE = Inches.of(19.75);
                         }
-                        case CAMERA_BOT -> {
-                                TRACK_WIDTH = Inches.of(20.75);
-                                WHEELBASE = Inches.of(20.75);
+                        case COMP_BOT_B -> {
+                                TRACK_WIDTH = Inches.of(21.75);
+                                WHEELBASE = Inches.of(21.75);
                         }
                         default -> {
                                 TRACK_WIDTH = Inches.of(23.75);
@@ -127,7 +127,7 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 10;
+        public static final double HEADING_CONTROL_KP = 0.5;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0;
 

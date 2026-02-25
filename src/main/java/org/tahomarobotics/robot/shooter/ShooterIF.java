@@ -53,6 +53,10 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default Command zeroHoodCommand() {
+        return Commands.none();
+    }
+
     default ShooterSimulation getSimulation() {
         return null;
     }

@@ -46,7 +46,7 @@ public class Hopper implements HopperIF {
         idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
-    public Command index() {
+    private Command index() {
         return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase);
     }
 
@@ -54,7 +54,7 @@ public class Hopper implements HopperIF {
         return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
     }
 
-    public void idleBase() {
+    private void idleBase() {
         hopper.setState(HopperState.IDLE);
     }
 
@@ -72,6 +72,14 @@ public class Hopper implements HopperIF {
 
     public Trigger isIdle() {
         return idleTrigger;
+    }
+
+    public void bindToTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(index());
     }
 
     public void removeDefaultCommand() {

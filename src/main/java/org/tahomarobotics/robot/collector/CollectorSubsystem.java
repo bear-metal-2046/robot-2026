@@ -93,7 +93,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
+        PUSHING(new VoltageOut(TUSH_PUSH_VOLTAGE), STOWED_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
@@ -156,11 +157,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotPositionSignal = leftPivotMotor.getPosition();
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
-        registerSysIdRoutine("Collector Right Pivot", createRightPivotSysIdRoutine());
-        registerSysIdRoutine("Collector Left Pivot", createLeftPivotSysIdRoutine());
+        registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
+        registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                rollerMotor.getSimState(), rightPivotMotor.getSimState()
+                rollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
@@ -186,20 +187,22 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
    private void setupZeroing() {
-       Command zeroCommand = this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
-               .andThen((this.runOnce(()->setPivotState(PivotState.ZEROING))))
-               .andThen(Commands.waitSeconds(ZEROING_DELAY))
-               .andThen(Commands.waitUntil(() -> this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-               .andThen(this.runOnce((this::zeroPivotMotor)))
-               .andThen(this.runOnce(()->setPivotState(PivotState.STOWED)));
-
        Trigger isZeroed = new Trigger(() -> this.hasBeenZeroed);
-       RobotModeTriggers.autonomous()
-               .or(RobotModeTriggers.teleop())
-               .and(isZeroed.negate())
-               .onTrue(zeroCommand);
+        RobotModeTriggers.teleop()
+            .and(isZeroed.negate())
+            .onTrue(getZeroingCommand());
    }
 
+public Command getZeroingCommand() {
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
+            .andThen(Commands.waitSeconds(ZEROING_DELAY))
+            .andThen(Commands.waitUntil(() ->
+                    this.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)
+                    && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+            .andThen(this.runOnce(this::zeroPivotMotor))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED)));
+}
 
     @Override
     public void subsystemPeriodic() {
@@ -239,7 +242,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     }
 
-    private SysIdRoutine createRightPivotSysIdRoutine() {
+    private SysIdRoutine createPivotSysIdRoutine() {
         return new SysIdRoutine(new SysIdRoutine.Config(
                 Volts.of(0.25).per(Second),
                 Volts.of(1.5),
@@ -269,6 +272,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     public Supplier<Angle> getPivotAngleSupplier() {
         return () -> rightPivotPositionSignal.getValue();
+    }
+
+    public Supplier<Angle> getLeftPivotAngleSupplier() {
+        return () -> leftPivotPositionSignal.getValue();
     }
 
 

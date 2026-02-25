@@ -64,6 +64,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
 
     private final TalonFXSimState collectorMotorSimState;
+    private final TalonFXSimState leftPivotMotorSimState;
     private final TalonFXSimState rightPivotMotorSimState;
 
     private final DCMotorSim motorSim;
@@ -72,12 +73,14 @@ public class CollectorSimulation extends AbstractSimulation {
     private Consumer<LinearVelocity> collectorVelocityConsumer;
     private Consumer<Angle> collectorPositionConsumer;
 
-    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState rightPivotMotorSimState) {
+    private Angle collectorAngle = Degrees.of(0);
+
+    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState leftPivotMotorSimState, TalonFXSimState rightPivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
 
         // setup collector motor simulation
         this.collectorMotorSimState = collectorMotorSimState;
-        this.collectorMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.collectorMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
         
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
@@ -87,6 +90,8 @@ public class CollectorSimulation extends AbstractSimulation {
                 ROLLER_MOTOR);
 
         // setup pivot motor simulation
+        this.leftPivotMotorSimState = leftPivotMotorSimState;
+        this.leftPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
         this.rightPivotMotorSimState = rightPivotMotorSimState;
         this.rightPivotMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
         
@@ -112,6 +117,10 @@ public class CollectorSimulation extends AbstractSimulation {
     public void setCollectorPositionConsumer(Consumer<Angle> collectorPositionConsumer) {
         assert (this.collectorPositionConsumer == null);
         this.collectorPositionConsumer = collectorPositionConsumer;
+    }
+
+    public Angle getCollectorAngle() {
+        return collectorAngle;
     }
 
     /**
@@ -151,6 +160,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
 
         // update collector pivot simulation
+        leftPivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
         rightPivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
         double pivotMotorVoltage = rightPivotMotorSimState.getMotorVoltageMeasure().in(Volts);
@@ -161,13 +171,19 @@ public class CollectorSimulation extends AbstractSimulation {
         double pivotAngularVelocityRadPerSec = pivotSim.getVelocityRadPerSec();
         double pivotAngularPositionRad = pivotSim.getAngleRads();
 
+        leftPivotMotorSimState.setRawRotorPosition(
+            Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
+        leftPivotMotorSimState.setRotorVelocity(
+            RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
         rightPivotMotorSimState.setRawRotorPosition(
             Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
         rightPivotMotorSimState.setRotorVelocity(
             RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
 
+        collectorAngle = Radians.of(pivotAngularPositionRad);
+
         if (collectorPositionConsumer != null) {
-            collectorPositionConsumer.accept(Radians.of(pivotAngularPositionRad));
+            collectorPositionConsumer.accept(collectorAngle);
         }
     }
 }

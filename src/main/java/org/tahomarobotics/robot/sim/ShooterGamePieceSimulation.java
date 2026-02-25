@@ -43,9 +43,8 @@ import edu.wpi.first.wpilibj.RobotController;
 public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     public enum ShooterPosition {
-        LEFT(Inches.of(6)),
-        CENTER(Inches.of(0)),
-        RIGHT(Inches.of(-6));
+        LEFT(Inches.of(8)),
+        RIGHT(Inches.of(-8));
 
         public final Distance lateralOffset;
 
@@ -63,24 +62,10 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
     private final Distance shooterForwardOffset;
     private final Distance initialHeight;
     private final Supplier<LinearVelocity> feederVelocity;
-
-    private static final LinearVelocity DEFAULT_SHOOTER_VELOCITY = MetersPerSecond.of(
-            RevolutionsPerSecond.of(40).in(RadiansPerSecond) * Inches.of(2).in(Meters));
-
-    private static final LinearVelocity DEFAULT_FEEDER_VELOCITY = DEFAULT_SHOOTER_VELOCITY.div(2d);
-
-    private static final Angle DEFAULT_SHOOTER_ANGLE = Degrees.of(65);
+    
     private static final Time INDEXING_DELAY = Milliseconds.of(75);
 
-    private static LinearVelocity shooterVelocityValue = MetersPerSecond.of(0d);
-
-    public ShooterGamePieceSimulation(HopperGamePieceSimulation hopperSimulation) {
-        this(hopperSimulation,
-                () -> shooterVelocityValue,
-                () -> DEFAULT_FEEDER_VELOCITY,
-                () -> DEFAULT_SHOOTER_ANGLE);
-    }
-
+    
     public ShooterGamePieceSimulation(
             HopperGamePieceSimulation hopperSimulation,
             Supplier<LinearVelocity> shooterVelocity,
@@ -93,17 +78,14 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
         this.shooterAngle = shooterAngle;
         this.hopperSimulation = hopperSimulation;
 
-        this.shooterForwardOffset = Inches.of(10);
-        this.initialHeight = Inches.of(18);
+        this.shooterForwardOffset = Inches.of(-7.0);
+        this.initialHeight = Inches.of(21.8);
     }
 
     @Override
     public void simulationPeriodic(int subFrame) {
 
-        if (subFrame != 0) {
-            return;
-        }
-
+       
         if (shooterVelocity.get().in(MetersPerSecond) <= 0 || feederVelocity.get().in(MetersPerSecond) <= 0) {
             return;
         }
@@ -124,7 +106,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
 
     private void shootFromPosition(ShooterPosition position) {
         Translation2d robotPosition = arena.getRobotPose().getTranslation();
-        Rotation2d shooterFacing = arena.getRobotPose().getRotation();
+        Rotation2d shooterFacing = arena.getRobotPose().getRotation().plus(Rotation2d.k180deg);
         LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
 
         Translation2d shooterPositionOnRobot = new Translation2d(
@@ -138,16 +120,7 @@ public class ShooterGamePieceSimulation extends AbstractSimulation {
                 shooterFacing,
                 initialHeight,
                 launchingSpeed,
-                shooterAngle.get());
+                Degrees.of(90).minus(shooterAngle.get()));
         arena.addGamePieceProjectile(fuel);
     }
-
-    public void shoot(boolean enable) {
-        if (enable) {
-            shooterVelocityValue = DEFAULT_SHOOTER_VELOCITY;
-        } else {
-            shooterVelocityValue = MetersPerSecond.of(0d);
-        }
-    }
-
 }

@@ -36,7 +36,7 @@ public final class Identity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
         COMP_BOT(),
         BETA_BOT("00:80:2F:40:6A:02"),
-        CAMERA_BOT("00:80:2F:33:04:F9");
+        COMP_BOT_B("00:80:2F:33:04:F9");
 
         final String[] macs;
 
