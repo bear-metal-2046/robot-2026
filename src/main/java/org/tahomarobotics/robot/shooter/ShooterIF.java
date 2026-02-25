@@ -66,17 +66,12 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    /**
-     * Sets up automatic shooter mode switching based on field position and trench proximity.
-     * Default implementation does nothing.
-     */
+
     default void setupShooterModeTriggers(Trigger protectedTrigger,
                                            Supplier<Double> poseXSupplier,
                                            Supplier<Boolean> isRedSupplier) {
-        // No-op for stub implementations
     }
 
-    /** Returns true if shooter is in protected mode. Default returns false. */
     default boolean isProtected() {
         return false;
     }

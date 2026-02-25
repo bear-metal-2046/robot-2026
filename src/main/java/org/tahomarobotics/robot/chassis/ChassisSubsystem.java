@@ -476,26 +476,18 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return totalCurrent;
     }
 
-    // ========== Trench Protection ==========
 
-    /**
-     * Creates a trigger that fires when the robot is inside any of the 4 trench protection zones.
-     * The zones expand based on robot velocity (faster = larger safety zone).
-     * Pass this trigger to ShooterSubsystem.setupProtectedModeTrigger().
-     */
     public Trigger createTrenchProtectionTrigger() {
         return new Trigger(() -> {
             Translation2d robotPos = getPose().getTranslation();
             double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
 
-            // Calculate expansion based on velocity
             double expand = 0.0;
             if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
                 expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
                          * ShooterConstants.TRENCH_EXPAND_SCALE;
             }
 
-            // Check all 4 trench regions (expanded)
             return ShooterConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
                    ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
                    ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
