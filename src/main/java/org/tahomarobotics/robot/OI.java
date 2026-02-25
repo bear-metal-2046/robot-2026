@@ -38,8 +38,8 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import java.util.Set;
 
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
-import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -52,10 +52,10 @@ public class OI {
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
     private final CollectorIF collector;
-    private final HopperIF hopper;
     private final Chassis chassis;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
+    private final ClimberIF climber;
     private final Simulation simulation;
 
     private enum Bindings {
@@ -69,10 +69,10 @@ public class OI {
 
         DriverStation.silenceJoystickConnectionWarning(Robot.isSimulation());
         collector = robotContainer.collector;
-        hopper = robotContainer.hopper;
         chassis = robotContainer.chassis;
         shooter = robotContainer.shooter;
         indexer = robotContainer.indexer;
+        climber = robotContainer.climber;
         simulation = robotContainer.simulation;
 
         bindTeleopControls();
@@ -93,18 +93,21 @@ public class OI {
             .alongWith(chassis.aimChassis()));
 
         // Menu Button - Begin and finish swerve alignment sequence
-        driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
-        // A - Turn off shooter
-        driverController.a().onTrue(shooter.turnOff());
-
+        //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(hopper.index()));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(collector.tushPush().repeatedly()));
+
+        // Menu Button - Begin and finish swerve alignment sequence
+        driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
 
         // Hold LT - collector rollers
         driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
+
+        // Start - Deploy/climb climber
+        driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

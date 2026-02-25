@@ -36,6 +36,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -222,5 +224,15 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                     }
             }));
         }
+    public abstract Current getTotalCurrent();
+    
+    public static void logCurrent() {
+        Current totalCurrent = Amps.of(0);
+        for (AbstractSubsystem subsystem : allSubsystems) {
+            Current subsystemCurrent = subsystem.getTotalCurrent();
+            Logger.recordOutput("Total Currents/" + subsystem.getClass().getSimpleName(), subsystemCurrent.in(Amps));
+            totalCurrent = totalCurrent.plus(subsystemCurrent);
+        }
+        Logger.recordOutput("Total Currents/Total Current", totalCurrent.in(Amps));
     }
 }

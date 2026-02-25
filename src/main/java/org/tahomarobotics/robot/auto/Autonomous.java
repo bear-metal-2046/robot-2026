@@ -38,7 +38,7 @@ import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
-
+import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tinylog.Logger;
 import com.pathplanner.lib.util.FlippingUtil;
 
@@ -51,12 +51,14 @@ public class Autonomous {
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
+    private final ClimberIF climber;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
+        climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
@@ -110,6 +112,9 @@ public class Autonomous {
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command depotAuto =
                 chassis.pathCommand("Start to Depot", startingPoints)
+                .alongWith(collector.zeroCollectorCommand())
+                .alongWith(shooter.zeroHoodCommand())
+                .alongWith(climber.zeroClimberCommand())
                         .andThen(collector.collect())
                         .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
                         .andThen(collector.idle())
