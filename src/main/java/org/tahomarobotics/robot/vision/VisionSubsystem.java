@@ -114,7 +114,6 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt2Pose.poseEstimate().pose.getTranslation(),
             mt1Pose.poseEstimate().pose.getRotation());
 
-
         Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean()
             ? VisionConstants.DISABLED_STANDARD_DEVIATIONS
             : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        

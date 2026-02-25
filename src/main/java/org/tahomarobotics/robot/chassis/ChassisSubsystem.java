@@ -126,7 +126,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         oldOffsets = new Angle[drivetrain.getModules().length];
         aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
-        state = drivetrain.getStateCopy();
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
