@@ -36,6 +36,8 @@ import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 
+import com.ctre.phoenix6.SignalLogger;
+
 
 public class Robot extends LoggedRobot {
 
@@ -66,6 +68,9 @@ public class Robot extends LoggedRobot {
             (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? "/home/lvuser/logs" : "/u/logs" // BETA_BOT USB drive is broken, others should go to the default stick
         ));
         Logger.start();
+
+        var status = SignalLogger.setPath("/home/lvuser/logs");
+        org.tinylog.Logger.info(status.getDescription());
 
         // logs the duration of commands that finish or get interrupted
         CommandLogger.install();
