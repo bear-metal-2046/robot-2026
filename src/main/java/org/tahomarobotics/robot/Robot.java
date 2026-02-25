@@ -96,7 +96,6 @@ public class Robot extends LoggedRobot {
         if (robotContainer.auto.getAutonomousCommand() != null) {
             CommandScheduler.getInstance().schedule(robotContainer.auto.getAutonomousCommand());
         }
-        robotContainer.shooter.setUpShooter(robotContainer.chassis::getPose, robotContainer.chassis::getSpeeds);
     }
 
     @Override
