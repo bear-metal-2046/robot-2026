@@ -12,7 +12,7 @@
         "y": 5.9653199905890215
       },
       "isLocked": true,
-      "linkedName": "Front of depot"
+      "linkedName": "Depot - Front of depot"
     },
     {
       "anchor": {
@@ -41,7 +41,7 @@
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Front of depot"
+      "linkedName": "Depot - Front of depot"
     }
   ],
   "rotationTargets": [],

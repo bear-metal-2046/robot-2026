@@ -154,12 +154,10 @@ public class Autonomous {
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
                         .andThen(chassis.pathCommand("Collect Center", startingPoints)
                                 .raceWith(collector.collect()))
-                        .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
-                            .raceWith(Commands.waitSeconds(1.5)))
-                        .andThen(shooter.idle())
+                            .withTimeout(1.5))
                         .withName(name);
         return new AutoPath(name, trenchAuto, startingPoints);
     }

@@ -20,12 +20,12 @@
         "y": 4.0
       },
       "prevControl": {
-        "x": 3.758959549490034,
-        "y": 4.0
+        "x": 3.0840688018979834,
+        "y": 4.642894424673784
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Trench - Front of hub"
     }
   ],
   "rotationTargets": [],

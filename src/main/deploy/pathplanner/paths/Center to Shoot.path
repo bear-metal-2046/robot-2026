@@ -8,59 +8,68 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.679487503959818,
-        "y": 3.959670930827578
+        "x": 7.495338078291816,
+        "y": 3.0397746144721225
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.829288194444445,
-        "y": 0.7124826388888892
+        "x": 5.935255041518388,
+        "y": 0.6512336892052202
       },
       "prevControl": {
-        "x": 6.87166944760682,
-        "y": 0.7491169621002315
+        "x": 6.3979003558718865,
+        "y": 0.6619928825622776
       },
       "nextControl": {
-        "x": 3.5437047141608153,
-        "y": 0.6321561713040275
+        "x": 5.364259393470805,
+        "y": 0.637954720645975
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.2783506944444447,
-        "y": 0.7124826388888892
+        "x": 3.5789916963226576,
+        "y": 0.6512336892052202
       },
       "prevControl": {
-        "x": 3.575797408904043,
-        "y": 0.5964425242471711
+        "x": 3.837212336892053,
+        "y": 0.39301304863582454
       },
       "nextControl": {
-        "x": 2.1283507202490126,
-        "y": 1.1611214113361013
+        "x": 3.1466782565409734,
+        "y": 1.0835471289869048
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.5,
+        "x": 3.2,
         "y": 4.0
       },
       "prevControl": {
-        "x": 2.582234982495297,
+        "x": 3.282234982495297,
         "y": 4.298308346909362
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Trench - Front of hub"
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 2,
+      "rotationDegrees": 90.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -80,7 +89,7 @@
   "folder": "Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }
