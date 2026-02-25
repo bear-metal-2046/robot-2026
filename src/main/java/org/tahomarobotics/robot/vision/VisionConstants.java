@@ -85,4 +85,18 @@ public class VisionConstants {
     public static final SimCameraProperties LL4_1280_800 = new SimCameraProperties()
         .setCalibration(HORIZONTAL_RESOLUTION, VERTICAL_RESOLUTION, 
             Rotation2d.fromRadians(DIAGONAL_FOV.in(Radians)));
+
+    public static enum IMUMode {
+        EXTERNAL_ONLY(0),
+        EXTERNAL_SEED(1),
+        INTERNAL_ONLY(2),
+        INTERNAL_MT1_ASSIST(3),
+        INTERNAL_EXTERNAL_ASSIST(4);
+
+        private final int mode;
+
+        IMUMode(int mode) {
+            this.mode = mode;
+        }
+    }
 }
