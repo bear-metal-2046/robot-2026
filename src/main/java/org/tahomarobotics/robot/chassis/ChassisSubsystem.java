@@ -32,6 +32,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.DeviceConstructor;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
@@ -97,6 +98,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SwerveDriveLimiter swerveDriveLimiter;
     private final ProfiledPIDController profiledPIDController;
 
+    private SwerveDriveState state;
+
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
                 ChassisConstants.getModuleConfig(FRONT_LEFT_MODULE),
@@ -123,6 +126,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         oldOffsets = new Angle[drivetrain.getModules().length];
         aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
+        state = drivetrain.getStateCopy();
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
 
@@ -170,8 +174,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             });
         }
 
+        state = drivetrain.getStateCopy();
+
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
-        var state = drivetrain.getStateCopy();
+
         Logger.recordOutput("Drive/OdometryPose", state.Pose);
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
@@ -182,7 +188,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getDegrees());
+        Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
     }
@@ -303,7 +309,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
-            drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+            state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
         ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
@@ -439,7 +445,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public Rotation2d getChassisHeading() {
-        return drivetrain.getStateCopy().Pose.getRotation();
+        return state.Pose.getRotation();
     }
 
     public void setControl(SwerveRequest request) {
