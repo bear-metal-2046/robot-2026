@@ -62,7 +62,7 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
 
-                }) .finallyDo(shooter::stopShooterWheel)
+                }).onlyIf(() -> !isProtected()) .finallyDo(shooter::stopShooterWheel)
                 .withName("Aim Shooter");
     }
 
