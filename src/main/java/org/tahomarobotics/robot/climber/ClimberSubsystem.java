@@ -40,6 +40,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -102,7 +103,9 @@ public class ClimberSubsystem extends AbstractSubsystem {
     // -- Zeroing --
 
     private void setupZeroing() {
+        Trigger isZeroed = new Trigger(()-> this.isZeroed);
         RobotModeTriggers.teleop()
+            .and(isZeroed.negate())
             .onTrue(getZeroingCommand());
     }
 
