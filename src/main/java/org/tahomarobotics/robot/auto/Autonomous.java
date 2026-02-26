@@ -54,7 +54,6 @@ public class Autonomous {
     private final CollectorIF collector;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
-    private final HopperIF hopper;
     private final ClimberIF climber;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
@@ -63,7 +62,6 @@ public class Autonomous {
         collector = container.collector;
         shooter = container.shooter;
         indexer = container.indexer;
-        hopper = container.hopper;
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
