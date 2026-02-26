@@ -164,12 +164,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         if (shooterMode == ShooterMode.PROTECTED) {
-            rightShooterMotor.setControl(velocityRequest.withVelocity(0.0));
-            return;
+            angularVelocity = ShooterConstants.PROTECTED_SHOOTER_VELOCITY;
         } else if (shooterMode == ShooterMode.PASSING) {
-            rightShooterMotor.setControl(velocityRequest.withVelocity(PASSING_SHOOTER_VELOCITY));
-            return;
+            angularVelocity = PASSING_SHOOTER_VELOCITY;
         }
+
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
@@ -194,7 +193,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void setHoodAngle(Angle angle) {
-        if (shooterMode == ShooterMode.PROTECTED) return;
+        if (shooterMode == ShooterMode.PROTECTED) {
+            angle = ShooterConstants.PROTECTED_HOOD_ANGLE;
+        }
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
