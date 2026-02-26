@@ -122,8 +122,10 @@ public class Autonomous {
                         //will zero regardless of if the robot has already zeroed, because
                         //we want to test how an auto will work in a match and auto will be called
                         //first and only once, so it isn't a problem for actual matches
+                    .andThen(collector.deploy())
                     .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
                         .raceWith(collector.collect()))
+                    .andThen(collector.stow())
                     .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
@@ -149,8 +151,10 @@ public class Autonomous {
                             .alongWith(indexer.index(chassis::getDistanceToTarget)))
                                 .withTimeout(1.5))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(collector.deploy())
                         .andThen(chassis.pathCommand("Collect Center", startingPoints)
                                 .raceWith(collector.collect()))
+                        .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
