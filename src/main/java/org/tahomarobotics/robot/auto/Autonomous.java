@@ -65,6 +65,7 @@ public class Autonomous {
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
+        autoChooser.addOption("Trench Auto", getTrenchAuto());
 
         var selected = autoChooser.getSelected();
 
@@ -133,6 +134,33 @@ public class Autonomous {
                 .withName(name);
 
         return new AutoPath(name, depotAuto, startingPoints);
+    }
+
+    private AutoPath getTrenchAuto() {
+        String name = "Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        Command trenchAuto =
+                chassis.pathCommand("Start to Shoot", startingPoints)
+                            .alongWith(collector.zeroCollectorCommand())
+                            .alongWith(shooter.zeroHoodCommand())
+                            .alongWith(climber.zeroClimberCommand())
+                            //will zero regardless of if the robot has already zeroed, because
+                            //we want to test how an auto will work in a match and auto will be called
+                            //first and only once, so it isn't a problem for actual matches
+                        .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
+                            .alongWith(indexer.index(chassis::getDistanceToTarget)))
+                                .withTimeout(1.5))
+                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(collector.deploy())
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints)
+                                .raceWith(collector.collect()))
+                        .andThen(collector.stow())
+                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                            .withTimeout(1.5))
+                        .withName(name);
+        return new AutoPath(name, trenchAuto, startingPoints);
     }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
