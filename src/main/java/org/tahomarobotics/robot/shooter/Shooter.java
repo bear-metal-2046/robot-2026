@@ -28,6 +28,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.function.Supplier;
@@ -81,7 +82,7 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/TargetHoodAngle", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
 
-                }).onlyIf(() -> !isProtected())
+                }).onlyWhile(() -> !isProtected())
                 .finallyDo(shooter::stopShooterWheel)
                 .withName("Aim Shooter");
     }
