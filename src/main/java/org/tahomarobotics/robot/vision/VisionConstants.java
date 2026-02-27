@@ -45,11 +45,19 @@ import static edu.wpi.first.units.Units.Degrees;
 
 public class VisionConstants {
 
-    public static final CameraConfiguration TEST_CAMERA = new CameraConfiguration(
+    public static final CameraConfiguration ANGLED_CAMERA = new CameraConfiguration(
+            "limelight-angled",
+            new Transform3d(
+                new Translation3d(Inches.of(-9.372), Inches.of(2.938), Inches.of(17.873)),
+                new Rotation3d(Degrees.of(0), Degrees.of(-144), Degrees.of(180))
+            )
+    );
+
+    public static final CameraConfiguration FLAT_CAMERA = new CameraConfiguration(
             "limelight",
             new Transform3d(
-                new Translation3d(Inches.of(4.5), Inches.of(0), Inches.of(8.66142)),
-                new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0))
+                    new Translation3d(Inches.of(-10.704), Inches.of(-2.938), Inches.of(17.355)),
+                    new Rotation3d(Degrees.of(0), Degrees.of(54.0), Degrees.of(180))
             )
     );
 
