@@ -121,7 +121,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
         
         rightPivotMotor.setControl(controlRequest);
-        org.tinylog.Logger.info("Collector set to position: " + pivotState);
+        org.tinylog.Logger.info("Collector set to state: " + pivotState);
     }
 
     private final CollectorSimulation simulation;
@@ -184,13 +184,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
 public Command getZeroingCommand() {
-    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))
             .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
             .andThen(Commands.waitSeconds(ZEROING_DELAY))
             .andThen(Commands.waitUntil(() ->
                     getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
             .andThen(this.runOnce(this::zeroPivotMotor))
-            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED)));
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
 }
 
     @Override
