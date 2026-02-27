@@ -283,6 +283,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
         if (mode == ShooterMode.PROTECTED) {
+            Logger.recordOutput("Shooter/Requested Hood Angle", PROTECTED_HOOD_ANGLE);
+            Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
             hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
             stopShooterWheel();
         }
