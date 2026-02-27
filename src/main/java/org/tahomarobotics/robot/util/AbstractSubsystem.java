@@ -30,11 +30,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
-import org.littletonrobotics.junction.Logger;
+import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -42,6 +47,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     private static final List<AbstractSubsystem> allSubsystems = new ArrayList<>();
     private static final Map<String, SysIdRoutine> sysIdRoutines = new HashMap<>();
+    private static final Map<String, SystemCheckRoutine> systemCheckRoutines = new HashMap<>();
 
     public static List<AbstractSubsystem> getAllSubsystems() {
         return Collections.unmodifiableList(allSubsystems);
@@ -49,6 +55,10 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public static Map<String, SysIdRoutine> getSysIdRoutines() {
         return Collections.unmodifiableMap(sysIdRoutines);
+    }
+
+    public static Map<String, SystemCheckRoutine> getSystemCheckRoutines() {
+        return Collections.unmodifiableMap(systemCheckRoutines);
     }
 
     private final String name;
@@ -60,6 +70,10 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         name = this.getClass().getSimpleName();
         allSubsystems.add(this);
         PerformanceMonitor.registerTask("Subsystem/" + name, PerformanceMonitor.PERIOD_SLOW_MS);
+    }
+
+    public void registerSystemCheckRoutine(String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
+        systemCheckRoutines.put(routineName, new SystemCheckRoutine(routineName, command, motors));
     }
 
     public void registerSysIdRoutine(String routineName, SysIdRoutine routine) {
@@ -86,6 +100,132 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
     public abstract void subsystemPeriodic();
 
+    public static class SystemCheckMotor {
+        String name;
+        TalonFX motor;
+        Current minNominal;
+        Current maxNominal;
+
+        public SystemCheckMotor(String name, TalonFX motor, Current minNominal, Current maxNominal) {
+            this.name = name;
+            this.motor = motor;
+            this.minNominal = minNominal;
+            this.maxNominal = maxNominal;
+        }
+
+        private Current total = Amps.of(0);
+        private int count = 0;
+
+        Current getSupplyCurrent() {
+            return motor.getSupplyCurrent().getValue();
+        }
+
+        void measureCurrent() {
+            total = total.plus(getSupplyCurrent());
+            count++;
+        }
+
+        void clearAverage() {
+            total = Amps.of(0);
+            count = 0;
+        }
+
+        Current getAverageCurrent() {
+            return count > 0 ? total.div(count) : Amps.of(0);
+        }
+
+        boolean getIsNominal() {
+            Current avg = getAverageCurrent();
+            return avg.gt(minNominal) && avg.lt(maxNominal);
+        }
+
+        boolean notFaulted() {
+            boolean healthy = true;
+
+            if (motor.getFault_Hardware().getValue()) {
+                org.tinylog.Logger.error("{}: Hardware fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_DeviceTemp().getValue()) {
+                org.tinylog.Logger.error("{}: Device temperature fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_ProcTemp().getValue()) {
+                org.tinylog.Logger.error("{}: Processor temperature fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_UnlicensedFeatureInUse().getValue()) {
+                org.tinylog.Logger.error("{}: Unlicensed feature in use", name);
+                healthy = false;
+            }
+            if (motor.getFault_RemoteSensorDataInvalid().getValue()) {
+                org.tinylog.Logger.error("{}: Remote sensor data invalid", name);
+                healthy = false;
+            }
+            if (motor.getFault_BootDuringEnable().getValue()) {
+                org.tinylog.Logger.error("{}: Device booted while enabled", name);
+                healthy = false;
+            }
+            if (motor.getFault_OverSupplyV().getValue()) {
+                org.tinylog.Logger.error("{}: Over supply voltage fault detected", name);
+                healthy = false;
+            }
+            if (motor.getFault_RemoteSensorPosOverflow().getValue()) {
+                org.tinylog.Logger.error("{}: Remote sensor position overflow", name);
+                healthy = false;
+            }
+
+            return healthy;
+        }
+    }
+
+    public static class SystemCheckRoutine {
+        String name;
+        Supplier<Command> command;
+        SystemCheckMotor[] motors;
+
+        SystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor... motors) {
+            this.name = name;
+            this.command = command;
+            this.motors = motors;
+        }
+
+        private void measureCurrents() {
+            for (SystemCheckMotor motor : motors) {
+                motor.measureCurrent();
+            }
+        }
+
+        private void clearAverages() {
+            for (SystemCheckMotor motor : motors) {
+                motor.clearAverage();
+            }
+        }
+
+        public Command getCommand() {
+            Command measureCommand = Commands.runOnce(this::clearAverages)
+                .andThen(Commands.run(this::measureCurrents));
+
+            return command.get().raceWith(measureCommand)
+                .andThen(Commands.runOnce(() -> {
+                    boolean motorGood = true;
+                    for (SystemCheckMotor motor : motors) {
+                        motorGood = true;
+                        org.tinylog.Logger.info(name + " - " + motor.name + " average current: " + motor.getAverageCurrent().in(Amps) + "A");
+                        if (!motor.getIsNominal()) {
+                            org.tinylog.Logger.error(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal.in(Amps) + "A to " + motor.maxNominal.in(Amps) + "A");
+                            motorGood = false;
+                        }
+                        if (!motor.notFaulted()) {
+                            org.tinylog.Logger.error(name + " - " + motor.name + " has a fault! Check console above for details.");
+                            motorGood = false;
+                        }
+                        SmartDashboard.putBoolean(name + " Good", motorGood);
+                    }
+            }));
+        }
+    }
+    
     public abstract Current getTotalCurrent();
     
     public static void logCurrent() {
