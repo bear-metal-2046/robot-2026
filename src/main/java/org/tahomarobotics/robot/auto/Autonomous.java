@@ -64,7 +64,7 @@ public class Autonomous {
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
-        autoChooser.addOption("Depot Auto", getDepotAuto());
+        autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
         autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
         autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
 
