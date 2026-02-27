@@ -29,6 +29,9 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
 
+import org.littletonrobotics.junction.Logger;
+
+import edu.wpi.first.math.MathUtil;
 
 public class SwerveDriveLimiter {
 
@@ -82,12 +85,9 @@ public class SwerveDriveLimiter {
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
 
-        boolean requiresLimiting = !((decelerationLimit < averageAcceleration) && (averageAcceleration < accelerationLimit));
-        // returns false if averageAcceleration is within the range between
-        // the deceleration lower bound and the acceleration higher bound. Otherwise true.
-        double scale = requiresLimiting ? accelerationLimit / averageAcceleration : 1.0;
-        //set scale to 1 if the requested acceleration is fine,
-        //but if it's not, set scale to the max/avg, which will be less than 1
+        double scale = MathUtil.clamp(accelerationLimit / averageAcceleration, 0d, 1d);
+        // Set the scale to to the max / average
+        // Clamp the scale between 0 and 1 to prevent sudden acceleration when decelerating
 
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
