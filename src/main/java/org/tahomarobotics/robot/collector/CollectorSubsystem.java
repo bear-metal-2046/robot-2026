@@ -158,7 +158,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
-        registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
+        registerSysIdRoutine("Collector Left Pivot", createLeftPivotSysIdRoutine());
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
                 rollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
@@ -281,6 +281,4 @@ public Command getZeroingCommand() {
     public Supplier<Angle> getLeftPivotAngleSupplier() {
         return () -> leftPivotPositionSignal.getValue();
     }
-
-
 }
