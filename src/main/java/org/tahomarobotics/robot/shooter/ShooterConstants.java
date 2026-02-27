@@ -37,7 +37,7 @@ public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
     public static final double HOOD_GEAR_RATIO = 150.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Volts.of(1) : Volts.of(-1); 
+    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
     public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
@@ -84,7 +84,7 @@ public class ShooterConstants {
                             .withKA(0.012939)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.CounterClockwise_Positive)
+                    .withInverted(InvertedValue.Clockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
                     .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
@@ -108,7 +108,7 @@ public class ShooterConstants {
                             .withKG(0.6)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
-                    .withInverted(InvertedValue.Clockwise_Positive)
+                    .withInverted(InvertedValue.CounterClockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
                     .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)

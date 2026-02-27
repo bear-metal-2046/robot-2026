@@ -40,7 +40,7 @@ public class CollectorConstants {
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
-    static final double PIVOT_GEAR_RATIO = 72d / 9d * 36d / 12d;
+    static final double PIVOT_GEAR_RATIO = (72d / 10d) * (36d / 12d);
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(4); 
 
@@ -50,7 +50,7 @@ public class CollectorConstants {
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
     //placeholder values, deployed should be at 0 according to Davis
-    static final Angle DEPLOYED_POSITION = Degrees.of(6);
+    static final Angle DEPLOYED_POSITION = Degrees.of(-19);
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
@@ -81,11 +81,11 @@ public class CollectorConstants {
             .withSlot0(
                     new Slot0Configs()
                             .withKP(62.077)
-                        //     .withKD(1.906)
+                            .withKD(1.906)
                         //     .withKS(0.22321)
                             .withKV(1.0615)
                         //     .withKA(1.0943)
-                            .withKG(0.18457)
+                            .withKG(0.3457)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     // NOTE: Clockwise_Positive is a placeholder, find the real direction

@@ -142,7 +142,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
-        // setupZeroing();
+        setupZeroing();
     }
 
     private void setupZeroing() {
