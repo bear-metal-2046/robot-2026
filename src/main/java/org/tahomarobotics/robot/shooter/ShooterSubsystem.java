@@ -31,7 +31,9 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -286,6 +288,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         }
     }
 
+
+    void setShooterModeInternal(ShooterMode mode) {
+        if (shooterMode == ShooterMode.PROTECTED) return;
+        if (shooterMode == mode) return;
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Mode", mode.name());
+    }
+
     enum ShooterMode {
         SHOOTING,
         PASSING,
@@ -296,38 +306,25 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return shooterMode == ShooterMode.PROTECTED;
     }
 
-
-    public void setupShooterModeTriggers(Trigger protectedTrigger,
-                                          Supplier<Double> poseXSupplier,
-                                          Supplier<Boolean> isRedSupplier) {
-        protectedTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)));
-
-        Trigger onScoringSide = new Trigger(() -> {
-            double x = poseXSupplier.get();
-            boolean isRed = isRedSupplier.get();
-            return isRed ? (x > RED_SHOOTING_LINE_X) : (x < BLUE_SHOOTING_LINE_X);
-        });
-
-        Trigger shootingTrigger = onScoringSide.and(protectedTrigger.negate());
-        Trigger passingTrigger = onScoringSide.negate().and(protectedTrigger.negate());
-
-        shootingTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.SHOOTING)));
-        passingTrigger.onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PASSING)));
-
-        org.tinylog.Logger.info("Set up shooter mode triggers");
+    public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
+        protectedTrigger
+            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)))
+            .onFalse(this.runOnce(() -> {
+                ShooterMode mode = isOnScoringSide(poseSupplier.get())
+                    ? ShooterMode.SHOOTING
+                    : ShooterMode.PASSING;
+                setShooterMode(mode);
+            }));
+        org.tinylog.Logger.info("Set up protected trigger");
     }
 
+    private boolean isOnScoringSide(Pose2d pose) {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        double poseX = pose.getX();
 
-    public void setPassingMode() {
-        if (shooterMode != ShooterMode.PROTECTED) {
-            setShooterMode(ShooterMode.PASSING);
-        }
-    }
-
-
-    public void setShootingMode() {
-        if (shooterMode != ShooterMode.PROTECTED) {
-            setShooterMode(ShooterMode.SHOOTING);
-        }
+        return isRedAlliance
+            ? poseX > RED_SHOOTING_LINE_X
+            : poseX < BLUE_SHOOTING_LINE_X;
     }
 }

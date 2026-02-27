@@ -164,7 +164,7 @@ public class ShooterConstants {
 
     // Passing mode configuration (plug in values when determined)
     public static final Angle PASSING_HOOD_ANGLE = MID_HOOD_ANGLE; // Placeholder
-    public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0);
+    public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
     public static final AngularVelocity PASSING_SHOOTER_VELOCITY = IDLE_VELOCITY; // Placeholder
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 }

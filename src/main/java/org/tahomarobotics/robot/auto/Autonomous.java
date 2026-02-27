@@ -119,7 +119,7 @@ public class Autonomous {
                         .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
                         .andThen(collector.idle())
                         .andThen(chassis.pathCommand("Depot to Hub", startingPoints))
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
+                        .andThen(shooter.aimShooter(chassis::getPose))
                         .andThen(Commands.waitSeconds(1.5))
                         .andThen(shooter.turnOff())
                         .andThen(chassis.pathCommand("Hub to Climb Line-Up", startingPoints)

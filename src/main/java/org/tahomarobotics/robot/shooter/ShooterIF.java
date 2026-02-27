@@ -27,8 +27,8 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -50,7 +50,7 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default Command aimShooter(Supplier<Distance> aimDistanceSupplier) {
+    default Command aimShooter(Supplier<Pose2d> poseSupplier) {
         return Commands.none();
     }
 
@@ -66,10 +66,7 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-
-    default void setupShooterModeTriggers(Trigger protectedTrigger,
-                                           Supplier<Double> poseXSupplier,
-                                           Supplier<Boolean> isRedSupplier) {
+    default void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
     }
 
     default boolean isProtected() {

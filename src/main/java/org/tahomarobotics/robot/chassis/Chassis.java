@@ -217,11 +217,6 @@ public class Chassis implements AutoCloseable {
         return chassis.createTrenchProtectionTrigger();
     }
 
-    public double getPoseX() {
-        return chassis.getPose().getX();
-    }
 
-    public boolean isRedAlliance() {
-        return DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
-    }
+
 }
