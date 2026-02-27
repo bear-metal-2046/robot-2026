@@ -352,10 +352,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withRotationalRate(omegaRadiansPerSecond));
 
             Logger.recordOutput("Chassis/Target Heading", targetHeading.in(Degrees));
+            Logger.recordOutput("Chassis/Heading Error",
+                Math.abs(targetHeading.in(Degrees) - drivetrain.getStateCopy().Pose.getRotation().getDegrees()));
         })
         .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
-        .andThen(() -> org.tinylog.Logger.info("Applied target heading"))
-        .ignoringDisable(true));
+        .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
     public boolean isAtShootingAngle() {
