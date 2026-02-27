@@ -157,9 +157,10 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints) {
+     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, boolean mirrored) {
         try {
-            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            PathPlannerPath path = mirrored ?
+                    PathPlannerPath.fromPathFile(pathName).mirrorPath() : PathPlannerPath.fromPathFile(pathName);
 
             if (startingPoints != null && startingPoints.isEmpty()) {
                 Pose2d startPose = path.getStartingHolonomicPose().orElse(new Pose2d());

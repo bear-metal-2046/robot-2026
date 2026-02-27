@@ -65,7 +65,8 @@ public class Autonomous {
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
-        autoChooser.addOption("Trench Auto", getTrenchAuto());
+        autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
+        autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -114,8 +115,9 @@ public class Autonomous {
     private AutoPath getDepotAuto() {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        boolean f = false;
         Command depotAuto =
-                chassis.pathCommand("Start to Depot",startingPoints)
+                chassis.pathCommand("Start to Depot",startingPoints,f)
                         .alongWith(collector.zeroCollectorCommand())
                         .alongWith(shooter.zeroHoodCommand())
                         .alongWith(climber.zeroClimberCommand())
@@ -123,10 +125,10 @@ public class Autonomous {
                         //we want to test how an auto will work in a match and auto will be called
                         //first and only once, so it isn't a problem for actual matches
                     .andThen(collector.deploy())
-                    .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
+                    .andThen(chassis.pathCommand("Plow Through Depot",startingPoints,f)
                         .raceWith(collector.collect()))
                     .andThen(collector.stow())
-                    .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
+                    .andThen(chassis.pathCommand("Depot to Hub",startingPoints,f))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .withTimeout(1.5))
@@ -136,11 +138,11 @@ public class Autonomous {
         return new AutoPath(name, depotAuto, startingPoints);
     }
 
-    private AutoPath getTrenchAuto() {
+    private AutoPath getTrenchAuto(boolean mirrored) {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command trenchAuto =
-                chassis.pathCommand("Start to Shoot", startingPoints)
+                chassis.pathCommand("Start to Shoot", startingPoints, mirrored)
                             .alongWith(collector.zeroCollectorCommand())
                             .alongWith(shooter.zeroHoodCommand())
                             .alongWith(climber.zeroClimberCommand())
@@ -150,12 +152,12 @@ public class Autonomous {
                         .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
                             .alongWith(indexer.index(chassis::getDistanceToTarget)))
                                 .withTimeout(1.5))
-                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints, mirrored))
                         .andThen(collector.deploy())
-                        .andThen(chassis.pathCommand("Collect Center", startingPoints)
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints, mirrored)
                                 .raceWith(collector.collect()))
                         .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
+                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                             .withTimeout(1.5))
