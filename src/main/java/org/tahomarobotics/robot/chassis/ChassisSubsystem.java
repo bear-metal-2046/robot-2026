@@ -352,16 +352,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withRotationalRate(omegaRadiansPerSecond));
 
             Logger.recordOutput("Chassis/Target Heading", targetHeading.in(Degrees));
-            Logger.recordOutput("Chassis/Omega Radians Per Second", omegaRadiansPerSecond);
-            Logger.recordOutput("Chassis/Goal", profiledPIDController.getGoal());
-            org.tinylog.Logger.info("Applying target heading ...");
-
-            for (int i = 0; i < drivetrain.getModules().length; i++) {
-                Logger.recordOutput("Chassis/Drive Applied Control Requests/" + i,
-                    drivetrain.getModule(i).getDriveMotor().getAppliedControl().toString());
-                Logger.recordOutput("Chassis/Steer Applied Control Requests/" + i,
-                    drivetrain.getModule(i).getSteerMotor().getAppliedControl().toString());
-            }
         })
         .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
         .andThen(() -> org.tinylog.Logger.info("Applied target heading"))
