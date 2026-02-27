@@ -29,8 +29,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
 
-import org.littletonrobotics.junction.Logger;
-
 import edu.wpi.first.math.MathUtil;
 
 public class SwerveDriveLimiter {
@@ -41,12 +39,10 @@ public class SwerveDriveLimiter {
     private static final double MICROSECONDS_TO_SECONDS = 0.000001;
 
     private final double accelerationLimit; //in meters per second squared
-    private final double decelerationLimit; //in meters per second squared
 
     public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration, LinearAcceleration maxDeceleration) {
         this.kinematics = kinematics;
         this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
-        this.decelerationLimit = -maxDeceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
         prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
         prevStates = new SwerveModuleState[4];
         //the prevStates and prevTime will get refreshed when calculate or reset is called
