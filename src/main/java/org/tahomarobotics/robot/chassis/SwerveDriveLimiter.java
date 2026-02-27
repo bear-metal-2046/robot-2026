@@ -40,7 +40,7 @@ public class SwerveDriveLimiter {
 
     private final double accelerationLimit; //in meters per second squared
 
-    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration, LinearAcceleration maxDeceleration) {
+    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
         this.kinematics = kinematics;
         this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
         prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
