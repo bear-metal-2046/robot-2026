@@ -94,8 +94,6 @@ public class OI {
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
-        // A - Turn off shooter
-        driverController.a().onTrue(shooter.turnOff());
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
             .whileTrue(indexer.index(chassis::getDistanceToTarget).alongWith(collector.tushPush().repeatedly()));
@@ -136,6 +134,10 @@ public class OI {
         driverController.povDown().whileTrue(deferSysId(sendableChooser, r -> r.dynamic(SysIdRoutine.Direction.kReverse)));
         driverController.povLeft().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kReverse)));
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
+
+        AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
+            SmartDashboard.putData("SystemCheck/" + name, routine.getCommand());
+        });
     }
 
     public void exitTestMode() {

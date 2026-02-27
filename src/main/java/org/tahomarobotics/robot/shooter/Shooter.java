@@ -43,22 +43,13 @@ public class Shooter implements ShooterIF {
     }
 
     public Command turnOff() {
-        return shooter.runOnce(() -> {
-            shooter.stopShooterWheel();
-        }).withName("Turn Off Shooter");
+        return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
     }
 
-    private void idleBase() {
-        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
-        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-    }
-
-    public Command idle() {
-        return shooter.runOnce(() -> {
-            idleBase();
-        }).withName("Idle Shooter");
-    }
-
+    /**
+     * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
+     * @return A command that will aim and spin the shooter until some outside code disables it
+     */
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
                     Distance distance = distanceSupplier.get();
@@ -73,7 +64,7 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
 
-                }).finallyDo(this::idleBase)
+                }) .finallyDo(shooter::stopShooterWheel)
                 .withName("Aim Shooter");
     }
 
