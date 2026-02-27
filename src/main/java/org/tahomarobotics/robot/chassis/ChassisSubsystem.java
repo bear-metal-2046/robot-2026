@@ -478,21 +478,22 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
 
     public Trigger createTrenchProtectionTrigger() {
-        return new Trigger(() -> {
+        Trigger protectedTrigger = new Trigger(() -> {
             Translation2d robotPos = getPose().getTranslation();
             double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
 
             double expand = 0.0;
             if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
                 expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
-                         * ShooterConstants.TRENCH_EXPAND_SCALE;
+                        * ShooterConstants.TRENCH_EXPAND_SCALE;
             }
 
             return ShooterConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
-                   ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
-                   ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
-                   ShooterConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
+                    ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
         });
+        return protectedTrigger;
     }
 
 
