@@ -52,6 +52,10 @@ public class Shooter implements ShooterIF {
         return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
     }
 
+    /**
+     * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
+     * @return A command that will aim and spin the shooter until some outside code disables it
+     */
 
     public Command aimShooter(Supplier<Pose2d> poseSupplier) {
         return shooter.run(() -> {
