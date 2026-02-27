@@ -157,6 +157,12 @@ public final class Limelight {
     public void applyEstimatedCameraOffset() {
         double[] offsetArray = CameraMountEstimation.getEstimatedMountPose(name);
 
+        // Assume that if the offsets are 0s, we didn't run estimation correctly
+        if (offsetArray == null) {
+            org.tinylog.Logger.error("No estimated offset found for " + name + ", skipping.");
+            return;
+        }
+
         setCameraOffset(new Transform3d(
                 new Translation3d(offsetArray[0], offsetArray[1], offsetArray[2]),
                 new Rotation3d(offsetArray[3], offsetArray[4], offsetArray[5])));
