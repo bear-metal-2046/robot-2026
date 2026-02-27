@@ -129,8 +129,8 @@ public class Autonomous {
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .withTimeout(1.5))
-                    .andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints)
-                ).withName(name);
+                    //.andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints))
+                .withName(name);
 
         return new AutoPath(name, depotAuto, startingPoints);
     }
