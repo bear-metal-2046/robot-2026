@@ -102,13 +102,10 @@ public class VisionSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
-        int[] mt1TagIDs = Arrays.asList(mt1Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/IDs Seen", mt1TagIDs);
-        int[] mt2TagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/IDs Seen", mt2TagIDs);
+        int[] tagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/IDs Seen", tagIDs);
 
-        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/Timestamp", mt1Pose.poseEstimate().timestampSeconds);
-        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
 
         Pose2d integratedPose = new Pose2d(
             mt2Pose.poseEstimate().pose.getTranslation(),
