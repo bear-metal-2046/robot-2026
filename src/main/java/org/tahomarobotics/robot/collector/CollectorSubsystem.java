@@ -148,6 +148,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotCurrentSignal = rightPivotMotor.getSupplyCurrent();
         pivotPositionSignal = rightPivotMotor.getPosition();
 
+        rollerMotor.optimizeBusUtilization();
+        rightPivotMotor.optimizeBusUtilization();
+        leftPivotMotor.optimizeBusUtilization();
+
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
