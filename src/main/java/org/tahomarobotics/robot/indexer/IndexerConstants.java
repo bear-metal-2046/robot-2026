@@ -29,15 +29,19 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Inches;
+
+import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
+
+    //feel free to change this to just a normal higher and lower, this is just how I initially thought of writing it
+    public static final Current NOMINAL_CURRENT = Amps.of(-1); //TODO: placeholder
+    public static final Current NOMINAL_CURRENT_TOLERANCE = Amps.of(-1); //TODO: placeholder
 
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(20);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);

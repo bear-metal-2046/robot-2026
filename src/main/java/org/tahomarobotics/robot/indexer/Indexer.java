@@ -25,9 +25,12 @@ package org.tahomarobotics.robot.indexer;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.function.Supplier;
+
+import static edu.wpi.first.units.Units.Meters;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
@@ -43,6 +46,11 @@ public class Indexer implements IndexerIF {
         this.indexer = indexerSubsystem;
 
         isIndexingTrigger = new Trigger(()-> isIndexing);
+        indexer.registerSystemCheckRoutine(this::indexerSystemCheckCommand);
+    }
+
+    private Command indexerSystemCheckCommand() {
+        return Commands.run(()->this.index(()->Meters.of(1))).withTimeout(7);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
