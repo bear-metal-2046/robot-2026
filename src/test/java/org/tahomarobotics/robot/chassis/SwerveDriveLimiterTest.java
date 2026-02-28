@@ -73,7 +73,7 @@ class SwerveDriveLimiterTest {
         SimHooks.pauseTiming();
         SimHooks.restartTiming();
 
-        limiter = new SwerveDriveLimiter(kinematics, ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
+        limiter = new SwerveDriveLimiter(kinematics, ChassisConstants.MAX_ACCELERATION);
         limiter.reset(new ChassisSpeeds());
 
         translationLimiter = new SlewRateLimiter(MAX_ACCEL);

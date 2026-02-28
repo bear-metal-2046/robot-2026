@@ -42,6 +42,7 @@ import static edu.wpi.first.units.Units.Radians;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
+import org.tahomarobotics.robot.util.LimelightCoordinateConversion;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
 
 public final class Limelight {
@@ -123,25 +124,24 @@ public final class Limelight {
         // rotation y = yaw compared to tag
         // roation z = roll compared to tag
         // so we need to convert from their coordinates to standard coordinates here.
-        Pose3d realCameraPose = new Pose3d(
-                new Translation3d(-cameraPoseTargetSpace.getZ(), cameraPoseTargetSpace.getX(),
-                        cameraPoseTargetSpace.getY()),
-                new Rotation3d(cameraPoseTargetSpace.getRotation().getZ(), cameraPoseTargetSpace.getRotation().getX(),
-                        cameraPoseTargetSpace.getRotation().getY()));
+        Pose3d realCameraPose = LimelightCoordinateConversion.fromLimelightTargetSpace(cameraPoseTargetSpace);
 
         return Optional.of(realCameraPose);
     }
 
     public void setCameraOffset(Transform3d cameraOffset) {
         offset = cameraOffset;
+
+        Pose3d robotSpaceOffset = LimelightCoordinateConversion.toLimelightRobotSpace(new Pose3d(cameraOffset.getTranslation(), cameraOffset.getRotation()));
+
         LimelightHelpers.setCameraPose_RobotSpace(
                 name,
-                -cameraOffset.getMeasureX().in(Meters),
-                cameraOffset.getMeasureY().in(Meters),
-                cameraOffset.getMeasureZ().in(Meters),
-                cameraOffset.getRotation().getMeasureX().in(Degrees),
-                cameraOffset.getRotation().getMeasureY().in(Degrees),
-                cameraOffset.getRotation().getMeasureZ().in(Degrees));
+                robotSpaceOffset.getMeasureX().in(Meters),
+                robotSpaceOffset.getMeasureY().in(Meters),
+                robotSpaceOffset.getMeasureZ().in(Meters),
+                robotSpaceOffset.getRotation().getMeasureX().in(Degrees),
+                robotSpaceOffset.getRotation().getMeasureY().in(Degrees),
+                robotSpaceOffset.getRotation().getMeasureZ().in(Degrees));
     }
 
     public void saveAppliedCameraOffset() {
@@ -156,6 +156,12 @@ public final class Limelight {
 
     public void applyEstimatedCameraOffset() {
         double[] offsetArray = CameraMountEstimation.getEstimatedMountPose(name);
+
+        // Assume that if the offsets are 0s, we didn't run estimation correctly
+        if (offsetArray == null) {
+            org.tinylog.Logger.error("No estimated offset found for " + name + ", skipping.");
+            return;
+        }
 
         setCameraOffset(new Transform3d(
                 new Translation3d(offsetArray[0], offsetArray[1], offsetArray[2]),

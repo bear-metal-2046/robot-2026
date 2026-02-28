@@ -53,6 +53,9 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -130,10 +133,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-        swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION, ChassisConstants.MAX_DECELERATION);
+        swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
         swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
-        profiledPIDController.enableContinuousInput(-180, 180);
+        profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
+
+        setUpHeadingPID();
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -300,7 +305,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
-        aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
+        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
             drivetrain.getStateCopy().Pose.getRotation().getRadians(),
@@ -319,6 +324,39 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
         Logger.recordOutput("Drive/Aiming Mode", mode.toString());
+    }
+
+    public void setUpHeadingPID() {
+        SmartDashboard.putNumber("Chassis Heading kP", profiledPIDController.getP());
+        SmartDashboard.putNumber("Chassis Heading kI", profiledPIDController.getI());
+        SmartDashboard.putNumber("Chassis Heading kD", profiledPIDController.getD());
+
+        SmartDashboard.putData("Apply Chassis Heading PID", Commands.runOnce(() -> {
+                double kP = SmartDashboard.getNumber("Chassis Heading kP", 0);
+                double kI = SmartDashboard.getNumber("Chassis Heading kI", 0);
+                double kD = SmartDashboard.getNumber("Chassis Heading kD", 0);
+
+                profiledPIDController.setPID(kP, kI, kD);
+                org.tinylog.Logger.info("Applied chassis heading PID");
+        }).ignoringDisable(true));
+
+        SmartDashboard.putNumber("Target Heading", 0);
+        SmartDashboard.putData("Set Target Heading", Commands.run(() -> {
+            Angle targetHeading = Degrees.of(SmartDashboard.getNumber("Target Heading", 0));
+
+            double omegaRadiansPerSecond = profiledPIDController.calculate(
+                drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+                targetHeading.in(Radians));
+
+            setControl(driveFieldCentric
+                .withRotationalRate(omegaRadiansPerSecond));
+
+            Logger.recordOutput("Chassis/Target Heading", targetHeading.in(Degrees));
+            Logger.recordOutput("Chassis/Heading Error",
+                Math.abs(targetHeading.in(Degrees) - drivetrain.getStateCopy().Pose.getRotation().getDegrees()));
+        })
+        .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
+        .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
     public boolean isAtShootingAngle() {

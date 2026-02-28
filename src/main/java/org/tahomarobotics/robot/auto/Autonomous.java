@@ -36,6 +36,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
@@ -51,6 +52,7 @@ public class Autonomous {
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
+    private final IndexerIF indexer;
     private final ClimberIF climber;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
@@ -58,11 +60,13 @@ public class Autonomous {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
+        indexer = container.indexer;
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         autoChooser.addOption("Depot Auto", getDepotAuto());
-        
+        autoChooser.addOption("Trench Auto", getTrenchAuto());
+
         var selected = autoChooser.getSelected();
 
         if (selected == null) {
@@ -111,21 +115,52 @@ public class Autonomous {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         Command depotAuto =
-                chassis.pathCommand("Start to Depot", startingPoints)
-                .alongWith(collector.zeroCollectorCommand())
-                .alongWith(shooter.zeroHoodCommand())
-                .alongWith(climber.zeroClimberCommand())
-                        .andThen(collector.collect())
-                        .andThen(chassis.pathCommand("Plow Through Depot", startingPoints))
-                        .andThen(collector.idle())
-                        .andThen(chassis.pathCommand("Depot to Hub", startingPoints))
-                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget))
-                        .andThen(Commands.waitSeconds(1.5))
-                        .andThen(shooter.turnOff())
-                        .andThen(chassis.pathCommand("Hub to Climb Line-Up", startingPoints)
-                        ).withName(name);
+                chassis.pathCommand("Start to Depot",startingPoints)
+                        .alongWith(collector.zeroCollectorCommand())
+                        .alongWith(shooter.zeroHoodCommand())
+                        .alongWith(climber.zeroClimberCommand())
+                        //will zero regardless of if the robot has already zeroed, because
+                        //we want to test how an auto will work in a match and auto will be called
+                        //first and only once, so it isn't a problem for actual matches
+                    .andThen(collector.deploy())
+                    .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
+                        .raceWith(collector.collect()))
+                    .andThen(collector.stow())
+                    .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .withTimeout(1.5))
+                    //.andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints))
+                .withName(name);
 
         return new AutoPath(name, depotAuto, startingPoints);
+    }
+
+    private AutoPath getTrenchAuto() {
+        String name = "Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        Command trenchAuto =
+                chassis.pathCommand("Start to Shoot", startingPoints)
+                            .alongWith(collector.zeroCollectorCommand())
+                            .alongWith(shooter.zeroHoodCommand())
+                            .alongWith(climber.zeroClimberCommand())
+                            //will zero regardless of if the robot has already zeroed, because
+                            //we want to test how an auto will work in a match and auto will be called
+                            //first and only once, so it isn't a problem for actual matches
+                        .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
+                            .alongWith(indexer.index(chassis::getDistanceToTarget)))
+                                .withTimeout(1.5))
+                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(collector.deploy())
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints)
+                                .raceWith(collector.collect()))
+                        .andThen(collector.stow())
+                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                            .withTimeout(1.5))
+                        .withName(name);
+        return new AutoPath(name, trenchAuto, startingPoints);
     }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
@@ -142,7 +177,7 @@ public class Autonomous {
                 Logger.warn("AutoPath has no starting points to reset EMPTY", name);
                 return;
             }
-            
+
             Pose2d originalPose = startingPoints.get(0);
             boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
             Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
