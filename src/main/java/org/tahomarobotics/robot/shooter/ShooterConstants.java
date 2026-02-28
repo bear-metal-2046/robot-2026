@@ -49,6 +49,16 @@ public class ShooterConstants {
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
+    
+    //TODO: tune these values later
+    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(5);
+    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(20);
+    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);

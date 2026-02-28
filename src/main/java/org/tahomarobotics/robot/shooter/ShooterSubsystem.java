@@ -145,10 +145,44 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
         
-        
+        shooterRegisterSystemCheckRoutine("Shooter system check routine", () -> 
+            Commands.run(() -> {
+                setAngularVelocity(RotationsPerSecond.of(60))})
+                .andThen(Commands.waitSeconds(5))
+                .andThen(this::stopShooterWheel)
+                .andThen(setHoodAngle(MAX_HOOD_ANGLE)
+                .andThen(Commands.waitSeconds(1)
+                .andThen(setHoodAngle(MID_HOOD_ANGLE)
+                .andThen(Commands.waitSeconds(1)
+                .andThen(setHoodAngle(MIN_HOOD_ANGLE)
+                .andThen(Commands.waitSeconds(1)
+                .andThen(setHoodAngle(HOOD_ZERO_ANGLE)))))))),
+                
+                new SystemCheckMotor("Hood Motor system check", 
+                    hoodMotor, 
+                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT, 
+                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT), 
+                    
+                new SystemCheckMotor("Right Shooter Motor system check", 
+                    rightShooterMotor, 
+                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT, 
+                    ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+                    
+                new SystemCheckMotor("Left Shooter Motor system check", 
+                    leftShooterMotor,
+                    ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+                    
+                new SystemCheckMotor("Second Left Shooter Motor system check", 
+                    secondLeftShooterMotor,
+                    ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+        );
     }
     
-    private void shooterRegisterSystemCheck() {}
+    private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
+        registerSystemCheckRoutine(name, command, motors);
+    }
 
     private void setupZeroing() {
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
