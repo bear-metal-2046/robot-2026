@@ -48,6 +48,13 @@ public class CollectorConstants {
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
+    
+    // TODO: these values need to be tuned, for now they are arbitrary
+    static final Current COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(5);
+    static final Current COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(15);
+
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(5);
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(15);
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(6);

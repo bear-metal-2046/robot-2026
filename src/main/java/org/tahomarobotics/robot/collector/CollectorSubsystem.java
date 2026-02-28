@@ -47,6 +47,7 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.COLLECTING;
 
 import java.util.function.Supplier;
 
@@ -147,9 +148,20 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         pivotVelocitySignal = rightPivotMotor.getVelocity();
         pivotCurrentSignal = rightPivotMotor.getSupplyCurrent();
         pivotPositionSignal = rightPivotMotor.getPosition();
-
+        
         registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
+
+        collectorRegisterSystemCheckRoutine("Collector System Check", () -> 
+            Commands.run(() -> {
+                setRollerState(COLLECTING);})
+                .andThen(Commands.waitSeconds(10))
+                .andThen(() -> setRollerState(RollerState.IDLE))
+                .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
+                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED)))
+                .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
+                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED)))
+        );
 
         simulation = Robot.isReal() ? null : new CollectorSimulation(
                 rollerMotor.getSimState(), rightPivotMotor.getSimState()
@@ -157,6 +169,22 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         //creates and binds a zeroing command to run the first time the robot is enabled
         setupZeroing();
+    }
+
+    private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command) {
+        SystemCheckMotor rollerSystemCheckMotor = new SystemCheckMotor(
+            "Collector Roller Motor", 
+            rollerMotor,
+            COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
+            COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT);
+
+        SystemCheckMotor pivotSystemCheckMotor = new SystemCheckMotor(
+            "Collector Pivot Motor",
+            leftPivotMotor,
+            COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
+            COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT);
+
+        registerSystemCheckRoutine(routineName, command, rollerSystemCheckMotor, pivotSystemCheckMotor);
     }
 
     RollerState getCurrentRollerState() {
