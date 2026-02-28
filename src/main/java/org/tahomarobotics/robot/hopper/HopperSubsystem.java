@@ -71,15 +71,13 @@ public final class HopperSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
 
         hopperRegisterSystemCheckRoutines("Hopper system check routine",
-            () -> Commands.run(() -> {
-                setState(HopperState.INDEXING);})
-                .andThen(Commands.waitSeconds(10))
-                .andThen(() -> setState(HopperState.IDLE)), 
-            
+            () -> Commands.runOnce(() -> setState(HopperState.INDEXING), this)
+                .andThen(Commands.waitSeconds(5))
+                .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)),
             new SystemCheckMotor("Hopper motor system check",
-                hopperMotor,
-                HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN, 
-                HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
+            hopperMotor,
+            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
         
         simulation = new HopperSimulation(hopperMotor.getSimState());
     }
