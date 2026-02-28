@@ -277,5 +277,5 @@ public class ChassisConstants {
         public static final double CONSTRAINTS_LIMIT = 0.5;
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI / 2, // radians per second
-                CONSTRAINTS_LIMIT * MAX_ACCELERATION.in(MetersPerSecondPerSecond));
+                Math.PI * 2); // meters per second per second
 }
