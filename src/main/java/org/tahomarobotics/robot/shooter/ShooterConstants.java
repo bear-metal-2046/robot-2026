@@ -29,6 +29,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
 import static edu.wpi.first.units.Units.*;
@@ -70,8 +72,8 @@ public class ShooterConstants {
         double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
 
         return new ShooterSolution(
-                RotationsPerSecond.of(values[0]), // column 0 = RPS
-                Degrees.of(values[1])          // column 1 = degrees
+                RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Angle", 0)), // column 0 = RPS
+                Degrees.of(SmartDashboard.getNumber("Shooter Velocity", 0))          // column 1 = degrees
         );
     }
 
@@ -120,11 +122,11 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return getShooterSolution(distance).hoodAngle();
+        return Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return getShooterSolution(distance).velocity();
+        return RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Velocity", 0));
     }
 
 }
