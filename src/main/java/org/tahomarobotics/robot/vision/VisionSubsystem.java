@@ -50,7 +50,7 @@ public class VisionSubsystem extends AbstractSubsystem {
     public final VisionSimulation simulation;
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
-        this(visionMeasurementConsumer, new Limelight(VisionConstants.TEST_CAMERA, chassisHeadingSupplier));
+        this(visionMeasurementConsumer, new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier), new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier));
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,

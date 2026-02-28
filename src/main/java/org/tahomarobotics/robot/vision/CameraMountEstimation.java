@@ -41,7 +41,7 @@ public class CameraMountEstimation {
 
     // Whether to estimate the next AprilTag update from each camera.
     private static final Map<String, Boolean> estimate =
-                Stream.of(VisionConstants.TEST_CAMERA.name())
+                Stream.of(VisionConstants.ANGLED_CAMERA.name(), VisionConstants.FLAT_CAMERA.name())
                         .collect(Collectors.toMap(s -> s, $ -> false));
 
     public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
@@ -79,12 +79,16 @@ public class CameraMountEstimation {
             Pose3d cameraPose = estimatedRobotPose.camera().getCameraPoseTargetSpace().orElseGet(
                 () -> {
                     org.tinylog.Logger.error("CAMERA MOUNT ESTIMATION DID NOT FIND A TARGET. These estimations will not be valid.");
-                    return new Pose3d();
+                    return null;
                 }
             );
 
+            if (cameraPose == null) {
+                return;
+            }
+
             // Account for tag height in camera pose
-            cameraPose = new Pose3d(cameraPose.getX(), cameraPose.getY(), cameraPose.getZ() + height, cameraPose.getRotation());
+            cameraPose = new Pose3d(-cameraPose.getX(), cameraPose.getY(), cameraPose.getZ() + height, cameraPose.getRotation());
 
             Logger.info(cameraPose);
             Logger.info(actualChassisPose);
