@@ -35,6 +35,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -66,6 +67,15 @@ public final class HopperSubsystem extends AbstractSubsystem {
         BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal);
 
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
+
+        hopperRegisterSystemCheckRoutines("Hopper system check routine",
+            () -> Commands.run(() -> {
+                setState(HopperState.INDEXING);}), 
+            
+            new SystemCheckMotor("Hopper motor system check",
+                hopperMotor,
+                HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN, 
+                HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
         
         simulation = new HopperSimulation(hopperMotor.getSimState());
     }
