@@ -160,9 +160,21 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
                 .andThen(Commands.run(() -> setPivotState(PivotState.STOWED)))
                 .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
-                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED)))
-        );
+                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED))),
+            
+            new SystemCheckMotor(
+                "Collector Roller Motor", 
+                rollerMotor,
+                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
+                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
 
+            new SystemCheckMotor(
+                "Collector Pivot Motor",
+                leftPivotMotor,
+                COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
+                COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT)
+        );
+    
         simulation = Robot.isReal() ? null : new CollectorSimulation(
                 rollerMotor.getSimState(), rightPivotMotor.getSimState()
         );
@@ -171,20 +183,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         setupZeroing();
     }
 
-    private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command) {
-        SystemCheckMotor rollerSystemCheckMotor = new SystemCheckMotor(
-            "Collector Roller Motor", 
-            rollerMotor,
-            COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
-            COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT);
+    private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
 
-        SystemCheckMotor pivotSystemCheckMotor = new SystemCheckMotor(
-            "Collector Pivot Motor",
-            leftPivotMotor,
-            COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
-            COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT);
-
-        registerSystemCheckRoutine(routineName, command, rollerSystemCheckMotor, pivotSystemCheckMotor);
+        registerSystemCheckRoutine(routineName, command, motors);
     }
 
     RollerState getCurrentRollerState() {
