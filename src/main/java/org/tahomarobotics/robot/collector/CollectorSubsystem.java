@@ -153,26 +153,23 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Pivot", createPivotSysIdRoutine());
 
         collectorRegisterSystemCheckRoutine("Collector System Check", () -> 
-            Commands.run(() -> {
-                setRollerState(COLLECTING);})
-                .andThen(Commands.waitSeconds(10))
-                .andThen(() -> setRollerState(RollerState.IDLE))
-                .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
-                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED)))
-                .andThen(Commands.run(() -> setPivotState(PivotState.DEPLOYED)))
-                .andThen(Commands.run(() -> setPivotState(PivotState.STOWED))),
-            
+            Commands.run(() -> setRollerState(COLLECTING), this)
+            .andThen(Commands.waitSeconds(5))
+            .andThen(Commands.runOnce(() -> setRollerState(RollerState.IDLE), this))
+            .andThen(Commands.runOnce(() -> setPivotState(PivotState.DEPLOYED),this))
+            .andThen(Commands.runOnce(() -> setPivotState(PivotState.STOWED), this))
+            .andThen(Commands.runOnce(() -> setPivotState(PivotState.DEPLOYED),this))
+            .andThen(Commands.runOnce(() -> setPivotState(PivotState.STOWED), this)),
             new SystemCheckMotor(
-                "Collector Roller Motor", 
-                rollerMotor,
-                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
-                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
-
+            "Collector Roller Motor", 
+            rollerMotor,
+            COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
+            COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
             new SystemCheckMotor(
-                "Collector Pivot Motor",
-                leftPivotMotor,
-                COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
-                COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT)
+            "Collector Pivot Motor",
+            leftPivotMotor,
+            COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
+            COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT)
         );
     
         simulation = Robot.isReal() ? null : new CollectorSimulation(
