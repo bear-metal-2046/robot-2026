@@ -72,8 +72,8 @@ public class ShooterConstants {
         double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
 
         return new ShooterSolution(
-                RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Angle", 0)), // column 0 = RPS
-                Degrees.of(SmartDashboard.getNumber("Shooter Velocity", 0))          // column 1 = degrees
+                RotationsPerSecond.of(values[0]), // column 0 = RPS
+                Degrees.of(values[1])          // column 1 = degrees
         );
     }
 
