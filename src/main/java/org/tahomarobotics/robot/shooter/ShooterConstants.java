@@ -48,7 +48,7 @@ public class ShooterConstants {
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
-    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(500);
+    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -59,6 +59,7 @@ public class ShooterConstants {
                 addEntry(9, 55, 15);
                 addEntry(6, 55, 5);
                 addEntry(4, 50, 2.5);
+                addEntry(6.884, 7.9, 55);
             }};
 
     public record ShooterSolution(
