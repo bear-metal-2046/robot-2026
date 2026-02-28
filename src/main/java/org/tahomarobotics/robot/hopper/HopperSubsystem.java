@@ -72,7 +72,9 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
         hopperRegisterSystemCheckRoutines("Hopper system check routine",
             () -> Commands.run(() -> {
-                setState(HopperState.INDEXING);}), 
+                setState(HopperState.INDEXING);})
+                .andThen(Commands.waitSeconds(10))
+                .andThen(() -> setState(HopperState.IDLE)), 
             
             new SystemCheckMotor("Hopper motor system check",
                 hopperMotor,
