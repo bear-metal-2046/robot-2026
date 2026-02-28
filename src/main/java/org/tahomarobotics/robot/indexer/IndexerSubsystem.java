@@ -38,10 +38,10 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.TOP_INDEXER_MOTOR_ID;
 
 public final class IndexerSubsystem extends AbstractSubsystem {
-    private final TalonFX indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
+    private final TalonFX indexerMotor = new TalonFX(TOP_INDEXER_MOTOR_ID);
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
