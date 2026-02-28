@@ -138,11 +138,15 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
+        setupZeroing();
+
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
-        setupZeroing();
+        shooterRegisterSystemCheck();
     }
+    
+    private void shooterRegisterSystemCheck() {}
 
     private void setupZeroing() {
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
@@ -151,7 +155,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             .onTrue(getZeroingCommand());
     }
 
-public Command getZeroingCommand() {
+    public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
                         .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
