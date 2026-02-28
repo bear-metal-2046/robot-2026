@@ -145,18 +145,17 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
         
-        shooterRegisterSystemCheckRoutine("Shooter system check routine", () -> 
-            Commands.run(() -> {
-                setAngularVelocity(RotationsPerSecond.of(60))})
+        shooterRegisterSystemCheckRoutine("Shooter system check routine", () ->
+            Commands.runOnce(() -> setAngularVelocity(RotationsPerSecond.of(60)), this)
                 .andThen(Commands.waitSeconds(5))
-                .andThen(this::stopShooterWheel)
-                .andThen(setHoodAngle(MAX_HOOD_ANGLE)
-                .andThen(Commands.waitSeconds(1)
-                .andThen(setHoodAngle(MID_HOOD_ANGLE)
-                .andThen(Commands.waitSeconds(1)
-                .andThen(setHoodAngle(MIN_HOOD_ANGLE)
-                .andThen(Commands.waitSeconds(1)
-                .andThen(setHoodAngle(HOOD_ZERO_ANGLE)))))))),
+                .andThen(Commands.runOnce(this::stopShooterWheel, this))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
                 
                 new SystemCheckMotor("Hood Motor system check", 
                     hoodMotor, 
