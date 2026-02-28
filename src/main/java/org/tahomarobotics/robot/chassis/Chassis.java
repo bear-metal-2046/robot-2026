@@ -102,6 +102,10 @@ public class Chassis implements AutoCloseable {
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
     }
 
+    public Command setHeadingToZero() {
+        return chassis.runOnce(chassis::setHeadingToZero);
+    }
+
     public Trigger isAiming() {
         return isAiming;
     }

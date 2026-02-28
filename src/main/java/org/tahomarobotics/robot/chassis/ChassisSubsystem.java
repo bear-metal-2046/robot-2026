@@ -37,6 +37,7 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveRequest.PointWheelsAt;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.FlippingUtil;
 
@@ -357,6 +358,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         })
         .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
         .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
+    }
+
+    public void setHeadingToZero() {
+        PointWheelsAt pointWheelsAt = new PointWheelsAt();
+        drivetrain.setControl(pointWheelsAt
+            .withModuleDirection(Rotation2d.kZero));
     }
 
     public boolean isAtShootingAngle() {
