@@ -122,11 +122,11 @@ public class ShooterConstants {
             );
 
     static Angle getAngleForDistance(Distance distance) {
-        return Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+        return getShooterSolution(distance).hoodAngle();
     }
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
-        return RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Velocity", 0));
+        return getShooterSolution(distance).velocity();
     }
 
 }
