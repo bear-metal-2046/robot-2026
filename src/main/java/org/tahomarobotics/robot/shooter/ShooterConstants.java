@@ -29,8 +29,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-
 import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
 import static edu.wpi.first.units.Units.*;
