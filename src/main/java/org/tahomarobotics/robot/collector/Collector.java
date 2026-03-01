@@ -116,11 +116,7 @@ public class Collector implements CollectorIF {
         return collector.getSimulation();
     }
 
-    public Supplier<Angle> getRightPivotAngleSupplier() {
-        return collector.getRightPivotAngleSupplier();
-    }
-
-    public Supplier<Angle> getleftPivotAngleSupplier() {
-        return collector.getLeftPivotAngleSupplier();
+    public Supplier<Angle> getPivotAngleSupplier() {
+        return collector.getPivotAngleSupplier();
     }
 }
