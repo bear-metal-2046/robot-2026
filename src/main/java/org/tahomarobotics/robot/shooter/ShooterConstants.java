@@ -34,13 +34,12 @@ import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
-    public static final double SHOOTER_GEAR_RATIO = 30.0/36.0; // might be 36/30
-    public static final double HOOD_GEAR_RATIO = 150.0/10.0;
+    public static final double HOOD_GEAR_RATIO;
 
     public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
-    public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
+    public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) ? Degrees.of(-3.4) : Degrees.of(-10);
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(0);
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(24);
@@ -74,49 +73,99 @@ public class ShooterConstants {
         );
     }
 
-    static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
-            .withSlot0(
-                    new Slot0Configs()
-                            .withKP(0.1845)
-                            .withKI(0)
-                            .withKS(0.015717)
-                            .withKV(0.098571)
-                            .withKA(0.012939)
-            ).withMotorOutput(new MotorOutputConfigs()
-                    .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.Clockwise_Positive)
-            ).withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
-                    .withMotionMagicJerk(5000)
-            )
-            .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-            );
+    public static final double SHOOTER_GEAR_RATIO;
+    static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG;
+    static final TalonFXConfiguration HOOD_MOTOR_CONFIG;
 
-
-
-    static final TalonFXConfiguration HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
-            .withSlot0(
-                    new Slot0Configs()
-                            .withKP(135.0)
-                            .withKI(0)
-                            .withKD(4.0)
-                        //     .withKS(0.1)
-                            .withKV(2.5)
-                            .withKA(0)
-                            .withKG(0.6)
-            ).withMotorOutput(new MotorOutputConfigs()
-                    .withNeutralMode(NeutralModeValue.Brake)
-                    .withInverted(InvertedValue.CounterClockwise_Positive)
-            ).withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
-                    .withMotionMagicJerk(5000)
-            )
-            .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
-            );
+    static {
+        if (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) {
+                SHOOTER_GEAR_RATIO = 30.0/36.0;
+                HOOD_GEAR_RATIO = 150.0/10.0;
+                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.1845)
+                                        .withKI(0)
+                                        .withKS(0.015717)
+                                        .withKV(0.098571)
+                                        .withKA(0.012939)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                        );
+                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(135.0)
+                                        .withKI(0)
+                                        .withKD(4.0)
+                                        //     .withKS(0.1)
+                                        .withKV(2.5)
+                                        .withKA(0)
+                                        .withKG(0.6)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Brake)
+                                .withInverted(InvertedValue.CounterClockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
+                        );
+        } else {
+                SHOOTER_GEAR_RATIO = 36.0/30.0;
+                HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
+                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.22324)
+                                        .withKI(0)
+                                        .withKS(0.10623)
+                                        .withKV(0.14749)
+                                        .withKA(0.014308)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                        );
+                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(135.0)
+                                        .withKI(0)
+                                        .withKD(4.0)
+                                        //     .withKS(0.1)
+                                        .withKV(2.5)
+                                        .withKA(0)
+                                        .withKG(0.6)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Brake)
+                                .withInverted(InvertedValue.Clockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
+                        );
+        }
+    }
 
     static Angle getAngleForDistance(Distance distance) {
         return getShooterSolution(distance).hoodAngle();

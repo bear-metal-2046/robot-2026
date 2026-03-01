@@ -46,7 +46,7 @@ public class CollectorConstants {
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20);
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(4); 
 
-    static final Voltage ZEROING_VOLTAGE = Volts.of(0.5);
+    static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
@@ -115,11 +115,11 @@ public class CollectorConstants {
                 COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(.37853)
+                                        .withKP(0)
                                         .withKI(0)
-                                        .withKS(0.18396)
-                                        .withKV(0.18159)
-                                        .withKA(0.0056645)
+                                        .withKS(0.12276)
+                                        .withKV(0.19782)
+                                        .withKA(0.043909)
                                         .withKG(0)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)

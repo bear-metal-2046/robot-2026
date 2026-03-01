@@ -54,6 +54,7 @@ public class IndexerConstants {
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
+    static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived
@@ -80,15 +81,16 @@ public class IndexerConstants {
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
+                INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG;
                 break;
             default:
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.70498)
-                                        .withKS(0.34421)
-                                        .withKV(0.27727)
-                                        .withKA(0.0069119)
+                                        .withKP(0.16059)
+                                        .withKS(0.42788)
+                                        .withKV(0.21645)
+                                        .withKA(0.0074507)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.Clockwise_Positive))
@@ -98,7 +100,24 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                INDEXER_REAR_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.1037)
+                                        .withKS(0.46052)
+                                        .withKV(0.16107)
+                                        .withKA(0.010475)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive))
+                        .withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000))
+                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO));
                 break;
         }
     }
