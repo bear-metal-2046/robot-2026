@@ -28,6 +28,8 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
+
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
 import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
@@ -52,6 +54,8 @@ public class ShooterConstants {
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
+    private static final InterpolatingDoubleTreeMap SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
+
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
                 // addEntry(10, 60, 10);
@@ -75,14 +79,24 @@ public class ShooterConstants {
             AngularVelocity velocity,
             Angle hoodAngle
     ) {}
-    static ShooterSolution getShooterSolution(Distance distance) {
+    /* static ShooterSolution getShooterSolution(Distance distance) {
         double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
 
         return new ShooterSolution(
                 RotationsPerSecond.of(values[0]), // column 0 = RPS
                 Degrees.of(values[1])          // column 1 = degrees
         );
-    }
+    } */
+   static ShooterSolution getShooterSolution(Distance distance) {
+        double value = SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
+        Angle angle = Degrees.of(value);
+        AngularVelocity velocity = RotationsPerSecond.of(1.252 * distance.in(Feet) + 39.705);
+
+        return new ShooterSolution(
+                velocity,
+                angle
+        );
+   }
 
     public static final double SHOOTER_GEAR_RATIO;
     static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG;
