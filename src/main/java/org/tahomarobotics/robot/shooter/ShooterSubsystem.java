@@ -32,7 +32,6 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -146,7 +145,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
         
         shooterRegisterSystemCheckRoutine("Shooter system check routine", () ->
-            Commands.runOnce(() -> setAngularVelocity(RotationsPerSecond.of(60)), this)
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
