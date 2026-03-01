@@ -60,9 +60,9 @@ public class CameraMountEstimation {
             "Save Camera Positions", Commands.runOnce(saveAppliedCameraOffsets).ignoringDisable(true)
         );
 
-        SmartDashboard.putNumber("Actual Chassis Pose Out from Tag (Meters)", 0);
-        SmartDashboard.putNumber("Actual Chassis Pose Left of Tag (Meters)", 0);
-        SmartDashboard.putNumber("Tag Height from Ground (Meters)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Out from Tag (Inches)", 0);
+        SmartDashboard.putNumber("Actual Chassis Pose Left of Tag (Inches)", 0);
+        SmartDashboard.putNumber("Tag Height from Ground (Inches)", 0);
         SmartDashboard.putNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
     }
 
@@ -72,10 +72,11 @@ public class CameraMountEstimation {
             double left = SmartDashboard.getNumber("Actual Chassis Pose Left of Tag (Inches)", 0);
             double height = SmartDashboard.getNumber("Tag Height from Ground (Inches)", 0);
             // Heading is 0 when facing the tag and goes up when rotating the robot counterclockwise from that position.
-            double h = SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 0);
+            double h = SmartDashboard.getNumber("Actual Chassis Pose Heading compared to Tag (Degrees)", 180);
 
             Transform3d targetToChassisTransform = new Transform3d(
-                new Translation3d(Inches.of(out), Inches.of(left), Inches.of(height)), 
+                // -x goes out from tag, and -z goes down from tag.
+                new Translation3d(Inches.of(-out), Inches.of(left), Inches.of(-height)), 
                 new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(h))
             );
 
