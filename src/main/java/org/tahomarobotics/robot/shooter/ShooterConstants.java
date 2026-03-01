@@ -34,10 +34,10 @@ import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 import static edu.wpi.first.units.Units.*;
 
 public class ShooterConstants {
-    public static final double SHOOTER_GEAR_RATIO = 36.0/30.0;
-    public static final double HOOD_GEAR_RATIO = 170.0/10.0;
+    public static final double SHOOTER_GEAR_RATIO = 30.0/36.0;
+    public static final double HOOD_GEAR_RATIO = 150.0/10.0;
 
-    public static final Voltage HOOD_ZERO_VOLTAGE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Volts.of(1) : Volts.of(-1); 
+    public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
     public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? Degrees.of(25.6) : Degrees.of(-3.4);
@@ -48,7 +48,7 @@ public class ShooterConstants {
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
-    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(500);
+    static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -59,6 +59,7 @@ public class ShooterConstants {
                 addEntry(9, 55, 15);
                 addEntry(6, 55, 5);
                 addEntry(4, 50, 2.5);
+                addEntry(6.884, 7.9, 55);
             }};
 
     public record ShooterSolution(
@@ -74,17 +75,17 @@ public class ShooterConstants {
         );
     }
 
-    static final TalonFXConfiguration createShooterMotorConfig = new TalonFXConfiguration()
+    static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
-                            .withKP(0.13779)
+                            .withKP(0.1845)
                             .withKI(0)
-                            .withKS(0.10797)
-                            .withKV(0.098398)
-                            .withKA(0.0063855)
+                            .withKS(0.015717)
+                            .withKV(0.098571)
+                            .withKA(0.012939)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.CounterClockwise_Positive)
+                    .withInverted(InvertedValue.Clockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
                     .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
@@ -96,7 +97,7 @@ public class ShooterConstants {
 
 
 
-    static final TalonFXConfiguration createHoodMotorConfig = new TalonFXConfiguration()
+    static final TalonFXConfiguration HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
                     new Slot0Configs()
                             .withKP(135.0)
@@ -108,7 +109,7 @@ public class ShooterConstants {
                             .withKG(0.6)
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Brake)
-                    .withInverted(InvertedValue.Clockwise_Positive)
+                    .withInverted(InvertedValue.CounterClockwise_Positive)
             ).withMotionMagic(new MotionMagicConfigs()
                     .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
                     .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
