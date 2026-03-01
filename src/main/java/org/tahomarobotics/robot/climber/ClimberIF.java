@@ -45,6 +45,10 @@ public interface ClimberIF {
         return Commands.none();
     }
 
+    default Command zeroClimberCommand() {
+        return Commands.none();
+    }
+
     default Trigger isStowed() {
         return new Trigger(() -> false);
     }

@@ -1,0 +1,95 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.2,
+        "y": 4.0
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.664460260972717,
+        "y": 2.2435943060498222
+      },
+      "isLocked": false,
+      "linkedName": "Trench - Front of hub"
+    },
+    {
+      "anchor": {
+        "x": 3.4283629893238445,
+        "y": 0.634
+      },
+      "prevControl": {
+        "x": 3.1783629893238445,
+        "y": 0.634
+      },
+      "nextControl": {
+        "x": 3.841838904898743,
+        "y": 0.634
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.626,
+        "y": 0.634
+      },
+      "prevControl": {
+        "x": 3.417800224538215,
+        "y": 0.6622428825622775
+      },
+      "nextControl": {
+        "x": 5.12719256502569,
+        "y": 0.6222841206871629
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.8,
+        "y": 1.0
+      },
+      "prevControl": {
+        "x": 7.053907579223861,
+        "y": 0.8126215895610915
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.0,
+      "rotationDegrees": 0.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "reversed": false,
+  "folder": "Trench Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

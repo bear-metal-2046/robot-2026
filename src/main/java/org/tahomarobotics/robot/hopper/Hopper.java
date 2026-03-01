@@ -46,8 +46,9 @@ public class Hopper implements HopperIF {
         idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
-    private Command index() {
-        return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase);
+    public Command index() {
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase)
+                .withName("Hopper index");
     }
 
     public Command eject() {

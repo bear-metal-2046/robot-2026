@@ -198,14 +198,15 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
 public Command getZeroingCommand() {
-    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing pivot motor..."))
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))
             .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
             .andThen(Commands.waitSeconds(ZEROING_DELAY))
             .andThen(Commands.waitUntil(() ->
                     this.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)
                     && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
             .andThen(this.runOnce(this::zeroPivotMotor))
-            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED)));
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
 }
 
     @Override
@@ -280,5 +281,8 @@ public Command getZeroingCommand() {
 
     public Supplier<Angle> getLeftPivotAngleSupplier() {
         return () -> leftPivotPositionSignal.getValue();
+    @Override
+    public Current getTotalCurrent() {
+        return rollerCurrentSignal.getValue().plus(pivotCurrentSignal.getValue().plus(leftPivotMotor.getSupplyCurrent().getValue()));
     }
 }

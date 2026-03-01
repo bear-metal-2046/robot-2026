@@ -65,7 +65,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution 
         // of the wpilog made by AdvantageKit.
         BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
+                50,
                 voltageSignal,
                 velocitySignal,
                 currentSignal,
@@ -109,5 +109,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 this
             )
         );
+    }
+
+    @Override
+    public Current getTotalCurrent() {
+        return currentSignal.getValue();
     }
 }
