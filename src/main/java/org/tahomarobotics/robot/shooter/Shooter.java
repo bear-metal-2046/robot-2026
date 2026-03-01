@@ -61,26 +61,26 @@ public class Shooter implements ShooterIF {
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
                     Distance distance = distanceSupplier.get();
-                    Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
-                    AngularVelocity targetVelocity = RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Velocity", 0));
 
                     ShooterConstants.ShooterSolution solution =
                             ShooterConstants.getShooterSolution(distance);
 
+                    Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+                    AngularVelocity targetVelocity = solution.velocity();
+
                     if (isUsingShotTable) {
                         shooter.setHoodAngle(solution.hoodAngle());
-                        shooter.setAngularVelocity(solution.velocity());
                     }
                     else {
                         shooter.setHoodAngle(targetHoodAngle);
-                        shooter.setAngularVelocity(targetVelocity);
                     }
+
+                    shooter.setAngularVelocity(solution.velocity());
 
                     Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
                     Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
                     Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
                     Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/Predicted Velocity", solution.velocity().in(RotationsPerSecond));
 
                 }) .finallyDo(() -> {
                     shooter.stopShooterWheel();
