@@ -24,7 +24,9 @@
 package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import java.util.function.Supplier;
 
@@ -53,16 +55,18 @@ public class Shooter implements ShooterIF {
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
                     Distance distance = distanceSupplier.get();
+                    Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+                    AngularVelocity targetVelocity = RotationsPerSecond.of(SmartDashboard.getNumber("Shooter Velocity", 0));
 
                     ShooterConstants.ShooterSolution solution =
                             ShooterConstants.getShooterSolution(distance);
 
-                    shooter.setHoodAngle(solution.hoodAngle());
-                    shooter.setAngularVelocity(solution.velocity());
+                    shooter.setHoodAngle(targetHoodAngle);
+                    shooter.setAngularVelocity(targetVelocity);
 
                     Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
-                    Logger.recordOutput("Shooter/TargetHoodAngle ", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
+                    Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
+                    Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
 
                 }) .finallyDo(() -> {
                     shooter.stopShooterWheel();
