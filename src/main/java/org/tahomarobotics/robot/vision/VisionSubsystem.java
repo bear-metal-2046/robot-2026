@@ -32,7 +32,9 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.TriConsumer;
+import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -46,11 +48,19 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 public class VisionSubsystem extends AbstractSubsystem {
 
     private final List<Limelight> limelights;
+
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
     public final VisionSimulation simulation;
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
-        this(visionMeasurementConsumer, new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier), new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier));
+    
+        this(visionMeasurementConsumer, (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) ? 
+                new Limelight[]{
+                    new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
+                    new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)}
+                : new Limelight[]{
+                    new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
+            });
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
