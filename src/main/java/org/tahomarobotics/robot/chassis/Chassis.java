@@ -158,12 +158,26 @@ public class Chassis implements AutoCloseable {
     }
 
      public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints) {
+        return pathCommand(pathName, startingPoints, null);
+    }
+
+    public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         try {
             PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
 
             if (startingPoints != null && startingPoints.isEmpty()) {
                 Pose2d startPose = path.getStartingHolonomicPose().orElse(new Pose2d());
                 startingPoints.add(startPose);
+            }
+
+            if (pathPoses != null) {
+                com.pathplanner.lib.trajectory.PathPlannerTrajectory traj = path.generateTrajectory(
+                    new ChassisSpeeds(),
+                    path.getStartingHolonomicPose()
+                        .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
+                        .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
+                    ChassisConstants.PP_RobotConfig);
+                traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
             return AutoBuilder.followPath(path);
