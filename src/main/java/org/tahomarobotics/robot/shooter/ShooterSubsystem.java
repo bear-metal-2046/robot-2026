@@ -186,12 +186,12 @@ public Command getZeroingCommand() {
     }
 
     void setHoodAngle(Angle angle) {
-        // Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
-        // Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
-        // if (!finalAngle.equals(angle)) {
-        //         org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
-        // }
-        // hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
+        Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
+        if (!finalAngle.equals(angle)) {
+                org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
+        }
+        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
     @Override
