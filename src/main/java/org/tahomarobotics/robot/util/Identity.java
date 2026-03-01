@@ -34,7 +34,7 @@ public final class Identity {
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
-        COMP_BOT(),
+        BEARODACTYL(),
         BETA_BOT("00:80:2F:40:6A:02"),
         COMP_BOT_B("00:80:2F:33:04:F9");
 
@@ -68,7 +68,7 @@ public final class Identity {
                     String macStr = formatMac(mac);
                     Logger.info(macStr);
                     for (RobotIdentity id : RobotIdentity.values()) {
-                        if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
+                        if (id != RobotIdentity.BEARODACTYL && id.matches(macStr)) {
                             identity = id;
                             return id;
                         }
@@ -78,8 +78,8 @@ public final class Identity {
                 Logger.error("Couldn't find Robot Identity");
             }
 
-            identity = RobotIdentity.COMP_BOT;
-            return RobotIdentity.COMP_BOT;
+            identity = RobotIdentity.BEARODACTYL;
+            return RobotIdentity.BEARODACTYL;
         } else {
             return identity;
         }
