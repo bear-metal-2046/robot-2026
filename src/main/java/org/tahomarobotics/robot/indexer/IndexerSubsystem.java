@@ -85,7 +85,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         if (Identity.getIdentity() == Identity.RobotIdentity.BEARODACTYL) {
             backMotor = new TalonFX(RobotMap.INDEXER_REAR_MOTOR_ID);
-            RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",frontMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
+            RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
 
             backVoltageSignal = backMotor.getMotorVoltage();
             backVelocitySignal = backMotor.getVelocity();

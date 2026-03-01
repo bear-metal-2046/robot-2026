@@ -81,7 +81,7 @@ public class IndexerConstants {
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
-                INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG;
+                INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG.clone();
                 break;
             default:
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -93,7 +93,7 @@ public class IndexerConstants {
                                         .withKA(0.0074507)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
+                                .withInverted(InvertedValue.CounterClockwise_Positive))
                         .withMotionMagic(new MotionMagicConfigs()
                                 .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                                 .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)

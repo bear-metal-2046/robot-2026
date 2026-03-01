@@ -55,11 +55,12 @@ public class ShooterConstants {
 
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
-                addEntry(11, 60, 15);
-                addEntry(9, 55, 15);
-                addEntry(6, 55, 5);
-                addEntry(4, 50, 2.5);
-                addEntry(6.884, 7.9, 55);
+                addEntry(0, 60, -8);
+                // addEntry(11, 60, 15);
+                // addEntry(9, 55, 15);
+                // addEntry(6, 55, 5);
+                // addEntry(4, 50, 2.5);
+                // addEntry(6.884, 7.9, 55);
             }};
 
     public record ShooterSolution(
@@ -148,13 +149,13 @@ public class ShooterConstants {
                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(135.0)
-                                        .withKI(0)
-                                        .withKD(4.0)
-                                        //     .withKS(0.1)
+                                        .withKP(325.0)
+                                        // .withKI(0)
+                                        // .withKD(0)
+                                        .withKS(0.1)
                                         .withKV(2.5)
-                                        .withKA(0)
-                                        .withKG(0.6)
+                                        // .withKA(0)
+                                        .withKG(0.2)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Brake)
                                 .withInverted(InvertedValue.Clockwise_Positive)
