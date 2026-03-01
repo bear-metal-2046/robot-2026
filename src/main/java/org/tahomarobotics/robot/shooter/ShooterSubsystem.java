@@ -156,14 +156,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             .onTrue(getZeroingCommand());
     }
 
-public Command getZeroingCommand() {
+    public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
                         .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
                         .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
                         .andThen(this.runOnce(this::zeroHoodMotor))
-                        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(Volts.of(0))));
-}       
+                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
+    }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));

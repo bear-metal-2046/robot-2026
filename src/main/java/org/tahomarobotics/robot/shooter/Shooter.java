@@ -66,7 +66,7 @@ public class Shooter implements ShooterIF {
 
                 }) .finallyDo(() -> {
                     shooter.stopShooterWheel();
-                    shooter.setHoodAngle(ShooterConstants.DEFAULT_HOOD_ANGLE);
+                    shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
                 })
                 .withName("Aim Shooter");
     }

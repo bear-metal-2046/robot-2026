@@ -83,6 +83,7 @@ public class IndexerConstants {
                                 .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
                 INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG.clone();
                 break;
+            case BEARODACTYL:
             default:
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(

@@ -91,7 +91,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
         // setup pivot motor simulation
         this.leftPivotMotorSimState = leftPivotMotorSimState;
-        this.leftPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.leftPivotMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
         this.rightPivotMotorSimState = rightPivotMotorSimState;
         this.rightPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
         

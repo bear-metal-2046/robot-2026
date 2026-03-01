@@ -86,6 +86,7 @@ public class CollectorConstants {
                         //     .withKA(1.0943)
                         .withKG(0.3457);
                 break;
+            case BEARODACTYL:
             default:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;

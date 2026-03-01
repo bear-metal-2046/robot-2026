@@ -67,6 +67,7 @@ public class HopperConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
                     break;
+                case BEARODACTYL:
                 default:
                         HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
