@@ -32,8 +32,10 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
+import org.tahomarobotics.robot.util.Identity;
+
 public class HopperConstants {
-    static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
+    static final double HOPPER_GEAR_RATIO;
     static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
@@ -41,22 +43,48 @@ public class HopperConstants {
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(20);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-20);
 
+    static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 
-    static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
-            .withSlot0(
-                    new Slot0Configs()
-                            .withKP(0.48504)
-                            .withKS(0.71757)
-                            .withKV(0.21734)
-                            .withKA(0.010076)
-            ).withMotorOutput(new MotorOutputConfigs()
-                    .withNeutralMode(NeutralModeValue.Coast)
-                    .withInverted(InvertedValue.Clockwise_Positive))
-            .withMotionMagic(new MotionMagicConfigs()
-                    .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                    .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                    .withMotionMagicJerk(5000))
-            .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-            .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
+    static {
+        switch (Identity.getIdentity()) {
+                case COMP_BOT_B:
+                    HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
+                    HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.48504)
+                                        .withKS(0.71757)
+                                        .withKV(0.21734)
+                                        .withKA(0.010076)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive))
+                        .withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000))
+                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
+                    break;
+                case BEARODACTYL:
+                default:
+                        HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
+                        HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
+                                .withSlot0(
+                                        new Slot0Configs()
+                                                .withKP(0.05243)
+                                                .withKS(0.16206)
+                                                .withKV(0.11791)
+                                                .withKA(0.0026633)
+                                ).withMotorOutput(new MotorOutputConfigs()
+                                        .withNeutralMode(NeutralModeValue.Coast)
+                                        .withInverted(InvertedValue.CounterClockwise_Positive))
+                                .withMotionMagic(new MotionMagicConfigs()
+                                        .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                        .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                        .withMotionMagicJerk(5000))
+                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+        }
+    }
 }

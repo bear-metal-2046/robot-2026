@@ -91,9 +91,9 @@ public class Collector implements CollectorIF {
     public Command tushPush() {
         return collector.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
                 .andThen(collector.runOnce(()-> collector.setPivotState(CollectorSubsystem.PivotState.PUSHING))
-                .andThen(Commands.waitUntil(() -> collector.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
+                .andThen(Commands.waitUntil(() -> collector.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
                 .andThen(collector.runOnce(() -> collector.setPivotState(CollectorSubsystem.PivotState.DEPLOYED))))
-                .andThen(Commands.waitUntil(() -> collector.getPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
+                .andThen(Commands.waitUntil(() -> collector.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
     }
 
     public Trigger isCollecting() {
