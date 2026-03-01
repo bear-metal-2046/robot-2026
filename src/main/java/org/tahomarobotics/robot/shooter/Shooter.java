@@ -67,6 +67,8 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
                     Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
                     Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
+                    Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
+                    Logger.recordOutput("Shooter/Predicted Velocity", solution.velocity().in(RotationsPerSecond));
 
                 }) .finallyDo(() -> {
                     shooter.stopShooterWheel();
