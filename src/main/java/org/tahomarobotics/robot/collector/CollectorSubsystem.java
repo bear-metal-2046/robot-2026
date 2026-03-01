@@ -141,10 +141,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG);
 
-        org.tinylog.Logger.info("==============LEFT CONFIG DIRECTION==========: " + COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG.MotorOutput.Inverted.toString());
-        org.tinylog.Logger.info("==============RIGHT CONFIG DIRECTION==========: " + COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG.MotorOutput.Inverted.toString());
-
-
         rollerVoltageSignal = rollerMotor.getMotorVoltage();
         rollerVelocitySignal = rollerMotor.getVelocity();
         rollerCurrentSignal = rollerMotor.getSupplyCurrent();

@@ -49,7 +49,7 @@ public class CollectorConstants {
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
     //placeholder values, deployed should be at 0 according to Davis
-    static final Angle DEPLOYED_POSITION = Degrees.of(-19);
+    static final Angle DEPLOYED_POSITION;
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
@@ -70,6 +70,7 @@ public class CollectorConstants {
             case COMP_BOT_B:
                 PIVOT_GEAR_RATIO = (72d / 10d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = (20d / 12d + 46d / 22d * 20d / 30d)/2;
+                DEPLOYED_POSITION = Degrees.of(-19);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(.37853)
                         .withKI(0)
@@ -88,6 +89,7 @@ public class CollectorConstants {
             default:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;
+                DEPLOYED_POSITION = Degrees.of(-11.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
@@ -122,12 +124,12 @@ public class CollectorConstants {
     static final MotorOutputConfigs COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG = new MotorOutputConfigs()
                         .withNeutralMode(NeutralModeValue.Coast)
                         // NOTE: Clockwise_Positive is a placeholder, find the real direction
-                        .withInverted(InvertedValue.Clockwise_Positive);
+                        .withInverted(InvertedValue.CounterClockwise_Positive);
 
     static final MotorOutputConfigs COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG = new MotorOutputConfigs()
                         .withNeutralMode(NeutralModeValue.Coast)
                         // NOTE: Clockwise_Positive is a placeholder, find the real direction
-                        .withInverted(InvertedValue.CounterClockwise_Positive);
+                        .withInverted(InvertedValue.Clockwise_Positive);
 
     static final TalonFXConfiguration BASE_COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withSlot0(COLLECTOR_PIVOT_GAINS)
@@ -140,6 +142,6 @@ public class CollectorConstants {
                         .withSensorToMechanismRatio(PIVOT_GEAR_RATIO))
                 .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT));
 
-    static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG);
-    static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG);
 }
