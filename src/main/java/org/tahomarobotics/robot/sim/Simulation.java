@@ -171,6 +171,6 @@ public class Simulation {
 
 
     public void bindControls(CommandXboxController driverController) {
-        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
+        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));
     }
 }

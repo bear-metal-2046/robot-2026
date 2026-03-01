@@ -66,6 +66,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
         BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal);
 
+        hopperMotor.optimizeBusUtilization();
+
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
 
         hopperRegisterSystemCheckRoutines("Hopper system check routine",

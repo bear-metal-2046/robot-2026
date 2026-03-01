@@ -47,7 +47,7 @@ public class ClimberConstants {
 
     public static final Distance CLIMBER_HEIGHT = Inches.of(7.28712 - 0.4752);
     public static final Distance SPOOL_RADIUS = Inches.of(0.562);
-    // TODO: Replace placeholder constants
+    
     static final AngularVelocity CLIMBER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration CLIMBER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
     static final Current CLIMBER_CURRENT_LIMIT = Amps.of(10);
