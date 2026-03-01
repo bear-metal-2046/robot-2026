@@ -281,8 +281,10 @@ public Command getZeroingCommand() {
 
     public Supplier<Angle> getLeftPivotAngleSupplier() {
         return () -> leftPivotPositionSignal.getValue();
+    }
+
     @Override
     public Current getTotalCurrent() {
-        return rollerCurrentSignal.getValue().plus(pivotCurrentSignal.getValue().plus(leftPivotMotor.getSupplyCurrent().getValue()));
+        return rollerCurrentSignal.getValue().plus(rightPivotCurrentSignal.getValue().plus(leftPivotCurrentSignal.getValue()));
     }
 }
