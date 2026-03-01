@@ -60,8 +60,8 @@ public class ShooterConstants {
                 // addEntry(9, 55, 15);
                 // addEntry(6, 55, 5);
                 // addEntry(4, 50, 2.5);
+                // addEntry(6.884, 55, 7.9);
                 addEntry(4.229, 45, 10);
-                addEntry(6.884, 55, 7.9);
                 addEntry(6.942, 50, 15);
                 addEntry(8.681, 52, 18);
                 addEntry(9.786, 54.221, 18);
