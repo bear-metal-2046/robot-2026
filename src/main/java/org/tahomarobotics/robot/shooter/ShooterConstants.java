@@ -54,17 +54,21 @@ public class ShooterConstants {
 
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
-                addEntry(10, 60, 10);
-                addEntry(3,50, 2.5);
+                // addEntry(10, 60, 10);
+                // addEntry(3,50, 2.5);
                 // addEntry(11, 60, 15);
                 // addEntry(9, 55, 15);
                 // addEntry(6, 55, 5);
                 // addEntry(4, 50, 2.5);
+                addEntry(4.229, 45, 10);
                 addEntry(6.884, 55, 7.9);
+                addEntry(6.942, 50, 15);
+                addEntry(8.681, 52, 18);
+                addEntry(9.786, 54.221, 18);
+                addEntry(10.641, 55.746, 18);
+                addEntry(11.499, 51.651, 24);
                 addEntry(11.553, 50, 25);
                 addEntry(12.216, 55, 30);
-                addEntry(4.229, 45, 10);
-                addEntry(10.641, 55.746, 18);
             }};
 
     public record ShooterSolution(

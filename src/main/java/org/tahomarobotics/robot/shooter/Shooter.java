@@ -28,6 +28,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -35,6 +37,8 @@ import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
+    
+    private boolean isUsingShotTable = true;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -42,6 +46,8 @@ public class Shooter implements ShooterIF {
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
+
+        SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> isUsingShotTable = !isUsingShotTable));
     }
 
     public Command turnOff() {
@@ -61,8 +67,14 @@ public class Shooter implements ShooterIF {
                     ShooterConstants.ShooterSolution solution =
                             ShooterConstants.getShooterSolution(distance);
 
-                    shooter.setHoodAngle(targetHoodAngle);
-                    shooter.setAngularVelocity(targetVelocity);
+                    if (isUsingShotTable) {
+                        shooter.setHoodAngle(solution.hoodAngle());
+                        shooter.setAngularVelocity(solution.velocity());
+                    }
+                    else {
+                        shooter.setHoodAngle(targetHoodAngle);
+                        shooter.setAngularVelocity(targetVelocity);
+                    }
 
                     Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
                     Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
