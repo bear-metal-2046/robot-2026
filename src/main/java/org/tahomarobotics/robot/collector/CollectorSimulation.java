@@ -64,7 +64,8 @@ public class CollectorSimulation extends AbstractSimulation {
 
 
     private final TalonFXSimState collectorMotorSimState;
-    private final TalonFXSimState pivotMotorSimState;
+    private final TalonFXSimState leftPivotMotorSimState;
+    private final TalonFXSimState rightPivotMotorSimState;
 
     private final DCMotorSim motorSim;
     private final SingleJointedArmSim pivotSim;
@@ -74,7 +75,7 @@ public class CollectorSimulation extends AbstractSimulation {
 
     private Angle collectorAngle = Degrees.of(0);
 
-    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState pivotMotorSimState) {
+    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState leftPivotMotorSimState, TalonFXSimState rightPivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
 
         // setup collector motor simulation
@@ -89,8 +90,10 @@ public class CollectorSimulation extends AbstractSimulation {
                 ROLLER_MOTOR);
 
         // setup pivot motor simulation
-        this.pivotMotorSimState = pivotMotorSimState;
-        this.pivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.leftPivotMotorSimState = leftPivotMotorSimState;
+        this.leftPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.rightPivotMotorSimState = rightPivotMotorSimState;
+        this.rightPivotMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
         
         pivotSim = new SingleJointedArmSim(
             PIVOT_MOTOR,
@@ -157,9 +160,10 @@ public class CollectorSimulation extends AbstractSimulation {
 
 
         // update collector pivot simulation
-        pivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        leftPivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        rightPivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        double pivotMotorVoltage = pivotMotorSimState.getMotorVoltageMeasure().in(Volts);
+        double pivotMotorVoltage = rightPivotMotorSimState.getMotorVoltageMeasure().in(Volts);
 
         pivotSim.setInputVoltage(pivotMotorVoltage);
         pivotSim.update(SIM_PERIOD_SECONDS);
@@ -167,9 +171,13 @@ public class CollectorSimulation extends AbstractSimulation {
         double pivotAngularVelocityRadPerSec = pivotSim.getVelocityRadPerSec();
         double pivotAngularPositionRad = pivotSim.getAngleRads();
 
-        pivotMotorSimState.setRawRotorPosition(
+        leftPivotMotorSimState.setRawRotorPosition(
             Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
-        pivotMotorSimState.setRotorVelocity(
+        leftPivotMotorSimState.setRotorVelocity(
+            RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
+        rightPivotMotorSimState.setRawRotorPosition(
+            Radians.of(pivotAngularPositionRad * CollectorConstants.PIVOT_GEAR_RATIO));
+        rightPivotMotorSimState.setRotorVelocity(
             RadiansPerSecond.of(pivotAngularVelocityRadPerSec * CollectorConstants.PIVOT_GEAR_RATIO));
 
         collectorAngle = Radians.of(pivotAngularPositionRad);
