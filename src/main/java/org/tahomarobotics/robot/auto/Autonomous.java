@@ -64,8 +64,9 @@ public class Autonomous {
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
-        autoChooser.addOption("Depot Auto", getDepotAuto());
-        autoChooser.addOption("Trench Auto", getTrenchAuto());
+        autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
+        autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
+        autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -80,7 +81,10 @@ public class Autonomous {
         }
 
         autoChooser.onChange((auto) ->
-            {if (!RobotState.isEnabled()) autoChooser.getSelected().resetToStartingPosition(chassis);}
+            {if (!RobotState.isEnabled()) {
+                autoChooser.getSelected().resetToStartingPosition(chassis);
+                logSelectedPath(autoChooser.getSelected());
+            }}
         );
 
         if (Robot.isSimulation()) {
@@ -93,11 +97,13 @@ public class Autonomous {
                 return false;
             }).onTrue(Commands.runOnce(() -> {
                 autoChooser.getSelected().resetToStartingPosition(chassis);
+                logSelectedPath(autoChooser.getSelected());
             }).ignoringDisable(true));
         }
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
+        logSelectedPath(autoChooser.getSelected());
     }
 
     public Command getAutonomousCommand() {
@@ -111,11 +117,26 @@ public class Autonomous {
         return selected;
     }
 
+    private void logSelectedPath(AutoPath auto) {
+        if (auto == null) {
+            return;
+        }
+
+        boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+
+        Pose2d[] poses = auto.pathPoses().stream()
+            .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
+            .toArray(Pose2d[]::new);
+        org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
+    }
+
     private AutoPath getDepotAuto() {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+        
         Command depotAuto =
-                chassis.pathCommand("Start to Depot",startingPoints)
+                chassis.pathCommand("Start to Depot", startingPoints, pathPoses)
                         .alongWith(collector.zeroCollectorCommand())
                         .alongWith(shooter.zeroHoodCommand())
                         .alongWith(climber.zeroClimberCommand())
@@ -123,24 +144,25 @@ public class Autonomous {
                         //we want to test how an auto will work in a match and auto will be called
                         //first and only once, so it isn't a problem for actual matches
                     .andThen(collector.deploy())
-                    .andThen(chassis.pathCommand("Plow Through Depot",startingPoints)
+                    .andThen(chassis.pathCommand("Plow Through Depot", startingPoints, pathPoses)
                         .raceWith(collector.collect()))
                     .andThen(collector.stow())
-                    .andThen(chassis.pathCommand("Depot to Hub",startingPoints))
+                    .andThen(chassis.pathCommand("Depot to Hub", startingPoints, pathPoses))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .withTimeout(1.5))
                     //.andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints))
                 .withName(name);
 
-        return new AutoPath(name, depotAuto, startingPoints);
+        return new AutoPath(name, depotAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath getTrenchAuto() {
+    private AutoPath getTrenchAuto(boolean mirrored) {
         String name = "Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command trenchAuto =
-                chassis.pathCommand("Start to Shoot", startingPoints)
+                chassis.pathCommand("Start to Shoot", startingPoints, pathPoses, mirrored)
                             .alongWith(collector.zeroCollectorCommand())
                             .alongWith(shooter.zeroHoodCommand())
                             .alongWith(climber.zeroClimberCommand())
@@ -150,23 +172,27 @@ public class Autonomous {
                         .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
                             .alongWith(indexer.index(chassis::getDistanceToTarget)))
                                 .withTimeout(1.5))
-                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints))
+                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints, pathPoses, mirrored))
                         .andThen(collector.deploy())
-                        .andThen(chassis.pathCommand("Collect Center", startingPoints)
+                        .andThen(chassis.pathCommand("Collect Center", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect()))
                         .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints))
+                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints, pathPoses, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                             .withTimeout(1.5))
                         .withName(name);
-        return new AutoPath(name, trenchAuto, startingPoints);
+        return new AutoPath(name, trenchAuto, startingPoints, pathPoses);
     }
 
-    record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
+    record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op
         AutoPath() {
-            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<>());
+            this ("nothingburger", Commands.none().withName("nothingburger"), new ArrayList<>(), new ArrayList<>());
+        }
+
+        AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints) {
+            this(name, autoCommand, startingPoints, new ArrayList<>());
         }
 
         void resetToStartingPosition(Chassis chassis) {

@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.672,
-        "y": 7.389
+        "x": 4.0,
+        "y": 7.462
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.7074970344009497,
-        "y": 6.8485290628707
+        "x": 3.0354970344009495,
+        "y": 6.921529062870699
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Depot Side Start"
     },
     {
       "anchor": {
