@@ -134,9 +134,9 @@ public class Autonomous {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
-        boolean f = false;
+        
         Command depotAuto =
-                chassis.pathCommand("Start to Depot", startingPoints, pathPoses,f)
+                chassis.pathCommand("Start to Depot", startingPoints, pathPoses)
                         .alongWith(collector.zeroCollectorCommand())
                         .alongWith(shooter.zeroHoodCommand())
                         .alongWith(climber.zeroClimberCommand())
@@ -144,10 +144,10 @@ public class Autonomous {
                         //we want to test how an auto will work in a match and auto will be called
                         //first and only once, so it isn't a problem for actual matches
                     .andThen(collector.deploy())
-                    .andThen(chassis.pathCommand("Plow Through Depot", startingPoints, pathPoses,f)
+                    .andThen(chassis.pathCommand("Plow Through Depot", startingPoints, pathPoses)
                         .raceWith(collector.collect()))
                     .andThen(collector.stow())
-                    .andThen(chassis.pathCommand("Depot to Hub", startingPoints, pathPoses,f))
+                    .andThen(chassis.pathCommand("Depot to Hub", startingPoints, pathPoses))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .withTimeout(1.5))
