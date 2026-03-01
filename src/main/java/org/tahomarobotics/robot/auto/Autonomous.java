@@ -185,6 +185,21 @@ public class Autonomous {
         return new AutoPath(name, trenchAuto, startingPoints, pathPoses);
     }
 
+    private AutoPath getHalfFieldOurSideCollectAuto(boolean mirrored) {
+        String name = "Half Field Our Side Collect Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+        Command halfFieldCollectAuto =
+                chassis.pathCommand("", startingPoints, pathPoses, mirrored)
+                    .alongWith(collector.zeroCollectorCommand())
+                    .alongWith(shooter.zeroHoodCommand())
+                    .alongWith(climber.zeroClimberCommand())
+                    //will zero regardless of if the robot has already zeroed, because
+                    //we want to test how an auto will work in a match and auto will be called
+                    //first and only once, so it isn't a problem for actual matches
+        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+    }
+
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op
         AutoPath() {

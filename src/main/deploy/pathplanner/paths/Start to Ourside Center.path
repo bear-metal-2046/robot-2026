@@ -1,0 +1,95 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.61,
+        "y": 0.665988
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 6.433203881324787,
+        "y": 0.8118126032631682
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.191458333333332,
+        "y": 0.8227083333333338
+      },
+      "prevControl": {
+        "x": 5.92571479500367,
+        "y": 0.807450819507722
+      },
+      "nextControl": {
+        "x": 6.441047297165507,
+        "y": 0.8370383414694694
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.750364583333333,
+        "y": 1.3265972222222229
+      },
+      "prevControl": {
+        "x": 6.957957030198289,
+        "y": 0.4581480704320442
+      },
+      "nextControl": {
+        "x": 7.945866581752129,
+        "y": 1.5408601277540601
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.864,
+        "y": 3.45
+      },
+      "prevControl": {
+        "x": 7.87693428553953,
+        "y": 1.8949753874703976
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.0,
+      "rotationDegrees": 90.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "reversed": false,
+  "folder": "Half Field Our Side Collect Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}
