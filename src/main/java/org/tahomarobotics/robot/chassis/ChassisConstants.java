@@ -58,7 +58,7 @@ import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
 
 public class ChassisConstants {
-        public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
+        public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 3d;
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;
 
@@ -122,7 +122,7 @@ public class ChassisConstants {
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
         public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
-                        .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
+                        .of(0.5 * (MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters)));
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
