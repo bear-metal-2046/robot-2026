@@ -62,9 +62,23 @@ public class ChassisConstants {
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;
 
-        public static final double DRIVE_GEAR_RATIO = (54d / 14d) * (25d / 32d) * (30d / 15d);
-        public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
-        public static final double COUPLING_GEAR_RATIO = 54d / 14d;
+        private enum DriveGearRatio {
+                        L1(12d), L2(14d), L3(16d);
+        
+                        public final double driveRatio;
+                        public final double couplingRatio;
+                        public final double steeringRatio;
+        
+                        DriveGearRatio(double value) {
+                                this.driveRatio = (54d / value) * (25d / 32d) * (30d / 15d);
+                                this.couplingRatio = 54d / value;
+                                this.steeringRatio = (49d / 7d) * (41d / 11d);
+                        }
+        }
+
+        public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
+        public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
+        public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
 
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
