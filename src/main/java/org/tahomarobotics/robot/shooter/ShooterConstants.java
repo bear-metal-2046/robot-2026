@@ -28,8 +28,9 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.Identity.RobotIdentity;
+
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
-import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -52,29 +53,38 @@ public class ShooterConstants {
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
-    private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
-            new InterpolatingLookupTable() {{
-                addEntry(10, 60, 10);
-                addEntry(3,50, 2.5);
-                // addEntry(11, 60, 15);
-                // addEntry(9, 55, 15);
-                // addEntry(6, 55, 5);
-                // addEntry(4, 50, 2.5);
-                addEntry(6.884, 7.9, 55);
-            }};
+    private static final InterpolatingDoubleTreeMap SHOOTER_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
+
+    static {
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
+    }
 
     public record ShooterSolution(
             AngularVelocity velocity,
             Angle hoodAngle
     ) {}
-    static ShooterSolution getShooterSolution(Distance distance) {
-        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
+
+   static ShooterSolution getShooterSolution(Distance distance) {
+        double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
+        Angle angle = Degrees.of(value);
+        AngularVelocity velocity = RotationsPerSecond.of(1.252 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
-                RotationsPerSecond.of(values[0]), // column 0 = RPS
-                Degrees.of(values[1])          // column 1 = degrees
+                velocity,
+                angle
         );
-    }
+   }
 
     public static final double SHOOTER_GEAR_RATIO;
     static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG;

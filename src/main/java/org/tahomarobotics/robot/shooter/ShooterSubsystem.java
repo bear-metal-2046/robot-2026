@@ -146,7 +146,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         setupZeroing();
 
         SmartDashboard.putNumber("Shooter Angle", 0);
-        SmartDashboard.putNumber("Shooter Velocity", 0);
     }
 
     private void setupZeroing() {
