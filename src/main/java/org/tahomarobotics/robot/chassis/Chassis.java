@@ -98,8 +98,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command aimChassis() {
-        return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
-            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
+        return Commands.startRun(
+            () -> chassis.resetProfiledPIDController(),
+            () -> chassis.setAimingMode(AimingMode.HUB))
+            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
+            .withName("Aim Chassis");
     }
 
     public Trigger isAiming() {
@@ -157,13 +160,28 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints) {
+     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
+        return pathCommand(pathName, startingPoints, pathPoses, false);
+    }
+
+    public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         try {
-            PathPlannerPath path = PathPlannerPath.fromPathFile(pathName);
+            PathPlannerPath path = mirrored ?
+                    PathPlannerPath.fromPathFile(pathName).mirrorPath() : PathPlannerPath.fromPathFile(pathName);
 
             if (startingPoints != null && startingPoints.isEmpty()) {
                 Pose2d startPose = path.getStartingHolonomicPose().orElse(new Pose2d());
                 startingPoints.add(startPose);
+            }
+
+            if (pathPoses != null) {
+                com.pathplanner.lib.trajectory.PathPlannerTrajectory traj = path.generateTrajectory(
+                    new ChassisSpeeds(),
+                    path.getStartingHolonomicPose()
+                        .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
+                        .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
+                    ChassisConstants.PP_RobotConfig);
+                traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
             return AutoBuilder.followPath(path);

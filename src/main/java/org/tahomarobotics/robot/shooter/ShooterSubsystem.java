@@ -32,6 +32,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -176,6 +177,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
         );
+
+        setupZeroing();
+
+        SmartDashboard.putNumber("Shooter Angle", 0);
     }
     
     private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
@@ -195,8 +200,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
                         .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
                         .andThen(this.runOnce(this::zeroHoodMotor))
-                        .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
-}       
+                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
+    }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
