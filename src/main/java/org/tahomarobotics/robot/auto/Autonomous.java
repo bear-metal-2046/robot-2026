@@ -80,13 +80,11 @@ public class Autonomous {
                 Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
         }
 
-        autoChooser.onChange((auto) ->
-            {if (!RobotState.isEnabled()) {
-                
-                autoChooser.getSelected().resetToStartingPosition(chassis);
-                logSelectedPath(autoChooser.getSelected());
-            }}
-        );
+        autoChooser.onChange((auto) -> { 
+            if (!RobotState.isEnabled()) {
+                initAutoPath();
+            }
+        });
 
         if (Robot.isSimulation()) {
             new Trigger(() -> {
@@ -97,14 +95,23 @@ public class Autonomous {
                 }
                 return false;
             }).onTrue(Commands.runOnce(() -> {
-                autoChooser.getSelected().resetToStartingPosition(chassis);
-                logSelectedPath(autoChooser.getSelected());
+                initAutoPath();
             }).ignoringDisable(true));
         }
 
         SmartDashboard.putData("Auto Chooser", autoChooser);
         Logger.info("Auto Chooser published to SmartDashboard.");
-        logSelectedPath(autoChooser.getSelected());
+        initAutoPath();
+    }
+
+    private void initAutoPath() {
+        var selectedAuto = autoChooser.getSelected();
+            if (selectedAuto != null) {
+                selectedAuto.resetToStartingPosition(chassis);
+                selectedAuto.logSelectedPath();
+            } else {
+                Logger.error("Selected AutoPath was null during Autonomous initialization");
+            }
     }
 
     public Command getAutonomousCommand() {
@@ -118,19 +125,7 @@ public class Autonomous {
         return selected;
     }
 
-    private void logSelectedPath(AutoPath auto) {
-        if (auto == null) {
-            return;
-        }
-
-        boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
-
-        Pose2d[] poses = auto.pathPoses().stream()
-            .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
-            .toArray(Pose2d[]::new);
-        org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
-    }
-
+    
     private AutoPath getDepotAuto() {
         String name = "Depot Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
@@ -211,5 +206,17 @@ public class Autonomous {
 
             CommandScheduler.getInstance().schedule(chassis.resetRobotPose(poseToSet));
         }
+
+        void logSelectedPath() {
+
+            boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+
+            Pose2d[] poses = pathPoses().stream()
+                .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
+                .toArray(Pose2d[]::new);
+
+            org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
+        }
+
     }
 }
