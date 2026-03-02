@@ -41,6 +41,9 @@ import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.vision.Limelight;
+import org.tahomarobotics.robot.vision.VisionConstants;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
 
@@ -169,7 +172,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return currentSignal.getValue().plus(backCurrentSignal.getValue());
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL -> currentSignal.getValue().plus(backCurrentSignal.getValue());
+            case COMP_BOT_B -> currentSignal.getValue();
+        };
     }
 
     enum IndexerState {

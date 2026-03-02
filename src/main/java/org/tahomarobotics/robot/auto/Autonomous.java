@@ -82,6 +82,7 @@ public class Autonomous {
 
         autoChooser.onChange((auto) ->
             {if (!RobotState.isEnabled()) {
+                
                 autoChooser.getSelected().resetToStartingPosition(chassis);
                 logSelectedPath(autoChooser.getSelected());
             }}

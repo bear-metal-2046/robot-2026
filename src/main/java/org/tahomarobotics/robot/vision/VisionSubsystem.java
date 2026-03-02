@@ -32,8 +32,6 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.TriConsumer;
-import org.tahomarobotics.robot.util.Identity.RobotIdentity;
-
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N3;
@@ -49,14 +47,19 @@ public class VisionSubsystem extends AbstractSubsystem {
     public final VisionSimulation simulation;
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer) {
-    
-        this(visionMeasurementConsumer, (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) ? 
-                new Limelight[]{
-                    new Limelight(VisionConstants.ANGLED_CAMERA),
-                    new Limelight(VisionConstants.FLAT_CAMERA)}
-                : new Limelight[]{
-                    new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA)
-            });
+        this(visionMeasurementConsumer, createLimelights());
+    }
+
+    private static Limelight[] createLimelights() {
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA)
+            };
+            case COMP_BOT_B -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_CAMERA),
+                new Limelight(VisionConstants.FLAT_CAMERA)
+            };
+        };
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
