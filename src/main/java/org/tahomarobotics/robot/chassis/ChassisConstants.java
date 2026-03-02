@@ -164,7 +164,8 @@ public class ChassisConstants {
                         .withFeedbackSource(STEER_FEEDBACK_TYPE)
                         .withDriveMotorInitialConfigs(DRIVE_MOTOR_CONFIG)
                         .withSteerMotorInitialConfigs(STEER_MOTOR_CONFIG)
-                        .withEncoderInitialConfigs(CANCODER_CONFIG);
+                        .withEncoderInitialConfigs(CANCODER_CONFIG)
+                ;
 
         private static final Map<ModuleId, Distance> DISTANCE_X = Map.of(
                         FRONT_LEFT_MODULE, HALF_WHEELBASE,

@@ -48,7 +48,8 @@ public class CollectorConstants {
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
-
+    static final Current COLLECTOR_ROLLER_CURRENT_LIMIT = Amps.of(20);
+    //TODO: Add a real value for the current of COLLECTOR_ROLLER_CURRENT_LIMIT
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION = Degrees.of(6);
     static final Angle STOWED_POSITION = Degrees.of(107);
@@ -75,7 +76,10 @@ public class CollectorConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(ROLLER_GEAR_RATIO))
+            .withCurrentLimits(new CurrentLimitsConfigs()
+                    .withStatorCurrentLimit(COLLECTOR_ROLLER_CURRENT_LIMIT));
+
 
     static final TalonFXConfiguration COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

@@ -28,9 +28,9 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.*;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
@@ -40,6 +40,8 @@ public class HopperConstants {
 
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(20);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-20);
+
+    static final Current HOPPER_MOTOR_CURRENT_LIMIT = Amps.of(20);
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -58,5 +60,7 @@ public class HopperConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(HOPPER_GEAR_RATIO))
+            .withCurrentLimits(new CurrentLimitsConfigs()
+                    .withStatorCurrentLimit(HOPPER_MOTOR_CURRENT_LIMIT));
 }

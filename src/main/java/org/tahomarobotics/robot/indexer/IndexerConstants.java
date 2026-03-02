@@ -29,10 +29,10 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Inches;
+
+import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
@@ -42,6 +42,7 @@ public class IndexerConstants {
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(20);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
+    static final Current INDEXER_CURRENT_LIMIT = Amps.of(15);
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(
@@ -59,7 +60,9 @@ public class IndexerConstants {
                     .withMotionMagicJerk(5000))
             .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
             .withFeedback(new FeedbackConfigs()
-                    .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
+                    .withSensorToMechanismRatio(INDEXER_GEAR_RATIO))
+            .withCurrentLimits(new CurrentLimitsConfigs()
+                    .withStatorCurrentLimit(INDEXER_CURRENT_LIMIT));
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived

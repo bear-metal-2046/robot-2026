@@ -114,6 +114,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
 
+
         // These signals are the ones we want to have a very high resolution for.
         BaseStatusSignal.setUpdateFrequencyForAll(
                 250,

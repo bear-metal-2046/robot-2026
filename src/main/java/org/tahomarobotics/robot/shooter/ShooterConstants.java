@@ -32,6 +32,7 @@ import edu.wpi.first.units.measure.*;
 import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
 import static edu.wpi.first.units.Units.*;
+import static org.tahomarobotics.robot.RobotMap.RIGHT_SHOOTER_MOTOR_ID;
 
 public class ShooterConstants {
     public static final double SHOOTER_GEAR_RATIO = 36.0/30.0;
@@ -52,6 +53,9 @@ public class ShooterConstants {
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
+
+    static final Current MAX_SHOOTER_MOTOR_CURRENT = Amps.of(40);
+
 
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
@@ -82,6 +86,7 @@ public class ShooterConstants {
                             .withKS(0.10797)
                             .withKV(0.098398)
                             .withKA(0.0063855)
+
             ).withMotorOutput(new MotorOutputConfigs()
                     .withNeutralMode(NeutralModeValue.Coast)
                     .withInverted(InvertedValue.CounterClockwise_Positive)
@@ -92,7 +97,12 @@ public class ShooterConstants {
             )
             .withFeedback(new FeedbackConfigs()
                     .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-            );
+
+            )
+            .withCurrentLimits(new CurrentLimitsConfigs()
+                    .withStatorCurrentLimit(MAX_SHOOTER_MOTOR_CURRENT));
+
+
 
 
 
