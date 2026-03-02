@@ -58,10 +58,11 @@ public class Robot extends LoggedRobot {
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
+        } else {
+            // initialize AdvantageScope publishing
+            Logger.addDataReceiver(new WPILOGWriter("/u/logs" ));
         }
 
-        // initialize AdvantageScope publishing
-        Logger.addDataReceiver(new WPILOGWriter("/u/logs" ));
         Logger.start();
 
         // logs the duration of commands that finish or get interrupted
