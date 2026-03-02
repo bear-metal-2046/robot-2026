@@ -55,7 +55,7 @@ public class ShooterConstants {
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
     static final Current MAX_SHOOTER_MOTOR_CURRENT = Amps.of(40);
-
+    // TODO: replace placeholder with the real number
 
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{

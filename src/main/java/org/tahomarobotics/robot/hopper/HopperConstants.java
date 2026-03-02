@@ -42,7 +42,7 @@ public class HopperConstants {
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-20);
 
     static final Current HOPPER_MOTOR_CURRENT_LIMIT = Amps.of(20);
-
+    // TODO: replace with the real number, 20 is a placeholder.
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

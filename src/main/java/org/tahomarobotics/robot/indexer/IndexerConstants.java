@@ -43,6 +43,7 @@ public class IndexerConstants {
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
     static final Current INDEXER_CURRENT_LIMIT = Amps.of(15);
+// TODO: replace placeholder with real number after testing
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
             .withSlot0(

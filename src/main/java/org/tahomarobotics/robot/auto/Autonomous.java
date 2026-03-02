@@ -183,6 +183,8 @@ public class Autonomous {
             Pose2d poseToSet = isRed ? FlippingUtil.flipFieldPose(originalPose) : originalPose;
 
             CommandScheduler.getInstance().schedule(chassis.resetRobotPose(poseToSet));
+
+            dfghjk
         }
     }
 }
