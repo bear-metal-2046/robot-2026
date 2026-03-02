@@ -198,7 +198,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
                 chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
-                    .alongWith(collector.zeroCollectorCommand()
+                    .alongWith(collector.zeroCollectorCommand().asProxy()
                         .andThen(collector.deploy().asProxy()))
                     .alongWith(shooter.zeroHoodCommand())
                     .alongWith(climber.zeroClimberCommand())
