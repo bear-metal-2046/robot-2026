@@ -202,12 +202,17 @@ public class ChassisConstants {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
         }
 
-        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(
-                        ModuleId moduleId) {
-                if (!Preferences.containsKey(getModuleOffKey(moduleId))) {
+        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(ModuleId moduleId) {
+                Angle offset;
+                if (Robot.isSimulation()) {
+                        offset = Degrees.zero();
+                } else if (Preferences.containsKey(getModuleOffKey(moduleId))) {
+                        offset = Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0));
+                } else {
                         Logger.warn("Module " + moduleId.moduleName() + " offset not defined, setting to 0");
+                        offset = Degrees.zero();
                 }
-                return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0)));
+                return getModuleConfig(moduleId, offset);
         }
 
         // ---------------------------------------------------------------------------------------
