@@ -41,7 +41,7 @@
       },
       "nextControl": {
         "x": 5.578139679960353,
-        "y": 0.60413321015013
+        "y": 0.6041332101501299
       },
       "isLocked": false,
       "linkedName": null
@@ -82,7 +82,7 @@
     "rotation": 0.0
   },
   "reversed": false,
-  "folder": "Shooting position Auto",
+  "folder": "Across Field Our Side Collect",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

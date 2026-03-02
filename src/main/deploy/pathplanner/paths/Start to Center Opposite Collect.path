@@ -3,13 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.5145486111111106,
-        "y": 0.666
+        "x": 3.443464285714285,
+        "y": 0.4393928571428569
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.870477182539682,
-        "y": 0.698547714285714
+        "x": 3.799392857142857,
+        "y": 0.47194057142857093
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.463839285714285,
+        "y": 0.6499464285714283
+      },
+      "prevControl": {
+        "x": 3.396718210757381,
+        "y": 0.6499464285714284
+      },
+      "nextControl": {
+        "x": 5.5489999999999995,
+        "y": 0.6499464285714283
       },
       "isLocked": false,
       "linkedName": null
@@ -62,19 +78,19 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.5,
+      "waypointRelativePos": 1.0,
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 1.15,
+      "waypointRelativePos": 2.15,
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 2.173796791443848,
+      "waypointRelativePos": 3.173796791443848,
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 3.0,
+      "waypointRelativePos": 4.0,
       "rotationDegrees": -71.11
     }
   ],
@@ -101,7 +117,7 @@
     "rotation": -71.11
   },
   "reversed": false,
-  "folder": "Across Field Center Connect",
+  "folder": "Across Field Center Collect",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0
