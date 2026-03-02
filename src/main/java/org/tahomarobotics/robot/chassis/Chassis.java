@@ -98,7 +98,9 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command aimChassis() {
-        return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
+        return Commands.startRun(
+            () -> chassis.resetProfiledPIDController(),
+            () -> chassis.setAimingMode(AimingMode.HUB))
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
     }
 

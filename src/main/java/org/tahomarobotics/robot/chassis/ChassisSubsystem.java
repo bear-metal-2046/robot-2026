@@ -323,6 +323,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
+    public void resetProfiledPIDController() {
+        double currentHeading = getPose().getRotation().getRadians();
+        profiledPIDController.reset(currentHeading);
+    }
+
     public void setAimingMode(AimingMode mode) {
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
