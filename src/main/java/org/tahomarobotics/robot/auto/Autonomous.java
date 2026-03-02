@@ -67,6 +67,7 @@ public class Autonomous {
         autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
         autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
         autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
+        autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -193,11 +194,30 @@ public class Autonomous {
                 chassis.pathCommand("", startingPoints, pathPoses, mirrored)
                     .alongWith(collector.zeroCollectorCommand())
                     .alongWith(shooter.zeroHoodCommand())
-                    .alongWith(climber.zeroClimberCommand())
+                    .alongWith(climber.zeroClimberCommand());
                     //will zero regardless of if the robot has already zeroed, because
                     //we want to test how an auto will work in a match and auto will be called
                     //first and only once, so it isn't a problem for actual matches
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath getShootingPositionAuto(boolean mirrored) {
+        String name = "Shooting position Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+        Command shootingPositionAuto =
+                chassis.pathCommand("Collect balls and go to a shooting postion",
+                        startingPoints, pathPoses, mirrored).
+                        alongWith(collector.zeroCollectorCommand())
+                        .alongWith(shooter.zeroHoodCommand())
+                        .alongWith(climber.zeroClimberCommand())
+                        .andThen(chassis.pathCommand("Move to new shooting position", startingPoints,
+                                pathPoses, mirrored))
+                        .alongWith(collector.zeroCollectorCommand())
+                        .alongWith(shooter.zeroHoodCommand())
+                        .alongWith(climber.zeroClimberCommand());
+        return new AutoPath(name, shootingPositionAuto, startingPoints, pathPoses);
+
     }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
