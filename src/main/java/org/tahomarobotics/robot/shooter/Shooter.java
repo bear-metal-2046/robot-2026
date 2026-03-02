@@ -60,33 +60,33 @@ public class Shooter implements ShooterIF {
      */
     public Command aimShooter(Supplier<Distance> distanceSupplier) {
         return shooter.run(() -> {
-                    Distance distance = distanceSupplier.get();
+            Distance distance = distanceSupplier.get();
 
-                    ShooterConstants.ShooterSolution solution =
-                            ShooterConstants.getShooterSolution(distance);
+            ShooterConstants.ShooterSolution solution =
+                    ShooterConstants.getShooterSolution(distance);
 
-                    Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
-                    AngularVelocity targetVelocity = solution.velocity();
+            Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+            AngularVelocity targetVelocity = solution.velocity();
 
-                    if (isUsingShotTable) {
-                        shooter.setHoodAngle(solution.hoodAngle());
-                    }
-                    else {
-                        shooter.setHoodAngle(targetHoodAngle);
-                    }
+            if (isUsingShotTable) {
+                shooter.setHoodAngle(solution.hoodAngle());
+            }
+            else {
+                shooter.setHoodAngle(targetHoodAngle);
+            }
 
-                    shooter.setAngularVelocity(solution.velocity());
+            shooter.setAngularVelocity(solution.velocity());
 
-                    Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
-                    Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
-                    Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
-                    Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
-                }) .finallyDo(() -> {
-                    shooter.stopShooterWheel();
-                    shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-                })
-                .withName("Aim Shooter");
+            Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+            Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
+            Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
+            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
+            Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
+        }) .finallyDo(() -> {
+            shooter.stopShooterWheel();
+            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+        })
+        .withName("Aim Shooter");
     }
 
     public Command zeroHoodCommand() {

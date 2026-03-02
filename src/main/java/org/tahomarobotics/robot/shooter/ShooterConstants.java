@@ -31,7 +31,6 @@ import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
-import org.tahomarobotics.robot.util.InterpolatingLookupTable;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -54,56 +53,30 @@ public class ShooterConstants {
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
-    private static final InterpolatingDoubleTreeMap SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
+    private static final InterpolatingDoubleTreeMap SHOOTER_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
 
     static {
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
-        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
     }
-
-    private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
-            new InterpolatingLookupTable() {{
-                // addEntry(10, 60, 10);
-                // addEntry(3,50, 2.5);
-                // addEntry(11, 60, 15);
-                // addEntry(9, 55, 15);
-                // addEntry(6, 55, 5);
-                // addEntry(4, 50, 2.5);
-                // addEntry(6.884, 55, 7.9);
-                addEntry(4.229, 45, 10);
-                addEntry(6.942, 50, 15);
-                addEntry(8.681, 52, 18);
-                addEntry(9.786, 54.221, 18);
-                addEntry(10.641, 55.746, 18);
-                addEntry(11.499, 51.651, 24);
-                addEntry(11.553, 50, 25);
-                addEntry(12.216, 55, 30);
-            }};
 
     public record ShooterSolution(
             AngularVelocity velocity,
             Angle hoodAngle
     ) {}
-    /* static ShooterSolution getShooterSolution(Distance distance) {
-        double[] values = SHOOTER_LOOKUP_TABLE.get(distance.in(Feet));
 
-        return new ShooterSolution(
-                RotationsPerSecond.of(values[0]), // column 0 = RPS
-                Degrees.of(values[1])          // column 1 = degrees
-        );
-    } */
    static ShooterSolution getShooterSolution(Distance distance) {
-        double value = SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
+        double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
         AngularVelocity velocity = RotationsPerSecond.of(1.252 * distance.in(Feet) + 39.705);
 

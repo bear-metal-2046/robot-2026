@@ -110,9 +110,6 @@ public class ChassisConstants {
         private static final Distance HALF_TRACK_WIDTH = TRACK_WIDTH.div(2d);
         private static final Distance HALF_WHEELBASE = WHEELBASE.div(2d);
 
-        private static final Distance ROBOT_RADIUS = Meters
-                        .of(Math.hypot(HALF_TRACK_WIDTH.in(Meters), HALF_WHEELBASE.in(Meters)));
-
         private static final DCMotor DRIVE_MOTOR = DCMotor.getKrakenX60(1);
 
         public static final DCMotor STEER_MOTOR = new DCMotor(
@@ -121,8 +118,7 @@ public class ChassisConstants {
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
-        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
-                        .of(0.5 * (MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters)));
+        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond.of(4);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
