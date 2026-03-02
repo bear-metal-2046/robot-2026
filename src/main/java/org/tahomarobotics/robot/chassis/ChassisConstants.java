@@ -221,7 +221,7 @@ public class ChassisConstants {
         // Robot physical constants
         private static final Mass BATTERY_MASS = Pounds.of(13.6);
         private static final Mass BUMPER_MASS = Pounds.of(16.0);
-        private static final Mass CHASSIS_MASS = Pounds.of(50.0);
+        private static final Mass CHASSIS_MASS = Pounds.of(115d);
         private static final Mass ROBOT_MASS = CHASSIS_MASS.plus(BATTERY_MASS).plus(BUMPER_MASS);
 
         public static final Distance BUMPER_SIZE = Inches.of(34.086);
