@@ -199,6 +199,7 @@ public class Autonomous {
                     .alongWith(collector.zeroCollectorCommand())
                     .alongWith(shooter.zeroHoodCommand())
                     .alongWith(climber.zeroClimberCommand())
+                .andThen(collector.deploy())
                     //will zero regardless of if the robot has already zeroed, because
                     //we want to test how an auto will work in a match and auto will be called
                     //first and only once, so it isn't a problem for actual matches
