@@ -22,12 +22,13 @@
  * SOFTWARE.
  */
 package org.tahomarobotics.robot.indexer;
-import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.function.Supplier;
+
+import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
@@ -49,14 +50,13 @@ public class Indexer implements IndexerIF {
     // we need to implement
     public Command index(Supplier<Distance> distanceSupplier) {
         return indexer.run(() -> {
-            AngularVelocity indexerSpeed = IndexerConstants.getVelocityForDistance(distanceSupplier.get());
-            indexer.setAngularVelocity(indexerSpeed);
+            indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
         }).finallyDo((this::turnOffBase));
     }
 
     public void turnOffBase() {
-        indexer.stopMotor();
+        indexer.setState(IndexerState.IDLE);
         isIndexing = false;
     }
 

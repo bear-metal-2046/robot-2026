@@ -62,9 +62,23 @@ public class ChassisConstants {
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;
 
-        public static final double DRIVE_GEAR_RATIO = (54d / 14d) * (25d / 32d) * (30d / 15d);
-        public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
-        public static final double COUPLING_GEAR_RATIO = 54d / 14d;
+        private enum DriveGearRatio {
+                        L1(12d), L2(14d), L3(16d);
+        
+                        public final double driveRatio;
+                        public final double couplingRatio;
+                        public final double steeringRatio;
+        
+                        DriveGearRatio(double value) {
+                                this.driveRatio = (54d / value) * (25d / 32d) * (30d / 15d);
+                                this.couplingRatio = 54d / value;
+                                this.steeringRatio = (49d / 7d) * (41d / 11d);
+                        }
+        }
+
+        public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
+        public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
+        public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
 
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
@@ -128,9 +142,9 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 10; // 0.5;
+        public static final double HEADING_CONTROL_KP = 10.0;
         public static final double HEADING_CONTROL_KI = 0;
-        public static final double HEADING_CONTROL_KD = 0;
+        public static final double HEADING_CONTROL_KD = 0.1;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
@@ -274,8 +288,7 @@ public class ChassisConstants {
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
 
-        public static final double CONSTRAINTS_LIMIT = 0.5;
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
-                CONSTRAINTS_LIMIT * MAX_ANGULAR_VELOCITY.in(RadiansPerSecond),
-                CONSTRAINTS_LIMIT * MAX_ACCELERATION.in(MetersPerSecondPerSecond));
+                Math.PI / 2, // radians per second
+                Math.PI * 2); // meters per second per second
 }
