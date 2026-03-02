@@ -118,7 +118,7 @@ public class ChassisConstants {
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
-        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond.of(4);
+        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
