@@ -199,8 +199,7 @@ public class Autonomous {
         Command halfFieldCollectAuto =
                 chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
                     .alongWith(collector.zeroCollectorCommand()
-                        .andThen(collector.deploy().asProxy())
-                        .andThen(collector.collect().asProxy()))
+                        .andThen(collector.deploy().asProxy()))
                     .alongWith(shooter.zeroHoodCommand())
                     .alongWith(climber.zeroClimberCommand())
                 
