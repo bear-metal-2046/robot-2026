@@ -56,6 +56,21 @@ public class ShooterConstants {
 
     private static final InterpolatingDoubleTreeMap SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
 
+    static {
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
+        SHOOTER_LOOKUP_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
+    }
+
     private static final InterpolatingLookupTable SHOOTER_LOOKUP_TABLE =
             new InterpolatingLookupTable() {{
                 // addEntry(10, 60, 10);

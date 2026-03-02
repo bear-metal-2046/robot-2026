@@ -81,7 +81,7 @@ public class Shooter implements ShooterIF {
                     Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
                     Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
                     Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
-
+                    Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
                 }) .finallyDo(() -> {
                     shooter.stopShooterWheel();
                     shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
