@@ -62,9 +62,23 @@ public class ChassisConstants {
         public static final double CONTROLLER_TRANSLATIONAL_SENSITIVITY = 1.3d;
         public static final double CONTROLLER_DEADBAND = 0.09d;
 
-        public static final double DRIVE_GEAR_RATIO = (54d / 14d) * (25d / 32d) * (30d / 15d);
-        public static final double STEER_GEAR_RATIO = (49d / 7d) * (41d / 11d);
-        public static final double COUPLING_GEAR_RATIO = 54d / 14d;
+        private enum DriveGearRatio {
+                        L1(12d), L2(14d), L3(16d);
+        
+                        public final double driveRatio;
+                        public final double couplingRatio;
+                        public final double steeringRatio;
+        
+                        DriveGearRatio(double value) {
+                                this.driveRatio = (54d / value) * (25d / 32d) * (30d / 15d);
+                                this.couplingRatio = 54d / value;
+                                this.steeringRatio = (49d / 7d) * (41d / 11d);
+                        }
+        }
+
+        public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
+        public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
+        public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
 
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
@@ -96,9 +110,6 @@ public class ChassisConstants {
         private static final Distance HALF_TRACK_WIDTH = TRACK_WIDTH.div(2d);
         private static final Distance HALF_WHEELBASE = WHEELBASE.div(2d);
 
-        private static final Distance ROBOT_RADIUS = Meters
-                        .of(Math.hypot(HALF_TRACK_WIDTH.in(Meters), HALF_WHEELBASE.in(Meters)));
-
         private static final DCMotor DRIVE_MOTOR = DCMotor.getKrakenX60(1);
 
         public static final DCMotor STEER_MOTOR = new DCMotor(
@@ -107,8 +118,7 @@ public class ChassisConstants {
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
-        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
-                        .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
+        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
@@ -128,9 +138,9 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 10; // 0.5;
+        public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
-        public static final double HEADING_CONTROL_KD = 0;
+        public static final double HEADING_CONTROL_KD = 0.1;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
@@ -274,8 +284,7 @@ public class ChassisConstants {
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
 
-        public static final double CONSTRAINTS_LIMIT = 0.5;
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
-                CONSTRAINTS_LIMIT * MAX_ANGULAR_VELOCITY.in(RadiansPerSecond),
-                CONSTRAINTS_LIMIT * MAX_ACCELERATION.in(MetersPerSecondPerSecond));
+                Math.PI / 2, // radians per second
+                Math.PI * 2); // meters per second per second
 }

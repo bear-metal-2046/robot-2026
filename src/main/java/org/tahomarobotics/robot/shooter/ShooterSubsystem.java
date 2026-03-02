@@ -34,6 +34,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -85,10 +86,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         // Configure motors
-        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, createShooterMotorConfig);
-        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, createHoodMotorConfig);
+        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, HOOD_MOTOR_CONFIG);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
@@ -118,16 +119,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution
         // of the wpilog made by AdvantageKit.
 
-        // These signals are the ones we want to have a very high resolution for.
-        BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
-                rightVelocity,
-                rightVoltage,
-                leftVelocity,
-                leftVoltage,
-                secondLeftVelocity,
-                secondLeftVoltage);
-
         // These signals are still important, but we don't need resolution higher than the control loop frequency.
         BaseStatusSignal.setUpdateFrequencyForAll(
                 50,
@@ -137,8 +128,19 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 hoodVelocity,
                 hoodVoltage,
                 hoodCurrent,
-                hoodPosition
+                hoodPosition,
+                rightVelocity,
+                rightVoltage,
+                leftVelocity,
+                leftVoltage,
+                secondLeftVelocity,
+                secondLeftVoltage
         );
+
+        hoodMotor.optimizeBusUtilization();
+        leftShooterMotor.optimizeBusUtilization();
+        rightShooterMotor.optimizeBusUtilization();
+        secondLeftShooterMotor.optimizeBusUtilization();
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
@@ -146,6 +148,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         setupZeroing();
+
+        SmartDashboard.putNumber("Shooter Angle", 0);
     }
 
     private void setupZeroing() {
@@ -157,12 +161,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public Command getZeroingCommand() {
         return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
-                .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-                .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
-                .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(this.runOnce(this::zeroHoodMotor))
-                .andThen(this.runOnce(() -> this.setHoodAngle(MID_HOOD_ANGLE)));
-    }
+                        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                        .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
+                        .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                        .andThen(this.runOnce(this::zeroHoodMotor))
+                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
+    }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         if (shooterMode == ShooterMode.PROTECTED) {
