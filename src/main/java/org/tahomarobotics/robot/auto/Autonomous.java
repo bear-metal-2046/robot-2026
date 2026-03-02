@@ -106,12 +106,12 @@ public class Autonomous {
 
     private void initAutoPath() {
         var selectedAuto = autoChooser.getSelected();
-            if (selectedAuto != null) {
-                selectedAuto.resetToStartingPosition(chassis);
-                selectedAuto.logSelectedPath();
-            } else {
-                Logger.error("Selected AutoPath was null during Autonomous initialization");
-            }
+        if (selectedAuto != null) {
+            selectedAuto.resetToStartingPosition(chassis);
+            selectedAuto.logSelectedPath();
+        } else {
+            Logger.error("Selected AutoPath was null during Autonomous initialization");
+        }
     }
 
     public Command getAutonomousCommand() {
