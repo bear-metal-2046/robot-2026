@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.61,
-        "y": 0.665988
+        "x": 3.498802083333333,
+        "y": 0.666
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.900243055555555,
-        "y": 0.6967361111111119
+        "x": 3.8452256944444443,
+        "y": 0.5085347222222218
       },
       "isLocked": false,
       "linkedName": null
@@ -30,12 +30,8 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.25,
+      "waypointRelativePos": 0.4613526570048316,
       "rotationDegrees": 0.0
-    },
-    {
-      "waypointRelativePos": 0.55,
-      "rotationDegrees": 90.0
     }
   ],
   "constraintZones": [],
