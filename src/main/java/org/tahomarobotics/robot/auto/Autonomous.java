@@ -68,8 +68,8 @@ public class Autonomous {
         // autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
         // autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
-        // autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
+        autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
+        // autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(true));
         // autoChooser.addOption("Half Field Center Line Collect Auto (Outpost Side)", getHalfFieldCenterLineCollectAuto(false));
         // autoChooser.addOption("Half Field Center Line Collect Auto (Depot Side)", getHalfFieldCenterLineCollectAuto(true));
 
