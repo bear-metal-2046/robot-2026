@@ -67,7 +67,9 @@ public class Autonomous {
         autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
         autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
         autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
-        autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
+        // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
+        autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
+        autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -191,13 +193,26 @@ public class Autonomous {
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
-                chassis.pathCommand("", startingPoints, pathPoses, mirrored)
+                chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
                     .alongWith(collector.zeroCollectorCommand())
                     .alongWith(shooter.zeroHoodCommand())
-                    .alongWith(climber.zeroClimberCommand());
+                    .alongWith(climber.zeroClimberCommand())
                     //will zero regardless of if the robot has already zeroed, because
                     //we want to test how an auto will work in a match and auto will be called
                     //first and only once, so it isn't a problem for actual matches
+                .andThen(chassis.pathCommand("Ourside Center Plow", startingPoints, pathPoses))
+                    .raceWith(collector.collect())
+                .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses))
+                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                    .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .withTimeout(1.5))
+                .andThen(chassis.pathCommand("Shoot to Collect Hub", startingPoints, pathPoses))
+                    .raceWith(collector.collect())
+                .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses))
+                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                    .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .withTimeout(1.5))
+                .withName(name);                
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 

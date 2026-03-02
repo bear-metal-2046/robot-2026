@@ -1,0 +1,110 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.61,
+        "y": 0.665988
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.965928571428572,
+        "y": 0.698535714285714
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.254253472222222,
+        "y": 1.1533854166666675
+      },
+      "prevControl": {
+        "x": 8.124232142857142,
+        "y": 0.21264285714285736
+      },
+      "nextControl": {
+        "x": 8.363529249575945,
+        "y": 1.9440278057553684
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.254253472222222,
+        "y": 6.043357142857143
+      },
+      "prevControl": {
+        "x": 8.31902548323769,
+        "y": 5.024254643543838
+      },
+      "nextControl": {
+        "x": 8.189481461206755,
+        "y": 7.062459642170449
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.232910714285714,
+        "y": 7.290482142857143
+      },
+      "prevControl": {
+        "x": 4.204696428571428,
+        "y": 7.792571428571428
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.15,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 2.173796791443848,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 3.0,
+      "rotationDegrees": -71.11
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -71.11
+  },
+  "reversed": false,
+  "folder": "Across Field Center Connect",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}

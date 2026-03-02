@@ -3,9 +3,10 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
+    "Across Field Center Connect",
     "Depot Auto",
-    "Half Field Our Side Collect Auto",
     "Half Field Center Line Collect Auto",
+    "Half Field Our Side Collect Auto",
     "Shooting position Auto",
     "Trench Auto"
   ],
