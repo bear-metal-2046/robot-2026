@@ -64,14 +64,14 @@ public class Autonomous {
         climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
-        autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
-        autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
-        autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
+        // autoChooser.addOption("Depot Auto (Depot Side)", getDepotAuto());
+        // autoChooser.addOption("Trench Auto (Outpost Side)", getTrenchAuto(false));
+        // autoChooser.addOption("Trench Auto (Depot Side)", getTrenchAuto(true));
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
-        autoChooser.addOption("Half Field Center Line Collect Auto (Outpost Side)", getHalfFieldCenterLineCollectAuto(false));
-        autoChooser.addOption("Half Field Center Line Collect Auto (Depot Side)", getHalfFieldCenterLineCollectAuto(true));
+        // autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
+        // autoChooser.addOption("Half Field Center Line Collect Auto (Outpost Side)", getHalfFieldCenterLineCollectAuto(false));
+        // autoChooser.addOption("Half Field Center Line Collect Auto (Depot Side)", getHalfFieldCenterLineCollectAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -101,8 +101,10 @@ public class Autonomous {
                 }
                 return false;
             }).onTrue(Commands.runOnce(() -> {
-                autoChooser.getSelected().resetToStartingPosition(chassis);
-                logSelectedPath(autoChooser.getSelected());
+                var s = autoChooser.getSelected();
+                if (s != null) {
+                    s.resetToStartingPosition(chassis);
+                }
             }).ignoringDisable(true));
         }
 
@@ -196,25 +198,27 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
                 chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
-                    .alongWith(collector.zeroCollectorCommand())
+                    .alongWith(collector.zeroCollectorCommand()
+                        .andThen(collector.deploy().asProxy())
+                        .andThen(collector.collect().asProxy()))
                     .alongWith(shooter.zeroHoodCommand())
                     .alongWith(climber.zeroClimberCommand())
-                .andThen(collector.deploy())
-                    //will zero regardless of if the robot has already zeroed, because
-                    //we want to test how an auto will work in a match and auto will be called
-                    //first and only once, so it isn't a problem for actual matches
-                .andThen(chassis.pathCommand("Ourside Center Plow", startingPoints, pathPoses))
-                    .raceWith(collector.collect())
-                .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses))
-                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                    .alongWith(indexer.index(chassis::getDistanceToTarget))
-                        .withTimeout(1.5))
-                .andThen(chassis.pathCommand("Shoot to Collect Hub", startingPoints, pathPoses))
-                    .raceWith(collector.collect())
-                .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses))
-                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                    .alongWith(indexer.index(chassis::getDistanceToTarget))
-                        .withTimeout(1.5))
+                
+                //     //will zero regardless of if the robot has already zeroed, because
+                //     //we want to test how an auto will work in a match and auto will be called
+                //     //first and only once, so it isn't a problem for actual matches
+                // .andThen(chassis.pathCommand("Ourside Center Plow", startingPoints, pathPoses))
+                //     .raceWith(collector.collect())
+                // .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses))
+                // .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                //     .alongWith(indexer.index(chassis::getDistanceToTarget))
+                //         .withTimeout(1.5))
+                // .andThen(chassis.pathCommand("Shoot to Collect Hub", startingPoints, pathPoses))
+                //     .raceWith(collector.collect())
+                // .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses))
+                // .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                //     .alongWith(indexer.index(chassis::getDistanceToTarget))
+                //         .withTimeout(1.5))
                 .withName(name);                
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
