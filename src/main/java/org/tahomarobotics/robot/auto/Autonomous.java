@@ -70,6 +70,8 @@ public class Autonomous {
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
+        autoChooser.addOption("Half Field Center Line Collect Auto (Outpost Side)", getHalfFieldCenterLineCollectAuto(false));
+        autoChooser.addOption("Half Field Center Line Collect Auto (Depot Side)", getHalfFieldCenterLineCollectAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -216,24 +218,52 @@ public class Autonomous {
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath getShootingPositionAuto(boolean mirrored) {
-        String name = "Shooting position Auto";
+    private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
+        String name = "Half Field Center Line Collect Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
-        Command shootingPositionAuto =
-                chassis.pathCommand("Collect balls and go to a shooting postion",
-                        startingPoints, pathPoses, mirrored).
-                        alongWith(collector.zeroCollectorCommand())
-                        .alongWith(shooter.zeroHoodCommand())
-                        .alongWith(climber.zeroClimberCommand())
-                        .andThen(chassis.pathCommand("Move to new shooting position", startingPoints,
-                                pathPoses, mirrored))
-                        .alongWith(collector.zeroCollectorCommand())
-                        .alongWith(shooter.zeroHoodCommand())
-                        .alongWith(climber.zeroClimberCommand());
-        return new AutoPath(name, shootingPositionAuto, startingPoints, pathPoses);
-
+        Command halfFieldCollectAuto =
+                chassis.pathCommand("Start to Center Line", startingPoints, pathPoses, mirrored)
+                    .alongWith(collector.zeroCollectorCommand())
+                    .alongWith(shooter.zeroHoodCommand())
+                    .alongWith(climber.zeroClimberCommand())
+                    //will zero regardless of if the robot has already zeroed, because
+                    //we want to test how an auto will work in a match and auto will be called
+                    //first and only once, so it isn't a problem for actual matches
+                .andThen(chassis.pathCommand("Center Line Plow", startingPoints, pathPoses))
+                    .raceWith(collector.collect())
+                .andThen(chassis.pathCommand("Center Line to Shoot", startingPoints, pathPoses))
+                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                    .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .withTimeout(1.5))
+                .andThen(chassis.pathCommand("Center Line Shoot to Collect Hub", startingPoints, pathPoses))    
+                    .raceWith(collector.collect())
+                .andThen(chassis.pathCommand("Collect Hub to Shoot", startingPoints, pathPoses))
+                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                    .alongWith(indexer.index(chassis::getDistanceToTarget))
+                        .withTimeout(1.5))
+                .withName(name);                
+        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
+
+    // private AutoPath getShootingPositionAuto(boolean mirrored) {
+    //     String name = "Shooting position Auto";
+    //     ArrayList<Pose2d> startingPoints = new ArrayList<>();
+    //     ArrayList<Pose2d> pathPoses = new ArrayList<>();
+    //     Command shootingPositionAuto =
+    //             chassis.pathCommand("Collect balls and go to a shooting postion",
+    //                     startingPoints, pathPoses, mirrored).
+    //                     alongWith(collector.zeroCollectorCommand())
+    //                     .alongWith(shooter.zeroHoodCommand())
+    //                     .alongWith(climber.zeroClimberCommand())
+    //                     .andThen(chassis.pathCommand("Move to new shooting position", startingPoints,
+    //                             pathPoses, mirrored))
+    //                     .alongWith(collector.zeroCollectorCommand())
+    //                     .alongWith(shooter.zeroHoodCommand())
+    //                     .alongWith(climber.zeroClimberCommand());
+    //     return new AutoPath(name, shootingPositionAuto, startingPoints, pathPoses);
+
+    // }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op

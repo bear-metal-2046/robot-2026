@@ -3,37 +3,32 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.357,
-        "y": 0.744
+        "x": 8.254253472222222,
+        "y": 1.059
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.6021162670396323,
-        "y": 0.6948266776335402
+        "x": 8.323576051182581,
+        "y": 1.2991965446177043
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 4.616805555555556,
-        "y": 0.5865104166666675
+        "x": 8.254253472222222,
+        "y": 3.7200694444444444
       },
       "prevControl": {
-        "x": 4.119099564002626,
-        "y": 0.659206214308701
+        "x": 8.235322529516708,
+        "y": 3.2750923432516075
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [
-    {
-      "waypointRelativePos": 0.14734299516908198,
-      "rotationDegrees": 0.0
-    }
-  ],
+  "rotationTargets": [],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -46,14 +41,14 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0.0,
-    "rotation": 0.0
+    "velocity": 0,
+    "rotation": 90.0
   },
   "reversed": false,
   "folder": "Half Field Center Line Collect Auto",
   "idealStartingState": {
-    "velocity": 0.0,
-    "rotation": 71.11
+    "velocity": 0,
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }
