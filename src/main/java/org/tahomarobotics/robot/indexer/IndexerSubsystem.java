@@ -48,8 +48,6 @@ import static org.tahomarobotics.robot.indexer.IndexerConstants.NOMINAL_CURRENT_
 
 public final class IndexerSubsystem extends AbstractSubsystem {
     private final TalonFX indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
-    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor("indexerMotorCheck",indexerMotor,
-            NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
@@ -87,6 +85,9 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     void registerSystemCheckRoutine(Supplier<Command> command) {
         this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerMotorCheck);
     };
+
+    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor("indexerMotorCheck",indexerMotor,
+            NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
         Logger.recordOutput("Indexer/Requested Velocity", angularVelocity.in(RotationsPerSecond));
