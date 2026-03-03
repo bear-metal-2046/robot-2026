@@ -8,27 +8,60 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.1834895833333325,
-        "y": 0.5077777777777785
+        "x": 6.051089285714286,
+        "y": 3.3061607142857143
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.357,
-        "y": 0.744
+        "x": 6.099678571428572,
+        "y": 0.63375
       },
       "prevControl": {
-        "x": 6.443402777777777,
-        "y": 0.33456597222222284
+        "x": 6.407410714285715,
+        "y": 0.6013571428571436
+      },
+      "nextControl": {
+        "x": 4.4745028798607045,
+        "y": 0.8048211254281933
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.071,
+        "y": 1.071
+      },
+      "prevControl": {
+        "x": 3.1357321428571425,
+        "y": 0.504178571428572
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.21925133689839538,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 0.8128342245989296,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 1.0802139037433152,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.7005347593582902,
+      "rotationDegrees": 180.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -42,13 +75,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 71.11
+    "rotation": -109.695
   },
   "reversed": false,
   "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 90.0
+    "rotation": -109.695
   },
   "useDefaultConstraints": true
 }

@@ -20,24 +20,24 @@
         "y": 0.7439756944444447
       },
       "prevControl": {
-        "x": 6.826884678814937,
-        "y": 1.1466179310424942
+        "x": 6.958089285714285,
+        "y": 0.8604999999999996
       },
       "nextControl": {
-        "x": 5.535819668757714,
-        "y": 0.49099579052094255
+        "x": 5.479655944420682,
+        "y": 0.6740763216187721
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.357083333333333,
-        "y": 0.7439756944444447
+        "x": 3.071,
+        "y": 1.071
       },
       "prevControl": {
-        "x": 3.8790861830266135,
-        "y": 0.7888674220477857
+        "x": 3.4272678571428568,
+        "y": 0.2936249999999996
       },
       "nextControl": null,
       "isLocked": false,
@@ -46,8 +46,12 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1.0048309178743962,
-      "rotationDegrees": 90.0
+      "waypointRelativePos": 1.0160427807486632,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.7700534759358284,
+      "rotationDegrees": 180.0
     }
   ],
   "constraintZones": [],
@@ -63,7 +67,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 71.11
+    "rotation": -109.695
   },
   "reversed": false,
   "folder": "Half Field Our Side Collect Auto",

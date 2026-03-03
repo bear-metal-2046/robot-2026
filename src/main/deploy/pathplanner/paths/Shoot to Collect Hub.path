@@ -3,29 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.357,
-        "y": 0.744
+        "x": 3.071,
+        "y": 1.071
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.216177206688947,
-        "y": 0.5778016736681449
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 5.813541666674158,
-        "y": 0.744
-      },
-      "prevControl": {
-        "x": 5.5935812037169805,
-        "y": 0.625183356655458
-      },
-      "nextControl": {
-        "x": 6.6362456781529655,
-        "y": 1.1884022702799626
+        "x": 3.848375,
+        "y": 0.3584107142857148
       },
       "isLocked": false,
       "linkedName": null
@@ -33,11 +17,27 @@
     {
       "anchor": {
         "x": 5.971006944451936,
-        "y": 4.365677083333183
+        "y": 0.6499464285714283
+      },
+      "prevControl": {
+        "x": 5.145521270870316,
+        "y": 0.5907482527747636
+      },
+      "nextControl": {
+        "x": 6.220366566447359,
+        "y": 0.6678287919023714
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.971006944451936,
+        "y": 4.366
       },
       "prevControl": {
         "x": 5.907719907840041,
-        "y": 3.014504337028538
+        "y": 3.014827253695355
       },
       "nextControl": null,
       "isLocked": false,
@@ -46,11 +46,15 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.65,
-      "rotationDegrees": 89.08450652853975
+      "waypointRelativePos": 0.21925133689839538,
+      "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 1.2753623188405796,
+      "waypointRelativePos": 0.770053475935828,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.2299465240641707,
       "rotationDegrees": 90.0
     }
   ],
@@ -73,7 +77,7 @@
   "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 71.11
+    "rotation": -109.695
   },
   "useDefaultConstraints": true
 }
