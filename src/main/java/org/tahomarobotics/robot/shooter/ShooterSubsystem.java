@@ -171,6 +171,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void setAngularVelocity(AngularVelocity angularVelocity) {
         if (shooterMode == ShooterMode.PROTECTED) {
             angularVelocity = ShooterConstants.PROTECTED_SHOOTER_VELOCITY;
+            stopShooterWheel();
         } else if (shooterMode == ShooterMode.PASSING) {
             angularVelocity = PASSING_SHOOTER_VELOCITY;
         }
