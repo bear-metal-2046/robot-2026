@@ -80,8 +80,8 @@ public class Autonomous {
                 Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
         }
 
-        autoChooser.onChange((auto) -> { 
-            if (!RobotState.isEnabled()) {
+        autoChooser.onChange((auto) -> {
+            if (!RobotState.isEnabled() && auto != null) {
                 initAutoPath();
             }
         });
