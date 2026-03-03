@@ -52,7 +52,8 @@ public class Hopper implements HopperIF {
     }
 
     public Command eject() {
-        return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
+        return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING)).
+                finallyDo(this::idleBase);
     }
 
     private void idleBase() {

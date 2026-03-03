@@ -70,7 +70,8 @@ public class Indexer implements IndexerIF {
     }
 
     public Command eject() {
-    return indexer.runOnce(() -> indexer.setState(IndexerState.EJECTING));
+    return indexer.runOnce(() -> indexer.setState(IndexerState.EJECTING))
+            .finallyDo((this::turnOffBase));
     }
 
     public Trigger isIndexing() {
