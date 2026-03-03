@@ -40,7 +40,7 @@ public interface IndexerIF {
         return new Trigger(() -> false);
     }
 
-    default Command index(Supplier<Distance> distanceSupplier) {
+    default Command index(Supplier<Distance> distanceSupplier, Supplier<Boolean> isProtected) {
         return Commands.none();
     }
 

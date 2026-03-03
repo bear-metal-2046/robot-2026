@@ -33,6 +33,7 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.ArrayList;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
@@ -98,10 +99,11 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis() {
+    public Command aimChassis(boolean isShootingSide, BooleanSupplier isProtected) {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> chassis.setAimingMode(AimingMode.HUB))
+            .onlyWhile(() -> isShootingSide && !isProtected.getAsBoolean())
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
     }

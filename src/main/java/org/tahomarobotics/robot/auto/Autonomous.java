@@ -145,7 +145,7 @@ public class Autonomous {
                     .andThen(collector.stow())
                     .andThen(chassis.pathCommand("Depot to Hub", startingPoints, pathPoses))
                         .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index(chassis::getDistanceToTarget, shooter::isProtected))
                                 .withTimeout(1.5))
                     //.andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints))
                 .withName(name);
@@ -166,7 +166,7 @@ public class Autonomous {
                             //we want to test how an auto will work in a match and auto will be called
                             //first and only once, so it isn't a problem for actual matches
                         .andThen((shooter.aimShooter(chassis::getPose)
-                            .alongWith(indexer.index(chassis::getDistanceToTarget)))
+                            .alongWith(indexer.index(chassis::getDistanceToTarget, shooter::isProtected)))
                                 .withTimeout(1.5))
                         .andThen(chassis.pathCommand("Shoot to Center", startingPoints, pathPoses, mirrored))
                         .andThen(collector.deploy())
@@ -175,7 +175,7 @@ public class Autonomous {
                         .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Center to Shoot", startingPoints, pathPoses))
                         .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index(chassis::getDistanceToTarget, shooter::isProtected))
                             .withTimeout(1.5))
                         .withName(name);
         return new AutoPath(name, trenchAuto, startingPoints, pathPoses);

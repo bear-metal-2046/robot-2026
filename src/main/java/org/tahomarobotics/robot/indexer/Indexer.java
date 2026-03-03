@@ -48,11 +48,13 @@ public class Indexer implements IndexerIF {
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
     // we need to implement
-    public Command index(Supplier<Distance> distanceSupplier) {
+    public Command index(Supplier<Distance> distanceSupplier, Supplier<Boolean> isProtected) {
         return indexer.run(() -> {
             indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
-        }).finallyDo((this::turnOffBase));
+        })
+            .onlyWhile(() -> !isProtected.get())
+            .finallyDo((this::turnOffBase));
     }
 
     public void turnOffBase() {
