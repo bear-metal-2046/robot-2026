@@ -49,6 +49,7 @@ import com.pathplanner.lib.path.PathPlannerPath;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Distance;
@@ -154,6 +155,10 @@ public class Chassis implements AutoCloseable {
 
     public void addVisionPositionMeasurement(Pose2d pose, double timestampSeconds, Vector<N3> stdDevs) {
         chassis.addVisionPositionMeasurement(pose, timestampSeconds, stdDevs);   
+    }
+
+    public Rotation2d getChassisHeading() {
+        return chassis.getChassisHeading();
     }
 
     public Pose2d getPose() {

@@ -32,6 +32,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.DeviceConstructor;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
@@ -101,6 +102,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveDriveLimiter swerveDriveLimiter;
     private final ProfiledPIDController profiledPIDController;
+
+    private SwerveDriveState state;
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -177,8 +180,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             });
         }
 
+        state = drivetrain.getStateCopy();
+
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
-        var state = drivetrain.getStateCopy();
+
         Logger.recordOutput("Drive/OdometryPose", state.Pose);
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
@@ -189,7 +194,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getDegrees());
+        Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
 
@@ -316,7 +321,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
-            drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+            state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
         ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
@@ -487,6 +492,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // while the CTRE Swerve pose estimator uses current time, so we have to convert to current time here.
         // See https://www.chiefdelphi.com/t/ctre-swerve-addvisionmeasurment-having-no-effect/482024/5
         drivetrain.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
+    }
+
+    public Rotation2d getChassisHeading() {
+        return state.Pose.getRotation();
     }
 
     public void setControl(SwerveRequest request) {
