@@ -72,12 +72,12 @@ public class Shooter implements ShooterIF {
                     Distance distance;
                     ShooterConstants.ShooterSolution solution;
 
+                    distance = getDistanceToHub(pose);
+
                     if (isOnScoringSide) {
-                        distance = getDistanceToHub(pose);
                         solution = ShooterConstants.getShooterSolution(distance);
                         shooter.setShooterModeInternal(ShooterSubsystem.ShooterMode.SHOOTING);
                     } else {
-                        distance = getDistanceToPassingTarget(pose);
                         solution = new ShooterConstants.ShooterSolution(
                                 ShooterConstants.PASSING_SHOOTER_VELOCITY,
                                 ShooterConstants.PASSING_HOOD_ANGLE);
@@ -111,7 +111,7 @@ public class Shooter implements ShooterIF {
     }
 
 
-    boolean isOnScoringSide(Pose2d pose) {
+    public boolean isOnScoringSide(Pose2d pose) {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
         double poseX = pose.getX();
@@ -135,11 +135,6 @@ public class Shooter implements ShooterIF {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
-    }
-
-    private Distance getDistanceToPassingTarget(Pose2d pose) {
-        // TODO: Update with actual passing target
-        return getDistanceToHub(pose);
     }
 
     public Command zeroHoodCommand() {

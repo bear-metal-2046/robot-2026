@@ -39,6 +39,11 @@ public interface ShooterIF {
         // No-op stub.
     }
 
+    default boolean isOnScoringSide(Pose2d pose)
+    {
+        return false;
+    }
+
     default Command turnOff() {
         return Commands.none();
     }
