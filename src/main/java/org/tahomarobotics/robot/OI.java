@@ -96,7 +96,7 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget));
+            .whileTrue(indexer.index(chassis::getDistanceToTarget).onlyWhile(() -> !shooter.isProtected()));
 
         // Collector tush push
         driverController.a().onTrue(collector.tushPush().repeatedly());
