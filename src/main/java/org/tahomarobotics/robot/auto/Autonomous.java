@@ -197,16 +197,14 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
                 chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
-                    .alongWith(collector.zeroCollectorCommand())
+                    .alongWith(collector.zeroCollectorCommand().andThen(collector.deploy()))
                     .alongWith(shooter.zeroHoodCommand())
                     .alongWith(climber.zeroClimberCommand())
-                .andThen(collector.deploy())
                      //will zero regardless of if the robot has already zeroed, because
                      //we want to test how an auto will work in a match and auto will be called
                      //first and only once, so it isn't a problem for actual matches
                 .andThen(chassis.pathCommand("Ourside Center Plow", startingPoints, pathPoses, mirrored)
                         .raceWith(collector.collect()))
-                .andThen(collector.stow())
                 .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
                 .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                         .alongWith(indexer.index(chassis::getDistanceToTarget))
@@ -217,7 +215,8 @@ public class Autonomous {
                 .andThen(collector.stow())
                 .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
                 .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                     .alongWith(indexer.index(chassis::getDistanceToTarget))
+                     .alongWith(indexer.index(chassis::getDistanceToTarget)
+                        .alongWith(chassis.aimChassis()))
                          .withTimeout(1.5))
                 .withName(name);                
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
