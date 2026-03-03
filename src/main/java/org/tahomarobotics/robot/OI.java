@@ -90,7 +90,7 @@ public class OI {
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
             shooter.aimShooter(chassis::getPose)
-            .alongWith(chassis.aimChassis(shooter.scoringSideSupplier(chassis.getPose()), shooter::isProtected)));
+            .alongWith(chassis.aimChassis(shooter::isProtected)));
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
