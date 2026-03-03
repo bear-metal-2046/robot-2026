@@ -252,7 +252,7 @@ public class Autonomous {
                                 .alongWith(indexer.index(chassis::getDistanceToTarget))
                                 .withTimeout(1.5))
                         .withName(name);
-//
+    //version that didn't work but I'm keeping it until we physically run this auto
 //        chassis.pathCommand("Start to Center Line", startingPoints, pathPoses, mirrored)
 //                    .alongWith(collector.zeroCollectorCommand())
 //                    .alongWith(shooter.zeroHoodCommand())
@@ -273,6 +273,38 @@ public class Autonomous {
 //                    .alongWith(indexer.index(chassis::getDistanceToTarget))
 //                        .withTimeout(1.5))
 //                .withName(name);
+        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath getAcrossFieldOurSideCollectAuto(boolean mirrored) {
+        String name = "Across Field Our Side Collect Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+        Command halfFieldCollectAuto =
+                chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
+                        .alongWith(collector.zeroCollectorCommand())
+                        .alongWith(shooter.zeroHoodCommand())
+                        .alongWith(climber.zeroClimberCommand())
+                        .andThen(collector.deploy())
+                        //will zero regardless of if the robot has already zeroed, because
+                        //we want to test how an auto will work in a match and auto will be called
+                        //first and only once, so it isn't a problem for actual matches
+                        .andThen(chassis.pathCommand("REPLACE - smth going across the field", startingPoints, pathPoses, mirrored)
+                                .raceWith(collector.collect()))
+                        .andThen(collector.stow())
+                        .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .withTimeout(1.5))
+                        .andThen(collector.deploy())
+                        .andThen(chassis.pathCommand("Shoot to Collect Hub", startingPoints, pathPoses, mirrored)
+                                .raceWith(collector.collect()))
+                        .andThen(collector.stow())
+                        .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
+                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .withTimeout(1.5))
+                        .withName(name);
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
