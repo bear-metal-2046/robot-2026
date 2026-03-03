@@ -101,6 +101,8 @@ public class OI {
         driverController.rightTrigger().and(driverController.rightBumper())
             .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
+
+
         // Collector tush push
         driverController.a().onTrue(collector.tushPush().repeatedly());
 
@@ -115,7 +117,7 @@ public class OI {
         // Start - Deploy/climb climber
        // driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
 
-        driverController.povLeft().whileTrue(collector.eject().alongWith(hopper.eject().alongWith(indexer.)));
+        driverController.povLeft().whileTrue(collector.eject().alongWith(hopper.eject().alongWith(indexer.eject())));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

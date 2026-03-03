@@ -35,6 +35,10 @@ public interface IndexerIF {
     default Command turnOff() {
         return Commands.none();
     }
+
+    default Command eject() {
+        return Commands.none();
+    }
     
     default Trigger isIndexing() {
         return new Trigger(() -> false);
