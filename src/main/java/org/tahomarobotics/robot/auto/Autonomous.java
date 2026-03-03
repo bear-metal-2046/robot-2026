@@ -81,8 +81,12 @@ public class Autonomous {
         }
 
         autoChooser.onChange((auto) -> {
-            if (!RobotState.isEnabled() && auto != null) {
-                initAutoPath();
+            if (auto != null) {
+                if (RobotState.isEnabled()) {
+                    auto.logSelectedPath();
+                } else {
+                    initAutoPath();
+                }
             }
         });
 
