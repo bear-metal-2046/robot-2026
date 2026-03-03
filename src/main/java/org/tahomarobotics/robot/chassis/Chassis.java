@@ -99,11 +99,11 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(boolean isShootingSide, BooleanSupplier isProtected) {
+    public Command aimChassis(BooleanSupplier isShootingSide, BooleanSupplier isProtected) {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(()-> isShootingSide && !isProtected.getAsBoolean()) // this does not appear to be working inside aimChassis
+            .onlyWhile(()-> isShootingSide.getAsBoolean() && !isProtected.getAsBoolean()) // this does not appear to be working inside aimChassis
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
     }

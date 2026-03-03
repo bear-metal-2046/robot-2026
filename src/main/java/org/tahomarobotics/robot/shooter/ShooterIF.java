@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.shooter;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Degrees;
@@ -39,9 +40,9 @@ public interface ShooterIF {
         // No-op stub.
     }
 
-    default boolean isOnScoringSide(Pose2d pose)
+    default BooleanSupplier scoringSideSupplier(Pose2d pose)
     {
-        return false;
+        return () -> false;
     }
 
     default Command turnOff() {
