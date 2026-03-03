@@ -117,7 +117,7 @@ public class OI {
         // Start - Deploy/climb climber
        // driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
 
-        driverController.povLeft().whileTrue(collector.eject().alongWith(hopper.eject().alongWith(indexer.eject())));
+        driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

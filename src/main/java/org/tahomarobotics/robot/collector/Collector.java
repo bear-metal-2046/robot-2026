@@ -69,7 +69,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command eject() {
-        return collector.runOnce(() -> collector.setRollerState(EJECTING)).finallyDo
+        return collector.run(() -> collector.setRollerState(EJECTING)).finallyDo
                 (this::idleBase);
     }
 

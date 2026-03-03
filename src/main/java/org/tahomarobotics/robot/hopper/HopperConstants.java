@@ -41,7 +41,7 @@ public class HopperConstants {
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
-    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(20);
+    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-20);
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 
