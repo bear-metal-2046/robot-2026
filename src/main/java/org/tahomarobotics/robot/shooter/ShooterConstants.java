@@ -47,6 +47,7 @@ public class ShooterConstants {
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(50);
+    public static final Angle HOOD_BACKWARDS_ANGLE = MIN_HOOD_ANGLE;
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
