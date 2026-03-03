@@ -8,36 +8,36 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 8.283520760640162,
-        "y": 1.3302133173999375
+        "x": 8.176522717828627,
+        "y": 1.4670403017748548
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 8.254253472222222,
-        "y": 6.043357142857143
+        "x": 7.978464285714285,
+        "y": 6.6912142857142864
       },
       "prevControl": {
-        "x": 8.31902548323769,
-        "y": 5.024254643543838
+        "x": 8.484257874960045,
+        "y": 5.804237039741529
       },
       "nextControl": {
-        "x": 8.189481461206755,
-        "y": 7.062459642170449
+        "x": 7.471347453908552,
+        "y": 7.580512015905415
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.232910714285714,
-        "y": 7.290482142857143
+        "x": 2.730821428571428,
+        "y": 7.031339285714285
       },
       "prevControl": {
-        "x": 4.204696428571428,
-        "y": 7.792571428571428
+        "x": 2.701417099871002,
+        "y": 7.402572301624029
       },
       "nextControl": null,
       "isLocked": false,
@@ -54,7 +54,7 @@
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 1.957219251336899,
+      "waypointRelativePos": 1.8128342245989306,
       "rotationDegrees": 0.0
     }
   ],
@@ -78,7 +78,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -71.11
+    "rotation": 122.30400000000002
   },
   "reversed": false,
   "folder": "Across Field Center Collect",
