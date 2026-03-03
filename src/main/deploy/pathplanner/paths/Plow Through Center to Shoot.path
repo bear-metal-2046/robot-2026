@@ -3,29 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.5082500000000003,
-        "y": 0.4393928571428569
+        "x": 8.254253472222222,
+        "y": 0.974
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.6702142857142857,
-        "y": 0.9090892857142854
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 4.949732142857142,
-        "y": 0.6661428571428576
-      },
-      "prevControl": {
-        "x": 3.847391951566177,
-        "y": 0.6222457395557235
-      },
-      "nextControl": {
-        "x": 6.034740698905209,
-        "y": 0.70934979865164
+        "x": 8.283520760640162,
+        "y": 1.3302133173999375
       },
       "isLocked": false,
       "linkedName": null
@@ -33,11 +17,27 @@
     {
       "anchor": {
         "x": 8.254253472222222,
-        "y": 1.05890625
+        "y": 6.043357142857143
       },
       "prevControl": {
-        "x": 8.233780027305006,
-        "y": 0.809745984200612
+        "x": 8.31902548323769,
+        "y": 5.024254643543838
+      },
+      "nextControl": {
+        "x": 8.189481461206755,
+        "y": 7.062459642170449
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.232910714285714,
+        "y": 7.290482142857143
+      },
+      "prevControl": {
+        "x": 4.204696428571428,
+        "y": 7.792571428571428
       },
       "nextControl": null,
       "isLocked": false,
@@ -46,13 +46,28 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1.3101604278074883,
+      "waypointRelativePos": 1.173796791443848,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 1.4224598930481276,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.957219251336899,
       "rotationDegrees": 0.0
     }
   ],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [],
+  "eventMarkers": [
+    {
+      "name": "",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
   "globalConstraints": {
     "maxVelocity": 3.0,
     "maxAcceleration": 3.0,
@@ -63,13 +78,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 90.0
+    "rotation": -71.11
   },
   "reversed": false,
   "folder": "Across Field Center Collect",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 90.0
   },
-  "useDefaultConstraints": true
+  "useDefaultConstraints": false
 }
