@@ -28,27 +28,33 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.function.Supplier;
 
+import org.tahomarobotics.robot.hopper.HopperSubsystem;
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
+
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.EJECTING;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
 
     private final Trigger isIndexingTrigger;
     private boolean isIndexing = false;
+    private final Trigger isEjecting;
 
     public Indexer() {
         this(new IndexerSubsystem());
     }
 
+
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
 
         isIndexingTrigger = new Trigger(()-> isIndexing);
+        isEjecting = new Trigger(() -> indexer.setState(IndexerState.EJECTING));
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
     // we need to implement
-    public Command index(Supplier<Distance> distanceSupplier) {
+    public Command index() {
         return indexer.run(() -> {
             indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
@@ -62,6 +68,14 @@ public class Indexer implements IndexerIF {
 
     public Command turnOff(){
         return indexer.runOnce(this::turnOffBase);
+    }
+
+    public Command eject() {
+    return indexer.runOnce(() -> indexer.setState(IndexerState.EJECTING));
+    }
+
+    public Trigger isEjecting() {
+        return
     }
 
     public Trigger isIndexing() {
