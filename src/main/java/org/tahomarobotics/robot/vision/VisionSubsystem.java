@@ -39,8 +39,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 public class VisionSubsystem extends AbstractSubsystem {
@@ -74,9 +72,6 @@ public class VisionSubsystem extends AbstractSubsystem {
                 this::saveAppliedCameraOffsets);
 
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
-
-        SmartDashboard.putData("Seed Vision Heading", Commands.runOnce(this::useVisionHeading));
-        SmartDashboard.putData("Stop Seeding Vision Heading", Commands.runOnce(this::useIMUHeading));
     }
 
     @Override
@@ -146,18 +141,6 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt1Pose.camera(),
             standardDeviations);
         CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
-    }
-
-    public void useVisionHeading() {
-        for (Limelight limelight : limelights) {
-            limelight.useVisionHeading();
-        }
-    }
-
-    public void useIMUHeading() {
-        for (Limelight limelight : limelights) {
-            limelight.useIMUHeading();
-        }
     }
 
     public void applyEstimatedCameraOffsets() {

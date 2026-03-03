@@ -58,12 +58,12 @@ public final class Limelight {
     private final Supplier<Rotation2d> chassisHeadingSupplier;
     private Transform3d offset;
 
-    private boolean usingVisionHeading;
     // --- Constructor ---
 
     public Limelight(CameraConfiguration config, Supplier<Rotation2d> chassisHeadingSupplier) {
         this.name = config.name();
         this.chassisHeadingSupplier = chassisHeadingSupplier;
+        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
         loadCameraOffset(config.offset());
     }
 
@@ -87,20 +87,6 @@ public final class Limelight {
             return Optional.empty();
         }
         return Optional.of(new EstimatedRobotPose(mt2, this, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS));
-    }
-
-    public void useIMUHeading() {
-        // See https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization-megatag2#using-limelight-4s-built-in-imu-with-imumode_set--setimumode
-        // for Limelight IMU modes.
-
-        // Ignores LimelightHelpers::SetRobotOrientation
-        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_ONLY.mode);
-        usingVisionHeading = false;
-    }
-
-    public void useVisionHeading() {
-        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
-        usingVisionHeading = true;
     }
 
     /*
@@ -199,12 +185,8 @@ public final class Limelight {
     }
 
     public void cameraPeriodic() {
-        if (usingVisionHeading) {
-            seedHeading();
-        }
+        seedHeading();
 
-        Logger.recordOutput("Vision/" + name + "/ Using Vision Heading?", usingVisionHeading);
-        
         LimelightHelpers.IMUData data = LimelightHelpers.getIMUData(name);
         Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
         Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));

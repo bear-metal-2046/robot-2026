@@ -31,8 +31,6 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
 
 public class Vision {
     final VisionSubsystem vision;
@@ -43,14 +41,6 @@ public class Vision {
 
     private Vision(VisionSubsystem vision) {
         this.vision = vision;
-    }
-
-    public Command useIMUHeading() {
-        return Commands.runOnce(vision::useIMUHeading).ignoringDisable(true);
-    }
-
-    public Command useVisionHeading() {
-        return Commands.runOnce(vision::useVisionHeading).ignoringDisable(true);
     }
 
     public void removeDefaultCommand() {
