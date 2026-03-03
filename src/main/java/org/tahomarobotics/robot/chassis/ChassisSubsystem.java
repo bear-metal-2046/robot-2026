@@ -195,6 +195,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
+
+        double aimingHeadingError = Math.abs(aimingTargetAngle.minus(drivetrain.getStateCopy().Pose.getRotation()).getDegrees());
+        Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
     }
 
     public ChassisSimulation getSimulation() {
@@ -323,6 +326,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             .withVelocityX(limited.vxMetersPerSecond)
             .withVelocityY(limited.vyMetersPerSecond)
             .withRotationalRate(speeds.omegaRadiansPerSecond));
+    }
+
+    public void resetProfiledPIDController() {
+        double currentHeading = getPose().getRotation().getRadians();
+        profiledPIDController.reset(currentHeading);
     }
 
     public void setAimingMode(AimingMode mode) {

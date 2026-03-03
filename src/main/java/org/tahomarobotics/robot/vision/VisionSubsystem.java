@@ -34,8 +34,6 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.TriConsumer;
-import org.tahomarobotics.robot.util.Identity.RobotIdentity;
-
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -53,14 +51,19 @@ public class VisionSubsystem extends AbstractSubsystem {
     public final VisionSimulation simulation;
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
-    
-        this(visionMeasurementConsumer, (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) ? 
-                new Limelight[]{
-                    new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
-                    new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)}
-                : new Limelight[]{
-                    new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
-            });
+        this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
+    }
+
+    private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL, SIMULATION -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
+            };
+            case COMP_BOT_B -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
+                new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
+            };
+        };
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
