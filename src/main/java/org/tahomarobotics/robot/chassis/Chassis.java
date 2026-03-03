@@ -98,11 +98,10 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(boolean isOnScoringSide) {
+    public Command aimChassis() {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(()-> isOnScoringSide)
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
     }
