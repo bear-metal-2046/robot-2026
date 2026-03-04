@@ -22,13 +22,9 @@
  * SOFTWARE.
  */
 package org.tahomarobotics.robot.indexer;
-import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import java.util.function.Supplier;
-
-import org.tahomarobotics.robot.hopper.HopperSubsystem;
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
 
@@ -70,7 +66,7 @@ public class Indexer implements IndexerIF {
     }
 
     public Command eject() {
-    return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
+        return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
             .finallyDo((this::turnOffBase));
     }
 
