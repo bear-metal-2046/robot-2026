@@ -33,6 +33,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
+
 import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
@@ -87,6 +89,15 @@ public class Shooter implements ShooterIF {
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
         })
         .withName("Aim Shooter");
+    }
+
+    public Command shootBackwards() {
+        return Commands.startRun(
+            () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
+            () -> aimShooter(() -> Meters.zero())
+            .finallyDo(() -> shooter.setShooterMode(ShooterMode.HUB))
+            .withName("Shoot Backwards")
+        );
     }
 
     public Command zeroHoodCommand() {

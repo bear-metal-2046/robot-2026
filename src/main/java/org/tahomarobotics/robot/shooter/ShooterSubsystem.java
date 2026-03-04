@@ -67,6 +67,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> hoodVoltage;
     private final StatusSignal<Angle> hoodPosition;
 
+    private ShooterMode shooterMode = ShooterMode.HUB;
+
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
@@ -197,6 +199,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
+    public void setShooterMode(ShooterMode mode) {
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Shooter Mode", shooterMode);
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(
@@ -270,4 +277,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public Current getTotalCurrent() {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
+
+    enum ShooterMode {
+        HUB,
+        BACKWARDS
+    };
 }
