@@ -99,7 +99,7 @@ public class OI {
             .whileTrue(indexer.index(chassis::getDistanceToTarget));
 
         // Collector tush push
-        driverController.a().onTrue(collector.tushPush().repeatedly());
+        driverController.a().whileTrue(collector.tushPush().repeatedly());
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
