@@ -110,6 +110,7 @@ public final class RobotContainer implements AutoCloseable {
 
         hopper.bindToTriggers(collector.isCollecting(), indexer.isIndexing());
         shooter.setupProtectedTrigger(chassis.createTrenchProtectionTrigger(), chassis::getPose);
+        hopper.bindToIndexingTriggers(indexer.isIndexing());
     }
 
     @Override
