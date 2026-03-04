@@ -203,9 +203,10 @@ public class Autonomous {
                 .alongWith(shooter.zeroHoodCommand())
                 .alongWith(climber.zeroClimberCommand())
             .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
-/*             .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+            .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                 .alongWith(chassis.aimChassis()))
             .andThen(Commands.waitSeconds(1.5))
+            .andThen(Commands.runOnce(() -> org.tinylog.Logger.info("Aimed shooter and chassis")))
             .andThen(indexer.index())
                 .raceWith(Commands.waitSeconds(5))
             .andThen(collector.tushPush())
@@ -222,7 +223,7 @@ public class Autonomous {
                 .raceWith(Commands.waitSeconds(1.5)))
             .andThen(collector.idle()
                 .alongWith(shooter.turnOff()))
-            .withName(name) */;
+            .withName(name);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
