@@ -4,12 +4,12 @@
     {
       "anchor": {
         "x": 8.254,
-        "y": 3.72
+        "y": 3.45
       },
       "prevControl": null,
       "nextControl": {
         "x": 6.772778568727737,
-        "y": 2.15304855293092
+        "y": 1.8830485529309198
       },
       "isLocked": false,
       "linkedName": null
@@ -72,7 +72,7 @@
   "reversed": false,
   "folder": "Half Field Center Line Collect Auto",
   "idealStartingState": {
-    "velocity": 3.0,
+    "velocity": 0.0,
     "rotation": 90.0
   },
   "useDefaultConstraints": true
