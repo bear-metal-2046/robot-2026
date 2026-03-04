@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.hopper;
 import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class Hopper implements HopperIF {
@@ -76,7 +77,7 @@ public class Hopper implements HopperIF {
         return idleTrigger;
     }
 
-    public void bindToTriggers(Trigger... indexTriggers) {
+    public void bindToIndexingTriggers(Trigger... indexTriggers) {
         Trigger combinedIndexTrigger = new Trigger(() -> false);
         for (Trigger t : indexTriggers) {
             combinedIndexTrigger = combinedIndexTrigger.or(t);
