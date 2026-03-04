@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.geometry.Rectangle2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import org.tahomarobotics.robot.util.Identity;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
@@ -197,4 +199,43 @@ public class ShooterConstants {
         return getShooterSolution(distance).velocity();
     }
 
+
+
+
+    public static final double BLUE_SHOOTING_LINE_X = 4.75;  // Center of blue trench
+    public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
+
+    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 0.0), new Translation2d(5.75, 2.0));
+    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 6.0), new Translation2d(5.75, 8.0));
+    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 0.0), new Translation2d(12.75, 2.0));
+    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 6.0), new Translation2d(12.75, 8.0));
+
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
+    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
+
+    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
+        public Rectangle2d rect() {
+            return new Rectangle2d(ll, ur);
+        }
+
+        public RectangleWithCorners expand(double amount) {
+            return new RectangleWithCorners(
+                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
+                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
+        }
+
+        public boolean contains(Translation2d point) {
+            return rect().contains(point);
+        }
+    }
+
+    // Passing mode configuration (plug in values when determined)
+    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5)); // Placeholder
+    public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
+    public static final AngularVelocity PASSING_SHOOTER_VELOCITY = RotationsPerSecond.of(60.0); // Placeholder
+    public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 }
