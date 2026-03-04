@@ -27,6 +27,8 @@ import static edu.wpi.first.units.Units.Amps;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
+
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
@@ -34,10 +36,10 @@ import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.TriConsumer;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
@@ -46,18 +48,18 @@ public class VisionSubsystem extends AbstractSubsystem {
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
     public final VisionSimulation simulation;
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer) {
-        this(visionMeasurementConsumer, createLimelights());
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
+        this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
     }
 
-    private static Limelight[] createLimelights() {
+    private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
         return switch (Identity.getIdentity()) {
             case BEARODACTYL, SIMULATION -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA)
+                new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
             };
             case COMP_BOT_B -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_CAMERA),
-                new Limelight(VisionConstants.FLAT_CAMERA)
+                new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
+                new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
             };
         };
     }
@@ -70,9 +72,6 @@ public class VisionSubsystem extends AbstractSubsystem {
                 this::saveAppliedCameraOffsets);
 
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
-
-        SmartDashboard.putData("Seed Vision Heading", Commands.runOnce(this::useVisionHeading));
-        SmartDashboard.putData("Stop Seeding Vision Heading", Commands.runOnce(this::useIMUHeading));
     }
 
     @Override
@@ -81,47 +80,67 @@ public class VisionSubsystem extends AbstractSubsystem {
             limelight.cameraPeriodic();
 
             limelight.getEstimatedRobotPoseMegaTag1()
-                .ifPresent(positionMeasurement -> {
-                    processVisionMeasurement(positionMeasurement);
+                .ifPresent(headingMeasurement -> {
+                    limelight.getEstimatedRobotPoseMegaTag2()
+                        .ifPresent(positionMeasurement ->
+                            processVisionMeasurement(headingMeasurement, positionMeasurement)
+                        );
                 }
             );
 
             if (Robot.isSimulation()) {
                 limelight.publishCameraPose();
 
-                var estimatedPose = limelight.getEstimatedRobotPoseMegaTag1();
-                if (estimatedPose.isPresent()) {
-                    var p = estimatedPose.get();
-                    limelight.publishTargets(p);
-                    processVisionMeasurement(p);
+                var mt1Pose = limelight.getEstimatedRobotPoseMegaTag1();
+                var mt2Pose = limelight.getEstimatedRobotPoseMegaTag2();
+
+                if (mt1Pose.isPresent() && mt2Pose.isPresent()) {
+                    var headingMeasurement = mt1Pose.get();
+                    var positionMeasurement = mt2Pose.get();
+
+                    limelight.publishTargets(positionMeasurement);
+                    processVisionMeasurement(headingMeasurement, positionMeasurement);
                 }
             }
         }
     }
 
-    public void processVisionMeasurement(Limelight.EstimatedRobotPose pose) {
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Position", pose.poseEstimate().pose);
+    public void processVisionMeasurement(Limelight.EstimatedRobotPose mt1Pose, Limelight.EstimatedRobotPose mt2Pose) {
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/Position", mt1Pose.poseEstimate().pose);
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
-        int[] tagIDs = Arrays.asList(pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/IDs Seen", tagIDs);
+        int[] tagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/IDs Seen", tagIDs);
 
-        Logger.recordOutput("Vision/" + pose.camera().getName() + "/Timestamp", pose.poseEstimate().timestampSeconds);
-        visionMeasurementConsumer.accept(pose.poseEstimate().pose, pose.poseEstimate().timestampSeconds, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS);
+        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
 
-        CameraMountEstimation.estimateMountPositions(pose);
-    }
+        Pose2d integratedPose = new Pose2d(
+            mt2Pose.poseEstimate().pose.getTranslation(),
+            mt1Pose.poseEstimate().pose.getRotation());
 
-    public void useVisionHeading() {
-        for (Limelight limelight : limelights) {
-            limelight.useVisionHeading();
-        }
-    }
+        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean()
+            ? VisionConstants.DISABLED_STANDARD_DEVIATIONS
+            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        
 
-    public void useIMUHeading() {
-        for (Limelight limelight : limelights) {
-            limelight.useIMUHeading();
-        }
+        visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
+
+        var integratedPoseEstimate = new LimelightHelpers.PoseEstimate(
+            integratedPose,
+            mt2Pose.poseEstimate().timestampSeconds,
+            mt2Pose.poseEstimate().latency,
+            mt2Pose.poseEstimate().tagCount,
+            mt2Pose.poseEstimate().tagSpan,
+            mt2Pose.poseEstimate().avgTagDist,
+            mt2Pose.poseEstimate().avgTagArea,
+            mt2Pose.poseEstimate().rawFiducials,
+            mt2Pose.poseEstimate().isMegaTag2);
+
+        Limelight.EstimatedRobotPose integratedEstimatedRobotPose = new Limelight.EstimatedRobotPose(
+            integratedPoseEstimate,
+            mt1Pose.camera(),
+            standardDeviations);
+        CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
     }
 
     public void applyEstimatedCameraOffsets() {
