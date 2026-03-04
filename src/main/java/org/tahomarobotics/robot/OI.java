@@ -100,8 +100,6 @@ public class OI {
         driverController.rightTrigger().and(driverController.rightBumper())
             .whileTrue(indexer.index());
 
-        driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
-
         // Collector tush push
         driverController.a().onTrue(collector.tushPush().repeatedly());
 
