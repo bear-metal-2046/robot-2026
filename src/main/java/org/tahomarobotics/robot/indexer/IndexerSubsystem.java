@@ -83,29 +83,36 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
-        if (Identity.getIdentity() == Identity.RobotIdentity.BEARODACTYL) {
-            backMotor = new TalonFX(RobotMap.INDEXER_REAR_MOTOR_ID);
-            RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
+        switch(Identity.getIdentity()) {
+            case SIMULATION:
+            case BEARODACTYL:
+            default:
+                backMotor = new TalonFX(RobotMap.INDEXER_REAR_MOTOR_ID);
+                RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
 
-            backVoltageSignal = backMotor.getMotorVoltage();
-            backVelocitySignal = backMotor.getVelocity();
-            backCurrentSignal = backMotor.getSupplyCurrent();
+                backVoltageSignal = backMotor.getMotorVoltage();
+                backVelocitySignal = backMotor.getVelocity();
+                backCurrentSignal = backMotor.getSupplyCurrent();
 
-            BaseStatusSignal.setUpdateFrequencyForAll(
-                50,
-                backVoltageSignal,
-                backVelocitySignal,
-                backCurrentSignal,
-                backMotor.getPosition());
+                BaseStatusSignal.setUpdateFrequencyForAll(
+                    50,
+                    backVoltageSignal,
+                    backVelocitySignal,
+                    backCurrentSignal,
+                    backMotor.getPosition());
 
-            backMotor.optimizeBusUtilization();
+                backMotor.optimizeBusUtilization();
 
-            registerSysIdRoutine("Back Indexer Motor", createBackIndexerSysid());
-        } else {
-            backMotor = null;
-            backVoltageSignal = null;
-            backVelocitySignal = null;
-            backCurrentSignal = null;
+                registerSysIdRoutine("Back Indexer Motor", createBackIndexerSysid());
+                break;
+            
+            case COMP_BOT_B: {          
+                backMotor = null;
+                backVoltageSignal = null;
+                backVelocitySignal = null;
+                backCurrentSignal = null;
+                break;
+            }
         }
 
         simulation = new IndexerSimulation(frontMotor.getSimState());
@@ -169,7 +176,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return currentSignal.getValue().plus(backCurrentSignal.getValue());
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL, SIMULATION -> currentSignal.getValue().plus(backCurrentSignal.getValue());
+            case COMP_BOT_B -> currentSignal.getValue();
+        };
     }
 
     enum IndexerState {

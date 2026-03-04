@@ -33,8 +33,6 @@ import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
-import org.tahomarobotics.robot.util.Identity;
-
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -54,15 +52,9 @@ public class RobotVisualization extends AbstractSubsystem{
     private static final double EXT_OFFSET = Math.cos(Degrees.of(125).in(Radians));
     private static final double EXT_RANGE = Inches.of(12.0).in(Meters)/(1 - EXT_OFFSET);
 
-    private static final Translation3d COLLECTOR_POSITION = switch(Identity.getIdentity()) {
-        case BETA_BOT -> new Translation3d(0.265, 0, 0.16);
-        default -> new Translation3d(Units.inchesToMeters(11.969), 0, Units.inchesToMeters(7.25));
-    };
+    private static final Translation3d COLLECTOR_POSITION = new Translation3d(Units.inchesToMeters(11.969), 0, Units.inchesToMeters(7.25));
 
-    private static final Translation3d HOOD_POSITION = switch(Identity.getIdentity()) {
-        case BETA_BOT -> new Translation3d(-0.19, 0, 0.465);
-        default -> new Translation3d(Units.inchesToMeters(-10.429), 0, Units.inchesToMeters(18.364));
-    };
+    private static final Translation3d HOOD_POSITION = new Translation3d(Units.inchesToMeters(-10.429), 0, Units.inchesToMeters(18.364));
 
     private final Supplier<Angle> pivotAngleSupplier;
     private final Supplier<Angle> hoodAngleSupplier;

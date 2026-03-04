@@ -35,6 +35,7 @@ import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.climber.Climber;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -68,32 +69,21 @@ public final class RobotContainer implements AutoCloseable {
 
     public RobotContainer() {
         chassis = new Chassis();
+        indexer = new Indexer();
+        collector = new Collector();
+        hopper = new Hopper();
+        
+        shooter = switch (Identity.getIdentity()) {
+            case BEARODACTYL, SIMULATION -> new Shooter();
+            case COMP_BOT_B -> new ShooterIF() {};
+        };
 
-        switch (Identity.getIdentity()) {
-            case COMP_BOT_B -> {
-                indexer = new Indexer() {};
-                collector = new Collector() {};
-                hopper = new Hopper() {};
-                shooter = new Shooter() {};
-                climber = new ClimberIF() {};
-            }
-            case BETA_BOT -> {
-                indexer = new Indexer();
-                shooter = new Shooter();
-                hopper = new Hopper();
-                collector = new Collector();
-                climber = new ClimberIF() {};
-            }
-            default -> {
-                indexer = new Indexer() {};
-                shooter = new Shooter() {};
-                hopper = new Hopper() {};
-                collector = new Collector() {};
-                climber = new ClimberIF() {};
-            }
-        }
+        climber = switch (Identity.getIdentity()) {
+            case SIMULATION -> new Climber();
+            case BEARODACTYL, COMP_BOT_B -> new ClimberIF() {};
+        };
 
-        vision = new Vision(chassis::addVisionPositionMeasurement);
+        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading);
         visualization = new RobotVisualization(
             collector.getPivotAngleSupplier(), 
             shooter.getHoodAngleSupplier(), 

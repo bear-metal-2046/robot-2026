@@ -26,9 +26,11 @@ package org.tahomarobotics.robot.vision;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
@@ -44,6 +46,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.util.LimelightCoordinateConversion;
 import org.tahomarobotics.robot.vision.VisionConstants.CameraConfiguration;
+import org.tahomarobotics.robot.vision.VisionConstants.IMUMode;
 
 public final class Limelight {
 
@@ -52,13 +55,15 @@ public final class Limelight {
 
     // --- Fields and Constants ---
     private final String name;
+    private final Supplier<Rotation2d> chassisHeadingSupplier;
     private Transform3d offset;
 
-    private boolean usingVisionHeading;
     // --- Constructor ---
 
-    public Limelight(CameraConfiguration config) {
+    public Limelight(CameraConfiguration config, Supplier<Rotation2d> chassisHeadingSupplier) {
         this.name = config.name();
+        this.chassisHeadingSupplier = chassisHeadingSupplier;
+        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
         loadCameraOffset(config.offset());
     }
 
@@ -82,20 +87,6 @@ public final class Limelight {
             return Optional.empty();
         }
         return Optional.of(new EstimatedRobotPose(mt2, this, VisionConstants.MEGATAG2_STANDARD_DEVIATIONS));
-    }
-
-    public void useIMUHeading() {
-        // See https://docs.limelightvision.io/docs/docs-limelight/pipeline-apriltag/apriltag-robot-localization-megatag2#using-limelight-4s-built-in-imu-with-imumode_set--setimumode
-        // for Limelight IMU modes.
-
-        // Ignores LimelightHelpers::SetRobotOrientation
-        LimelightHelpers.SetIMUMode(name, 2);
-        usingVisionHeading = false;
-    }
-
-    public void useVisionHeading() {
-        LimelightHelpers.SetIMUMode(name, 1);
-        usingVisionHeading = true;
     }
 
     /*
@@ -185,12 +176,7 @@ public final class Limelight {
     }
 
     private void seedHeading() {
-        Optional<EstimatedRobotPose> mt1 = getEstimatedRobotPoseMegaTag1();
-        if (!mt1.isPresent()) {
-            return;
-        }
-
-        Angle yaw = mt1.get().poseEstimate().pose.getRotation().getMeasure();
+        Angle yaw = chassisHeadingSupplier.get().getMeasure();
         LimelightHelpers.SetRobotOrientation(name, 
             yaw.in(Degrees), 0, 
             0, 0, 
@@ -199,12 +185,8 @@ public final class Limelight {
     }
 
     public void cameraPeriodic() {
-        if (usingVisionHeading) {
-            seedHeading();
-        }
+        seedHeading();
 
-        Logger.recordOutput("Vision/" + name + "/ Using Vision Heading?", usingVisionHeading);
-        
         LimelightHelpers.IMUData data = LimelightHelpers.getIMUData(name);
         Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
         Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));
