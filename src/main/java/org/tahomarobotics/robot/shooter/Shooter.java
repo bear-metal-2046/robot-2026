@@ -85,22 +85,21 @@ public class Shooter implements ShooterIF {
                         shooter.setShooterModeInternal(ShooterSubsystem.ShooterMode.PASSING);
                     }
 
-            Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+                    Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
 
-            if (isUsingShotTable) {
-                shooter.setHoodAngle(solution.hoodAngle());
-            }
-            else {
-                shooter.setHoodAngle(targetHoodAngle);
-            }
+                    if (isUsingShotTable) {
+                        shooter.setHoodAngle(solution.hoodAngle());
+                    }
+                    else {
+                        shooter.setHoodAngle(targetHoodAngle);
+                    }
 
-            shooter.setAngularVelocity(solution.velocity());
+                    shooter.setAngularVelocity(solution.velocity());
 
                     Logger.recordOutput("Shooter/IsOnScoringSide", isOnScoringSide);
                     Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
                     Logger.recordOutput("Shooter/TargetHoodAngle", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
-                    Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
                     Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
 
                 }).onlyWhile(() -> !isProtected())
