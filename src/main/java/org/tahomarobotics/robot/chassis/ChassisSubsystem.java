@@ -45,6 +45,7 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
@@ -70,6 +71,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
@@ -198,6 +200,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         double aimingHeadingError = Math.abs(aimingTargetAngle.minus(drivetrain.getStateCopy().Pose.getRotation()).getDegrees());
         Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
+
+        // Log trench protection regions
+        logTrenchRegions();
     }
 
     public ChassisSimulation getSimulation() {
@@ -523,5 +528,54 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             totalCurrent = totalCurrent.plus(module.getDriveMotor().getSupplyCurrent().getValue().plus(module.getSteerMotor().getSupplyCurrent().getValue()));
         }
         return totalCurrent;
+    }
+
+
+    public Trigger createTrenchProtectionTrigger() {
+        Trigger protectedTrigger = new Trigger(() -> {
+            Translation2d robotPos = getPose().getTranslation();
+            double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
+
+            double expand = 0.0;
+            if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+                expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                        * ShooterConstants.TRENCH_EXPAND_SCALE;
+            }
+
+            return ShooterConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
+        });
+        return protectedTrigger;
+    }
+
+
+    public void logTrenchRegions() {
+        double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
+        double expand = 0.0;
+        if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+            expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                     * ShooterConstants.TRENCH_EXPAND_SCALE;
+        }
+
+        Logger.recordOutput("Chassis/Regions/BlueLeftTrench", rectangleToPoses(ShooterConstants.BLUE_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/BlueRightTrench", rectangleToPoses(ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedLeftTrench", rectangleToPoses(ShooterConstants.RED_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedRightTrench", rectangleToPoses(ShooterConstants.RED_RIGHT_TRENCH.expand(expand)));
+    }
+
+    private Pose2d[] rectangleToPoses(ShooterConstants.RectangleWithCorners rect) {
+        double minX = Math.min(rect.ll().getX(), rect.ur().getX());
+        double minY = Math.min(rect.ll().getY(), rect.ur().getY());
+        double maxX = Math.max(rect.ll().getX(), rect.ur().getX());
+        double maxY = Math.max(rect.ll().getY(), rect.ur().getY());
+        return new Pose2d[] {
+            new Pose2d(minX, minY, Rotation2d.kZero),
+            new Pose2d(maxX, minY, Rotation2d.kZero),
+            new Pose2d(maxX, maxY, Rotation2d.kZero),
+            new Pose2d(minX, maxY, Rotation2d.kZero),
+            new Pose2d(minX, minY, Rotation2d.kZero)
+        };
     }
 }

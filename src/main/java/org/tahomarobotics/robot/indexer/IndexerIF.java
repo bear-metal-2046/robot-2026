@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.indexer;
 
+import java.util.function.Supplier;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -36,12 +37,12 @@ public interface IndexerIF {
     default Command eject() {
         return Commands.none();
     }
-    
+
     default Trigger isIndexing() {
         return new Trigger(() -> false);
     }
 
-    default Command index() {
+    default Command index(Supplier<Boolean> isProtected) {
         return Commands.none();
     }
 
