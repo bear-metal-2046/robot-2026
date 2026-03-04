@@ -205,18 +205,17 @@ public class Autonomous {
                      //will zero regardless of if the robot has already zeroed, because
                      //we want to test how an auto will work in a match and auto will be called
                      //first and only once, so it isn't a problem for actual matches
-                .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
-                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                    .alongWith(chassis.aimChassis()
-                    .alongWith(indexer.index(chassis::getDistanceToTarget)))
-                    .withTimeout(1.5))
+                .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored)
+                    .alongWith(shooter.aimShooter(chassis::getDistanceToTarget)))
+                .andThen(chassis.aimChassis()
+                    .alongWith(indexer.index()))
+                    .withTimeout(5)
                 .andThen(collector.deploy())
                 .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
                         .raceWith(collector.collect()))
-                .andThen(collector.stow())
                 .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
                 .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                     .alongWith(indexer.index(chassis::getDistanceToTarget)
+                     .alongWith(indexer.index()
                         .alongWith(chassis.aimChassis()))
                          .withTimeout(1.5))
                 .withName(name);                
@@ -240,7 +239,7 @@ public class Autonomous {
                         .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Center Line to Shoot", startingPoints, pathPoses, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index())
                                 .withTimeout(1.5))
                         .andThen(collector.deploy())
                         .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
@@ -248,7 +247,7 @@ public class Autonomous {
                         .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index())
                                 .withTimeout(1.5))
                         .withName(name);
     //version that didn't work but I'm keeping it until we physically run this auto
@@ -293,7 +292,7 @@ public class Autonomous {
                         .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index())
                                 .withTimeout(1.5))
                         .andThen(collector.deploy())
                         .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
@@ -301,7 +300,7 @@ public class Autonomous {
                         .andThen(collector.stow())
                         .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
                         .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                                .alongWith(indexer.index(chassis::getDistanceToTarget))
+                                .alongWith(indexer.index())
                                 .withTimeout(1.5))
                         .withName(name);
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
