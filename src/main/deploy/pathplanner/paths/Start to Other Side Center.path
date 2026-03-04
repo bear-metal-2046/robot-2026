@@ -1,0 +1,115 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.367,
+        "y": 0.472
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 5.318336055156809,
+        "y": 0.653641558318393
+      },
+      "isLocked": false,
+      "linkedName": "Trench - Starting Pose"
+    },
+    {
+      "anchor": {
+        "x": 7.8,
+        "y": 2.2
+      },
+      "prevControl": {
+        "x": 7.8,
+        "y": 0.3270267028526106
+      },
+      "nextControl": {
+        "x": 7.8,
+        "y": 3.3626685579352813
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.8,
+        "y": 5.7
+      },
+      "prevControl": {
+        "x": 8.034138390321615,
+        "y": 5.05671005956391
+      },
+      "nextControl": {
+        "x": 7.633208705970155,
+        "y": 6.158255314108616
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.36,
+        "y": 7.5
+      },
+      "prevControl": {
+        "x": 5.606201938253052,
+        "y": 7.4565879555832675
+      },
+      "nextControl": {
+        "x": 4.687275403779154,
+        "y": 7.618619496899943
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.3,
+        "y": 7.4
+      },
+      "prevControl": {
+        "x": 4.125175766453954,
+        "y": 7.4
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.0,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 3.3534635879218535,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 3.75,
+      "rotationDegrees": -150.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -77.66091272167388
+  },
+  "reversed": false,
+  "folder": "Across Field Our Side Collect",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}
