@@ -197,14 +197,13 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
             chassis.pathCommand("Start to Plow Ourside Center", startingPoints, pathPoses, mirrored)
-                .alongWith(collector.zeroCollectorCommand()
-                    .andThen(collector.deploy())
+                .raceWith(collector.zeroCollectorCommand()
                     .andThen(collector.deploy())
                     .andThen(collector.collect()))
                 .alongWith(shooter.zeroHoodCommand())
                 .alongWith(climber.zeroClimberCommand())
             .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
-            .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
+/*             .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
                 .alongWith(chassis.aimChassis()))
             .andThen(Commands.waitSeconds(1.5))
             .andThen(indexer.index())
@@ -223,7 +222,7 @@ public class Autonomous {
                 .raceWith(Commands.waitSeconds(1.5)))
             .andThen(collector.idle()
                 .alongWith(shooter.turnOff()))
-            .withName(name);
+            .withName(name) */;
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
