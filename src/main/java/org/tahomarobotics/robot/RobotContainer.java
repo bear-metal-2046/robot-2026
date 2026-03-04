@@ -79,7 +79,7 @@ public final class RobotContainer implements AutoCloseable {
         };
 
         climber = switch (Identity.getIdentity()) {
-            case SIMULATION -> new Climber();
+            case SIMULATION -> new ClimberIF() {};
             case BEARODACTYL, COMP_BOT_B -> new ClimberIF() {};
         };
 
