@@ -26,7 +26,6 @@ package org.tahomarobotics.robot.shooter;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
@@ -39,8 +38,6 @@ import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
-    
-    private boolean isUsingShotTable = true;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -48,8 +45,6 @@ public class Shooter implements ShooterIF {
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-
-        SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> isUsingShotTable = !isUsingShotTable));
     }
 
     public Command turnOff() {
@@ -67,23 +62,15 @@ public class Shooter implements ShooterIF {
             ShooterConstants.ShooterSolution solution =
                     ShooterConstants.getShooterSolution(distance);
 
-            Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
+            Angle targetHoodAngle = solution.hoodAngle();
             AngularVelocity targetVelocity = solution.velocity();
 
-            if (isUsingShotTable) {
-                shooter.setHoodAngle(solution.hoodAngle());
-            }
-            else {
-                shooter.setHoodAngle(targetHoodAngle);
-            }
-
-            shooter.setAngularVelocity(solution.velocity());
+            shooter.setHoodAngle(targetHoodAngle);
+            shooter.setAngularVelocity(targetVelocity);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
-            Logger.recordOutput("Shooter/TargetHoodAngle ", targetHoodAngle);
+            Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle);
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity);
-            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
-            Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
         }) .finallyDo(() -> {
             shooter.stopShooterWheel();
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
