@@ -284,6 +284,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
 
+    ShooterMode getShooterMode() {
+        return shooterMode;
+    }
+
     void setShooterMode(ShooterMode mode) {
         if (shooterMode == mode) return;
         shooterMode = mode;

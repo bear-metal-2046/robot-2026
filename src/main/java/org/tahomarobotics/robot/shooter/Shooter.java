@@ -27,7 +27,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -74,7 +73,13 @@ public class Shooter implements ShooterIF {
 
                     distance = getDistanceToHub(pose);
 
-                    if (isOnScoringSide) {
+                    if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
+                        solution = new ShooterConstants.ShooterSolution(
+                            ShooterConstants.getShooterSolution(distance).velocity(),
+                            ShooterConstants.HOOD_BACKWARDS_ANGLE
+                        );
+                        shooter.setShooterModeInternal(ShooterMode.BACKWARDS);
+                    } else if (isOnScoringSide) {
                         solution = ShooterConstants.getShooterSolution(distance);
                         shooter.setShooterModeInternal(ShooterSubsystem.ShooterMode.SHOOTING);
                     } else {
@@ -102,10 +107,9 @@ public class Shooter implements ShooterIF {
 
     public Command shootBackwards() {
         return Commands.startRun(
-
             () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
             () -> aimShooter(() -> Pose2d.kZero)
-            .finallyDo(() -> shooter.setShooterMode(ShooterMode.SHOOTING)) // TODO: Implement setting to previous shooter mode
+            .finallyDo(() -> shooter.setShooterMode(ShooterMode.SHOOTING)) // TODO: Implement setting to shooter mode based on pose
             .withName("Shoot Backwards")
         );
     }
