@@ -40,6 +40,7 @@ import java.util.Set;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -57,6 +58,7 @@ public class OI {
     private final IndexerIF indexer;
     private final ClimberIF climber;
     private final Simulation simulation;
+    private final HopperIF hopper;
 
     private enum Bindings {
         TELEOP,
@@ -74,7 +76,7 @@ public class OI {
         indexer = robotContainer.indexer;
         climber = robotContainer.climber;
         simulation = robotContainer.simulation;
-
+        hopper = robotContainer.hopper;
         bindTeleopControls();
     }
 
@@ -96,7 +98,9 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget));
+            .whileTrue(indexer.index());
+
+        driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
         driverController.a().onTrue(collector.tushPush().repeatedly());
@@ -111,6 +115,9 @@ public class OI {
 
         // Start - Deploy/climb climber
         driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
+
+        // Left D-Pad - Eject Indexer + Hopper
+        driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
