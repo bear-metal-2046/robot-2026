@@ -202,25 +202,25 @@ public class Autonomous {
                                 .alongWith(shooter.zeroHoodCommand())
                                 .alongWith(climber.zeroClimberCommand());
 
-        Command returnAndShoot = shootAfter(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored), 5);
+        Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(5));
 
-        Command plowBump = chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
+        Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
 
-        Command returnFromBump = shootAfter(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored), 10);
+        Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(10));
 
-        Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowBump, returnFromBump).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private Command shootAfter(Command path, double timeoutSeconds) {
-        return path.andThen(shooter.aimShooter(chassis::getPose).alongWith(
+    private Command shoot(double timeoutSeconds) {
+        return shooter.aimShooter(chassis::getPose).alongWith(
                 chassis.aimChassis(() -> shooter.isPassing().getAsBoolean()).raceWith(chassis.keepMovingChassis())
                     .alongWith(Commands.waitUntil(() -> shooter.isAtTargetSpeed().getAsBoolean())
                         .andThen(indexer.index()
                             .alongWith(Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())))))
-                .withTimeout(timeoutSeconds));
+                .withTimeout(timeoutSeconds);
     }
 
 //     private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
