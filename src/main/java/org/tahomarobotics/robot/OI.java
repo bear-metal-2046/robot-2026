@@ -119,7 +119,7 @@ public class OI {
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
         /** Returns trigger for manually overriding protect mode (Manip LT + RT) */
-        manipController.rightTrigger().and(manipController.leftTrigger()).toggleOnTrue(shooter.disableProtected());
+        manipController.rightBumper().and(manipController.leftBumper()).toggleOnTrue(shooter.disableProtected());
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

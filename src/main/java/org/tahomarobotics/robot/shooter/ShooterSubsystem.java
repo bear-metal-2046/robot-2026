@@ -222,6 +222,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         // Log shooter state
         Logger.recordOutput("Shooter/Mode", shooterMode.name());
+        Logger.recordOutput("Shooter/Protected Enabled", !disabledProtected);
 
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
