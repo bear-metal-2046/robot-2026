@@ -33,6 +33,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import java.util.Set;
@@ -50,8 +51,10 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 public class OI {
 
     private static final int DRIVER_CONTROLLER_INDEX = 0;
+    private static final int MANIP_CONTROLLER_INDEX = 1;
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
+    private final CommandXboxController manipController = new CommandXboxController(MANIP_CONTROLLER_INDEX);
     private final CollectorIF collector;
     private final Chassis chassis;
     private final ShooterIF shooter;
@@ -115,6 +118,7 @@ public class OI {
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
+
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
         }
@@ -162,5 +166,10 @@ public class OI {
             var selected = chooser.getSelected();
             return selected != null ? factory.apply(selected) : Commands.none();
         }, Set.of());
+    }
+
+    /** Returns trigger for manually overriding protect mode (Manip LT + RT) */
+    public Trigger getProtectOverrideTrigger() {
+        return manipController.rightTrigger().and(manipController.leftTrigger());
     }
 }

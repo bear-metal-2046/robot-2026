@@ -317,7 +317,16 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return shooterMode == ShooterMode.PROTECTED;
     }
 
-    public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
+    public void disableProtectedMode(Supplier<Pose2d> poseSupplier) {
+        if (shooterMode != ShooterMode.PROTECTED) return;
+        ShooterMode mode = isOnScoringSide(poseSupplier.get())
+            ? ShooterMode.SHOOTING
+            : ShooterMode.PASSING;
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Mode", mode.name());
+    }
+
+    public void setupProtectedTrigger(Trigger protectedTrigger, Trigger overrideTrigger, Supplier<Pose2d> poseSupplier) {
         protectedTrigger
             .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)))
             .onFalse(this.runOnce(() -> {
@@ -326,6 +335,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     : ShooterMode.PASSING;
                 setShooterMode(mode);
             }));
+
+        // Override trigger to manually disable protect mode
+        overrideTrigger.onTrue(this.runOnce(() -> disableProtectedMode(poseSupplier)));
+
         org.tinylog.Logger.info("Set up protected trigger");
     }
 
