@@ -284,23 +284,25 @@ public class Autonomous {
          ArrayList<Pose2d> pathPoses = new ArrayList<>();
          Command acrossFieldCollectAuto =
                  chassis.pathCommand("Start to Across Field Plow", startingPoints, pathPoses, mirrored)
-                    .raceWith(zeroEverything()).andThen(deployAndCollect());
+                         .raceWith(collector.zeroCollectorCommand()
+                                 .andThen(collector.deploy())
+                                 .andThen(collector.collect()))
+                         .alongWith(shooter.zeroHoodCommand())
+                         .alongWith(climber.zeroClimberCommand());
 
          Command acrossFieldShoot =
-                 chassis.pathCommand("Across Field Plow to Shoot",startingPoints,pathPoses,mirrored)
-                     .andThen(aimAndShoot());
+                shootAfter(chassis.pathCommand("Across Field Plow to Shoot", startingPoints, pathPoses, mirrored), 15);
 
          Command hubCollect =
                  chassis.pathCommand("Across Field Shoot to Hub Plow", startingPoints, pathPoses, mirrored)
-                    .raceWith(deployAndCollect());
+                    .raceWith(collector.collect());
 
          Command returnAndShoot =
-                 chassis.pathCommand("Hub Plow to Shoot", startingPoints, pathPoses, mirrored)
-                    .andThen(aimAndShoot());
+                shootAfter(chassis.pathCommand("Hub Plow to Shoot", startingPoints, pathPoses, mirrored), 15);
 
 
          Command auto = new SequentialCommandGroup(
-                 acrossFieldCollectAuto, acrossFieldShoot, hubCollect, returnAndShoot).withName(name);
+                 acrossFieldCollectAuto, acrossFieldShoot, hubCollect, returnAndShoot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
          return new AutoPath(name, auto, startingPoints, pathPoses);
      }
@@ -324,13 +326,7 @@ public class Autonomous {
 
     // }
 
-    private Command zeroEverything() {
-        return Commands.parallel(
-                collector.zeroCollectorCommand(),
-                shooter.zeroHoodCommand(),
-                climber.zeroClimberCommand()
-        ).asProxy();
-    }
+
 
     private Command deployAndCollect() {
         return collector.deploy().andThen(collector.collect()).asProxy();
