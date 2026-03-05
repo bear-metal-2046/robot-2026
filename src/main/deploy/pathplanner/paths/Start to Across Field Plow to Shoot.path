@@ -8,11 +8,43 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.318336055156809,
-        "y": 0.653641558318393
+        "x": 4.765354276027482,
+        "y": 0.5915073068921699
       },
       "isLocked": false,
-      "linkedName": "Trench - Starting Pose"
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.5,
+        "y": 0.5
+      },
+      "prevControl": {
+        "x": 4.9630236158299095,
+        "y": 0.4142236074081408
+      },
+      "nextControl": {
+        "x": 5.899999619601268,
+        "y": 0.5638957790677153
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.6,
+        "y": 1.5
+      },
+      "prevControl": {
+        "x": 7.278783350952408,
+        "y": 0.9883391959894612
+      },
+      "nextControl": {
+        "x": 7.7329245988983795,
+        "y": 1.7117334432906264
+      },
+      "isLocked": false,
+      "linkedName": null
     },
     {
       "anchor": {
@@ -20,12 +52,12 @@
         "y": 2.2
       },
       "prevControl": {
-        "x": 7.8,
-        "y": 0.3270267028526106
+        "x": 7.791584326197059,
+        "y": 1.9185314607448254
       },
       "nextControl": {
-        "x": 7.8,
-        "y": 3.3626685579352813
+        "x": 7.819374415541024,
+        "y": 2.8479918980877175
       },
       "isLocked": false,
       "linkedName": null
@@ -36,12 +68,12 @@
         "y": 5.7
       },
       "prevControl": {
-        "x": 8.034138390321615,
-        "y": 5.05671005956391
+        "x": 8.128750243388975,
+        "y": 4.756603045093946
       },
       "nextControl": {
-        "x": 7.633208705970155,
-        "y": 6.158255314108616
+        "x": 7.569323130765715,
+        "y": 6.361961049091607
       },
       "isLocked": false,
       "linkedName": null
@@ -52,24 +84,24 @@
         "y": 7.5
       },
       "prevControl": {
-        "x": 5.606201938253052,
-        "y": 7.4565879555832675
+        "x": 6.158172691756567,
+        "y": 7.50655303914263
       },
       "nextControl": {
-        "x": 4.687275403779154,
-        "y": 7.618619496899943
+        "x": 5.105411960986293,
+        "y": 7.497909819012687
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.3,
-        "y": 7.4
+        "x": 3.0,
+        "y": 7.397247924080664
       },
       "prevControl": {
-        "x": 4.125175766453954,
-        "y": 7.4
+        "x": 3.766228549016479,
+        "y": 7.387238868834521
       },
       "nextControl": null,
       "isLocked": false,
@@ -78,16 +110,20 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1.0,
+      "waypointRelativePos": 2.2,
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 3.3534635879218535,
+      "waypointRelativePos": 4.0,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 5.298401420959147,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 3.75,
-      "rotationDegrees": -150.0
+      "waypointRelativePos": 5.698046181172294,
+      "rotationDegrees": -135.0
     }
   ],
   "constraintZones": [],
@@ -103,7 +139,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -77.66091272167388
+    "rotation": -65.0
   },
   "reversed": false,
   "folder": "Across Field Our Side Collect",
