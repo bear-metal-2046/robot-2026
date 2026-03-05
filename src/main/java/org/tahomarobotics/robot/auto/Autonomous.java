@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
 
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
@@ -67,8 +68,6 @@ public class Autonomous {
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
-         autoChooser.addOption("Half Field Center Line Collect Auto (Outpost Side)", getHalfFieldCenterLineCollectAuto(false));
-         autoChooser.addOption("Half Field Center Line Collect Auto (Depot Side)", getHalfFieldCenterLineCollectAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -79,7 +78,7 @@ public class Autonomous {
         } else if(!selected.startingPoints().isEmpty()) {
             Logger.info("Selected AutoPath has starting position reset command.");
         } else {
-                Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
+            Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
         }
 
         autoChooser.onChange((auto) ->
@@ -195,31 +194,32 @@ public class Autonomous {
         String name = "Half Field Our Side Collect Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
-        Command halfFieldCollectAuto =
-                chassis.pathCommand("Start to Plow Ourside Center", startingPoints, pathPoses, mirrored)
-                    .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
-                        .andThen(collector.deploy())
-                            .andThen(collector.collect()))
-                    .alongWith(shooter.zeroHoodCommand())
-                    .alongWith(climber.zeroClimberCommand())
-                     //will zero regardless of if the robot has already zeroed, because
-                     //we want to test how an auto will work in a match and auto will be called
-                     //first and only once, so it isn't a problem for actual matches
-                .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored)
-                    .alongWith(shooter.aimShooter(chassis::getDistanceToTarget)))
-                .andThen(chassis.aimChassis()
-                    .alongWith(indexer.index()))
-                    .withTimeout(5)
-                .andThen(collector.deploy())
-                .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
-                        .raceWith(collector.collect()))
-                .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
-                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-                     .alongWith(indexer.index()
-                        .alongWith(chassis.aimChassis()))
-                         .withTimeout(1.5))
-                .withName(name);                
+
+        Command plowCenter = chassis.pathCommand("Start to Plow Ourside Center", startingPoints, pathPoses, mirrored)
+                                .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
+                                    .andThen(collector.deploy())
+                                        .andThen(collector.collect()))
+                                .alongWith(shooter.zeroHoodCommand())
+                                .alongWith(climber.zeroClimberCommand());
+
+        Command returnAndShoot = shootAfter(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored), 15);
+
+        Command plowBump = chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
+                                .raceWith(collector.collect());
+
+        Command returnFromBump = shootAfter(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored), 10);
+
+        Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowBump, returnFromBump).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+    }
+
+    private Command shootAfter(Command path, double timeoutSeconds) {
+        return path.andThen(shooter.aimShooter(chassis::getPose))
+                .alongWith(chassis.aimChassis(shooter::isProtected)
+                    .alongWith(Commands.waitUntil(() -> chassis.isAtShootingAngle().getAsBoolean() && shooter.isAtTargetSpeed())
+                    .andThen(indexer.index(shooter::isProtected))))
+                .withTimeout(timeoutSeconds);
     }
 
 //     private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {

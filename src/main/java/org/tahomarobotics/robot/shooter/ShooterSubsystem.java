@@ -72,6 +72,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
+
     private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
@@ -176,7 +178,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             angularVelocity = PASSING_SHOOTER_VELOCITY;
         }
 
-        Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
+        targetVelocity = angularVelocity;
+        Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -291,17 +294,17 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         if (shooterMode == mode) return;
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
-        if (mode == ShooterMode.PROTECTED) {
-            Logger.recordOutput("Shooter/Requested Hood Angle", PROTECTED_HOOD_ANGLE);
-            Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
-            hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
-            stopShooterWheel();
-        }
+        // if (mode == ShooterMode.PROTECTED) {
+        //     Logger.recordOutput("Shooter/Requested Hood Angle", PROTECTED_HOOD_ANGLE);
+        //     Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
+        //     hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
+        //     stopShooterWheel();
+        // }
     }
 
 
     void setShooterModeInternal(ShooterMode mode) {
-        if (shooterMode == ShooterMode.PROTECTED) return;
+        // if (shooterMode == ShooterMode.PROTECTED) return;
         if (shooterMode == mode) return;
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
@@ -314,7 +317,15 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public boolean isProtected() {
-        return shooterMode == ShooterMode.PROTECTED;
+        return false;
+    }
+
+    public boolean isPassing() {
+        return shooterMode == ShooterMode.PASSING;
+    }
+
+    public boolean isAtTargetSpeed() {
+        return rightVelocity.isNear(targetVelocity, RotationsPerSecond.of(1));
     }
 
     public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
