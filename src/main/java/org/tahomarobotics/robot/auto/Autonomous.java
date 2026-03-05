@@ -283,15 +283,21 @@ public class Autonomous {
          ArrayList<Pose2d> startingPoints = new ArrayList<>();
          ArrayList<Pose2d> pathPoses = new ArrayList<>();
          Command acrossFieldCollectAuto =
-                 chassis.pathCommand("Start to Across Field Plow to Shoot", startingPoints, pathPoses, mirrored)
-                         .raceWith(zeroEverything()).andThen(deployAndCollect());
+                 chassis.pathCommand("Start to Across Field Plow", startingPoints, pathPoses, mirrored)
+                    .raceWith(zeroEverything()).andThen(deployAndCollect());
 
-         Command acrossFieldShoot = aimAndShoot().raceWith(Commands.waitSeconds(3));
+         Command acrossFieldShoot =
+                 chassis.pathCommand("Across Field Plow to Shoot",startingPoints,pathPoses,mirrored)
+                     .andThen(aimAndShoot());
 
-         Command hubCollect = chassis.pathCommand("Across Field Shoot to Our Side Plow to Start Shoot", startingPoints, pathPoses, mirrored)
-                                .raceWith(deployAndCollect());
+         Command hubCollect =
+                 chassis.pathCommand("Across Field Shoot to Hub Plow", startingPoints, pathPoses, mirrored)
+                    .raceWith(deployAndCollect());
 
-         Command returnAndShoot = aimAndShoot().raceWith(Commands.waitSeconds(3));
+         Command returnAndShoot =
+                 chassis.pathCommand("Hub Plow to Shoot", startingPoints, pathPoses, mirrored)
+                    .andThen(aimAndShoot());
+
 
          Command auto = new SequentialCommandGroup(
                  acrossFieldCollectAuto, acrossFieldShoot, hubCollect, returnAndShoot).withName(name);
