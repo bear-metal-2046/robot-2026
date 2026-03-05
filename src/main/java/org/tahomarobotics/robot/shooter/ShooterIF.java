@@ -75,4 +75,12 @@ public interface ShooterIF {
     default boolean isProtected() {
         return false;
     }
+
+    default boolean isPassing() {
+        return false;
+    }
+
+    default boolean isAtTargetSpeed() {
+        return false;
+    }
 }
