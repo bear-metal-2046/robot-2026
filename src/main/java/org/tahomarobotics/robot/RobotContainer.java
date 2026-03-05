@@ -35,7 +35,6 @@ import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
-import org.tahomarobotics.robot.climber.Climber;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -78,10 +77,7 @@ public final class RobotContainer implements AutoCloseable {
             case COMP_BOT_B -> new ShooterIF() {};
         };
 
-        climber = switch (Identity.getIdentity()) {
-            case SIMULATION -> new Climber();
-            case BEARODACTYL, COMP_BOT_B -> new ClimberIF() {};
-        };
+        climber =  new ClimberIF() {};
 
         vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading);
         visualization = new RobotVisualization(
