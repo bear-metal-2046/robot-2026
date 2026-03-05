@@ -25,8 +25,6 @@ package org.tahomarobotics.robot.indexer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import java.util.function.Supplier;
-
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
 public class Indexer implements IndexerIF {
@@ -47,13 +45,11 @@ public class Indexer implements IndexerIF {
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
     // we need to implement
-    public Command index(Supplier<Boolean> isProtected) {
+    public Command index() {
         return indexer.run(() -> {
             indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
-        })
-            .onlyWhile(() -> !isProtected.get())
-            .finallyDo((this::turnOffBase));
+        }).finallyDo((this::turnOffBase));
     }
 
     public void turnOffBase() {

@@ -215,10 +215,11 @@ public class Autonomous {
     }
 
     private Command shootAfter(Command path, double timeoutSeconds) {
-        return path.andThen(shooter.aimShooter(chassis::getPose).alongWith(chassis.aimChassis(shooter::isProtected).raceWith(chassis.keepMovingChassis())
-                    .alongWith(Commands.waitUntil(() -> shooter.isAtTargetSpeed())
-                    .andThen(indexer.index(shooter::isProtected)
-                        .alongWith(Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())))))
+        return path.andThen(shooter.aimShooter(chassis::getPose).alongWith(
+                chassis.aimChassis(() -> shooter.isPassing().getAsBoolean()).raceWith(chassis.keepMovingChassis())
+                    .alongWith(Commands.waitUntil(() -> shooter.isAtTargetSpeed().getAsBoolean())
+                        .andThen(indexer.index()
+                            .alongWith(Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())))))
                 .withTimeout(timeoutSeconds));
     }
 
