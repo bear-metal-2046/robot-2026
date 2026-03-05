@@ -314,14 +314,13 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public boolean isProtected() {
-        if (disabledProtected) { return false; }
-        else { return shooterMode == ShooterMode.PROTECTED; }
+        return shooterMode == ShooterMode.PROTECTED;
     }
 
     public boolean disabledProtected = false;
 
     public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
-        protectedTrigger
+        protectedTrigger.and(() -> !disabledProtected)
             .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)))
             .onFalse(this.runOnce(() -> {
                 ShooterMode mode = isOnScoringSide(poseSupplier.get())

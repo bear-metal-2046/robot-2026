@@ -159,7 +159,7 @@ public class Shooter implements ShooterIF {
     }
 
     public Command disableProtected() {
-        return shooter.runOnce(() -> shooter.disabledProtected = !shooter.disabledProtected);
+        return shooter.runOnce(() -> shooter.disabledProtected = !shooter.disabledProtected).andThen(() -> org.tinylog.Logger.warn("Disabled shooter protection"));
     }
 
     /** Returns true if shooter is in protected mode (hood locked, shooting disabled) */
