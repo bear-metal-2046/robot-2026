@@ -72,6 +72,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
+
     private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
@@ -176,7 +178,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             angularVelocity = PASSING_SHOOTER_VELOCITY;
         }
 
-        Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
+        targetVelocity = angularVelocity;
+        Logger.recordOutput("Shooter/Requested Velocity", targetVelocity.in(RotationsPerSecond));
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -315,6 +318,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public boolean isProtected() {
         return shooterMode == ShooterMode.PROTECTED;
+    }
+
+    public boolean isAtTargetSpeed() {
+        return rightVelocity.isNear(targetVelocity, RotationsPerSecond.of(1));
     }
 
     public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {

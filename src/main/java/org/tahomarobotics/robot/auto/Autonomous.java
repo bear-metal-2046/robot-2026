@@ -63,6 +63,7 @@ public class Autonomous {
         indexer = container.indexer;
         climber = container.climber;
 
+        // TODO: Fix default option
         autoChooser.setDefaultOption("Half field center line collect auto", getHalfFieldCenterLineCollectAuto(true));
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
@@ -177,32 +178,26 @@ public class Autonomous {
             String name = "Half Field Center Line Collect Auto";
             ArrayList<Pose2d> startingPoints = new ArrayList<>();
             ArrayList<Pose2d> pathPoses = new ArrayList<>();
-            Command halfFieldCollectAuto =
-                    chassis.pathCommand("Collect balls at center line", startingPoints, pathPoses, mirrored)
-                            .raceWith(collector.zeroCollectorCommand()
-                                    .andThen(collector.deploy())
-                                    .andThen(collector.collect()))
-                            .alongWith(shooter.zeroHoodCommand())
-                            .alongWith(climber.zeroClimberCommand())
-                            //will zero regardless of if the robot has already zeroed, because
-                            //we want to test how an auto will work in a match and auto will be called
-                            //first and only once, so it isn't a problem for actual matches
-                            .andThen(collector.stow())
-                            .andThen(chassis.pathCommand("Collect balls toward hub", startingPoints, pathPoses, mirrored))
-                            .andThen(shooter.aimShooter(chassis::getPose)
-                                    .alongWith(indexer.index(shooter::isProtected))
-                                    .withTimeout(1.5))
-                            .withName(name);
 
+            Command collectBallsAtCenterLine = chassis.pathCommand("Collect balls at center line", startingPoints, pathPoses, mirrored)
+                .raceWith(collector.deploy()
+                    .andThen(collector.collect()))
+                .andThen(collector.stow());
 
+            Command collectBallsTowardHub = shootAfter(chassis.pathCommand("Collect balls toward hub", startingPoints, pathPoses, mirrored), 5);
 
-
-
+            Command halfFieldCollectAuto = Commands.sequence(collectBallsAtCenterLine, collectBallsTowardHub).withName(name);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-
+    private Command shootAfter(Command path, double timeoutSeconds) {
+        return path.andThen(shooter.aimShooter(chassis::getPose)
+             .alongWith(chassis.aimChassis(shooter::isProtected)
+                .alongWith(Commands.waitUntil(() -> chassis.isAtShootingAngle().getAsBoolean() && shooter.isAtTargetSpeed())
+                .andThen(indexer.index(shooter::isProtected)))))
+            .withTimeout(timeoutSeconds);
+    }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op

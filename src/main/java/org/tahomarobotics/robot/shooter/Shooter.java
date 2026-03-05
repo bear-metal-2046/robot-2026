@@ -161,4 +161,8 @@ public class Shooter implements ShooterIF {
     public boolean isProtected() {
         return shooter.isProtected();
     }
+
+    public boolean isAtTargetSpeed() {
+        return shooter.isAtTargetSpeed();
+    }
 }
