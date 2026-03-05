@@ -4,15 +4,15 @@
     {
       "anchor": {
         "x": 4.367,
-        "y": 0.472
+        "y": 0.425
       },
       "prevControl": null,
       "nextControl": {
         "x": 4.949430960324453,
-        "y": 0.7437343263872909
+        "y": 0.696734326387291
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Trench - Starting Pose"
     },
     {
       "anchor": {
@@ -49,15 +49,15 @@
     {
       "anchor": {
         "x": 7.864,
-        "y": 3.45
+        "y": 4.352396204033215
       },
       "prevControl": {
         "x": 7.856553526585961,
-        "y": 2.085878202839999
+        "y": 2.988274406873214
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "end"
     }
   ],
   "rotationTargets": [
@@ -76,7 +76,7 @@
       "minWaypointRelativePos": 1.5313432835820897,
       "maxWaypointRelativePos": 3.0,
       "constraints": {
-        "maxVelocity": 3.0,
+        "maxVelocity": 1.75,
         "maxAcceleration": 3.0,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 720.0,
