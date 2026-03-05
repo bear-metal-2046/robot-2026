@@ -63,7 +63,7 @@ public class Autonomous {
         indexer = container.indexer;
         climber = container.climber;
 
-        autoChooser.setDefaultOption("Half field center line collect auto", new AutoPath());
+        autoChooser.setDefaultOption("Half field center line collect auto", getHalfFieldCenterLineCollectAuto(true));
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
