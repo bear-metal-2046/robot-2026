@@ -165,7 +165,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
         collectorRegisterSystemCheckRoutine("Collector System Check", () -> 
-            Commands.run(() -> setRollerState(COLLECTING), this)
+            Commands.runOnce(() -> setRollerState(COLLECTING), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(() -> setRollerState(RollerState.IDLE), this))
                 .andThen(Commands.runOnce(() -> setPivotState(PivotState.DEPLOYED),this))
@@ -193,7 +193,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
-
         registerSystemCheckRoutine(routineName, command, motors);
     }
 
