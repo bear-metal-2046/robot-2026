@@ -170,6 +170,10 @@ public class Shooter implements ShooterIF {
 
     /** Returns true if shooter is in protected mode (hood locked, shooting disabled) */
     public boolean isProtected() {
-        return shooter.isProtected();
+        return shooter.getShooterMode() == ShooterMode.PROTECTED;
+    }
+
+    public boolean isBackward() {
+        return shooter.getShooterMode() == ShooterMode.BACKWARDS;
     }
 }
