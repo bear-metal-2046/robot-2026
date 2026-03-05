@@ -33,11 +33,14 @@ import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.ArrayList;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tinylog.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -46,9 +49,11 @@ import com.pathplanner.lib.path.PathPlannerPath;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
@@ -97,10 +102,27 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis() {
-        return Commands.run(() -> chassis.setAimingMode(AimingMode.HUB))
-            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM));
+    public Command aimChassis(BooleanSupplier isProtected) {
+        return Commands.startRun(
+            () -> chassis.resetProfiledPIDController(),
+            () -> chassis.setAimingMode(AimingMode.HUB))
+            .onlyWhile(() -> isOnScoringSide(getPose()) && !isProtected.getAsBoolean()) // this does not appear to be working inside aimChassis
+            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
+            .withName("Aim Chassis");
     }
+
+    boolean isOnScoringSide(Pose2d pose) {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        double poseX = pose.getX();
+
+        if (isRedAlliance) {
+            return poseX > ShooterConstants.RED_SHOOTING_LINE_X;
+        } else {
+            return poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
+        }
+    }
+
 
     public Trigger isAiming() {
         return isAiming;
@@ -118,7 +140,8 @@ public class Chassis implements AutoCloseable {
                 chassis.finishAlign(),
                 complete,
                 chassis)
-                .ignoringDisable(true);
+                .ignoringDisable(true)
+                .onlyIf(RobotState::isDisabled);
     }
 
     public void close() {
@@ -134,8 +157,16 @@ public class Chassis implements AutoCloseable {
         chassis.addVisionPositionMeasurement(pose, timestampSeconds, stdDevs);   
     }
 
+    public Rotation2d getChassisHeading() {
+        return chassis.getChassisHeading();
+    }
+
     public Pose2d getPose() {
         return chassis.getPose();
+    }
+
+    public ChassisSpeeds getSpeeds() {
+        return chassis.getSpeeds();
     }
 
     /**
@@ -223,4 +254,10 @@ public class Chassis implements AutoCloseable {
     public void removeDefaultCommand() {
         chassis.removeDefaultCommand();
     }
+    public Trigger createTrenchProtectionTrigger() {
+        return chassis.createTrenchProtectionTrigger();
+    }
+
+
+
 }

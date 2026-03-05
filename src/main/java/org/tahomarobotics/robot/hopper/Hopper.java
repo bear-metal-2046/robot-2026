@@ -52,7 +52,8 @@ public class Hopper implements HopperIF {
     }
 
     public Command eject() {
-        return hopper.runOnce(() -> hopper.setState(HopperState.EJECTING));
+        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).
+                finallyDo(this::idleBase);
     }
 
     private void idleBase() {
@@ -75,7 +76,7 @@ public class Hopper implements HopperIF {
         return idleTrigger;
     }
 
-    public void bindToTriggers(Trigger... indexTriggers) {
+    public void bindToIndexingTriggers(Trigger... indexTriggers) {
         Trigger combinedIndexTrigger = new Trigger(() -> false);
         for (Trigger t : indexTriggers) {
             combinedIndexTrigger = combinedIndexTrigger.or(t);
