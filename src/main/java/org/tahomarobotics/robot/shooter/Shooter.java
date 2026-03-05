@@ -105,11 +105,19 @@ public class Shooter implements ShooterIF {
         .withName("Aim Shooter");
     }
 
-    public Command shootBackwards() {
+    public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
         return Commands.startRun(
             () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
             () -> aimShooter(() -> Pose2d.kZero)
-            .finallyDo(() -> shooter.setShooterMode(ShooterMode.SHOOTING)) // TODO: Implement setting to shooter mode based on pose
+                .finallyDo(() -> {
+                    Pose2d pose = poseSupplier.get();
+                    boolean isOnScoringSide = isOnScoringSide(pose);
+                    if (isOnScoringSide) {
+                        shooter.setShooterModeInternal(ShooterMode.SHOOTING);
+                    } else {
+                        shooter.setShooterModeInternal(ShooterMode.PASSING);
+                    }
+                })
             .withName("Shoot Backwards")
         );
     }
