@@ -52,44 +52,12 @@
         "y": 1.75
       },
       "prevControl": {
-        "x": 5.945685898562534,
-        "y": 3.3607639315321647
-      },
-      "nextControl": {
-        "x": 6.031327219424986,
-        "y": 0.8209455962728599
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 5.2,
-        "y": 0.5
-      },
-      "prevControl": {
-        "x": 5.449999483526912,
-        "y": 0.4994918304639354
-      },
-      "nextControl": {
-        "x": 4.902372479240808,
-        "y": 0.5006049822064053
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 3.1,
-        "y": 0.7
-      },
-      "prevControl": {
-        "x": 3.83594438114967,
-        "y": 0.5731770511132425
+        "x": 5.94569296703941,
+        "y": 3.3607641698619117
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "wp3"
     }
   ],
   "rotationTargets": [
@@ -100,22 +68,6 @@
     {
       "waypointRelativePos": 2.0,
       "rotationDegrees": -90.0
-    },
-    {
-      "waypointRelativePos": 3.0035523978685594,
-      "rotationDegrees": -90.0
-    },
-    {
-      "waypointRelativePos": 3.75,
-      "rotationDegrees": 180.0
-    },
-    {
-      "waypointRelativePos": 4.5,
-      "rotationDegrees": 180.0
-    },
-    {
-      "waypointRelativePos": 4.75,
-      "rotationDegrees": 140.0
     }
   ],
   "constraintZones": [],
@@ -131,7 +83,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 59.99999999999999
+    "rotation": -90.0
   },
   "reversed": false,
   "folder": "Across Field Our Side Collect",

@@ -16,16 +16,16 @@
     },
     {
       "anchor": {
-        "x": 5.5,
-        "y": 0.5
+        "x": 5.838422301304864,
+        "y": 0.6297153024911029
       },
       "prevControl": {
-        "x": 4.9630236158299095,
-        "y": 0.4142236074081408
+        "x": 5.301445917134774,
+        "y": 0.5439389098992436
       },
       "nextControl": {
-        "x": 5.899999619601268,
-        "y": 0.5638957790677153
+        "x": 6.2384219209061325,
+        "y": 0.6936110815588181
       },
       "isLocked": false,
       "linkedName": null
@@ -68,62 +68,18 @@
         "y": 5.7
       },
       "prevControl": {
-        "x": 8.128750243388975,
-        "y": 4.756603045093946
-      },
-      "nextControl": {
-        "x": 7.569323130765715,
-        "y": 6.361961049091607
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 5.36,
-        "y": 7.5
-      },
-      "prevControl": {
-        "x": 6.158172691756567,
-        "y": 7.50655303914263
-      },
-      "nextControl": {
-        "x": 5.105411960986293,
-        "y": 7.497909819012687
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 3.0,
-        "y": 7.397247924080664
-      },
-      "prevControl": {
-        "x": 3.766228549016479,
-        "y": 7.387238868834521
+        "x": 8.497655215729523,
+        "y": 4.984911378205663
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "across plow end"
     }
   ],
   "rotationTargets": [
     {
       "waypointRelativePos": 2.2,
       "rotationDegrees": 90.0
-    },
-    {
-      "waypointRelativePos": 4.0,
-      "rotationDegrees": 90.0
-    },
-    {
-      "waypointRelativePos": 5.298401420959147,
-      "rotationDegrees": 180.0
-    },
-    {
-      "waypointRelativePos": 5.698046181172294,
-      "rotationDegrees": -135.0
     }
   ],
   "constraintZones": [],
@@ -139,7 +95,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -65.0
+    "rotation": 90.0
   },
   "reversed": false,
   "folder": "Across Field Our Side Collect",

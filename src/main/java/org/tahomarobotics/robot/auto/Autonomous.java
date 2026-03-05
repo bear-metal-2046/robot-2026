@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
@@ -68,6 +69,9 @@ public class Autonomous {
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
+        autoChooser.addOption("Across Field Our Side Collect Auto (Depot Side)", getAcrossFieldOurSideCollectAuto(true));
+        autoChooser.addOption("Across Field Our Side Collect Auto (Outpost Side)", getAcrossFieldOurSideCollectAuto(false));
+
 
         var selected = autoChooser.getSelected();
 
@@ -274,37 +278,26 @@ public class Autonomous {
 //         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
 //     }
 
-    // private AutoPath getAcrossFieldOurSideCollectAuto(boolean mirrored) {
-    //     String name = "Across Field Our Side Collect Auto";
-    //     ArrayList<Pose2d> startingPoints = new ArrayList<>();
-    //     ArrayList<Pose2d> pathPoses = new ArrayList<>();
-    //     Command halfFieldCollectAuto =
-    //             chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
-    //                     .alongWith(collector.zeroCollectorCommand())
-    //                     .alongWith(shooter.zeroHoodCommand())
-    //                     .alongWith(climber.zeroClimberCommand())
-    //                     .andThen(collector.deploy())
-    //                     //will zero regardless of if the robot has already zeroed, because
-    //                     //we want to test how an auto will work in a match and auto will be called
-    //                     //first and only once, so it isn't a problem for actual matches
-    //                     .andThen(chassis.pathCommand("REPLACE - smth going across the field", startingPoints, pathPoses, mirrored)
-    //                             .raceWith(collector.collect()))
-    //                     .andThen(collector.stow())
-    //                     .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
-    //                     .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-    //                             .alongWith(indexer.index())
-    //                             .withTimeout(1.5))
-    //                     .andThen(collector.deploy())
-    //                     .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
-    //                             .raceWith(collector.collect()))
-    //                     .andThen(collector.stow())
-    //                     .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
-    //                     .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-    //                             .alongWith(indexer.index())
-    //                             .withTimeout(1.5))
-    //                     .withName(name);
-    //     return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
-    // }
+     private AutoPath getAcrossFieldOurSideCollectAuto(boolean mirrored) {
+         String name = "Across Field Our Side Collect Auto";
+         ArrayList<Pose2d> startingPoints = new ArrayList<>();
+         ArrayList<Pose2d> pathPoses = new ArrayList<>();
+         Command acrossFieldCollectAuto =
+                 chassis.pathCommand("Start to Across Field Plow to Shoot", startingPoints, pathPoses, mirrored)
+                         .raceWith(zeroEverything()).andThen(deployAndCollect());
+
+         Command acrossFieldShoot = aimAndShoot().raceWith(Commands.waitSeconds(3));
+
+         Command hubCollect = chassis.pathCommand("Across Field Shoot to Our Side Plow to Start Shoot", startingPoints, pathPoses, mirrored)
+                                .raceWith(deployAndCollect());
+
+         Command returnAndShoot = aimAndShoot().raceWith(Commands.waitSeconds(3));
+
+         Command auto = new SequentialCommandGroup(
+                 acrossFieldCollectAuto, acrossFieldShoot, hubCollect, returnAndShoot).withName(name);
+
+         return new AutoPath(name, auto, startingPoints, pathPoses);
+     }
 
     // private AutoPath getShootingPositionAuto(boolean mirrored) {
     //     String name = "Shooting position Auto";
@@ -324,6 +317,36 @@ public class Autonomous {
     //     return new AutoPath(name, shootingPositionAuto, startingPoints, pathPoses);
 
     // }
+
+    private Command zeroEverything() {
+        return Commands.parallel(
+                collector.zeroCollectorCommand(),
+                shooter.zeroHoodCommand(),
+                climber.zeroClimberCommand()
+        ).asProxy();
+    }
+
+    private Command deployAndCollect() {
+        return collector.deploy().andThen(collector.collect()).asProxy();
+    }
+
+    private Command aimAndShoot() {
+        // Aim the chassis and spin up the shooter
+        Command aim = shooter.aimShooter(chassis::getPose)
+                .alongWith(chassis.aimChassis(shooter::isProtected));
+
+        // Wait for spinup, then index (fire)
+        Command waitAndShoot = Commands.waitSeconds(1.0)
+                .andThen(indexer.index(shooter::isProtected));
+
+        // After a delay, repeatedly tush-push to clear the hopper
+        Command delayedTushPush = Commands.waitSeconds(1.5)
+                .andThen(collector.tushPush().repeatedly());
+
+        // Stop everything after a maximum of 5 seconds
+        return aim.raceWith(waitAndShoot, delayedTushPush, Commands.waitSeconds(5))
+                .asProxy();
+    }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op
