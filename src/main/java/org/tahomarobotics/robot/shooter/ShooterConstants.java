@@ -26,9 +26,9 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.geometry.Rectangle2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import org.tahomarobotics.robot.util.Identity;
-import org.tahomarobotics.robot.util.Identity.RobotIdentity;
-
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
 
@@ -40,7 +40,12 @@ public class ShooterConstants {
     public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
-    public static final Angle HOOD_ZERO_ANGLE = (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) ? Degrees.of(-3.4) : Degrees.of(-10);
+   
+    public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
+        case COMP_BOT_B -> Degrees.of(-3.4);
+        case BEARODACTYL, SIMULATION -> Degrees.of(-10);
+    };
+
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(50);
@@ -101,50 +106,55 @@ public class ShooterConstants {
     static final TalonFXConfiguration HOOD_MOTOR_CONFIG;
 
     static {
-        if (Identity.getIdentity() == RobotIdentity.COMP_BOT_B) {
-                SHOOTER_GEAR_RATIO = 30.0/36.0;
-                HOOD_GEAR_RATIO = 150.0/10.0;
-                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.1845)
-                                        .withKI(0)
-                                        .withKS(0.015717)
-                                        .withKV(0.098571)
-                                        .withKA(0.012939)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive)
-                        ).withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000)
-                        )
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-                        );
-                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(135.0)
-                                        .withKI(0)
-                                        .withKD(4.0)
-                                        //     .withKS(0.1)
-                                        .withKV(2.5)
-                                        .withKA(0)
-                                        .withKG(0.6)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Brake)
-                                .withInverted(InvertedValue.CounterClockwise_Positive)
-                        ).withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000)
-                        )
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
-                        );
-        } else {
+        switch(Identity.getIdentity()) {
+            case COMP_BOT_B:
+                 SHOOTER_GEAR_RATIO = 30.0/36.0;
+                 HOOD_GEAR_RATIO = 150.0/10.0;
+                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
+                         .withSlot0(
+                                 new Slot0Configs()
+                                         .withKP(0.1845)
+                                         .withKI(0)
+                                         .withKS(0.015717)
+                                         .withKV(0.098571)
+                                         .withKA(0.012939)
+                         ).withMotorOutput(new MotorOutputConfigs()
+                                 .withNeutralMode(NeutralModeValue.Coast)
+                                 .withInverted(InvertedValue.Clockwise_Positive)
+                         ).withMotionMagic(new MotionMagicConfigs()
+                                 .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
+                                 .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
+                                 .withMotionMagicJerk(5000)
+                         )
+                         .withFeedback(new FeedbackConfigs()
+                                 .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                         );
+                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+                         .withSlot0(
+                                 new Slot0Configs()
+                                         .withKP(135.0)
+                                         .withKI(0)
+                                         .withKD(4.0)
+                                         //     .withKS(0.1)
+                                         .withKV(2.5)
+                                         .withKA(0)
+                                         .withKG(0.6)
+                         ).withMotorOutput(new MotorOutputConfigs()
+                                 .withNeutralMode(NeutralModeValue.Brake)
+                                 .withInverted(InvertedValue.CounterClockwise_Positive)
+                         ).withMotionMagic(new MotionMagicConfigs()
+                                 .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                                 .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
+                                 .withMotionMagicJerk(5000)
+                         )
+                         .withFeedback(new FeedbackConfigs()
+                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
+                         );
+                 break;
+            
+            case BEARODACTYL:
+            case SIMULATION:
+            default: {
                 SHOOTER_GEAR_RATIO = 36.0/30.0;
                 HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -187,8 +197,9 @@ public class ShooterConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
+                }
         }
-    }
+}
 
     static Angle getAngleForDistance(Distance distance) {
         return getShooterSolution(distance).hoodAngle();
@@ -198,4 +209,43 @@ public class ShooterConstants {
         return getShooterSolution(distance).velocity();
     }
 
+
+
+
+    public static final double BLUE_SHOOTING_LINE_X = 4.75;  // Center of blue trench
+    public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
+
+    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 0.0), new Translation2d(5.75, 2.0));
+    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 6.0), new Translation2d(5.75, 8.0));
+    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 0.0), new Translation2d(12.75, 2.0));
+    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(10.75, 6.0), new Translation2d(12.75, 8.0));
+
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
+    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
+
+    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
+        public Rectangle2d rect() {
+            return new Rectangle2d(ll, ur);
+        }
+
+        public RectangleWithCorners expand(double amount) {
+            return new RectangleWithCorners(
+                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
+                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
+        }
+
+        public boolean contains(Translation2d point) {
+            return rect().contains(point);
+        }
+    }
+
+    // Passing mode configuration (plug in values when determined)
+    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5)); // Placeholder
+    public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
+    public static final AngularVelocity PASSING_SHOOTER_VELOCITY = RotationsPerSecond.of(60.0); // Placeholder
+    public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 }

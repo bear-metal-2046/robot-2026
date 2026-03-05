@@ -34,7 +34,6 @@ import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
-import org.tahomarobotics.robot.util.Identity.RobotIdentity;
 
 
 public class Robot extends LoggedRobot {
@@ -59,12 +58,11 @@ public class Robot extends LoggedRobot {
         if (Robot.isSimulation()) {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
+        } else {
+            // initialize AdvantageScope publishing
+            Logger.addDataReceiver(new WPILOGWriter("/u/logs" ));
         }
 
-        // initialize AdvantageScope publishing
-        Logger.addDataReceiver(new WPILOGWriter(
-            (Identity.getIdentity() == RobotIdentity.BETA_BOT) ? "/home/lvuser/logs" : "/u/logs" // BETA_BOT USB drive is broken, others should go to the default stick
-        ));
         Logger.start();
 
         // logs the duration of commands that finish or get interrupted
@@ -93,8 +91,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        if (robotContainer.auto.getAutonomousCommand() != null) {
-            CommandScheduler.getInstance().schedule(robotContainer.auto.getAutonomousCommand());
+        var autoCommand = robotContainer.auto.getAutonomousCommand();
+        if (autoCommand != null) {
+            CommandScheduler.getInstance().schedule(autoCommand);
         }
     }
 
