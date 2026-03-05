@@ -63,7 +63,7 @@ public class Autonomous {
         indexer = container.indexer;
         climber = container.climber;
 
-        autoChooser.setDefaultOption("nothingburger", new AutoPath());
+        autoChooser.setDefaultOption("Half field center line collect auto", new AutoPath());
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
@@ -134,63 +134,6 @@ public class Autonomous {
         org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
     }
 
-    //not a strategic auto :( Works, though.
-//    private AutoPath getDepotAuto() {
-//        String name = "Depot Auto";
-//        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-//        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-//
-//        Command depotAuto =
-//                chassis.pathCommand("Start to Depot", startingPoints, pathPoses)
-//                        .alongWith(collector.zeroCollectorCommand())
-//                        .alongWith(shooter.zeroHoodCommand())
-//                        .alongWith(climber.zeroClimberCommand())
-//                        //will zero regardless of if the robot has already zeroed, because
-//                        //we want to test how an auto will work in a match and auto will be called
-//                        //first and only once, so it isn't a problem for actual matches
-//                    .andThen(collector.deploy())
-//                    .andThen(chassis.pathCommand("Plow Through Depot", startingPoints, pathPoses)
-//                        .raceWith(collector.collect()))
-//                    .andThen(collector.stow())
-//                    .andThen(chassis.pathCommand("Depot to Hub", startingPoints, pathPoses))
-//                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-//                                .alongWith(indexer.index(chassis::getDistanceToTarget))
-//                                .withTimeout(1.5))
-//                    //.andThen(chassis.pathCommand("Hub to Climb Line-Up",startingPoints))
-//                .withName(name);
-//
-//        return new AutoPath(name, depotAuto, startingPoints, pathPoses);
-//    }
-
-    //not a strategic auto :( Works, though.
-//    private AutoPath getTrenchAuto(boolean mirrored) {
-//        String name = "Trench Auto";
-//        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-//        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-//        Command trenchAuto =
-//                chassis.pathCommand("Start to Shoot", startingPoints, pathPoses, mirrored)
-//                            .alongWith(collector.zeroCollectorCommand())
-//                            .alongWith(shooter.zeroHoodCommand())
-//                            .alongWith(climber.zeroClimberCommand())
-//                            //will zero regardless of if the robot has already zeroed, because
-//                            //we want to test how an auto will work in a match and auto will be called
-//                            //first and only once, so it isn't a problem for actual matches
-//                        .andThen((shooter.aimShooter(chassis::getDistanceToTarget)
-//                            .alongWith(indexer.index(chassis::getDistanceToTarget)))
-//                                .withTimeout(1.5))
-//                        .andThen(chassis.pathCommand("Shoot to Center", startingPoints, pathPoses, mirrored))
-//                        .andThen(collector.deploy())
-//                        .andThen(chassis.pathCommand("Collect Center", startingPoints, pathPoses, mirrored)
-//                                .raceWith(collector.collect()))
-//                        .andThen(collector.stow())
-//                        .andThen(chassis.pathCommand("Center to Shoot", startingPoints, pathPoses, mirrored))
-//                        .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-//                                .alongWith(indexer.index(chassis::getDistanceToTarget))
-//                            .withTimeout(1.5))
-//                        .withName(name);
-//        return new AutoPath(name, trenchAuto, startingPoints, pathPoses);
-//    }
-
     private AutoPath getHalfFieldOurSideCollectAuto(boolean mirrored) {
         String name = "Half Field Our Side Collect Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
@@ -229,36 +172,6 @@ public class Autonomous {
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-  /*  private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
-       String name = "Half Field Center Line Collect Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-        Command halfFieldCollectAuto =
-                chassis.pathCommand("Start to Plow Center", startingPoints, pathPoses, mirrored)
-                        .raceWith(collector.zeroCollectorCommand()
-                            .andThen(collector.deploy())
-                                .andThen(collector.collect()))
-                        .alongWith(shooter.zeroHoodCommand())
-                        .alongWith(climber.zeroClimberCommand())
-                        //will zero regardless of if the robot has already zeroed, because
-                        //we want to test how an auto will work in a match and auto will be called
-                        //first and only once, so it isn't a problem for actual matches
-                        .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Center Line to Shoot", startingPoints, pathPoses, mirrored))
-                        .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(shooter::isProtected))
-                                .withTimeout(1.5))
-                        .andThen(collector.deploy())
-                        .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
-                                .raceWith(collector.collect()))
-                        .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
-                        .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(shooter::isProtected))
-                                .withTimeout(1.5))
-                        .withName(name);
-
-   */
 
         private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
             String name = "Half Field Center Line Collect Auto";
@@ -285,80 +198,11 @@ public class Autonomous {
 
 
 
-    //version that didn't work but I'm keeping it until we physically run this auto
-//        chassis.pathCommand("Start to Center Line", startingPoints, pathPoses, mirrored)
-//                    .alongWith(collector.zeroCollectorCommand())
-//                    .alongWith(shooter.zeroHoodCommand())
-//                    .alongWith(climber.zeroClimberCommand())
-//                    //will zero regardless of if the robot has already zeroed, because
-//                    //we want to test how an auto will work in a match and auto will be called
-//                    //first and only once, so it isn't a problem for actual matches
-//                .andThen(chassis.pathCommand("Center Line Plow", startingPoints, pathPoses))
-//                    .raceWith(collector.collect())
-//                .andThen(chassis.pathCommand("Center Line to Shoot", startingPoints, pathPoses))
-//                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-//                    .alongWith(indexer.index(chassis::getDistanceToTarget))
-//                        .withTimeout(1.5))
-//                .andThen(chassis.pathCommand("Center Line Shoot to Collect Hub", startingPoints, pathPoses))
-//                    .raceWith(collector.collect())
-//                .andThen(chassis.pathCommand("Collect Hub to Shoot", startingPoints, pathPoses))
-//                .andThen(shooter.aimShooter(chassis::getDistanceToTarget)
-//                    .alongWith(indexer.index(chassis::getDistanceToTarget))
-//                        .withTimeout(1.5))
-//                .withName(name);
+
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath getAcrossFieldOurSideCollectAuto(boolean mirrored) {
-        String name = "Across Field Our Side Collect Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-        Command halfFieldCollectAuto =
-                chassis.pathCommand("Start to Ourside Center", startingPoints, pathPoses, mirrored)
-                        .alongWith(collector.zeroCollectorCommand())
-                        .alongWith(shooter.zeroHoodCommand())
-                        .alongWith(climber.zeroClimberCommand())
-                        .andThen(collector.deploy())
-                        //will zero regardless of if the robot has already zeroed, because
-                        //we want to test how an auto will work in a match and auto will be called
-                        //first and only once, so it isn't a problem for actual matches
-                        .andThen(chassis.pathCommand("REPLACE - smth going across the field", startingPoints, pathPoses, mirrored)
-                                .raceWith(collector.collect()))
-                        .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored))
-                        .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(shooter::isProtected))
-                                .withTimeout(1.5))
-                        .andThen(collector.deploy())
-                        .andThen(chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
-                                .raceWith(collector.collect()))
-                        .andThen(collector.stow())
-                        .andThen(chassis.pathCommand("Hub to Shoot", startingPoints, pathPoses, mirrored))
-                        .andThen(shooter.aimShooter(chassis::getPose)
-                                .alongWith(indexer.index(shooter::isProtected))
-                                .withTimeout(1.5))
-                        .withName(name);
-        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
-    }
 
-    // private AutoPath getShootingPositionAuto(boolean mirrored) {
-    //     String name = "Shooting position Auto";
-    //     ArrayList<Pose2d> startingPoints = new ArrayList<>();
-    //     ArrayList<Pose2d> pathPoses = new ArrayList<>();
-    //     Command shootingPositionAuto =
-    //             chassis.pathCommand("Collect balls and go to a shooting postion",
-    //                     startingPoints, pathPoses, mirrored).
-    //                     alongWith(collector.zeroCollectorCommand())
-    //                     .alongWith(shooter.zeroHoodCommand())
-    //                     .alongWith(climber.zeroClimberCommand())
-    //                     .andThen(chassis.pathCommand("Move to new shooting position", startingPoints,
-    //                             pathPoses, mirrored))
-    //                     .alongWith(collector.zeroCollectorCommand())
-    //                     .alongWith(shooter.zeroHoodCommand())
-    //                     .alongWith(climber.zeroClimberCommand());
-    //     return new AutoPath(name, shootingPositionAuto, startingPoints, pathPoses);
-
-    // }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op

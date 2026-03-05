@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 2.2773214285714283,
-        "y": 0.7147321428571427
+        "y": 0.7147321428571426
       },
       "nextControl": null,
       "isLocked": false,
@@ -61,7 +61,7 @@
     "rotation": -176.72951207681646
   },
   "reversed": false,
-  "folder": "Across Field Center Collect",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0,
     "rotation": 122.30400000000002

@@ -70,7 +70,7 @@
     "rotation": -109.695
   },
   "reversed": false,
-  "folder": "Half Field Center Line Collect Auto",
+  "folder": null,
   "idealStartingState": {
     "velocity": 0.0,
     "rotation": 90.0
