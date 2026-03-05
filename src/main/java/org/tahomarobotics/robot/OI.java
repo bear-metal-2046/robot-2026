@@ -118,6 +118,8 @@ public class OI {
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
+        /** Returns trigger for manually overriding protect mode (Manip LT + RT) */
+        manipController.rightTrigger().and(manipController.leftTrigger()).toggleOnTrue(shooter.disableProtected());
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
@@ -168,8 +170,5 @@ public class OI {
         }, Set.of());
     }
 
-    /** Returns trigger for manually overriding protect mode (Manip LT + RT) */
-    public Trigger getProtectOverrideTrigger() {
-        return manipController.rightTrigger().and(manipController.leftTrigger());
-    }
+
 }

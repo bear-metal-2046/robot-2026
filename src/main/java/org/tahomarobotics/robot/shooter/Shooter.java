@@ -154,8 +154,12 @@ public class Shooter implements ShooterIF {
         return shooter.getHoodAngleSupplier();
     }
 
-    public void setupProtectedTrigger(Trigger protectedTrigger, Trigger overrideTrigger, Supplier<Pose2d> poseSupplier) {
-        shooter.setupProtectedTrigger(protectedTrigger, overrideTrigger, poseSupplier);
+    public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
+        shooter.setupProtectedTrigger(protectedTrigger, poseSupplier);
+    }
+
+    public Command disableProtected() {
+        return shooter.runOnce(() -> shooter.disabledProtected = !shooter.disabledProtected);
     }
 
     /** Returns true if shooter is in protected mode (hood locked, shooting disabled) */

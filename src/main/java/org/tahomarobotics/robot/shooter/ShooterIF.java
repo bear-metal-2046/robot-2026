@@ -69,14 +69,14 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    default void setupProtectedTrigger(Trigger protectedTrigger, Trigger overrideTrigger, Supplier<Pose2d> poseSupplier) {
+    default void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
     }
 
     default boolean isProtected() {
         return false;
     }
 
-    default void disableProtectedMode(Supplier<Pose2d> poseSupplier) {
-        // No-op stub
+    default Command disableProtected() {
+        return Commands.none();
     }
 }
