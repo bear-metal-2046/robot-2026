@@ -202,7 +202,7 @@ public class Autonomous {
                                 .alongWith(shooter.zeroHoodCommand())
                                 .alongWith(climber.zeroClimberCommand());
 
-        Command returnAndShoot = shootAfter(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored), 15);
+        Command returnAndShoot = shootAfter(chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored), 5);
 
         Command plowBump = chassis.pathCommand("Shoot to Hub", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
@@ -215,11 +215,11 @@ public class Autonomous {
     }
 
     private Command shootAfter(Command path, double timeoutSeconds) {
-        return path.andThen(shooter.aimShooter(chassis::getPose))
-                .alongWith(chassis.aimChassis(shooter::isProtected)
-                    .alongWith(Commands.waitUntil(() -> chassis.isAtShootingAngle().getAsBoolean() && shooter.isAtTargetSpeed())
-                    .andThen(indexer.index(shooter::isProtected))))
-                .withTimeout(timeoutSeconds);
+        return path.andThen(shooter.aimShooter(chassis::getPose).alongWith(chassis.aimChassis(shooter::isProtected).raceWith(chassis.keepMovingChassis())
+                    .alongWith(Commands.waitUntil(() -> shooter.isAtTargetSpeed())
+                    .andThen(indexer.index(shooter::isProtected)
+                        .alongWith(Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())))))
+                .withTimeout(timeoutSeconds));
     }
 
 //     private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {

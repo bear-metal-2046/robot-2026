@@ -106,9 +106,12 @@ public class Chassis implements AutoCloseable {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(() -> isOnScoringSide(getPose()) && !isProtected.getAsBoolean()) // this does not appear to be working inside aimChassis
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
+    }
+
+    public Command keepMovingChassis() {
+        return Commands.run(() -> chassis.drive(new ChassisSpeeds()));
     }
 
     boolean isOnScoringSide(Pose2d pose) {

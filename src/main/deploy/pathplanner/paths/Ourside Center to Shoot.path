@@ -16,28 +16,44 @@
     },
     {
       "anchor": {
-        "x": 6.033993055555555,
-        "y": 0.7439756944444447
+        "x": 6.686527777777778,
+        "y": 0.6052119883040938
       },
       "prevControl": {
-        "x": 6.958089285714285,
-        "y": 0.8604999999999996
+        "x": 7.616779537002092,
+        "y": 0.6517245762653107
       },
       "nextControl": {
-        "x": 5.479655944420682,
-        "y": 0.6740763216187721
+        "x": 6.045445906432749,
+        "y": 0.5731578947368416
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.071,
-        "y": 1.071
+        "x": 4.000394736842106,
+        "y": 0.6052119883040938
       },
       "prevControl": {
-        "x": 3.4272678571428568,
-        "y": 0.2936249999999996
+        "x": 4.801747076023393,
+        "y": 0.6116228070175429
+      },
+      "nextControl": {
+        "x": 3.2420768751028066,
+        "y": 0.5991454454101806
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.737463450292398,
+        "y": 1.6181213450292389
+      },
+      "prevControl": {
+        "x": 3.0937313074352546,
+        "y": 0.8407463450292385
       },
       "nextControl": null,
       "isLocked": false,
@@ -46,12 +62,16 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1.0160427807486632,
-      "rotationDegrees": 180.0
+      "waypointRelativePos": 0.33018867924528095,
+      "rotationDegrees": -39.317700016888665
     },
     {
-      "waypointRelativePos": 1.7700534759358284,
-      "rotationDegrees": 180.0
+      "waypointRelativePos": 1.05,
+      "rotationDegrees": 0.5531429247531416
+    },
+    {
+      "waypointRelativePos": 2.2201257861635213,
+      "rotationDegrees": -0.8186473719291774
     }
   ],
   "constraintZones": [],
@@ -67,7 +87,7 @@
   },
   "goalEndState": {
     "velocity": 0.0,
-    "rotation": -109.695
+    "rotation": -119.99999999999999
   },
   "reversed": false,
   "folder": "Half Field Our Side Collect Auto",
