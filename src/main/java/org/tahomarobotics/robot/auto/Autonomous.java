@@ -229,8 +229,8 @@ public class Autonomous {
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
-        String name = "Half Field Center Line Collect Auto";
+  /*  private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
+       String name = "Half Field Center Line Collect Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
         Command halfFieldCollectAuto =
@@ -257,6 +257,34 @@ public class Autonomous {
                                 .alongWith(indexer.index(shooter::isProtected))
                                 .withTimeout(1.5))
                         .withName(name);
+
+   */
+
+        private AutoPath getHalfFieldCenterLineCollectAuto(boolean mirrored) {
+            String name = "Half Field Center Line Collect Auto";
+            ArrayList<Pose2d> startingPoints = new ArrayList<>();
+            ArrayList<Pose2d> pathPoses = new ArrayList<>();
+            Command halfFieldCollectAuto =
+                    chassis.pathCommand("Collect balls at center line", startingPoints, pathPoses, mirrored)
+                            .raceWith(collector.zeroCollectorCommand()
+                                    .andThen(collector.deploy())
+                                    .andThen(collector.collect()))
+                            .alongWith(shooter.zeroHoodCommand())
+                            .alongWith(climber.zeroClimberCommand())
+                            //will zero regardless of if the robot has already zeroed, because
+                            //we want to test how an auto will work in a match and auto will be called
+                            //first and only once, so it isn't a problem for actual matches
+                            .andThen(collector.stow())
+                            .andThen(chassis.pathCommand("Collect balls toward hub", startingPoints, pathPoses, mirrored))
+                            .andThen(shooter.aimShooter(chassis::getPose)
+                                    .alongWith(indexer.index(shooter::isProtected))
+                                    .withTimeout(1.5))
+                            .withName(name);
+
+
+
+
+
     //version that didn't work but I'm keeping it until we physically run this auto
 //        chassis.pathCommand("Start to Center Line", startingPoints, pathPoses, mirrored)
 //                    .alongWith(collector.zeroCollectorCommand())

@@ -1,0 +1,70 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.374,
+        "y": 0.593
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 7.067951807228916,
+        "y": 0.516277108433735
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.67455421686747,
+        "y": 1.8822409638554212
+      },
+      "prevControl": {
+        "x": 6.510638554216867,
+        "y": 0.9970963855421692
+      },
+      "nextControl": {
+        "x": 6.847668450984649,
+        "y": 2.8170578280881813
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.445072289156626,
+        "y": 3.8164457831325302
+      },
+      "prevControl": {
+        "x": 6.3795060240963855,
+        "y": 4.275409638554217
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 95.98059952476355
+  },
+  "reversed": false,
+  "folder": "Half field center line collect auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 179.1623717427781
+  },
+  "useDefaultConstraints": true
+}
