@@ -139,7 +139,7 @@ public class OI {
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
 
         AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
-            SmartDashboard.putData(name +"SystemCheck/", routine.getCommand());
+            SmartDashboard.putData(name +" SystemCheck", routine.getCommand());
         });
     }
 
