@@ -47,6 +47,7 @@ import static org.tahomarobotics.robot.RobotMap.COLLECTOR_ROLLER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.*;
 import static org.tahomarobotics.robot.collector.CollectorConstants.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.COLLECTING;
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.IDLE;
 
 import java.util.function.Supplier;
 
@@ -164,23 +165,23 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
         registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
-        collectorRegisterSystemCheckRoutine("Collector System Check", () -> 
-            Commands.runOnce(() -> setRollerState(COLLECTING), this)
-                .andThen(Commands.waitSeconds(5))
-                .andThen(Commands.runOnce(() -> setRollerState(RollerState.IDLE), this))
-                .andThen(Commands.runOnce(() -> setPivotState(PivotState.DEPLOYED),this))
-                .andThen(Commands.runOnce(() -> setPivotState(PivotState.STOWED), this))
-                .andThen(Commands.runOnce(() -> setPivotState(PivotState.DEPLOYED),this))
-                .andThen(Commands.runOnce(() -> setPivotState(PivotState.STOWED), this)),
+        collectorRegisterSystemCheckRoutine("Collector System Check", () ->
+                collectorRollerSystemCheck()
+                .alongWith(collectorPivotSystemCheck()),
             new SystemCheckMotor(
                 "Collector Roller Motor", 
                 rollerMotor,
                 COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
                 COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
             new SystemCheckMotor(
-                "Collector Pivot Motor",
+                "Collector Left Pivot Motor",
                 leftPivotMotor,
                 COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
+                COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT),
+            new SystemCheckMotor(
+                "Collector Right Pivot Motor",
+                rightPivotMotor,
+                COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT,
                 COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT)
         );
     
@@ -194,6 +195,26 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
         registerSystemCheckRoutine(routineName, command, motors);
+    }
+
+    public Command collectorRollerSystemCheck() {
+        return Commands.run(() -> setRollerState(COLLECTING))
+                .withTimeout(5)
+                .andThen(Commands.run(() -> setRollerState(IDLE)))
+                .withName("collectorRollerSystemCheck");
+    }
+
+    public Command collectorPivotSystemCheck() {
+        return Commands.runOnce(() -> setRollerState(CollectorSubsystem.RollerState.IDLE))
+                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.DEPLOYED))
+                        .andThen(Commands.waitSeconds(1)))
+                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED))
+                        .andThen(Commands.waitSeconds(1)))
+                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.DEPLOYED))
+                        .andThen(Commands.waitSeconds(1)))
+                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED))
+                        .andThen(Commands.waitSeconds(1)))
+                .withName("collectorPivotSystemCheck");
     }
 
     RollerState getCurrentRollerState() {
