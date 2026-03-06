@@ -48,8 +48,10 @@ import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
-import static org.tahomarobotics.robot.indexer.IndexerConstants.NOMINAL_CURRENT;
-import static org.tahomarobotics.robot.indexer.IndexerConstants.NOMINAL_CURRENT_TOLERANCE;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT;
 
 public final class IndexerSubsystem extends AbstractSubsystem {
     private final TalonFX frontMotor = new TalonFX(INDEXER_MOTOR_ID);
@@ -128,15 +130,31 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     }
 
     void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
-        this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerMotorCheck);
+        switch(Identity.getIdentity()) {
+            case BEARODACTYL:
+            default:
+                this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerFrontMotorCheck, indexerBackMotorCheck);
+                break;
+            case COMP_BOT_B: {          
+                this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerFrontMotorCheck);
+                break;
+            }
+        }
     };
 
     // TODO: Add back indexer motor for Bearodactyl identity
-    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor(
+    SystemCheckMotor indexerFrontMotorCheck = new SystemCheckMotor(
         "indexerMotorCheck", 
         frontMotor,
-        NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),
-        NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
+        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
+        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT);
+        
+
+         SystemCheckMotor indexerBackMotorCheck = new SystemCheckMotor(
+        "indexerBackMotorCheck", 
+        backMotor,
+        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
+        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT);
 
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
