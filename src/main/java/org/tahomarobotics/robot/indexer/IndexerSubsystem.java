@@ -35,6 +35,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import org.littletonrobotics.junction.Logger;
@@ -89,6 +90,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
+        indexerRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+
         switch(Identity.getIdentity()) {
             case SIMULATION:
             case BEARODACTYL:
@@ -124,13 +127,16 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         simulation = new IndexerSimulation(frontMotor.getSimState());
     }
 
-    void registerSystemCheckRoutine(Supplier<Command> command) {
+    void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
         this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerMotorCheck);
     };
 
     // TODO: Add back indexer motor for Bearodactyl identity
-    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor("indexerMotorCheck", frontMotor,
-            NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
+    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor(
+        "indexerMotorCheck", 
+        frontMotor,
+        NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),
+        NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
 
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
@@ -139,6 +145,13 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         if (backMotor != null) {
             backMotor.setControl(state.frontControlRequest);
         }
+    }
+
+    private Command indexerSystemCheckCommand() {
+        return Commands.run(() -> setState(IndexerState.INDEXING))
+            .withTimeout(7)
+            .andThen(Commands.runOnce(() -> setState(IndexerState.IDLE)))
+            .withName("indexer system check");
     }
 
     @Override

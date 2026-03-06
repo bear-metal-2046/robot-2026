@@ -39,14 +39,7 @@ public class Indexer implements IndexerIF {
 
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
-
         isIndexingTrigger = new Trigger(()-> isIndexing);
-        indexer.registerSystemCheckRoutine(this::indexerSystemCheckCommand);
-    }
-
-    private Command indexerSystemCheckCommand() {
-        //distance is irrelevant in the code right now and will be taken out later
-        return index().withTimeout(7);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
