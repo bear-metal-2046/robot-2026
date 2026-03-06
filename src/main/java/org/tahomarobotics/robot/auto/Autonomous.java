@@ -88,6 +88,10 @@ public class Autonomous {
             }}
         );
 
+        // In case the auto doesn't get reselected, reset to the starting position before a new one is selected.
+        autoChooser.getSelected().resetToStartingPosition(chassis);
+        logSelectedPath(autoChooser.getSelected());
+
         if (Robot.isSimulation()) {
             new Trigger(() -> {
                 Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
