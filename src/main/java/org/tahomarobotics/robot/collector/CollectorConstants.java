@@ -50,6 +50,7 @@ public class CollectorConstants {
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION;
+    static final Angle DEPOT_DEPLOYED_POSITION;
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
@@ -71,6 +72,7 @@ public class CollectorConstants {
                 PIVOT_GEAR_RATIO = (72d / 10d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = (20d / 12d + 46d / 22d * 20d / 30d)/2;
                 DEPLOYED_POSITION = Degrees.of(-19);
+                DEPOT_DEPLOYED_POSITION = Degrees.of(5);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(.37853)
                         .withKI(0)
@@ -93,6 +95,7 @@ public class CollectorConstants {
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;
                 DEPLOYED_POSITION = Degrees.of(-11.0);
+                DEPOT_DEPLOYED_POSITION = Degrees.of(5);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)

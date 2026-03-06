@@ -54,7 +54,7 @@ public class Collector implements CollectorIF {
         isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
         isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
         isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
-        isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
+        isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED) || collector.getCurrentPivotState().equals(DEPOT_DEPLOYED));
     }
 
     public Command zeroCollectorCommand() {
@@ -83,6 +83,10 @@ public class Collector implements CollectorIF {
 
     public Command deploy() {
         return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+    }
+
+    public Command depotDeploy() {
+        return collector.runOnce(() -> collector.setPivotState(DEPOT_DEPLOYED));
     }
 
     public Command stow() {

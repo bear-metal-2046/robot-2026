@@ -202,7 +202,7 @@ public class Autonomous {
                                 .alongWith(shooter.zeroHoodCommand())
                                 .alongWith(climber.zeroClimberCommand());
 
-        Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(5));
+        Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(3.5));
 
         Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
@@ -219,7 +219,8 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
+        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())
+                  .andThen(Commands.waitSeconds(1 )).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
 
         return Commands.parallel(
                     aimShooter, 

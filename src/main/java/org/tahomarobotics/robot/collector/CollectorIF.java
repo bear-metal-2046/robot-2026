@@ -51,6 +51,10 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+    default Command depotDeploy() {
+        return Commands.none();
+    }
+
     default Command stow(){
         return Commands.none();
     }
