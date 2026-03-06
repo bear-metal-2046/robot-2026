@@ -133,28 +133,29 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         switch(Identity.getIdentity()) {
             case BEARODACTYL:
             default:
-                this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerFrontMotorCheck, indexerBackMotorCheck);
+                this.registerSystemCheckRoutine("indexerSystemCheck",command,
+                    new SystemCheckMotor(
+                        "indexerMotorCheck", 
+                        frontMotor,
+                        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
+                        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT), 
+                    new SystemCheckMotor(
+                        "indexerBackMotorCheck", 
+                        backMotor,
+                        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
+                        INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
                 break;
             case COMP_BOT_B: {          
-                this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerFrontMotorCheck);
+                this.registerSystemCheckRoutine("indexerSystemCheck",command,
+                    new SystemCheckMotor(
+                        "indexerMotorCheck", 
+                        frontMotor,
+                        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
+                        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
                 break;
             }
         }
     };
-
-    // TODO: Add back indexer motor for Bearodactyl identity
-    SystemCheckMotor indexerFrontMotorCheck = new SystemCheckMotor(
-        "indexerMotorCheck", 
-        frontMotor,
-        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
-        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT);
-        
-
-         SystemCheckMotor indexerBackMotorCheck = new SystemCheckMotor(
-        "indexerBackMotorCheck", 
-        backMotor,
-        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
-        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT);
 
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
