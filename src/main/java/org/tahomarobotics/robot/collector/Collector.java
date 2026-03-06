@@ -89,10 +89,10 @@ public class Collector implements CollectorIF {
 
     public Command tushPush() {
         return collector.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
-                .andThen(Commands.waitSeconds(0.25))
                 .andThen(stow())
-                .andThen(Commands.waitSeconds(1.5))
+                .andThen(Commands.waitSeconds(0.25))
                 .andThen(deploy())
+                .andThen(Commands.waitSeconds(1.5))
                 .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 
