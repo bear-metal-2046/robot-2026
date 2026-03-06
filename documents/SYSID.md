@@ -344,15 +344,101 @@ public class DriveSimulation {
 
 ## Usage in This Codebase
 
-Based on the project structure, SysId would be used for:
-- **Chassis**: Characterizing swerve drive modules
-- **Windmill**: Arm and elevator mechanisms
-- **Other Mechanisms**: Any motorized subsystems requiring precise control
+This project uses a centralized registration system for SysId routines via `AbstractSubsystem`.
 
-The results would be applied to:
-- **Phoenix 6 TalonFX**: Slot configuration with feedforward constants
-- **WPILib Controllers**: SimpleMotorFeedforward and PID controllers
-- **Simulation**: Accurate plant models for testing
+### Registration Pattern
+
+Each subsystem registers its SysId routines in its constructor:
+
+```java
+// In ShooterSubsystem constructor
+registerSysIdRoutine("Shooter Wheel", createShooterSysid());
+registerSysIdRoutine("Hood Motor", createHoodSysid());
+
+// In ChassisSubsystem constructor
+registerSysIdRoutine("Chassis Drive", createDriveSysID());
+registerSysIdRoutine("Chassis Steer", createSteerSysID());
+registerSysIdRoutine("Chassis Rotation", createRotationSysID());
+```
+
+### Creating a SysIdRoutine
+
+```java
+private SysIdRoutine createShooterSysid() {
+    return new SysIdRoutine(
+        new SysIdRoutine.Config(
+            null,           // Default ramp rate (1 V/s)
+            Volts.of(4),    // Step voltage (lower to prevent brownout)
+            null,           // Default timeout (10 s)
+            (state) -> SignalLogger.writeString("state", state.toString())
+        ),
+        new SysIdRoutine.Mechanism(
+            (volts) -> motor.setControl(voltOut.withOutput(volts.in(Volts))),
+            null,           // Using Phoenix SignalLogger instead
+            this
+        )
+    );
+}
+```
+
+**Config Parameters**:
+| Parameter | Default | Purpose |
+|-----------|---------|---------|
+| Ramp rate | 1 V/s | How quickly voltage increases in quasistatic test |
+| Step voltage | 7 V | Voltage applied during dynamic test |
+| Timeout | 10 s | Maximum test duration |
+| State callback | none | Log test state changes |
+
+### Running SysId in Test Mode
+
+SysId routines are automatically made available in Test Mode (`OI.enterTestMode()`):
+
+1. **Start/Stop Logging**:
+   - Right Bumper → Start Phoenix SignalLogger
+   - Left Bumper → Stop Phoenix SignalLogger
+
+2. **Select Routine**:
+   - Open SmartDashboard/Shuffleboard
+   - Find "SysIdRoutine" chooser
+   - Select the routine to run (e.g., "Shooter Wheel", "Chassis Drive")
+
+3. **Run Tests** (D-Pad):
+   | Button | Test |
+   |--------|------|
+   | D-Pad Up | Dynamic Forward |
+   | D-Pad Down | Dynamic Reverse |
+   | D-Pad Right | Quasistatic Forward |
+   | D-Pad Left | Quasistatic Reverse |
+
+4. **Complete Procedure**:
+   - Run all 4 tests (each direction, both test types)
+   - Stop logging with Left Bumper
+   - Retrieve logs from roboRIO `/U/logs/` via SSH or USB
+
+### Registered Routines
+
+| Subsystem | Routine Name | Purpose |
+|-----------|--------------|---------|
+| Chassis | Chassis Drive | Characterize drive motors (kS, kV, kA) |
+| Chassis | Chassis Steer | Characterize steer motors |
+| Chassis | Chassis Rotation | Characterize rotation dynamics |
+| Shooter | Shooter Wheel | Characterize flywheel motors |
+| Shooter | Hood Motor | Characterize hood positioning motor |
+
+### Applying Results
+
+After analysis, apply results to Phoenix 6 motor configs:
+
+```java
+// In motor configuration
+Slot0Configs slot0 = new Slot0Configs();
+slot0.kS = 0.25;   // From SysId
+slot0.kV = 0.12;   // From SysId
+slot0.kA = 0.01;   // From SysId
+slot0.kP = 3.0;    // Tuned based on SysId recommendations
+
+motor.getConfigurator().apply(slot0);
+```
 
 ## Additional Resources
 - [WPILib SysId Documentation](https://docs.wpilib.org/en/stable/docs/software/pathplanning/system-identification/)
