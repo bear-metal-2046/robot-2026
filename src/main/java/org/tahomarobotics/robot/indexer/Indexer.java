@@ -49,7 +49,7 @@ public class Indexer implements IndexerIF {
 
     private Command indexerSystemCheckCommand() {
         //distance is irrelevant in the code right now and will be taken out later
-        return Commands.run(()->this.index(() -> false)).withTimeout(7);
+        return index(() -> false).withTimeout(7);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
