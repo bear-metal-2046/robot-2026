@@ -213,8 +213,8 @@ public class ShooterConstants {
 
 
 
-    public static final double BLUE_SHOOTING_LINE_X = 4.75;  // Center of blue trench
-    public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
+    public static final double BLUE_SHOOTING_LINE_X = 5.25;  // Center of blue trench
+    public static final double RED_SHOOTING_LINE_X = 11.25;  // Center of red trench
 
     public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
             new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));

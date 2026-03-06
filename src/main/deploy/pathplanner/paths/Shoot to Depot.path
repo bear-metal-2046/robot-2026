@@ -16,22 +16,22 @@
     },
     {
       "anchor": {
-        "x": 0.5,
+        "x": 0.7,
         "y": 2.0
       },
       "prevControl": {
-        "x": 2.089883040935672,
+        "x": 2.2898830409356723,
         "y": 2.0412353801169583
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "depot end"
     }
   ],
   "rotationTargets": [
     {
       "waypointRelativePos": 0.5,
-      "rotationDegrees": 170.68675936580578
+      "rotationDegrees": 170.6867593658058
     }
   ],
   "constraintZones": [],
