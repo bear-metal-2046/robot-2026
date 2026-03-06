@@ -176,7 +176,11 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     }
 
     public boolean isMoving() {
-        return !velocitySignal.getValue().isNear(RotationsPerSecond.of(0), IndexerConstants.EJECT_THRESHOLD);
+        if (backMotor != null) {
+            return !backVelocitySignal.getValue().isNear(RotationsPerSecond.of(0), IndexerConstants.EJECT_THRESHOLD);
+        }
+
+        return true;
     }
 
     @Override

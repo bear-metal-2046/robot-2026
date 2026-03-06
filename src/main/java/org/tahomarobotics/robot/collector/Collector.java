@@ -91,7 +91,7 @@ public class Collector implements CollectorIF {
         return stow()
             .andThen(Commands.waitSeconds(0.25))
             .andThen(deploy())
-            .andThen(Commands.waitSeconds(0.5))
+            .andThen(Commands.waitSeconds(0.75))
             .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 

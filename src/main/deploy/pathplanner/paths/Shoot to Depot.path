@@ -8,30 +8,30 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.410730994152047,
-        "y": 1.7079941520467818
+        "x": 2.3201660735468574,
+        "y": 1.6303202846975093
       },
       "isLocked": false,
       "linkedName": "Shoot"
     },
     {
       "anchor": {
-        "x": 0.7,
-        "y": 2.0
+        "x": 0.25,
+        "y": 1.75
       },
       "prevControl": {
-        "x": 2.2898830409356723,
-        "y": 2.0412353801169583
+        "x": 1.8657413997627526,
+        "y": 1.67335705812574
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "depot end"
+      "linkedName": "end depot"
     }
   ],
   "rotationTargets": [
     {
       "waypointRelativePos": 0.5,
-      "rotationDegrees": 170.6867593658058
+      "rotationDegrees": 176.17082738583
     }
   ],
   "constraintZones": [],
@@ -53,7 +53,7 @@
   "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -119.99999999999999
+    "rotation": -135.0
   },
   "useDefaultConstraints": true
 }
