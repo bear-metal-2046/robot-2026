@@ -278,8 +278,23 @@ public class ChassisConstants {
                 Math.PI / 2, // radians per second
                 Math.PI * 2); // meters per second per second
 
-        static final Current CHASSIS_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
-        static final Current CHASSIS_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
-        static final Current CHASSIS_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
-        static final Current CHASSIS_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
+
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
+
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
+
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
 }
