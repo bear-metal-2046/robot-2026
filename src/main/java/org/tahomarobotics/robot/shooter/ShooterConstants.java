@@ -55,6 +55,16 @@ public class ShooterConstants {
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
+    
+    //TODO: tune these values later
+    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(5);
+    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(20);
+    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -207,13 +217,13 @@ public class ShooterConstants {
     public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
 
     public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 0.0), new Translation2d(5.75, 2.0));
+            new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
     public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 6.0), new Translation2d(5.75, 8.0));
+            new Translation2d(3.75, 6.0), new Translation2d(5.5, 8.0));
     public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(10.75, 0.0), new Translation2d(12.75, 2.0));
+            new Translation2d(11, 0.0), new Translation2d(12.75, 2.0));
     public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(10.75, 6.0), new Translation2d(12.75, 8.0));
+            new Translation2d(11, 6.0), new Translation2d(12.75, 8.0));
 
     public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
     public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity

@@ -3,71 +3,75 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 7.8,
-        "y": 3.6
+        "x": 7.864,
+        "y": 3.45
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.495338078291816,
-        "y": 3.0397746144721225
+        "x": 6.382778568727737,
+        "y": 1.8830485529309198
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.935255041518388,
-        "y": 0.6512336892052202
+        "x": 6.686527777777778,
+        "y": 0.6052119883040938
       },
       "prevControl": {
-        "x": 6.3979003558718865,
-        "y": 0.6619928825622776
+        "x": 7.616779537002092,
+        "y": 0.6517245762653107
       },
       "nextControl": {
-        "x": 5.364259393470805,
-        "y": 0.637954720645975
+        "x": 6.045445906432749,
+        "y": 0.5731578947368416
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.5789916963226576,
-        "y": 0.6512336892052202
+        "x": 4.000394736842106,
+        "y": 0.6052119883040938
       },
       "prevControl": {
-        "x": 3.837212336892053,
-        "y": 0.39301304863582454
+        "x": 4.801747076023393,
+        "y": 0.6116228070175429
       },
       "nextControl": {
-        "x": 3.1466782565409734,
-        "y": 1.0835471289869048
+        "x": 3.2420768751028066,
+        "y": 0.5991454454101806
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.2,
-        "y": 4.0
+        "x": 2.737463450292398,
+        "y": 1.6181213450292389
       },
       "prevControl": {
-        "x": 3.282234982495297,
-        "y": 4.298308346909362
+        "x": 3.0937313074352546,
+        "y": 0.8407463450292385
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Trench - Front of hub"
+      "linkedName": "Shoot"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1,
-      "rotationDegrees": 90.0
+      "waypointRelativePos": 0.33018867924528095,
+      "rotationDegrees": -39.317700016888665
     },
     {
-      "waypointRelativePos": 2,
-      "rotationDegrees": 90.0
+      "waypointRelativePos": 1.05,
+      "rotationDegrees": 0.5531429247531416
+    },
+    {
+      "waypointRelativePos": 2.2201257861635213,
+      "rotationDegrees": -0.8186473719291774
     }
   ],
   "constraintZones": [],
@@ -82,13 +86,13 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
-    "rotation": 180.0
+    "velocity": 0.0,
+    "rotation": -119.99999999999999
   },
   "reversed": false,
-  "folder": "Trench Auto",
+  "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
-    "velocity": 0,
+    "velocity": 0.0,
     "rotation": 90.0
   },
   "useDefaultConstraints": true
