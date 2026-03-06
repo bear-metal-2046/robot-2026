@@ -37,6 +37,8 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.Preferences;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
@@ -63,7 +65,12 @@ public final class Limelight {
     public Limelight(CameraConfiguration config, Supplier<Rotation2d> chassisHeadingSupplier) {
         this.name = config.name();
         this.chassisHeadingSupplier = chassisHeadingSupplier;
-        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
+        LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode);
+        RobotModeTriggers.disabled()
+            .onTrue(Commands.runOnce(() -> LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode)));
+        // RobotModeTriggers.teleop().or(RobotModeTriggers.autonomous())
+        //     .onTrue(Commands.runOnce(() -> LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode)));
+        LimelightHelpers.SetIMUAssistAlpha(name, 0.01);
         loadCameraOffset(config.offset());
     }
 

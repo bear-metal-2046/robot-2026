@@ -92,13 +92,17 @@ public class OI {
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
             shooter.aimShooter(chassis::getPose)
-            .alongWith(chassis.aimChassis(shooter::isProtected)));
+            .alongWith(chassis.aimChassis(() -> shooter.isPassing().getAsBoolean(), shooter::isBackward)));
+
+        driverController.b().whileTrue(
+            shooter.shootBackwards(chassis::getPose)
+            .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(shooter::isProtected));
+            .whileTrue(indexer.index());
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
