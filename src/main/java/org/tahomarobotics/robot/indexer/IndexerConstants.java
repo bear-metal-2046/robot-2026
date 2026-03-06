@@ -35,6 +35,7 @@ import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
 import org.tahomarobotics.robot.util.Identity;
 
+import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Inches;
 
 public class IndexerConstants {
@@ -50,6 +51,7 @@ public class IndexerConstants {
 
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
+    static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
@@ -103,7 +105,10 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO))
+                        .withCurrentLimits(new CurrentLimitsConfigs()
+                                .withSupplyCurrentLimit(Amps.of(100))
+                                .withSupplyCurrentLowerLimit(Amps.of(40)));
                 INDEXER_REAR_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()

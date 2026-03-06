@@ -223,14 +223,16 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy()).andThen(Commands.waitSeconds(0.5)).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
+        Command tushPush = collector.stow().andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy()).andThen(Commands.waitSeconds(0.5));
+
+        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate())))
+            .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
 
         return Commands.parallel(
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed())
-                        .andThen(indexer.index()
-                        .alongWith(tushPush)))
+                        .andThen(index.alongWith(Commands.waitSeconds(3).andThen(tushPush))))
                 .withTimeout(timeoutSeconds);
     }
 
