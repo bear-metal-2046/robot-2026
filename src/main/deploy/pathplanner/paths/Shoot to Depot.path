@@ -3,32 +3,37 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.0,
-        "y": 0.608
+        "x": 2.737463450292398,
+        "y": 1.6181213450292389
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.423089285714286,
-        "y": 0.6565892857142857
+        "x": 2.410730994152047,
+        "y": 1.7079941520467818
       },
       "isLocked": false,
-      "linkedName": "Outpost Side Start"
+      "linkedName": "Shoot"
     },
     {
       "anchor": {
-        "x": 3.2,
-        "y": 4.0
+        "x": 0.5,
+        "y": 2.0
       },
       "prevControl": {
-        "x": 3.105587188612101,
-        "y": 3.5454567022538557
+        "x": 2.089883040935672,
+        "y": 2.0412353801169583
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Trench - Front of hub"
+      "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": 170.68675936580578
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -45,10 +50,10 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": "Trench Auto",
+  "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": -119.99999999999999
   },
   "useDefaultConstraints": true
 }

@@ -31,9 +31,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
@@ -71,6 +69,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
+
+    private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
     private boolean isHoodZeroed = false;
 
@@ -208,14 +208,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
-        if (shooterMode == ShooterMode.PROTECTED) {
-            angularVelocity = ShooterConstants.PROTECTED_SHOOTER_VELOCITY;
-            stopShooterWheel();
-        } else if (shooterMode == ShooterMode.PASSING) {
-            angularVelocity = PASSING_SHOOTER_VELOCITY;
-        }
-
-        Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
+        targetVelocity = angularVelocity;
+        Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -239,9 +233,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     void setHoodAngle(Angle angle) {
-        if (shooterMode == ShooterMode.PROTECTED) {
-            angle = ShooterConstants.PROTECTED_HOOD_ANGLE;
-        }
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
@@ -278,6 +269,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
         Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
+
+        Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
     }
 
     // SysID
@@ -326,55 +319,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
 
-    private void setShooterMode(ShooterMode mode) {
-        if (shooterMode == mode) return;
-        shooterMode = mode;
-        Logger.recordOutput("Shooter/Mode", mode.name());
-        if (mode == ShooterMode.PROTECTED) {
-            Logger.recordOutput("Shooter/Requested Hood Angle", PROTECTED_HOOD_ANGLE);
-            Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
-            hoodMotor.setControl(hoodPositionRequest.withPosition(MIN_HOOD_ANGLE));
-            stopShooterWheel();
-        }
-    }
-
-
-    void setShooterModeInternal(ShooterMode mode) {
-        if (shooterMode == ShooterMode.PROTECTED) return;
-        if (shooterMode == mode) return;
+    void setShooterMode(ShooterMode mode) {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
     }
 
     enum ShooterMode {
         SHOOTING,
-        PASSING,
-        PROTECTED
+        PASSING
     }
 
-    public boolean isProtected() {
-        return shooterMode == ShooterMode.PROTECTED;
+    public boolean isPassing() {
+        return shooterMode == ShooterMode.PASSING;
     }
 
-    public void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
-        protectedTrigger
-            .onTrue(this.runOnce(() -> setShooterMode(ShooterMode.PROTECTED)))
-            .onFalse(this.runOnce(() -> {
-                ShooterMode mode = isOnScoringSide(poseSupplier.get())
-                    ? ShooterMode.SHOOTING
-                    : ShooterMode.PASSING;
-                setShooterMode(mode);
-            }));
-        org.tinylog.Logger.info("Set up protected trigger");
-    }
-
-    private boolean isOnScoringSide(Pose2d pose) {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-        double poseX = pose.getX();
-
-        return isRedAlliance
-            ? poseX > RED_SHOOTING_LINE_X
-            : poseX < BLUE_SHOOTING_LINE_X;
+    public boolean isAtTargetSpeed() {
+        return rightVelocity.isNear(targetVelocity, RotationsPerSecond.of(1));
     }
 }
