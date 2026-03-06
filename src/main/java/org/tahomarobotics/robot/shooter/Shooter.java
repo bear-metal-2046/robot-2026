@@ -105,11 +105,10 @@ public class Shooter implements ShooterIF {
     }
 
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
-        return Commands.startRun(
-            () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
-            () -> aimShooter(poseSupplier)
-        ).finallyDo(() -> updateShooterMode(poseSupplier.get()))
-        .withName("Shoot Backwards");
+        return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.BACKWARDS))
+            .andThen(aimShooter(poseSupplier))
+            .finallyDo(() -> updateShooterMode(poseSupplier.get()))
+            .withName("Shoot Backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
