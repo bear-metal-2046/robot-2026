@@ -40,7 +40,7 @@ public interface ShooterIF {
         // No-op stub.
     }
 
-    default BooleanSupplier scoringSideSupplier(Pose2d pose)
+    default BooleanSupplier scoringSideTrigger(Pose2d pose)
     {
         return () -> false;
     }
@@ -57,6 +57,14 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default boolean isBackward() {
+        return false;
+    }
+
+    default Command shootBackwards(Supplier<Pose2d> poseSupplier) {
+        return Commands.none();
+    }
+
     default Command zeroHoodCommand() {
         return Commands.none();
     }
@@ -69,10 +77,11 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    default void setupProtectedTrigger(Trigger protectedTrigger, Supplier<Pose2d> poseSupplier) {
+    default Trigger isPassing() {
+        return new Trigger(() -> false);
     }
 
-    default boolean isProtected() {
-        return false;
+    default Trigger isAtTargetSpeed() {
+        return new Trigger(() -> false);
     }
 }

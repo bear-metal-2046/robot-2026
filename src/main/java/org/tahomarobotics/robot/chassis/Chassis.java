@@ -102,13 +102,17 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isProtected) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(() -> isOnScoringSide(getPose()) && !isProtected.getAsBoolean()) // this does not appear to be working inside aimChassis
+            .onlyWhile(() -> isOnScoringSide(getPose()) && !isPassing.getAsBoolean() && !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
+    }
+
+    public Command autoAimChassis(BooleanSupplier isPassing) {
+        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     boolean isOnScoringSide(Pose2d pose) {

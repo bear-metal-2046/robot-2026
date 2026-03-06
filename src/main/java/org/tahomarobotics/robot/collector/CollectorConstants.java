@@ -35,7 +35,7 @@ import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
     // NOTE: placeholder speeds; update when finalized.
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(15);
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(23);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
@@ -98,7 +98,7 @@ public class CollectorConstants {
             case BEARODACTYL:
             case SIMULATION:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
-                ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;
+                ROLLER_GEAR_RATIO = ((36d / 12d) + (36d / 12d) * (18d / 20d) * (20d / 18d))/2;
                 DEPLOYED_POSITION = Degrees.of(-11.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
