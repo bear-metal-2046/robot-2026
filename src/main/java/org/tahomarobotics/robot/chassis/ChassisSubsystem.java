@@ -74,6 +74,8 @@ import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+
 import static edu.wpi.first.units.Units.*;
 
 public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
@@ -123,6 +125,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         
         drivetrain = new SwerveDrivetrain<TalonFX, TalonFX, CANcoder>(
             driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
+        configureCurrentLimits();
 
         moduleIdMap.put(drivetrain.getModule(0), FRONT_LEFT_MODULE);
         moduleIdMap.put(drivetrain.getModule(1), FRONT_RIGHT_MODULE);
@@ -395,6 +398,17 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void setSteerSlot0Configs(Slot0Configs cfg) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
             module.getSteerMotor().getConfigurator().apply(cfg);
+        }
+    }
+
+    private void configureCurrentLimits() {
+        CurrentLimitsConfigs drive = new CurrentLimitsConfigs()
+                .withSupplyCurrentLimit(ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT)
+                .withSupplyCurrentLimitEnable(true);
+
+
+        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
+            module.getDriveMotor().getConfigurator().apply(drive);
         }
     }
 
