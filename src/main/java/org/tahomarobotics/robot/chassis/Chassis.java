@@ -111,8 +111,8 @@ public class Chassis implements AutoCloseable {
             .withName("Aim Chassis");
     }
 
-    public Command autoAimChassis(BooleanSupplier isPassing,BooleanSupplier isBackward) {
-        return aimChassis(isPassing, isBackward).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    public Command autoAimChassis(BooleanSupplier isPassing) {
+        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     boolean isOnScoringSide(Pose2d pose) {

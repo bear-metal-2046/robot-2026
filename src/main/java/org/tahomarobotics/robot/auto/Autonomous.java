@@ -217,7 +217,7 @@ public class Autonomous {
     private Command shoot(double timeoutSeconds) {
         Command aimShooter = shooter.aimShooter(chassis::getPose);
 
-        Command aimChassis = chassis.autoAimChassis(shooter.isPassing(),shooter::isBackward);
+        Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
         Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
 

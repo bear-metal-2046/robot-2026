@@ -63,7 +63,7 @@ public final class Limelight {
     public Limelight(CameraConfiguration config, Supplier<Rotation2d> chassisHeadingSupplier) {
         this.name = config.name();
         this.chassisHeadingSupplier = chassisHeadingSupplier;
-        LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
+        LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode);
         loadCameraOffset(config.offset());
     }
 
