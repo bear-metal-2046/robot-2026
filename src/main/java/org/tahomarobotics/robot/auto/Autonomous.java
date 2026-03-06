@@ -215,11 +215,18 @@ public class Autonomous {
     }
 
     private Command shoot(double timeoutSeconds) {
-        return shooter.aimShooter(chassis::getPose).alongWith(
-                chassis.aimChassis(() -> shooter.isPassing().getAsBoolean()).raceWith(chassis.keepMovingChassis())
-                    .alongWith(Commands.waitUntil(() -> shooter.isAtTargetSpeed().getAsBoolean())
+        Command aimShooter = shooter.aimShooter(chassis::getPose);
+
+        Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
+
+        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
+
+        return Commands.parallel(
+                    aimShooter, 
+                    aimChassis, 
+                    Commands.waitUntil(shooter.isAtTargetSpeed())
                         .andThen(indexer.index()
-                            .alongWith(Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy())))))
+                        .alongWith(tushPush)))
                 .withTimeout(timeoutSeconds);
     }
 

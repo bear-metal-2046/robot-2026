@@ -3,12 +3,7 @@
   "robotLength": 0.8128,
   "holonomicMode": true,
   "pathFolders": [
-    "Across Field Center Collect",
-    "Across Field Our Side Collect",
-    "Depot Auto",
-    "Half Field Center Line Collect Auto",
-    "Half Field Our Side Collect Auto",
-    "Trench Auto"
+    "Half Field Our Side Collect Auto"
   ],
   "autoFolders": [],
   "defaultMaxVel": 3.0,

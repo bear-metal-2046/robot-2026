@@ -92,7 +92,7 @@
   "reversed": false,
   "folder": "Half Field Our Side Collect Auto",
   "idealStartingState": {
-    "velocity": 1.5,
+    "velocity": 0.0,
     "rotation": 90.0
   },
   "useDefaultConstraints": true
