@@ -277,4 +277,9 @@ public class ChassisConstants {
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI / 2, // radians per second
                 Math.PI * 2); // meters per second per second
+
+        static final Current CHASSIS_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
+        static final Current CHASSIS_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
 }

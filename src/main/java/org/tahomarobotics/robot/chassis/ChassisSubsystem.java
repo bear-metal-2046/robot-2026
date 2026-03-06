@@ -145,6 +145,56 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         setUpHeadingPID();
 
+        registerSystemCheckRoutine("Chassis System Check", null,
+            new SystemCheckMotor(
+                "Chassis Front Left Drive System Check",
+                drivetrain.getModule(0).getDriveMotor(),
+                CHASSIS_DRIVE_MIN_NOMIAL_CURRENT,
+                CHASSIS_DRIVE_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Front Right Drive System Check",
+                drivetrain.getModule(1).getDriveMotor(),
+                CHASSIS_DRIVE_MIN_NOMIAL_CURRENT,
+                CHASSIS_DRIVE_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Back Left Drive System Check",
+                drivetrain.getModule(2).getDriveMotor(),
+                CHASSIS_DRIVE_MIN_NOMIAL_CURRENT,
+                CHASSIS_DRIVE_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Back Right Drive System Check",
+                drivetrain.getModule(3).getDriveMotor(),
+                CHASSIS_DRIVE_MIN_NOMIAL_CURRENT,
+                CHASSIS_DRIVE_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Front Left Steer System Check",
+                drivetrain.getModule(0).getSteerMotor(),
+                CHASSIS_STEER_MIN_NOMIAL_CURRENT,
+                CHASSIS_STEER_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Front Right Steer System Check",
+                drivetrain.getModule(1).getSteerMotor(),
+                CHASSIS_STEER_MIN_NOMIAL_CURRENT,
+                CHASSIS_STEER_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Back Left Steer System Check",
+                drivetrain.getModule(2).getSteerMotor(),
+                CHASSIS_STEER_MIN_NOMIAL_CURRENT,
+                CHASSIS_STEER_MAX_NOMIAL_CURRENT
+            ),
+            new SystemCheckMotor(
+                "Chassis Back Right Steer System Check",
+                drivetrain.getModule(3).getSteerMotor(),
+                CHASSIS_STEER_MIN_NOMIAL_CURRENT,
+                CHASSIS_STEER_MAX_NOMIAL_CURRENT
+            ));
+
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
         // SmartDashboard.putNumber("Steer kD", 0);
