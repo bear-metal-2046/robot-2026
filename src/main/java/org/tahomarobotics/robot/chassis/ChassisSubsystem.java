@@ -139,7 +139,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
-        swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -304,16 +303,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            swerveDriveLimiter.reset(getSpeeds());
             setControl(brakeSwerve);
         }
-        else {
-            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
-            setControl(driveFieldCentric
-                    .withVelocityX(limited.vxMetersPerSecond)
-                    .withVelocityY(limited.vyMetersPerSecond)
-                    .withRotationalRate(limited.omegaRadiansPerSecond));
-        }
+
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
@@ -324,13 +316,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
-        ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
-            speeds.omegaRadiansPerSecond));
 
-        setControl(driveFieldCentric
-            .withVelocityX(limited.vxMetersPerSecond)
-            .withVelocityY(limited.vyMetersPerSecond)
-            .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
     public void resetProfiledPIDController() {
