@@ -92,7 +92,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
-        indexerRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+        indexerBackRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+        indexerFrontRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
 
         switch(Identity.getIdentity()) {
             case SIMULATION:
@@ -129,33 +130,33 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         simulation = new IndexerSimulation(frontMotor.getSimState());
     }
 
-    void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
+    void indexerBackRegisterSystemCheckRoutine(Supplier<Command> command) {
         switch(Identity.getIdentity()) {
             case BEARODACTYL:
             default:
                 this.registerSystemCheckRoutine("indexerSystemCheck",command,
-                    new SystemCheckMotor(
-                        "indexerMotorCheck", 
-                        frontMotor,
-                        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
-                        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT), 
                     new SystemCheckMotor(
                         "indexerBackMotorCheck", 
                         backMotor,
                         INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
                         INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
                 break;
-            case COMP_BOT_B: {          
-                this.registerSystemCheckRoutine("indexerSystemCheck",command,
-                    new SystemCheckMotor(
-                        "indexerMotorCheck", 
-                        frontMotor,
-                        INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
-                        INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
+            case COMP_BOT_B: {       
+                org.tinylog.Logger.error("Comp bot B doesnt have a back indexer motor bub");
                 break;
             }
         }
     };
+
+    void indexerFrontRegisterSystemCheckRoutine(Supplier<Command> command) {
+        this.registerSystemCheckRoutine("indexerSystemCheck",command,
+            new SystemCheckMotor(
+                "indexerMotorCheck", 
+                frontMotor,
+                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
+                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
+        }
+
 
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
