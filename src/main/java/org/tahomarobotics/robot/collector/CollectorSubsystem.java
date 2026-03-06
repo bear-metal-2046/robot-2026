@@ -201,19 +201,17 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return Commands.run(() -> setRollerState(COLLECTING))
                 .withTimeout(5)
                 .andThen(Commands.run(() -> setRollerState(IDLE)))
-                .withName("collectorRollerSystemCheck");
+                .withName("collectorRollerSystemCheck"); 
     }
 
     public Command collectorPivotSystemCheck() {
-        return Commands.runOnce(() -> setRollerState(CollectorSubsystem.RollerState.IDLE))
-                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.DEPLOYED))
-                        .andThen(Commands.waitSeconds(1)))
+        return Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.DEPLOYED))
+                        .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED))
                         .andThen(Commands.waitSeconds(1)))
                 .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.DEPLOYED))
                         .andThen(Commands.waitSeconds(1)))
-                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED))
-                        .andThen(Commands.waitSeconds(1)))
+                .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED)))
                 .withName("collectorPivotSystemCheck");
     }
 
