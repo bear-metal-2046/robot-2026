@@ -66,7 +66,9 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             ShooterConstants.ShooterSolution solution;
 
-            updateShooterMode(pose);
+            if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
+                updateShooterMode(pose);
+            }
 
             if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
@@ -105,10 +107,9 @@ public class Shooter implements ShooterIF {
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
         return Commands.startRun(
             () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
-            () -> {
-                aimShooter(() -> Pose2d.kZero);
-            }
-        ).withName("Shoot Backwards");
+            () -> aimShooter(poseSupplier)
+        ).finallyDo(() -> updateShooterMode(poseSupplier.get()))
+        .withName("Shoot Backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
