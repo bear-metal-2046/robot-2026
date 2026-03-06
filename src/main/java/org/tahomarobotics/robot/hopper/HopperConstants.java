@@ -42,8 +42,8 @@ public class HopperConstants {
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
-    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(20);
-    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-20);
+    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
 
     //TODO: these values need to be tuned, for now they are arbitrary
     static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(10);
@@ -73,7 +73,9 @@ public class HopperConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
                     break;
+                    
                 case BEARODACTYL:
+                case SIMULATION:
                 default:
                         HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()

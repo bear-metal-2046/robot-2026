@@ -51,7 +51,6 @@ import org.ironmaple.simulation.drivesims.configs.DriveTrainSimulationConfig;
 import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
-import org.tahomarobotics.robot.util.Identity;
 import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
@@ -88,30 +87,11 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
         private static final SwerveModuleConstants.ClosedLoopOutputType DRIVE_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
 
-        private static final Distance TRACK_WIDTH;
-        private static final Distance WHEELBASE;
-        static {
-                switch (Identity.getIdentity()) {
-                        case BETA_BOT -> {
-                                TRACK_WIDTH = Inches.of(23.75);
-                                WHEELBASE = Inches.of(19.75);
-                        }
-                        case COMP_BOT_B -> {
-                                TRACK_WIDTH = Inches.of(21.75);
-                                WHEELBASE = Inches.of(21.75);
-                        }
-                        default -> {
-                                TRACK_WIDTH = Inches.of(23.75);
-                                WHEELBASE = Inches.of(19.75);
-                        }
-                }
-        }
+        private static final Distance TRACK_WIDTH = Inches.of(21.75);
+        private static final Distance WHEELBASE = Inches.of(21.75);
 
         private static final Distance HALF_TRACK_WIDTH = TRACK_WIDTH.div(2d);
         private static final Distance HALF_WHEELBASE = WHEELBASE.div(2d);
-
-        private static final Distance ROBOT_RADIUS = Meters
-                        .of(Math.hypot(HALF_TRACK_WIDTH.in(Meters), HALF_WHEELBASE.in(Meters)));
 
         private static final DCMotor DRIVE_MOTOR = DCMotor.getKrakenX60(1);
 
@@ -121,8 +101,7 @@ public class ChassisConstants {
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
                         .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
-        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RadiansPerSecond
-                        .of(MAX_LINEAR_VELOCITY.in(MetersPerSecond) / ROBOT_RADIUS.in(Meters));
+        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
@@ -142,7 +121,7 @@ public class ChassisConstants {
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
 
-        public static final double HEADING_CONTROL_KP = 10.0;
+        public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
 
@@ -223,12 +202,17 @@ public class ChassisConstants {
                 return "Chassis/Modules/" + id.moduleName() + "_Offset";
         }
 
-        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(
-                        ModuleId moduleId) {
-                if (!Preferences.containsKey(getModuleOffKey(moduleId))) {
+        public static SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> getModuleConfig(ModuleId moduleId) {
+                Angle offset;
+                if (Robot.isSimulation()) {
+                        offset = Degrees.zero();
+                } else if (Preferences.containsKey(getModuleOffKey(moduleId))) {
+                        offset = Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0));
+                } else {
                         Logger.warn("Module " + moduleId.moduleName() + " offset not defined, setting to 0");
+                        offset = Degrees.zero();
                 }
-                return getModuleConfig(moduleId, Degrees.of(Preferences.getDouble(getModuleOffKey(moduleId), 0.0)));
+                return getModuleConfig(moduleId, offset);
         }
 
         // ---------------------------------------------------------------------------------------
@@ -237,7 +221,7 @@ public class ChassisConstants {
         // Robot physical constants
         private static final Mass BATTERY_MASS = Pounds.of(13.6);
         private static final Mass BUMPER_MASS = Pounds.of(16.0);
-        private static final Mass CHASSIS_MASS = Pounds.of(50.0);
+        private static final Mass CHASSIS_MASS = Pounds.of(115d);
         private static final Mass ROBOT_MASS = CHASSIS_MASS.plus(BATTERY_MASS).plus(BUMPER_MASS);
 
         public static final Distance BUMPER_SIZE = Inches.of(34.086);

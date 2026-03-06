@@ -40,6 +40,7 @@ import java.util.Set;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
+import org.tahomarobotics.robot.hopper.HopperIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
@@ -57,6 +58,7 @@ public class OI {
     private final IndexerIF indexer;
     private final ClimberIF climber;
     private final Simulation simulation;
+    private final HopperIF hopper;
 
     private enum Bindings {
         TELEOP,
@@ -74,7 +76,7 @@ public class OI {
         indexer = robotContainer.indexer;
         climber = robotContainer.climber;
         simulation = robotContainer.simulation;
-
+        hopper = robotContainer.hopper;
         bindTeleopControls();
     }
 
@@ -89,14 +91,15 @@ public class OI {
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-            shooter.aimShooter(chassis::getDistanceToTarget)
-            .alongWith(chassis.aimChassis()));
+            shooter.aimShooter(chassis::getPose)
+            .alongWith(chassis.aimChassis(() -> shooter.isPassing().getAsBoolean())));
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper())
-            .whileTrue(indexer.index(chassis::getDistanceToTarget));
+            .whileTrue(indexer.index());
+        driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
         driverController.a().onTrue(collector.tushPush().repeatedly());
@@ -111,6 +114,9 @@ public class OI {
 
         // Start - Deploy/climb climber
         driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
+
+        // Left D-Pad - Eject Indexer + Hopper
+        driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
@@ -139,7 +145,7 @@ public class OI {
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
 
         AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
-            SmartDashboard.putData("SystemCheck/" + name, routine.getCommand());
+            SmartDashboard.putData(name +" SystemCheck", routine.getCommand());
         });
     }
 

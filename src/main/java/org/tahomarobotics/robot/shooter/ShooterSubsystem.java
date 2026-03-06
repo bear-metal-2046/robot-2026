@@ -70,6 +70,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final VoltageOut voltOut = new VoltageOut(0d);
     private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
+    private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
+
     private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
@@ -79,6 +81,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
     final ShooterSimulation simulation;
+
+    private ShooterMode shooterMode = ShooterMode.SHOOTING;
 
     ShooterSubsystem() {
         // Configure motors
@@ -140,20 +144,58 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
+        setupZeroing();
+
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
+        
+        shooterRegisterSystemCheckRoutine("Shooter system check routine", () ->
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
+                .andThen(Commands.waitSeconds(5))
+                .andThen(Commands.runOnce(this::stopShooterWheel, this))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
+                .andThen(Commands.waitSeconds(1))
+                .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
+                
+                new SystemCheckMotor("Hood Motor system check", 
+                    hoodMotor, 
+                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT, 
+                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT), 
+                    
+                new SystemCheckMotor("Right Shooter Motor system check", 
+                    rightShooterMotor, 
+                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT, 
+                    ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+                    
+                new SystemCheckMotor("Left Shooter Motor system check", 
+                    leftShooterMotor,
+                    ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+                    
+                new SystemCheckMotor("Second Left Shooter Motor system check", 
+                    secondLeftShooterMotor,
+                    ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+        );
 
         setupZeroing();
 
         SmartDashboard.putNumber("Shooter Angle", 0);
-        SmartDashboard.putNumber("Shooter Velocity", 0);
+    }
+    
+    private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
+        registerSystemCheckRoutine(name, command, motors);
     }
 
     private void setupZeroing() {
         Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
         RobotModeTriggers.teleop()
-            .and(isHoodZeroedTrigger.negate())
-            .onTrue(getZeroingCommand());
+                .and(isHoodZeroedTrigger.negate())
+                .onTrue(getZeroingCommand());
     }
 
     public Command getZeroingCommand() {
@@ -166,7 +208,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {
-        Logger.recordOutput("Shooter/Requested Velocity", angularVelocity.in(RotationsPerSecond));
+        targetVelocity = angularVelocity;
+        Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
         rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
     }
 
@@ -193,7 +236,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
         Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
         if (!finalAngle.equals(angle)) {
-                org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
+            org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
@@ -206,9 +249,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
+
+        // Log shooter state
+        Logger.recordOutput("Shooter/Mode", shooterMode.name());
+
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
-
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
         Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
@@ -222,8 +268,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
-
         Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
+
+        Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
     }
 
     // SysID
@@ -270,5 +317,23 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     @Override
     public Current getTotalCurrent() {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
+    }
+
+    void setShooterMode(ShooterMode mode) {
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Mode", mode.name());
+    }
+
+    enum ShooterMode {
+        SHOOTING,
+        PASSING
+    }
+
+    public boolean isPassing() {
+        return shooterMode == ShooterMode.PASSING;
+    }
+
+    public boolean isAtTargetSpeed() {
+        return rightVelocity.isNear(targetVelocity, RotationsPerSecond.of(1));
     }
 }

@@ -161,7 +161,7 @@ public class Simulation {
         shooterSimulation.periodic(subFrame);
         indexerSimulation.periodic(subFrame);
         hopperSimulation.periodic(subFrame);
-        climberSimulation.periodic(subFrame);
+        if (climberSimulation != null) climberSimulation.periodic(subFrame);
         
         fuelIntakeSimulation.periodic(subFrame);
         hopperGamePieceSimulation.periodic(subFrame);
