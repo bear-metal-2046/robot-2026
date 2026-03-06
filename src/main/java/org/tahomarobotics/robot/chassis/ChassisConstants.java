@@ -297,4 +297,5 @@ public class ChassisConstants {
         static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(5);
         static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(5);
         static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(5);
+
 }

@@ -149,7 +149,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         setUpHeadingPID();
 
         chassisRegisterSystemCheckRoutine("Chassis drive system check routine",
-                () -> Commands.run(() -> drive(new ChassisSpeeds(0, 0, 1)))
+                () -> Commands.run(() -> drive(new ChassisSpeeds(
+                        MetersPerSecond.of(0), MetersPerSecond.of(0), RotationsPerSecond.of(3d))))
                         .withTimeout(5)
                         .finallyDo(() -> drivetrain.setControl(new SwerveRequest.Idle())),
                 new SystemCheckMotor("Chassis Front Left Drive System Check",
