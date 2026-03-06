@@ -108,7 +108,6 @@ public final class RobotContainer implements AutoCloseable {
         // Create autonomous
         auto = new Autonomous(this);
 
-        shooter.setupPassingTrigger(chassis::getPose);
         hopper.bindToIndexingTriggers(indexer.isIndexing());
     }
 

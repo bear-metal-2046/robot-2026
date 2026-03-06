@@ -25,14 +25,14 @@ package org.tahomarobotics.robot.shooter;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -43,8 +43,6 @@ import static edu.wpi.first.units.Units.*;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
-    
-    private boolean isUsingShotTable = true;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -52,8 +50,6 @@ public class Shooter implements ShooterIF {
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
-
-        SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> isUsingShotTable = !isUsingShotTable));
     }
 
     public Command turnOff() {
@@ -64,50 +60,59 @@ public class Shooter implements ShooterIF {
      * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
      * @return A command that will aim and spin the shooter until some outside code disables it
      */
-
     public Command aimShooter(Supplier<Pose2d> poseSupplier) {
         return shooter.run(() -> {
-                    Pose2d pose = poseSupplier.get();
-                    Distance distance;
-                    ShooterConstants.ShooterSolution solution;
+            Pose2d pose = poseSupplier.get();
+            Distance distance = getDistanceToHub(pose);
+            ShooterConstants.ShooterSolution solution;
 
-                    distance = getDistanceToHub(pose);
+            updateShooterMode(pose);
 
-                    if (shooter.isPassing()) {
-                        // If we're passing, we want to use the passing shot settings instead of the calculated shooting settings
-                        solution = new ShooterConstants.ShooterSolution(
-                                ShooterConstants.PASSING_SHOOTER_VELOCITY,
-                                ShooterConstants.PASSING_HOOD_ANGLE);
-                        shooter.setShooterMode(ShooterSubsystem.ShooterMode.PASSING);
-                    } else {
-                        solution = ShooterConstants.getShooterSolution(distance);
-                        shooter.setShooterMode(ShooterSubsystem.ShooterMode.SHOOTING);
-                    }
+            if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
+                solution = new ShooterConstants.ShooterSolution(
+                        ShooterConstants.getShooterSolution(distance).velocity(),
+                        ShooterConstants.HOOD_BACKWARDS_ANGLE
+                );
+            } else if (shooter.isPassing()) {
+                solution = new ShooterConstants.ShooterSolution(
+                        ShooterConstants.PASSING_SHOOTER_VELOCITY,
+                        ShooterConstants.PASSING_HOOD_ANGLE);
+            } else {
+                solution = ShooterConstants.getShooterSolution(distance);
+            }
 
-                    if (isUsingShotTable) {
-                        shooter.setHoodAngle(solution.hoodAngle());
-                    } else {
-                        // If not using the shot table (tuning with SmartDashboard), use the calculated velocity but the manually set hood angle from SmartDashboard
-                        Angle targetHoodAngle = Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
-                        shooter.setHoodAngle(targetHoodAngle);
-                    }
+            Angle targetHoodAngle = solution.hoodAngle();
+            AngularVelocity targetVelocity = solution.velocity();
 
-                    shooter.setAngularVelocity(solution.velocity());
+            shooter.setHoodAngle(targetHoodAngle);
+            shooter.setAngularVelocity(targetVelocity);
 
-                    Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
-                    Logger.recordOutput("Shooter/TargetHoodAngle", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/TargetVelocityRPS", solution.velocity().in(RotationsPerSecond));
-                    Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
-                    Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
+            Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+            Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
+            Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
+            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
 
-                }).finallyDo(() -> {
-                    shooter.stopShooterWheel();
-                    shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-                }).withName("Aim Shooter");
+        }).finallyDo(() -> {
+            shooter.stopShooterWheel();
+            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+        }).withName("Aim Shooter");
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
         return new Trigger(() -> isOnScoringSide(poseSupplier.get()));
+    }
+
+    public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
+        return Commands.startRun(
+            () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
+            () -> {
+                aimShooter(() -> Pose2d.kZero);
+            }
+        ).withName("Shoot Backwards");
+    }
+
+    public BooleanSupplier scoringSideSupplier(Pose2d pose) {
+        return () -> isOnScoringSide(pose);
     }
 
     private Distance getDistanceToHub(Pose2d pose) {
@@ -115,7 +120,6 @@ public class Shooter implements ShooterIF {
         double distance = pose.getTranslation().getDistance(hubPose.getTranslation());
         return Meters.of(distance);
     }
-
 
     private Pose2d getTargetHubPose() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
@@ -131,7 +135,6 @@ public class Shooter implements ShooterIF {
         return shooter.simulation;
     }
 
-    @Override
     public Supplier<Angle> getHoodAngleSupplier() {
         return shooter.getHoodAngleSupplier();
     }
@@ -144,6 +147,10 @@ public class Shooter implements ShooterIF {
         return new Trigger(shooter::isAtTargetSpeed);
     }
 
+    public boolean isBackward() {
+        return shooter.getShooterMode() == ShooterMode.BACKWARDS;
+    }
+
     private boolean isOnScoringSide(Pose2d pose) {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
@@ -154,9 +161,12 @@ public class Shooter implements ShooterIF {
             : poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
     }
 
-    public void setupPassingTrigger(Supplier<Pose2d> poseSupplier) {
-        new Trigger(() -> isOnScoringSide(poseSupplier.get()))
-            .onTrue(Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.SHOOTING)))
-            .onFalse(Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.PASSING)));
+    public void updateShooterMode(Pose2d pose) {
+        boolean onScoringSide = isOnScoringSide(pose);
+        if (onScoringSide) {
+            shooter.setShooterMode(ShooterMode.SHOOTING);
+        } else {
+            shooter.setShooterMode(ShooterMode.PASSING);
+        }
     }
 }

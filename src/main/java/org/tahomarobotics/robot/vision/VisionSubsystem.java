@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.vision;
 import static edu.wpi.first.units.Units.Amps;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -47,6 +48,8 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
     public final VisionSimulation simulation;
+
+    private final HashMap<String, Integer> failedUpdates = new HashMap<>();
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
         this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
@@ -72,6 +75,10 @@ public class VisionSubsystem extends AbstractSubsystem {
                 this::saveAppliedCameraOffsets);
 
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
+
+        for (Limelight limelight : limelights) {
+            failedUpdates.put(limelight.getName(), 0);
+        }
     }
 
     @Override
@@ -106,14 +113,26 @@ public class VisionSubsystem extends AbstractSubsystem {
     }
 
     public void processVisionMeasurement(Limelight.EstimatedRobotPose mt1Pose, Limelight.EstimatedRobotPose mt2Pose) {
-        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/MegaTag1/Position", mt1Pose.poseEstimate().pose);
-        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
+        String cameraName = mt1Pose.camera().getName();
+        Logger.recordOutput("Vision/" + cameraName + "/MegaTag1/Position", mt1Pose.poseEstimate().pose);
+        Logger.recordOutput("Vision/" + cameraName + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
         int[] tagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
-        Logger.recordOutput("Vision/" + mt2Pose.camera().getName() + "/IDs Seen", tagIDs);
+        Logger.recordOutput("Vision/" + cameraName + "/IDs Seen", tagIDs);
 
-        Logger.recordOutput("Vision/" + mt1Pose.camera().getName() + "/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
+        double avgAmbiguity = Arrays.stream(mt1Pose.poseEstimate().rawFiducials).mapToDouble(fiducial -> fiducial.ambiguity).average().orElse(0.0);
+        Logger.recordOutput("Vision/" + cameraName + "/Tag Ambiguities", Arrays.stream(mt1Pose.poseEstimate().rawFiducials).mapToDouble(fiducial -> fiducial.ambiguity).toArray());
+        Logger.recordOutput("Vision/" + cameraName + "/Avg Tag Ambiguity", avgAmbiguity);
+
+        Logger.recordOutput("Vision/" + cameraName + "/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
+
+        if (avgAmbiguity > 0.5) {
+            int failedUpdatesCount = failedUpdates.get(cameraName);
+            Logger.recordOutput("Vision/" + cameraName + "/Failed Updates", failedUpdatesCount);
+            failedUpdates.put(cameraName, failedUpdatesCount + 1);
+            return;
+        }
 
         Pose2d integratedPose = new Pose2d(
             mt2Pose.poseEstimate().pose.getTranslation(),
