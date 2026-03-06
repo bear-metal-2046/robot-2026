@@ -167,7 +167,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         collectorRegisterSystemCheckRoutine("Collector System Check", () ->
                 collectorRollerSystemCheck()
-                .alongWith(collectorPivotSystemCheck()),
+                .andThen(collectorPivotSystemCheck()),
             new SystemCheckMotor(
                 "Collector Roller Motor", 
                 rollerMotor,
