@@ -22,15 +22,13 @@
  * SOFTWARE.
  */
 package org.tahomarobotics.robot.indexer;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import java.util.function.Supplier;
 
-import static edu.wpi.first.units.Units.Meters;
+import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
@@ -51,26 +49,32 @@ public class Indexer implements IndexerIF {
 
     private Command indexerSystemCheckCommand() {
         //distance is irrelevant in the code right now and will be taken out later
-        return Commands.run(()->this.index(()->Meters.of(0))).withTimeout(7);
+        return Commands.run(()->this.index(() -> false)).withTimeout(7);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
     // we need to implement
-    public Command index(Supplier<Distance> distanceSupplier) {
+    public Command index(Supplier<Boolean> isProtected) {
         return indexer.run(() -> {
-            AngularVelocity indexerSpeed = IndexerConstants.getVelocityForDistance(distanceSupplier.get());
-            indexer.setAngularVelocity(indexerSpeed);
+            indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
-        }).finallyDo((this::turnOffBase));
+        })
+            .onlyWhile(() -> !isProtected.get())
+            .finallyDo((this::turnOffBase));
     }
 
     public void turnOffBase() {
-        indexer.stopMotor();
+        indexer.setState(IndexerState.IDLE);
         isIndexing = false;
     }
 
     public Command turnOff(){
         return indexer.runOnce(this::turnOffBase);
+    }
+
+    public Command eject() {
+        return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
+            .finallyDo((this::turnOffBase));
     }
 
     public Trigger isIndexing() {

@@ -161,7 +161,7 @@ public class Simulation {
         shooterSimulation.periodic(subFrame);
         indexerSimulation.periodic(subFrame);
         hopperSimulation.periodic(subFrame);
-        climberSimulation.periodic(subFrame);
+        if (climberSimulation != null) climberSimulation.periodic(subFrame);
         
         fuelIntakeSimulation.periodic(subFrame);
         hopperGamePieceSimulation.periodic(subFrame);
@@ -171,6 +171,6 @@ public class Simulation {
 
 
     public void bindControls(CommandXboxController driverController) {
-        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()));
+        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));
     }
 }

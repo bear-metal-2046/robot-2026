@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.util;
 
+import org.tahomarobotics.robot.Robot;
 import org.tinylog.Logger;
 
 import java.net.NetworkInterface;
@@ -34,9 +35,9 @@ public final class Identity {
 
     public enum RobotIdentity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
-        COMP_BOT(),
-        BETA_BOT("00:80:2F:40:6A:02"),
-        COMP_BOT_B("00:80:2F:33:04:F9");
+        BEARODACTYL("00:80:2F:43:11:CA"),
+        COMP_BOT_B("00:80:2F:33:04:F9"),
+        SIMULATION("");
 
         final String[] macs;
 
@@ -56,6 +57,9 @@ public final class Identity {
 
     /** Detect identity by comparing NIC MACs against the enum's MAC strings. */
     public static RobotIdentity getIdentity() {
+        if (Robot.isSimulation()) {
+            return RobotIdentity.SIMULATION;
+        }
         if (identity == null) {
             org.tinylog.Logger.info("Checking for robot identity...");
             try {
@@ -68,7 +72,7 @@ public final class Identity {
                     String macStr = formatMac(mac);
                     Logger.info(macStr);
                     for (RobotIdentity id : RobotIdentity.values()) {
-                        if (id != RobotIdentity.COMP_BOT && id.matches(macStr)) {
+                        if (id != RobotIdentity.BEARODACTYL && id.matches(macStr)) {
                             identity = id;
                             return id;
                         }
@@ -78,8 +82,8 @@ public final class Identity {
                 Logger.error("Couldn't find Robot Identity");
             }
 
-            identity = RobotIdentity.COMP_BOT;
-            return RobotIdentity.COMP_BOT;
+            identity = RobotIdentity.BEARODACTYL;
+            return RobotIdentity.BEARODACTYL;
         } else {
             return identity;
         }

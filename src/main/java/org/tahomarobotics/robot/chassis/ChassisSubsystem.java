@@ -32,6 +32,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.DeviceConstructor;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
@@ -44,6 +45,7 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
@@ -53,6 +55,9 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import static org.tahomarobotics.robot.RobotMap.*;
@@ -66,6 +71,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
@@ -96,6 +102,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveDriveLimiter swerveDriveLimiter;
     private final ProfiledPIDController profiledPIDController;
+
+    private SwerveDriveState state;
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -133,7 +141,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
         swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
-        profiledPIDController.enableContinuousInput(-180, 180);
+        profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
+
+        setUpHeadingPID();
 
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
@@ -170,8 +180,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             });
         }
 
+        state = drivetrain.getStateCopy();
+
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
-        var state = drivetrain.getStateCopy();
+
         Logger.recordOutput("Drive/OdometryPose", state.Pose);
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
@@ -182,9 +194,15 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
         Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-        Logger.recordOutput("Chassis/Chassis Heading", drivetrain.getStateCopy().Pose.getRotation().getDegrees());
+        Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
+
+        double aimingHeadingError = Math.abs(aimingTargetAngle.minus(drivetrain.getStateCopy().Pose.getRotation()).getDegrees());
+        Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
+
+        // Log trench protection regions
+        logTrenchRegions();
     }
 
     public ChassisSimulation getSimulation() {
@@ -300,10 +318,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
-        aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle();
+        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
-            drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+            state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
         ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
@@ -315,10 +333,48 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
+    public void resetProfiledPIDController() {
+        double currentHeading = getPose().getRotation().getRadians();
+        profiledPIDController.reset(currentHeading);
+    }
+
     public void setAimingMode(AimingMode mode) {
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
         Logger.recordOutput("Drive/Aiming Mode", mode.toString());
+    }
+
+    public void setUpHeadingPID() {
+        SmartDashboard.putNumber("Chassis Heading kP", profiledPIDController.getP());
+        SmartDashboard.putNumber("Chassis Heading kI", profiledPIDController.getI());
+        SmartDashboard.putNumber("Chassis Heading kD", profiledPIDController.getD());
+
+        SmartDashboard.putData("Apply Chassis Heading PID", Commands.runOnce(() -> {
+                double kP = SmartDashboard.getNumber("Chassis Heading kP", 0);
+                double kI = SmartDashboard.getNumber("Chassis Heading kI", 0);
+                double kD = SmartDashboard.getNumber("Chassis Heading kD", 0);
+
+                profiledPIDController.setPID(kP, kI, kD);
+                org.tinylog.Logger.info("Applied chassis heading PID");
+        }).ignoringDisable(true));
+
+        SmartDashboard.putNumber("Target Heading", 0);
+        SmartDashboard.putData("Set Target Heading", Commands.run(() -> {
+            Angle targetHeading = Degrees.of(SmartDashboard.getNumber("Target Heading", 0));
+
+            double omegaRadiansPerSecond = profiledPIDController.calculate(
+                drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+                targetHeading.in(Radians));
+
+            setControl(driveFieldCentric
+                .withRotationalRate(omegaRadiansPerSecond));
+
+            Logger.recordOutput("Chassis/Target Heading", targetHeading.in(Degrees));
+            Logger.recordOutput("Chassis/Heading Error",
+                Math.abs(targetHeading.in(Degrees) - drivetrain.getStateCopy().Pose.getRotation().getDegrees()));
+        })
+        .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
+        .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
     public boolean isAtShootingAngle() {
@@ -438,6 +494,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain.addVisionMeasurement(pose, Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
+    public Rotation2d getChassisHeading() {
+        return state.Pose.getRotation();
+    }
+
     public void setControl(SwerveRequest request) {
         drivetrain.setControl(request);
     }
@@ -468,5 +528,54 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             totalCurrent = totalCurrent.plus(module.getDriveMotor().getSupplyCurrent().getValue().plus(module.getSteerMotor().getSupplyCurrent().getValue()));
         }
         return totalCurrent;
+    }
+
+
+    public Trigger createTrenchProtectionTrigger() {
+        Trigger protectedTrigger = new Trigger(() -> {
+            Translation2d robotPos = getPose().getTranslation();
+            double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
+
+            double expand = 0.0;
+            if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+                expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                        * ShooterConstants.TRENCH_EXPAND_SCALE;
+            }
+
+            return ShooterConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    ShooterConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
+        });
+        return protectedTrigger;
+    }
+
+
+    public void logTrenchRegions() {
+        double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
+        double expand = 0.0;
+        if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+            expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                     * ShooterConstants.TRENCH_EXPAND_SCALE;
+        }
+
+        Logger.recordOutput("Chassis/Regions/BlueLeftTrench", rectangleToPoses(ShooterConstants.BLUE_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/BlueRightTrench", rectangleToPoses(ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedLeftTrench", rectangleToPoses(ShooterConstants.RED_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedRightTrench", rectangleToPoses(ShooterConstants.RED_RIGHT_TRENCH.expand(expand)));
+    }
+
+    private Pose2d[] rectangleToPoses(ShooterConstants.RectangleWithCorners rect) {
+        double minX = Math.min(rect.ll().getX(), rect.ur().getX());
+        double minY = Math.min(rect.ll().getY(), rect.ur().getY());
+        double maxX = Math.max(rect.ll().getX(), rect.ur().getX());
+        double maxY = Math.max(rect.ll().getY(), rect.ur().getY());
+        return new Pose2d[] {
+            new Pose2d(minX, minY, Rotation2d.kZero),
+            new Pose2d(maxX, minY, Rotation2d.kZero),
+            new Pose2d(maxX, maxY, Rotation2d.kZero),
+            new Pose2d(minX, maxY, Rotation2d.kZero),
+            new Pose2d(minX, minY, Rotation2d.kZero)
+        };
     }
 }

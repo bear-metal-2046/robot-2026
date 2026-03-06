@@ -23,6 +23,14 @@
  */
 package org.tahomarobotics.robot.vision;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Radians;
+
+import org.photonvision.simulation.SimCameraProperties;
+
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -32,16 +40,6 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
-
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.Radians;
-
-import org.photonvision.simulation.SimCameraProperties;
-
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-
-import static edu.wpi.first.units.Units.Degrees;
 
 public class VisionConstants {
 
@@ -61,6 +59,14 @@ public class VisionConstants {
             )
     );
 
+    public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA = new CameraConfiguration(
+        "limelight",
+        new Transform3d(
+                    new Translation3d(-0.269, 0.296, 0.488),
+                    new Rotation3d(-0.015, -0.636, -3.115)
+        )
+    );
+
 
     public record CameraConfiguration(String name, Transform3d offset){
         public double[] getTransformArray() {
@@ -75,8 +81,10 @@ public class VisionConstants {
         }
     }
 
-    public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999,99999, 0);
+    public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999, 99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
+    public static final Vector<N3> DISABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 5);
+    public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
 
     public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
@@ -93,4 +101,18 @@ public class VisionConstants {
     public static final SimCameraProperties LL4_1280_800 = new SimCameraProperties()
         .setCalibration(HORIZONTAL_RESOLUTION, VERTICAL_RESOLUTION, 
             Rotation2d.fromRadians(DIAGONAL_FOV.in(Radians)));
+
+    public static enum IMUMode {
+        EXTERNAL_ONLY(0),
+        EXTERNAL_SEED(1),
+        INTERNAL_ONLY(2),
+        INTERNAL_MT1_ASSIST(3),
+        INTERNAL_EXTERNAL_ASSIST(4);
+
+        final int mode;
+
+        IMUMode(int mode) {
+            this.mode = mode;
+        }
+    }
 }

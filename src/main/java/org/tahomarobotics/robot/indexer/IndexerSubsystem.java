@@ -26,7 +26,9 @@ package org.tahomarobotics.robot.indexer;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -36,7 +38,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import java.util.function.Supplier;
@@ -47,56 +51,94 @@ import static org.tahomarobotics.robot.indexer.IndexerConstants.NOMINAL_CURRENT;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.NOMINAL_CURRENT_TOLERANCE;
 
 public final class IndexerSubsystem extends AbstractSubsystem {
-    private final TalonFX indexerMotor = new TalonFX(INDEXER_MOTOR_ID);
+    private final TalonFX frontMotor = new TalonFX(INDEXER_MOTOR_ID);
+    private final TalonFX backMotor;
 
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
 
+    private final StatusSignal<Voltage> backVoltageSignal;
+    private final StatusSignal<AngularVelocity> backVelocitySignal;
+    private final StatusSignal<Current> backCurrentSignal;
+
     private final VoltageOut voltOut = new VoltageOut(0d);
-    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
     final IndexerSimulation simulation;
 
     IndexerSubsystem() {
         // Configure motors
-        RobustConfigurator.tryConfigureTalonFX("IndexerMotor",indexerMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("IndexerMotor",frontMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
 
         // Assign status signals
-        voltageSignal = indexerMotor.getMotorVoltage();
-        velocitySignal = indexerMotor.getVelocity();
-        currentSignal = indexerMotor.getSupplyCurrent();
+        voltageSignal = frontMotor.getMotorVoltage();
+        velocitySignal = frontMotor.getVelocity();
+        currentSignal = frontMotor.getSupplyCurrent();
 
         // Note that this also increases the resolution of the CTRE Hoot logs for these status signals.
         // In this case, the resolution of the hoot log for these is significantly higher than the resolution 
         // of the wpilog made by AdvantageKit.
         BaseStatusSignal.setUpdateFrequencyForAll(
-                250,
+                50,
                 voltageSignal,
                 velocitySignal,
                 currentSignal,
-                indexerMotor.getPosition());
+                frontMotor.getPosition());
+        
+        frontMotor.optimizeBusUtilization();
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
-        simulation = new IndexerSimulation(indexerMotor.getSimState());
+        switch(Identity.getIdentity()) {
+            case SIMULATION:
+            case BEARODACTYL:
+            default:
+                backMotor = new TalonFX(RobotMap.INDEXER_REAR_MOTOR_ID);
+                RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
+
+                backVoltageSignal = backMotor.getMotorVoltage();
+                backVelocitySignal = backMotor.getVelocity();
+                backCurrentSignal = backMotor.getSupplyCurrent();
+
+                BaseStatusSignal.setUpdateFrequencyForAll(
+                    50,
+                    backVoltageSignal,
+                    backVelocitySignal,
+                    backCurrentSignal,
+                    backMotor.getPosition());
+
+                backMotor.optimizeBusUtilization();
+
+                registerSysIdRoutine("Back Indexer Motor", createBackIndexerSysid());
+                break;
+            
+            case COMP_BOT_B: {          
+                backMotor = null;
+                backVoltageSignal = null;
+                backVelocitySignal = null;
+                backCurrentSignal = null;
+                break;
+            }
+        }
+
+        simulation = new IndexerSimulation(frontMotor.getSimState());
     }
 
     void registerSystemCheckRoutine(Supplier<Command> command) {
         this.registerSystemCheckRoutine("indexerSystemCheck",command,indexerMotorCheck);
     };
 
-    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor("indexerMotorCheck",indexerMotor,
+    // TODO: Add back indexer motor for Bearodactyl identity
+    SystemCheckMotor indexerMotorCheck = new SystemCheckMotor("indexerMotorCheck", frontMotor,
             NOMINAL_CURRENT.minus(NOMINAL_CURRENT_TOLERANCE),NOMINAL_CURRENT.plus(NOMINAL_CURRENT_TOLERANCE));
 
-    void setAngularVelocity(AngularVelocity angularVelocity) {
-        Logger.recordOutput("Indexer/Requested Velocity", angularVelocity.in(RotationsPerSecond));
-        indexerMotor.setControl(velocityRequest.withVelocity(angularVelocity));
-    }
-
-    void stopMotor() {
-        Logger.recordOutput("Indexer/Requested Velocity", RotationsPerSecond.of(0));
-        indexerMotor.stopMotor();
+    void setState(IndexerState state) {
+        Logger.recordOutput("Indexer/State", state.toString());
+        Logger.recordOutput("Indexer/Requested Velocity", state.targetVelocity);
+        frontMotor.setControl(state.frontControlRequest);
+        if (backMotor != null) {
+            backMotor.setControl(state.frontControlRequest);
+        }
     }
 
     @Override
@@ -105,6 +147,11 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
+        if (backMotor != null) {
+            Logger.recordOutput("Indexer/Back Motor Velocity", backVelocitySignal.getValue());
+            Logger.recordOutput("Indexer/Back Motor Voltage", backVoltageSignal.getValue());
+            Logger.recordOutput("Indexer/Back Motor Current", backCurrentSignal.getValue());
+        }
     }
 
     private SysIdRoutine createIndexerSysid() {
@@ -117,7 +164,24 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 (state) -> SignalLogger.writeString("state", state.toString())
             ),
             new SysIdRoutine.Mechanism(
-                (volts) -> indexerMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                (volts) ->frontMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                null,
+                this
+            )
+        );
+    }
+
+    private SysIdRoutine createBackIndexerSysid() {
+        return new SysIdRoutine(
+            new SysIdRoutine.Config(
+                null,        // Use default ramp ratLogger.addDataReceiver(new NT4Publisher());e (1 V/s)
+                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                null,        // Use default timeout (10 s)
+                // Log state with Phoenix SignalLogger class
+                (state) -> SignalLogger.writeString("state", state.toString())
+            ),
+            new SysIdRoutine.Mechanism(
+                (volts) ->backMotor.setControl(voltOut.withOutput(volts.in(Volts))),
                 null,
                 this
             )
@@ -126,6 +190,25 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return currentSignal.getValue();
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL, SIMULATION -> currentSignal.getValue().plus(backCurrentSignal.getValue());
+            case COMP_BOT_B -> currentSignal.getValue();
+        };
+    }
+
+    enum IndexerState {
+        IDLE(new NeutralOut(), new NeutralOut(), RotationsPerSecond.of(0)),
+        INDEXING(new VelocityVoltage(IndexerConstants.INDEX_SPEED), new VelocityVoltage(IndexerConstants.INDEX_SPEED), IndexerConstants.INDEX_SPEED),
+        EJECTING(new VelocityVoltage(IndexerConstants.EJECT_SPEED), new VelocityVoltage(IndexerConstants.EJECT_SPEED), IndexerConstants.EJECT_SPEED);
+
+        public final ControlRequest frontControlRequest;
+        public final ControlRequest backControlRequest;
+        public final AngularVelocity targetVelocity;
+        
+        IndexerState(ControlRequest frontControlRequest, ControlRequest backControlRequest, AngularVelocity targetVelocity) {
+            this.frontControlRequest = frontControlRequest;
+            this.backControlRequest = backControlRequest;
+            this.targetVelocity = targetVelocity;
+        }
     }
 }
