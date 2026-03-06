@@ -57,6 +57,14 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default boolean isBackward() {
+        return false;
+    }
+
+    default Command shootBackwards(Supplier<Pose2d> poseSupplier) {
+        return Commands.none();
+    }
+
     default Command zeroHoodCommand() {
         return Commands.none();
     }

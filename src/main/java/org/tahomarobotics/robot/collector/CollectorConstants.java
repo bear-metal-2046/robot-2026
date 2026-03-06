@@ -91,7 +91,7 @@ public class CollectorConstants {
             case BEARODACTYL:
             case SIMULATION:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
-                ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;
+                ROLLER_GEAR_RATIO = ((36d / 12d) + (36d / 12d) * (18d / 20d) * (20d / 18d))/2;
                 DEPLOYED_POSITION = Degrees.of(-11.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)

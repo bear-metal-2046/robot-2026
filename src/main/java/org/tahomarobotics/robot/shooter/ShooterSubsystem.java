@@ -32,7 +32,6 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -148,7 +147,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
-        
+
         shooterRegisterSystemCheckRoutine("Shooter system check routine", () ->
             Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
                 .andThen(Commands.waitSeconds(5))
@@ -160,33 +159,31 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
-                
-                new SystemCheckMotor("Hood Motor system check", 
-                    hoodMotor, 
-                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT, 
-                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT), 
-                    
-                new SystemCheckMotor("Right Shooter Motor system check", 
-                    rightShooterMotor, 
-                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT, 
+
+                new SystemCheckMotor("Hood Motor system check",
+                    hoodMotor,
+                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                new SystemCheckMotor("Right Shooter Motor system check",
+                    rightShooterMotor,
+                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
-                    
-                new SystemCheckMotor("Left Shooter Motor system check", 
+
+                new SystemCheckMotor("Left Shooter Motor system check",
                     leftShooterMotor,
                     ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
-                    
-                new SystemCheckMotor("Second Left Shooter Motor system check", 
+
+                new SystemCheckMotor("Second Left Shooter Motor system check",
                     secondLeftShooterMotor,
                     ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
         );
 
         setupZeroing();
-
-        SmartDashboard.putNumber("Shooter Angle", 0);
     }
-    
+
     private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
         registerSystemCheckRoutine(name, command, motors);
     }
@@ -319,14 +316,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
     }
 
+    ShooterMode getShooterMode() {
+        return shooterMode;
+    }
+
     void setShooterMode(ShooterMode mode) {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
-    }
+        }
+
+
 
     enum ShooterMode {
         SHOOTING,
-        PASSING
+        PASSING,
+        BACKWARDS
     }
 
     public boolean isPassing() {

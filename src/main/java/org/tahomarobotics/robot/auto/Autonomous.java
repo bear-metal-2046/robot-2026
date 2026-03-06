@@ -219,7 +219,7 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
+        Command tushPush = Commands.waitSeconds(1.5).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy()).andThen(Commands.waitSeconds(0.5)).andThen(collector.stow()).andThen(Commands.waitSeconds(0.25)).andThen(collector.deploy());
 
         return Commands.parallel(
                     aimShooter, 

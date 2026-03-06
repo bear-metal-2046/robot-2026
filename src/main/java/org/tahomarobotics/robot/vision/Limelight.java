@@ -64,6 +64,7 @@ public final class Limelight {
         this.name = config.name();
         this.chassisHeadingSupplier = chassisHeadingSupplier;
         LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode);
+        LimelightHelpers.SetIMUAssistAlpha(name, 0.2);
         loadCameraOffset(config.offset());
     }
 
