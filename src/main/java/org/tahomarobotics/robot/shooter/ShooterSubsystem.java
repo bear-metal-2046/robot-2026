@@ -32,8 +32,6 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -326,7 +324,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
         }
-    }
+
 
 
     enum ShooterMode {
