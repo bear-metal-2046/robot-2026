@@ -200,7 +200,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     public Command collectorRollerSystemCheck() {
         return Commands.run(() -> setRollerState(COLLECTING))
                 .withTimeout(5)
-                .andThen(Commands.run(() -> setRollerState(IDLE)))
+                .andThen(Commands.run(() -> setRollerState(IDLE))
+                .withTimeout(5))
                 .withName("collectorRollerSystemCheck"); 
     }
 
