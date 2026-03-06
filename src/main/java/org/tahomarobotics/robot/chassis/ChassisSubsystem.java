@@ -472,7 +472,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         null,
                         this));
     }
-
+    void chassisRegisterSystemCheckRoutine(Supplier<Command>, Command){
+        this.chassisRegisterSystemCheckRoutine("chassisSystemCheck", command, chassisMotorCheck);
+    }
+    SystemCheckMotor chassisMotor = new SystemCheckMotor(){
+        
+    }
     public Pose2d getPose() {
         return drivetrain.getState().Pose;
     }
