@@ -77,8 +77,6 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
-    default void setupPassingTrigger(Supplier<Pose2d> poseSupplier) {}
-
     default Trigger isPassing() {
         return new Trigger(() -> false);
     }

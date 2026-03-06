@@ -66,6 +66,8 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             ShooterConstants.ShooterSolution solution;
 
+            updateShooterMode(pose);
+
             if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
                         ShooterConstants.getShooterSolution(distance).velocity(),
@@ -75,10 +77,8 @@ public class Shooter implements ShooterIF {
                 solution = new ShooterConstants.ShooterSolution(
                         ShooterConstants.PASSING_SHOOTER_VELOCITY,
                         ShooterConstants.PASSING_HOOD_ANGLE);
-                shooter.setShooterMode(ShooterMode.PASSING);
             } else {
                 solution = ShooterConstants.getShooterSolution(distance);
-                shooter.setShooterMode(ShooterMode.SHOOTING);
             }
 
             Angle targetHoodAngle = solution.hoodAngle();
@@ -108,15 +108,7 @@ public class Shooter implements ShooterIF {
             () -> {
                 aimShooter(() -> Pose2d.kZero);
             }
-        ).finallyDo(() -> {
-            Pose2d pose = poseSupplier.get();
-            boolean onScoringSide = isOnScoringSide(pose);
-            if (onScoringSide) {
-                shooter.setShooterMode(ShooterMode.SHOOTING);
-            } else {
-                shooter.setShooterMode(ShooterMode.PASSING);
-            }
-        }).withName("Shoot Backwards");
+        ).withName("Shoot Backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
@@ -169,9 +161,12 @@ public class Shooter implements ShooterIF {
             : poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
     }
 
-    public void setupPassingTrigger(Supplier<Pose2d> poseSupplier) {
-        new Trigger(() -> isOnScoringSide(poseSupplier.get()))
-            .onTrue(Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.SHOOTING)))
-            .onFalse(Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.PASSING)));
+    public void updateShooterMode(Pose2d pose) {
+        boolean onScoringSide = isOnScoringSide(pose);
+        if (onScoringSide) {
+            shooter.setShooterMode(ShooterMode.SHOOTING);
+        } else {
+            shooter.setShooterMode(ShooterMode.PASSING);
+        }
     }
 }
