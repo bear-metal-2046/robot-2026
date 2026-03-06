@@ -98,6 +98,15 @@ public class Shooter implements ShooterIF {
         }).withName("Aim Shooter");
     }
 
+    public Command spinupShooter(Supplier<Pose2d> poseSupplier) {
+        return Commands.run(() -> {
+            Pose2d pose = poseSupplier.get();
+            Distance distance = getDistanceToHub(pose);
+            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
+        });
+    }
+
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
         return new Trigger(() -> isOnScoringSide(poseSupplier.get()));
     }

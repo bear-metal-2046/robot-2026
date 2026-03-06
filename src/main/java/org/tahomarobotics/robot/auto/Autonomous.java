@@ -149,12 +149,16 @@ public class Autonomous {
                                 .alongWith(shooter.zeroHoodCommand())
                                 .alongWith(climber.zeroClimberCommand());
 
-        Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(5));
+        Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored)
+                                .raceWith(shooter.spinupShooter(chassis::getPose))
+                                .andThen(shoot(5));
 
         Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
 
-        Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored).andThen(shoot(10));
+        Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored)
+                                .raceWith(shooter.spinupShooter(chassis::getPose))
+                                .andThen(shoot(10));
 
         Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
@@ -166,8 +170,8 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command index = indexer.index();//.raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate())))
-            //.andThen(indexer.eject().withTimeout(0.5)).repeatedly();
+        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate())))
+            .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
 
         return Commands.parallel(
                     aimShooter, 
