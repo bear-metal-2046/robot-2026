@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 0.763,
+        "x": 0.7,
         "y": 2.0
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.763,
+        "x": 1.6999999999999997,
         "y": 2.0
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "depot end"
     },
     {
       "anchor": {
@@ -21,11 +21,11 @@
       },
       "prevControl": {
         "x": 1.737463450292398,
-        "y": 1.6181213450292389
+        "y": 1.618121345029239
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Shoot"
+      "linkedName": null
     }
   ],
   "rotationTargets": [],
@@ -42,7 +42,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -119.99999999999999
+    "rotation": -130.0
   },
   "reversed": false,
   "folder": "Half Field Our Side Collect Auto",

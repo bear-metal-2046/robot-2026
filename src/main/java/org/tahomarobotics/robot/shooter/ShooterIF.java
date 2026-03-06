@@ -57,6 +57,14 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default boolean isBackward() {
+        return false;
+    }
+
+    default Command shootBackwards(Supplier<Pose2d> poseSupplier) {
+        return Commands.none();
+    }
+
     default Command zeroHoodCommand() {
         return Commands.none();
     }
@@ -68,8 +76,6 @@ public interface ShooterIF {
     default Supplier<Angle> getHoodAngleSupplier() {
         return () -> Degrees.zero();
     }
-
-    default void setupPassingTrigger(Supplier<Pose2d> poseSupplier) {}
 
     default Trigger isPassing() {
         return new Trigger(() -> false);
