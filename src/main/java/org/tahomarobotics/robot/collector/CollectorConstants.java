@@ -49,11 +49,13 @@ public class CollectorConstants {
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
     
     // TODO: these values need to be tuned, for now they are arbitrary
-    static final Current COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(5);
-    static final Current COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(15);
+    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(1.2744);
+    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.4356);
+    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(2.0504);
+    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(0.61938);
 
-    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(5);
-    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(15);
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.384);
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(4.18);
 
     //placeholder values, deployed should be at 0 according to Davis
     static final Angle DEPLOYED_POSITION;
