@@ -94,6 +94,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private boolean isOperatorPerspectiveApplied;
     private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds();
     private final SwerveRequest.FieldCentric driveFieldCentric = new SwerveRequest.FieldCentric().withDriveRequestType(DriveRequestType.OpenLoopVoltage);
+    private final SwerveRequest.SwerveDriveBrake brakeSwerveWithX = new SwerveRequest.SwerveDriveBrake();
 
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
@@ -320,10 +321,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void aimChassis(ChassisSpeeds speeds) {
         aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
+        Angle error = aimingTargetAngle.minus(state.Pose.getRotation()).getMeasure();
+        if (!error.isNear(Degrees.of(0), AIM_THRESHOLD)) {
+            setControl(brakeSwerveWithX);
+            return;
+        }
+        
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
             state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
-
+        
         ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
             speeds.omegaRadiansPerSecond));
 

@@ -126,6 +126,8 @@ public class ChassisConstants {
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
 
+        public static final Angle AIM_THRESHOLD = Degrees.of(5);
+
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
                         .withKI(0)
