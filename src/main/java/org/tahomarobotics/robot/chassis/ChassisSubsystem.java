@@ -148,7 +148,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         setUpHeadingPID();
 
-        chassisRegisterSystemCheckRoutine("Chassis drive system check routine",
+        registerSystemCheckRoutine("Chassis drive system check routine",
                 () -> Commands.run(() -> drive(new ChassisSpeeds(
                         MetersPerSecond.of(0), MetersPerSecond.of(0), RotationsPerSecond.of(3d))))
                         .withTimeout(5)
@@ -174,7 +174,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT)
         );
 
-        chassisRegisterSystemCheckRoutine("Chassis steer system check routine",
+        registerSystemCheckRoutine("Chassis steer system check routine",
                 () -> Commands.run(() -> drivetrain.setControl(sysIdSteer.withVolts(Volts.of(2))))
                         .withTimeout(5)
                         .finallyDo(() -> drivetrain.setControl(new SwerveRequest.Idle())),
@@ -531,9 +531,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
 
-    private void chassisRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors){
-        registerSystemCheckRoutine(name, command, motors);
-    }
+
 
     public Pose2d getPose() {
         return drivetrain.getState().Pose;
