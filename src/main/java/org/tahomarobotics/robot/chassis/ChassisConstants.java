@@ -160,7 +160,13 @@ public class ChassisConstants {
                         .withFeedbackSource(STEER_FEEDBACK_TYPE)
                         .withDriveMotorInitialConfigs(DRIVE_MOTOR_CONFIG)
                         .withSteerMotorInitialConfigs(STEER_MOTOR_CONFIG)
-                        .withEncoderInitialConfigs(CANCODER_CONFIG);
+                        .withEncoderInitialConfigs(CANCODER_CONFIG)
+                        .withDriveMotorInitialConfigs(
+                                new TalonFXConfiguration()
+                                        .withCurrentLimits(
+                                                new CurrentLimitsConfigs().withSupplyCurrentLimit(DRIVE_SUPPLY_CURRENT_LIMIT)
+                                        )
+                        );;
 
         private static final Map<ModuleId, Distance> DISTANCE_X = Map.of(
                         FRONT_LEFT_MODULE, HALF_WHEELBASE,
