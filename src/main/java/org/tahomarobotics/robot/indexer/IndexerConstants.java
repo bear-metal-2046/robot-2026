@@ -29,13 +29,11 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
-
 import org.tahomarobotics.robot.util.Identity;
 
-import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
@@ -47,6 +45,12 @@ public class IndexerConstants {
     static final double INDEXER_BACK_GEAR_RATIO = (36d / 18d) * (20d / 18d);
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
+
+    //feel free to change this to just a normal higher and lower, this is just how I initially thought of writing it
+    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(20);
+    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(10);
+    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(20);
+    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(10);
 
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);

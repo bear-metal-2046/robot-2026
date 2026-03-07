@@ -34,12 +34,16 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
+
+import java.util.function.Supplier;
 
 public final class HopperSubsystem extends AbstractSubsystem {
     private final TalonFX hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
@@ -65,8 +69,21 @@ public final class HopperSubsystem extends AbstractSubsystem {
         hopperMotor.optimizeBusUtilization();
 
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
+
+        hopperRegisterSystemCheckRoutines("Hopper system check routine",
+            () -> Commands.runOnce(() -> setState(HopperState.INDEXING), this)
+                .andThen(Commands.waitSeconds(5))
+                .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)),
+            new SystemCheckMotor("Hopper motor system check",
+            hopperMotor,
+            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
         
         simulation = new HopperSimulation(hopperMotor.getSimState());
+    }
+    
+    private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
+        registerSystemCheckRoutine(name, command, motors);
     }
 
     void setState(HopperState state) {
