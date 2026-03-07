@@ -131,7 +131,11 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         }
 
         Current getAverageCurrent() {
-            return count > 0 ? total.div(count) : Amps.of(0);
+            Current avg = count > 0 ? total.div(count) : Amps.of(0);
+            Logger.recordOutput("SystemChecks/" + name, avg);
+            Logger.recordOutput("SystemChecks/" + name + "Min Nominal", minNominal);
+            Logger.recordOutput("SystemChecks/" + name + "Max Nominal", maxNominal);
+            return avg;
         }
 
         boolean getIsNominal() {
