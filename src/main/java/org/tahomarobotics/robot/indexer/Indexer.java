@@ -40,7 +40,6 @@ public class Indexer implements IndexerIF {
 
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
-
         isIndexingTrigger = new Trigger(()-> isIndexing);
         isMovingTrigger = new Trigger(indexer::isMoving);
     }
