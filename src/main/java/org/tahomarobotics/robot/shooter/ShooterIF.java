@@ -57,6 +57,10 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default Command spinupShooter(Supplier<Pose2d> poseSupplier) {
+        return Commands.none();
+    }
+
     default boolean isBackward() {
         return false;
     }

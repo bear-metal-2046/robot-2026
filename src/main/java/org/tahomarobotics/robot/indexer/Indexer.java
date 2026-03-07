@@ -31,6 +31,7 @@ public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
 
     private final Trigger isIndexingTrigger;
+    private final Trigger isMovingTrigger;
     private boolean isIndexing = false;
 
     public Indexer() {
@@ -40,6 +41,7 @@ public class Indexer implements IndexerIF {
     public Indexer(IndexerSubsystem indexerSubsystem) {
         this.indexer = indexerSubsystem;
         isIndexingTrigger = new Trigger(()-> isIndexing);
+        isMovingTrigger = new Trigger(indexer::isMoving);
     }
 
     //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
@@ -67,6 +69,10 @@ public class Indexer implements IndexerIF {
 
     public Trigger isIndexing() {
         return isIndexingTrigger;
+    }
+
+    public Trigger isMoving() {
+        return isMovingTrigger;
     }
 
     public void removeDefaultCommand() {

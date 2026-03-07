@@ -41,6 +41,10 @@ public interface IndexerIF {
         return new Trigger(() -> false);
     }
 
+    default Trigger isMoving() {
+        return new Trigger(() -> false);
+    }
+
     default Command index() {
         return Commands.none();
     }

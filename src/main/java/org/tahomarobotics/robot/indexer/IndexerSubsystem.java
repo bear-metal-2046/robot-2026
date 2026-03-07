@@ -173,6 +173,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
         if (backMotor != null) {
+            BaseStatusSignal.refreshAll(backVoltageSignal, backVelocitySignal, backCurrentSignal);
             Logger.recordOutput("Indexer/Back Motor Velocity", backVelocitySignal.getValue());
             Logger.recordOutput("Indexer/Back Motor Voltage", backVoltageSignal.getValue());
             Logger.recordOutput("Indexer/Back Motor Current", backCurrentSignal.getValue());
@@ -211,6 +212,14 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 this
             )
         );
+    }
+
+    public boolean isMoving() {
+        if (backMotor != null) {
+            return !backVelocitySignal.getValue().isNear(RotationsPerSecond.of(0), IndexerConstants.EJECT_THRESHOLD);
+        }
+
+        return true;
     }
 
     @Override

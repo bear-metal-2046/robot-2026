@@ -66,7 +66,9 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             ShooterConstants.ShooterSolution solution;
 
-            updateShooterMode(pose);
+            if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
+                updateShooterMode(pose);
+            }
 
             if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
@@ -98,17 +100,24 @@ public class Shooter implements ShooterIF {
         }).withName("Aim Shooter");
     }
 
+    public Command spinupShooter(Supplier<Pose2d> poseSupplier) {
+        return Commands.run(() -> {
+            Pose2d pose = poseSupplier.get();
+            Distance distance = getDistanceToHub(pose);
+            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
+        });
+    }
+
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
         return new Trigger(() -> isOnScoringSide(poseSupplier.get()));
     }
 
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
-        return Commands.startRun(
-            () -> shooter.setShooterMode(ShooterMode.BACKWARDS),
-            () -> {
-                aimShooter(() -> Pose2d.kZero);
-            }
-        ).withName("Shoot Backwards");
+        return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.BACKWARDS))
+            .andThen(aimShooter(poseSupplier))
+            .finallyDo(() -> updateShooterMode(poseSupplier.get()))
+            .withName("Shoot Backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
