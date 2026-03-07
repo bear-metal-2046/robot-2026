@@ -277,4 +277,25 @@ public class ChassisConstants {
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI / 2, // radians per second
                 Math.PI * 2); // meters per second per second
+
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.382);
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.957);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.289);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.364);
+
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.064);
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.973);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.326);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.409);
+
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.071);
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.619);
+        static final Current CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.313);
+        static final Current CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.399);
+
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.115);
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.907);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.302);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.376);
+
 }
