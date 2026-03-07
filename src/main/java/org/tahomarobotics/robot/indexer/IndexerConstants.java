@@ -61,6 +61,8 @@ public class IndexerConstants {
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
+    static final Current INDEXER_REAR_MOTOR_LOWER_CURRENT_LIMIT = Amps.of(60);
+
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived
         return INDEX_SPEED;
@@ -125,7 +127,9 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO))
+                        .withCurrentLimits(new CurrentLimitsConfigs()
+                                .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_LOWER_CURRENT_LIMIT));
                 break;
         }
     }
