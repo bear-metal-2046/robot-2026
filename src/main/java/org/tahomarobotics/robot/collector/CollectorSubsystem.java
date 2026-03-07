@@ -165,9 +165,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
         registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
-        collectorRegisterSystemCheckRoutine("Collector System Check", () ->
+        collectorRegisterSystemCheckRoutine("Collector", () ->
                 collectorRollerSystemCheck()
-                .andThen(collectorPivotSystemCheck()),
+                .alongWith(collectorPivotSystemCheck()),
             new SystemCheckMotor(
                 "Collector Roller Motor", 
                 rollerMotor,
@@ -176,13 +176,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             new SystemCheckMotor(
                 "Collector Left Pivot Motor",
                 leftPivotMotor,
-                COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT, 
-                COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT),
+                COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT, 
+                COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT),
             new SystemCheckMotor(
                 "Collector Right Pivot Motor",
                 rightPivotMotor,
-                COLLECTOR_PIVOT_MIN_NOMINAL_CURRENT,
-                COLLECTOR_PIVOT_MAX_NOMINAL_CURRENT)
+                COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT,
+                COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT)
         );
     
         simulation = Robot.isReal() ? null : new CollectorSimulation(
