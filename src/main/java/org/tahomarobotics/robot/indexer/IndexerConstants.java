@@ -46,11 +46,13 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    //feel free to change this to just a normal higher and lower, this is just how I initially thought of writing it
-    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(20);
-    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(10);
-    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(20);
-    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(10);
+    private static final double NOMINAL_THRESHOLD = 0.1;
+    private static final double FRONT_CURRENT_AVERAGE = 18.32297;
+    private static final double BACK_CURRENT_AVERAGE = 61.657142; 
+    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
