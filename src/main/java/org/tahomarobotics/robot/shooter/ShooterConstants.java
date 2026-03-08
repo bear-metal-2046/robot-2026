@@ -59,14 +59,14 @@ public class ShooterConstants {
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
     
     //TODO: tune these values later
-    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(5);
-    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(20);
-    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(30);
-    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(0.7468 * 0.9);
+    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(0.7468 * 1.1);
+    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(2.9172*0.9);
+    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(2.9172*1.1);
+    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(6.78355*0.9);
+    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(6.78355*1.1);
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(15.67234*0.9);
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(5.67234*1.1);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
