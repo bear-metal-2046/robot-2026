@@ -338,6 +338,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public boolean isAtTargetSpeed() {
-        return rightVelocity.isNear(targetVelocity, RotationsPerSecond.of(1));
+        return rightVelocity.isNear(targetVelocity, ShooterConstants.SHOOTER_TARGET_VELOCITY_THRESHOLD);
     }
 }

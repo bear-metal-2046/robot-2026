@@ -40,6 +40,8 @@ public class ShooterConstants {
     public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
+
+    public static final AngularVelocity SHOOTER_TARGET_VELOCITY_THRESHOLD = RotationsPerSecond.of(3);
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
         case COMP_BOT_B -> Degrees.of(-3.4);
