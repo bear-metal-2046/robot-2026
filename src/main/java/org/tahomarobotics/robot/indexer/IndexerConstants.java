@@ -31,6 +31,8 @@ import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Time;
+
 import org.tahomarobotics.robot.util.Identity;
 
 import static edu.wpi.first.units.Units.*;
@@ -61,7 +63,8 @@ public class IndexerConstants {
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
-    static final Current INDEXER_REAR_MOTOR_LOWER_CURRENT_LIMIT = Amps.of(60);
+    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(80);
+    static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived
@@ -129,7 +132,8 @@ public class IndexerConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO))
                         .withCurrentLimits(new CurrentLimitsConfigs()
-                                .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_LOWER_CURRENT_LIMIT));
+                                .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT)
+                                .withSupplyCurrentLowerTime(INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME));
                 break;
         }
     }
