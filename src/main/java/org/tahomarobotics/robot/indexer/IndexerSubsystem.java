@@ -134,9 +134,9 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         switch(Identity.getIdentity()) {
             case BEARODACTYL:
             default:
-                this.registerSystemCheckRoutine("indexerSystemCheck",command,
+                this.registerSystemCheckRoutine("Indexer Back",command,
                     new SystemCheckMotor(
-                        "indexerBackMotorCheck", 
+                        "Indexer Back Motor",
                         backMotor,
                         INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
                         INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
@@ -149,9 +149,9 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     };
 
     void indexerFrontRegisterSystemCheckRoutine(Supplier<Command> command) {
-        this.registerSystemCheckRoutine("indexerSystemCheck",command,
+        this.registerSystemCheckRoutine("Indexer Front",command,
             new SystemCheckMotor(
-                "indexerMotorCheck", 
+                "Indexer Front Motor",
                 frontMotor,
                 INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
                 INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));

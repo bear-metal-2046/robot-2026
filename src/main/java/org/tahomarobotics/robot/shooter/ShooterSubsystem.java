@@ -148,7 +148,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
-        shooterRegisterSystemCheckRoutine("Shooter system check routine", () ->
+        shooterRegisterSystemCheckRoutine("Shooter", () ->
             Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
@@ -160,22 +160,22 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
 
-                new SystemCheckMotor("Hood Motor system check",
+                new SystemCheckMotor("Hood Motor",
                     hoodMotor,
                     ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
                     ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
 
-                new SystemCheckMotor("Right Shooter Motor system check",
+                new SystemCheckMotor("Right Shooter",
                     rightShooterMotor,
                     ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
 
-                new SystemCheckMotor("Left Shooter Motor system check",
+                new SystemCheckMotor("Left Shooter",
                     leftShooterMotor,
                     ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
 
-                new SystemCheckMotor("Second Left Shooter Motor system check",
+                new SystemCheckMotor("Second Left Shooter",
                     secondLeftShooterMotor,
                     ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
