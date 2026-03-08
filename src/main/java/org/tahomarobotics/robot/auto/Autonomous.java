@@ -170,7 +170,7 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate())))
+        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
             .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
 
         return Commands.parallel(
