@@ -160,7 +160,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     }
 
     private Command indexerSystemCheckCommand() {
-        return Commands.run(() -> setState(IndexerState.INDEXING))
+        return Commands.runOnce(() -> setState(IndexerState.INDEXING))
             .withTimeout(7)
             .andThen(Commands.runOnce(() -> setState(IndexerState.IDLE)))
             .withName("indexer system check");

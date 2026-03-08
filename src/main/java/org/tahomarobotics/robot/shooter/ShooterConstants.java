@@ -65,7 +65,7 @@ public class ShooterConstants {
     static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(2.9172*1.1);
     static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(6.78355*0.9);
     static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(6.78355*1.1);
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(15.67234*0.9);
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(5.67234*0.9);
     static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(5.67234*1.1);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
