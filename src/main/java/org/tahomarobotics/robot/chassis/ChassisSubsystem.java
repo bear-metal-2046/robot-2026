@@ -243,10 +243,15 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
 
-        Logger.recordOutput("Drive/SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+
+        Logger.recordOutput("Drive/Steer SupplyCurrent/FL", drivetrain.getModule(0).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/FR", drivetrain.getModule(1).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/BL", drivetrain.getModule(2).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/BR", drivetrain.getModule(3).getSteerMotor().getSupplyCurrent().getValue());
 
         Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
