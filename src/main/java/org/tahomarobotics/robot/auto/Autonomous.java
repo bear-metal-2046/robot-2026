@@ -151,21 +151,21 @@ public class Autonomous {
 
         Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored)
                                 .raceWith(shooter.spinupShooter(chassis::getPose))
-                                .andThen(shoot(5));
+                                .andThen(shoot(5, 1.5));
 
         Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
 
         Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored)
                                 .raceWith(shooter.spinupShooter(chassis::getPose))
-                                .andThen(shoot(10));
+                                .andThen(shoot(10, 1.5));
 
         Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private Command shoot(double timeoutSeconds) {
+    private Command shoot(double timeoutSeconds, double tushPushWait) {
         Command aimShooter = shooter.aimShooter(chassis::getPose);
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
@@ -177,7 +177,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed())
-                        .andThen(index.alongWith(Commands.waitSeconds(1.5).andThen(collector.tushPush().repeatedly()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
