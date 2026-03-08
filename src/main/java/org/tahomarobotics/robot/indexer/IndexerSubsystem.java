@@ -92,7 +92,6 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
-        indexerBackRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
         indexerFrontRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
 
         switch(Identity.getIdentity()) {
@@ -116,6 +115,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 backMotor.optimizeBusUtilization();
 
                 registerSysIdRoutine("Back Indexer Motor", createBackIndexerSysid());
+                indexerBackRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+
                 break;
             
             case COMP_BOT_B: {          
@@ -131,27 +132,18 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     }
 
     void indexerBackRegisterSystemCheckRoutine(Supplier<Command> command) {
-        switch(Identity.getIdentity()) {
-            case BEARODACTYL:
-            default:
-                this.registerSystemCheckRoutine("indexerSystemCheck",command,
+                this.registerSystemCheckRoutine("indexerBackSystemCheck",command,
                     new SystemCheckMotor(
                         "indexerBackMotorCheck", 
                         backMotor,
                         INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
                         INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
-                break;
-            case COMP_BOT_B: {       
-                org.tinylog.Logger.error("Comp bot B doesnt have a back indexer motor bub");
-                break;
-            }
-        }
     };
 
     void indexerFrontRegisterSystemCheckRoutine(Supplier<Command> command) {
-        this.registerSystemCheckRoutine("indexerSystemCheck",command,
+        this.registerSystemCheckRoutine("indexerFrontSystemCheck",command,
             new SystemCheckMotor(
-                "indexerMotorCheck", 
+                "indexerFrontMotorCheck", 
                 frontMotor,
                 INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
                 INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
