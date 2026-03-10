@@ -131,7 +131,11 @@ public abstract class AbstractSubsystem extends SubsystemBase {
         }
 
         Current getAverageCurrent() {
-            return count > 0 ? total.div(count) : Amps.of(0);
+            Current avg = count > 0 ? total.div(count) : Amps.of(0);
+            Logger.recordOutput("SystemChecks/" + name, avg);
+            Logger.recordOutput("SystemChecks/" + name + "Min Nominal", minNominal);
+            Logger.recordOutput("SystemChecks/" + name + "Max Nominal", maxNominal);
+            return avg;
         }
 
         boolean getIsNominal() {
@@ -220,12 +224,18 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                             org.tinylog.Logger.error(name + " - " + motor.name + " has a fault! Check console above for details.");
                             motorGood = false;
                         }
-                        SmartDashboard.putBoolean(name + " Good", motorGood);
+                        SmartDashboard.putBoolean(name + " Good " + motor.name + " Min: " + roundToThou(motor.minNominal.in(Amps)) + " \n Max: " + roundToThou(motor.maxNominal.in(Amps)) + " Average: " + roundToThou(motor.getAverageCurrent().in(Amps)), motorGood);
                     }
             }));
         }
     }
-    
+
+    public static double roundToThou(double value) {
+       double rounded = Math.round(value * 1000.0) / 1000.0;
+       return rounded;
+
+    }
+
     public abstract Current getTotalCurrent();
     
     public static void logCurrent() {

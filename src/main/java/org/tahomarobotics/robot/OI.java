@@ -92,7 +92,7 @@ public class OI {
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
             shooter.aimShooter(chassis::getPose)
-            .alongWith(chassis.aimChassis(() -> shooter.isPassing().getAsBoolean(), shooter::isBackward)));
+            .alongWith(Commands.either(chassis.aimChassis(() -> shooter.isPassing().getAsBoolean(), shooter::isBackward), Commands.none(), shooter.isPassing().negate())));
 
         driverController.b().whileTrue(
             shooter.shootBackwards(chassis::getPose));
@@ -101,7 +101,8 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-            .whileTrue(indexer.index());
+            .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
+            
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push

@@ -169,17 +169,17 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 collectorRollerSystemCheck()
                 .alongWith(collectorPivotSystemCheck()),
             new SystemCheckMotor(
-                "Collector Roller Motor", 
+                "Collector Roller",
                 rollerMotor,
                 COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
                 COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
             new SystemCheckMotor(
-                "Collector Left Pivot Motor",
+                "Collector Left Pivot",
                 leftPivotMotor,
                 COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT, 
                 COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT),
             new SystemCheckMotor(
-                "Collector Right Pivot Motor",
+                "Collector Right Pivot",
                 rightPivotMotor,
                 COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT,
                 COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT)

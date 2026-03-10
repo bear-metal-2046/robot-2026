@@ -68,6 +68,8 @@ public class Autonomous {
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
+        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Depot Side)", getOurSideNearCollectAuto(true));
+        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Outpost Side)", getOurSideNearCollectAuto(false));
 
         var selected = autoChooser.getSelected();
 
@@ -137,6 +139,34 @@ public class Autonomous {
         org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
     }
 
+    private AutoPath getOurSideNearCollectAuto(boolean mirrored) {
+        String name = "ANTI DISRUPT - Our Side Near Collect Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command plowNear = chassis.pathCommand("Start to Plow Ourside Near", startingPoints, pathPoses, mirrored)
+                .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
+                        .andThen(collector.deploy())
+                        .andThen(collector.collect()))
+                .alongWith(shooter.zeroHoodCommand())
+                .alongWith(climber.zeroClimberCommand());
+
+        Command returnAndShoot = chassis.pathCommand("Ourside Near to Shoot", startingPoints, pathPoses, mirrored)
+                .raceWith(shooter.spinupShooter(chassis::getPose))
+                .andThen(shoot(5, 1.5));
+
+        Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
+                .raceWith(collector.collect());
+
+        Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored)
+                .raceWith(shooter.spinupShooter(chassis::getPose))
+                .andThen(shoot(10, 1.5));
+
+        Command NearCollectAuto = Commands.sequence(Commands.waitSeconds(0.5), plowNear, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, NearCollectAuto, startingPoints, pathPoses);
+    }
+
     private AutoPath getHalfFieldOurSideCollectAuto(boolean mirrored) {
         String name = "Half Field Our Side Collect Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
@@ -151,33 +181,33 @@ public class Autonomous {
 
         Command returnAndShoot = chassis.pathCommand("Ourside Center to Shoot", startingPoints, pathPoses, mirrored)
                                 .raceWith(shooter.spinupShooter(chassis::getPose))
-                                .andThen(shoot(5));
+                                .andThen(shoot(5, 1.5));
 
         Command plowDepot = chassis.pathCommand("Shoot to Depot", startingPoints, pathPoses, mirrored)
                                 .raceWith(collector.collect());
 
         Command returnFromDepot = chassis.pathCommand("Depot to Shoot", startingPoints, pathPoses, mirrored)
                                 .raceWith(shooter.spinupShooter(chassis::getPose))
-                                .andThen(shoot(10));
+                                .andThen(shoot(10, 1.5));
 
         Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private Command shoot(double timeoutSeconds) {
+    private Command shoot(double timeoutSeconds, double tushPushWait) {
         Command aimShooter = shooter.aimShooter(chassis::getPose);
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate())))
+        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
             .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
 
         return Commands.parallel(
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed())
-                        .andThen(index.alongWith(Commands.waitSeconds(1.5).andThen(collector.tushPush().repeatedly()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
