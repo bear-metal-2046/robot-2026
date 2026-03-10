@@ -69,7 +69,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command zeroWhenJammed() {
-        return collector.run(collector::zeroCollectorWhenJammes);
+        return collector.run(collector::zeroCollectorWhenJammed);
     }
 
     public Command eject() {

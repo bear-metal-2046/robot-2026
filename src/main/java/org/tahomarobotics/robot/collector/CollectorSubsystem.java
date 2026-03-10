@@ -202,10 +202,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
    }
 
 
-public void zeroCollectorWhenJammes() {
+public void zeroCollectorWhenJammed() {
     RobotController.getBatteryVoltage();
 
-    if (RobotController.getBatteryVoltage() < 1) {
+    if(rollerMotor.getSupplyCurrent().getValueAsDouble() > 1) {
         rightPivotMotor.setPosition(ZERO_POSITION);
         leftPivotMotor.setPosition(ZERO_POSITION);
         rollerMotor.setPosition(ZERO_POSITION);
