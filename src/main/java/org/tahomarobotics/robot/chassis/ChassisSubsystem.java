@@ -102,6 +102,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
+
+
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -170,6 +172,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public Rotation2d getOperatorPerspectiveForward() {
         return drivetrain.getOperatorForwardDirection();
     }
+
+
 
     @Override
     public void subsystemPeriodic() {
@@ -305,6 +309,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             setControl(brakeSwerve);
+        }
+
+        else {
+            setControl(driveFieldCentric
+                    .withVelocityX(speeds.vxMetersPerSecond)
+                    .withVelocityY(speeds.vyMetersPerSecond)
+                    .withRotationalRate(speeds.omegaRadiansPerSecond));
         }
 
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
@@ -509,6 +520,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         AimingMode(Pose2d bluePose) {
             this.bluePose = bluePose;
         }
+
 
         public Pose2d getTargetPose() {
             if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
