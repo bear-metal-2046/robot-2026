@@ -68,6 +68,10 @@ public class Collector implements CollectorIF {
         return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
     }
 
+    public Command zeroWhenJammed() {
+        return collector.run(collector::zeroCollectorWhenJammes);
+    }
+
     public Command eject() {
         return collector.runOnce(() -> collector.setRollerState(EJECTING));
     }

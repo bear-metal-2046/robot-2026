@@ -107,10 +107,15 @@ public class OI {
         // Hold LT - collector rollers
         driverController.leftTrigger().whileTrue(collector.collect());
         // LB - deploy/stow collector
+
+        driverController.rightTrigger().whileTrue(collector.zeroWhenJammed());
+
         driverController.leftBumper().onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
 
         // Start - Deploy/climb climber
         driverController.start().onTrue(Commands.either(climber.deploy(), climber.climb(), climber.isDeployed().negate()));
+
+
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

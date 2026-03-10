@@ -29,6 +29,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -199,6 +200,18 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             .and(isZeroed.negate())
             .onTrue(getZeroingCommand());
    }
+
+
+public void zeroCollectorWhenJammes() {
+    RobotController.getBatteryVoltage();
+
+    if (RobotController.getBatteryVoltage() < 1) {
+        rightPivotMotor.setPosition(ZERO_POSITION);
+        leftPivotMotor.setPosition(ZERO_POSITION);
+        rollerMotor.setPosition(ZERO_POSITION);
+    }
+}
+
 
 public Command getZeroingCommand() {
     return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))

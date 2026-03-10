@@ -59,6 +59,10 @@ public interface CollectorIF {
         return Commands.none();
     }
 
+    default Command zeroWhenJammed() {
+        return Commands.none();
+    }
+
     default Command tushPush() {
         return Commands.none();
     }
