@@ -36,6 +36,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
@@ -107,7 +108,9 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
-        private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration();
+        private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
+                .withCurrentLimits(new CurrentLimitsConfigs()
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1)));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
@@ -271,8 +274,30 @@ public class ChassisConstants {
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
+        public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI / 2, // radians per second
                 Math.PI * 2); // meters per second per second
+
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.382);
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.957);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.289);
+        static final Current CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.364);
+
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.064);
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.973);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.326);
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.409);
+
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.071);
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.619);
+        static final Current CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.313);
+        static final Current CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.399);
+
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.115);
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.907);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.302);
+        static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.376);
+
 }

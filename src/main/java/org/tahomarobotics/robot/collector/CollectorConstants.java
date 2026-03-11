@@ -35,7 +35,7 @@ import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
     // NOTE: placeholder speeds; update when finalized.
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(15);
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-30);
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
@@ -47,8 +47,17 @@ public class CollectorConstants {
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
+    
+   
+    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(1.2744);
+    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.4356);
+    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(2.0504);
+    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(0.61938);
 
-    //placeholder values, deployed should be at 0 according to Davis
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.384);
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(4.18);
+
+  
     static final Angle DEPLOYED_POSITION;
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
@@ -91,7 +100,7 @@ public class CollectorConstants {
             case BEARODACTYL:
             case SIMULATION:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
-                ROLLER_GEAR_RATIO = ((20d / 12d) + (20d / 12d) * (18d / 20d) * (20d / 18d))/2;
+                ROLLER_GEAR_RATIO = ((36d / 12d) + (36d / 12d) * (18d / 20d) * (20d / 18d))/2;
                 DEPLOYED_POSITION = Degrees.of(-11.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)

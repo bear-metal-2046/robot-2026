@@ -28,8 +28,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static org.tahomarobotics.robot.collector.CollectorConstants.PIVOT_ZERO_VELOCITY_THRESHOLD;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
 
@@ -88,13 +86,13 @@ public class Collector implements CollectorIF {
     public Command stow() {
         return collector.runOnce(() -> collector.setPivotState(STOWED));
     }
-
+    
     public Command tushPush() {
-        return collector.runOnce(() -> org.tinylog.Logger.info("Tush pushing..."))
-                .andThen(collector.runOnce(()-> collector.setPivotState(CollectorSubsystem.PivotState.PUSHING))
-                .andThen(Commands.waitUntil(() -> collector.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
-                .andThen(collector.runOnce(() -> collector.setPivotState(CollectorSubsystem.PivotState.DEPLOYED))))
-                .andThen(Commands.waitUntil(() -> collector.getLeftPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)));
+        return stow()
+            .andThen(Commands.waitSeconds(0.25))
+            .andThen(deploy())
+            .andThen(Commands.waitSeconds(0.75))
+            .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 
     public Trigger isCollecting() {

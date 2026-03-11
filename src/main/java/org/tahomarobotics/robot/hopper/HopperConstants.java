@@ -28,7 +28,9 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 
+import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
@@ -40,8 +42,13 @@ public class HopperConstants {
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
-    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(50);
-    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-50);
+    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
+    
+    
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(1.95862948207);
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(2.44488095238);
+
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 

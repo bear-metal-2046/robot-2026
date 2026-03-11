@@ -34,6 +34,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 import org.littletonrobotics.junction.Logger;
@@ -41,8 +43,15 @@ import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+
+import java.util.function.Supplier;
+
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT;
 
 public final class IndexerSubsystem extends AbstractSubsystem {
     private final TalonFX frontMotor = new TalonFX(INDEXER_MOTOR_ID);
@@ -83,6 +92,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
+        indexerFrontRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+
         switch(Identity.getIdentity()) {
             case SIMULATION:
             case BEARODACTYL:
@@ -104,6 +115,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 backMotor.optimizeBusUtilization();
 
                 registerSysIdRoutine("Back Indexer Motor", createBackIndexerSysid());
+                indexerBackRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+
                 break;
             
             case COMP_BOT_B: {          
@@ -118,6 +131,25 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         simulation = new IndexerSimulation(frontMotor.getSimState());
     }
 
+    void indexerBackRegisterSystemCheckRoutine(Supplier<Command> command) {
+                this.registerSystemCheckRoutine("Indexer Back",command,
+                    new SystemCheckMotor(
+                        "Indexer Back Motor",
+                        backMotor,
+                        INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
+                        INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
+    };
+
+    void indexerFrontRegisterSystemCheckRoutine(Supplier<Command> command) {
+        this.registerSystemCheckRoutine("Indexer Front",command,
+            new SystemCheckMotor(
+                "Indexer Front Motor",
+                frontMotor,
+                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
+                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
+        }
+
+
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
         Logger.recordOutput("Indexer/Requested Velocity", state.targetVelocity);
@@ -127,6 +159,13 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         }
     }
 
+    private Command indexerSystemCheckCommand() {
+        return Commands.run(() -> setState(IndexerState.INDEXING))
+            .withTimeout(5)
+            .andThen(Commands.runOnce(() -> setState(IndexerState.IDLE)))
+            .withName("indexer system check");
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
@@ -134,6 +173,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Indexer/Current", currentSignal.getValue());
         if (backMotor != null) {
+            BaseStatusSignal.refreshAll(backVoltageSignal, backVelocitySignal, backCurrentSignal);
             Logger.recordOutput("Indexer/Back Motor Velocity", backVelocitySignal.getValue());
             Logger.recordOutput("Indexer/Back Motor Voltage", backVoltageSignal.getValue());
             Logger.recordOutput("Indexer/Back Motor Current", backCurrentSignal.getValue());
@@ -172,6 +212,14 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 this
             )
         );
+    }
+
+    public boolean isMoving() {
+        if (backMotor != null) {
+            return !backVelocitySignal.getValue().isNear(RotationsPerSecond.of(0), IndexerConstants.EJECT_THRESHOLD);
+        }
+
+        return true;
     }
 
     @Override

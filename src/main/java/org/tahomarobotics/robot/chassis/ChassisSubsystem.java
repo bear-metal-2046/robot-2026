@@ -147,6 +147,57 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         setUpHeadingPID();
 
+        registerSystemCheckRoutine("Chassis Drive",
+                () -> Commands.run(() -> drive(new ChassisSpeeds(
+                        MetersPerSecond.of(0), MetersPerSecond.of(0), RotationsPerSecond.of(3d))))
+                        .withTimeout(5)
+                        .finallyDo(() -> drivetrain.setControl(new SwerveRequest.Idle())),
+                new SystemCheckMotor("Chassis Front Left Drive",
+                        drivetrain.getModule(0).getDriveMotor(),
+                        CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT,
+                        CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Front Right Drive",
+                        drivetrain.getModule(1).getDriveMotor(),
+                        CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT,
+                        CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Back Left Drive",
+                        drivetrain.getModule(2).getDriveMotor(),
+                        CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT,
+                        CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Back Right Drive",
+                        drivetrain.getModule(3).getDriveMotor(),
+                        CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT,
+                        CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT)
+        );
+
+        registerSystemCheckRoutine("Chassis Steer",
+                () -> Commands.run(() -> drivetrain.setControl(sysIdSteer.withVolts(Volts.of(2))))
+                        .withTimeout(5)
+                        .finallyDo(() -> drivetrain.setControl(new SwerveRequest.Idle())),
+                new SystemCheckMotor("Chassis Front Left Steer",
+                        drivetrain.getModule(0).getSteerMotor(),
+                        CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT,
+                        CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Front Right Steer",
+                        drivetrain.getModule(1).getSteerMotor(),
+                        CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT,
+                        CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Back Left Steer",
+                        drivetrain.getModule(2).getSteerMotor(),
+                        CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT,
+                        CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT),
+
+                new SystemCheckMotor("Chassis Back Right Steer",
+                        drivetrain.getModule(3).getSteerMotor(),
+                        CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
+                        CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
+        );
+
         // SmartDashboard.putNumber("Steer kP", 0);
         // SmartDashboard.putNumber("Steer kI", 0);
         // SmartDashboard.putNumber("Steer kD", 0);
@@ -165,6 +216,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // setSteerSlot0Configs(cfg);
         // }
         // ).ignoringDisable(true));
+
+
+
 
 
     }
@@ -193,10 +247,15 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
 
-        Logger.recordOutput("Drive/SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Drive SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+
+        Logger.recordOutput("Drive/Steer SupplyCurrent/FL", drivetrain.getModule(0).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/FR", drivetrain.getModule(1).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/BL", drivetrain.getModule(2).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Drive/Steer SupplyCurrent/BR", drivetrain.getModule(3).getSteerMotor().getSupplyCurrent().getValue());
 
         Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
@@ -481,6 +540,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         null,
                         this));
     }
+
+
+
 
     public Pose2d getPose() {
         return drivetrain.getState().Pose;

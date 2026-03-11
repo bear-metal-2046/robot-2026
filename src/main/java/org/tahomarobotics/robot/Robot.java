@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot;
 
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
@@ -39,6 +40,7 @@ import org.tahomarobotics.robot.util.WatchDog;
 public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
+    private Command autoCommand;
 
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -59,6 +61,8 @@ public class Robot extends LoggedRobot {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
         } else {
+            WatchDog.disableWatchdog(this);
+            WatchDog.disableWatchdog(CommandScheduler.getInstance());
             // initialize AdvantageScope publishing
             Logger.addDataReceiver(new WPILOGWriter("/u/logs" ));
         }
@@ -91,10 +95,15 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        var autoCommand = robotContainer.auto.getAutonomousCommand();
+        autoCommand = robotContainer.auto.getAutonomousCommand();
         if (autoCommand != null) {
             CommandScheduler.getInstance().schedule(autoCommand);
         }
+    }
+
+    @Override
+    public void autonomousExit() {
+        autoCommand.cancel();
     }
 
     @Override

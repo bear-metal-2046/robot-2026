@@ -40,6 +40,8 @@ public class ShooterConstants {
     public static final Voltage HOOD_ZERO_VOLTAGE = Volts.of(-1);
     public static final double HOOD_ZERO_WAIT_TIME_SEC = 0.15;
     public static final AngularVelocity HOOD_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(0.5);
+
+    public static final AngularVelocity SHOOTER_TARGET_VELOCITY_THRESHOLD = RotationsPerSecond.of(3);
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
         case COMP_BOT_B -> Degrees.of(-3.4);
@@ -49,6 +51,7 @@ public class ShooterConstants {
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = Degrees.of(50);
+    public static final Angle HOOD_BACKWARDS_ANGLE = MIN_HOOD_ANGLE;
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
@@ -56,14 +59,14 @@ public class ShooterConstants {
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
     
     //TODO: tune these values later
-    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(5);
-    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(20);
-    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(30);
-    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(10);
-    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(30);
+    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(0.7468 * 0.9);
+    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(0.7468 * 1.1);
+    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(2.9172*0.9);
+    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(2.9172*1.1);
+    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(6.78355*0.9);
+    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(6.78355*1.1);
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(5.67234*0.9);
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(5.67234*1.1);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -212,17 +215,17 @@ public class ShooterConstants {
 
 
 
-    public static final double BLUE_SHOOTING_LINE_X = 4.75;  // Center of blue trench
-    public static final double RED_SHOOTING_LINE_X = 11.75;  // Center of red trench
+    public static final double BLUE_SHOOTING_LINE_X = 5.25;  // Center of blue trench
+    public static final double RED_SHOOTING_LINE_X = 11.25;  // Center of red trench
 
     public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 0.0), new Translation2d(5.75, 2.0));
+            new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
     public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 6.0), new Translation2d(5.75, 8.0));
+            new Translation2d(3.75, 6.0), new Translation2d(5.5, 8.0));
     public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(10.75, 0.0), new Translation2d(12.75, 2.0));
+            new Translation2d(11, 0.0), new Translation2d(12.75, 2.0));
     public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(10.75, 6.0), new Translation2d(12.75, 8.0));
+            new Translation2d(11, 6.0), new Translation2d(12.75, 8.0));
 
     public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
     public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity

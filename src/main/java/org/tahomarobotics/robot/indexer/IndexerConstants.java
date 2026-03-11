@@ -29,13 +29,13 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import edu.wpi.first.units.measure.Time;
 
 import org.tahomarobotics.robot.util.Identity;
 
-import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
@@ -48,13 +48,25 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
+        private static final double NOMINAL_THRESHOLD = 0.1;
+    private static final double FRONT_CURRENT_AVERAGE = 18.32297;
+    private static final double BACK_CURRENT_AVERAGE = 61.657142; 
+    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
+    static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
+
+    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(80);
+    static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived
@@ -120,7 +132,10 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_BACK_GEAR_RATIO))
+                        .withCurrentLimits(new CurrentLimitsConfigs()
+                                .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT)
+                                .withSupplyCurrentLowerTime(INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME));
                 break;
         }
     }
