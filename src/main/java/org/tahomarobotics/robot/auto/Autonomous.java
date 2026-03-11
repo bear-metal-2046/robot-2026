@@ -70,6 +70,8 @@ public class Autonomous {
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
         autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Depot Side)", getOurSideNearCollectAuto(true));
         autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Outpost Side)", getOurSideNearCollectAuto(false));
+        autoChooser.addOption("Bootleg Citrus Auto (Depot Side)", bootlegCitrusAuto(true));
+        autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
 
         var selected = autoChooser.getSelected();
 
@@ -193,6 +195,16 @@ public class Autonomous {
         Command halfFieldCollectAuto = Commands.sequence(plowCenter, returnAndShoot, plowDepot, returnFromDepot).withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath bootlegCitrusAuto(boolean mirrored) {
+        String name = "Bootleg Citrus Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command startToShoot = chassis.pathCommand("Citrus Start to Shoot", startingPoints, pathPoses, mirrored);
+        return new AutoPath(name, startToShoot, startingPoints, pathPoses);
+        
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
