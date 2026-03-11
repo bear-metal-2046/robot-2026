@@ -43,4 +43,7 @@ public final class FieldConstants {
             new Rotation2d());
 
     public static final Pose2d RED_HUB_POSE = FlippingUtil.flipFieldPose(BLUE_HUB_POSE);
+
+    public static final double BLUE_WALL_LINE = 0.0;
+    public static final double RED_WALL_LINE = 16.5;
 }

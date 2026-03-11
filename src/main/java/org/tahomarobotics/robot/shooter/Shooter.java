@@ -64,7 +64,10 @@ public class Shooter implements ShooterIF {
         return shooter.run(() -> {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
+            double wallDistance = getDistanceToWall(pose);
             ShooterConstants.ShooterSolution solution;
+            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * wallDistance);
+
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
                 updateShooterMode(pose);
@@ -77,7 +80,7 @@ public class Shooter implements ShooterIF {
                 );
             } else if (shooter.isPassing()) {
                 solution = new ShooterConstants.ShooterSolution(
-                        ShooterConstants.PASSING_SHOOTER_VELOCITY,
+                        passingVelocity,
                         ShooterConstants.PASSING_HOOD_ANGLE);
             } else {
                 solution = ShooterConstants.getShooterSolution(distance);
@@ -130,10 +133,22 @@ public class Shooter implements ShooterIF {
         return Meters.of(distance);
     }
 
+    private double getDistanceToWall(Pose2d pose) {
+        double wallX = getTargetWallPose();
+        double distance = Math.abs(pose.getX() - wallX);
+        return distance;
+    }
+
     private Pose2d getTargetHubPose() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
+    }
+
+    private double getTargetWallPose() {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        return isRedAlliance ? FieldConstants.RED_WALL_LINE : FieldConstants.BLUE_WALL_LINE;
     }
 
     public Command zeroHoodCommand() {
