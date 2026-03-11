@@ -102,8 +102,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-
-
+    private final SwerveDriveLimiter swerveDriveLimiter;
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -142,6 +141,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
+        swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
+        swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -226,8 +227,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public Rotation2d getOperatorPerspectiveForward() {
         return drivetrain.getOperatorForwardDirection();
     }
-
-
 
     @Override
     public void subsystemPeriodic() {
@@ -367,16 +366,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
+            swerveDriveLimiter.reset(getSpeeds());
             setControl(brakeSwerve);
         }
-
         else {
+            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
             setControl(driveFieldCentric
                     .withVelocityX(speeds.vxMetersPerSecond)
                     .withVelocityY(speeds.vyMetersPerSecond)
                     .withRotationalRate(speeds.omegaRadiansPerSecond));
         }
-
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
@@ -387,7 +386,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
+        ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
+            speeds.omegaRadiansPerSecond));
 
+        setControl(driveFieldCentric
+            .withVelocityX(speeds.vxMetersPerSecond)
+            .withVelocityY(speeds.vyMetersPerSecond)
+            .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
     public void resetProfiledPIDController() {
