@@ -122,7 +122,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        public static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(80);
 
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
@@ -268,12 +268,12 @@ public class ChassisConstants {
                         WHEEL_COF,
                         DRIVE_MOTOR,
                         DRIVE_GEAR_RATIO,
-                        Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
+                        DRIVE_SUPPLY_CURRENT_LIMIT,
                         1),
                         MODULE_POSITIONS);
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
-        public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
+        public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(-6);
         public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
