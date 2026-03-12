@@ -94,11 +94,10 @@ public class Collector implements CollectorIF {
         return stow()
                 .andThen(Commands.waitSeconds(0.25))
                 .andThen(deploy())
-                .andThen(collector.runOnce(() -> collector.setRollerState(COLLECTING)))
                 .andThen(Commands.waitSeconds(0.75))
                 .finallyDo(() -> {
                     collector.setPivotState(DEPLOYED);
-                    collector.setRollerState(IDLE);
+                    collector.setRollerState(COLLECTING);
                 });
     }
 
