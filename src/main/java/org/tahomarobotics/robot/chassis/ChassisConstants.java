@@ -113,11 +113,11 @@ public class ChassisConstants {
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(100))); // TODO: Replace placeholders
+                        .withSupplyCurrentLowerLimit(Amps.of(40))); // TODO: Replace placeholders
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLimit(Amps.of(100))); // TODO: Replace placeholders
+                        .withSupplyCurrentLowerLimit(Amps.of(40))); // TODO: Replace placeholders
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
