@@ -98,6 +98,7 @@ public class Collector implements CollectorIF {
                 .andThen(Commands.waitSeconds(0.75))
                 .finallyDo(() -> {
                     collector.setPivotState(DEPLOYED);
+                    collector.setRollerState(IDLE);
                 });
     }
 
