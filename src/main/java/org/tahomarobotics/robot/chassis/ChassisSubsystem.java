@@ -559,7 +559,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
 
         // To avoid creating noise, don't apply the adjustment if the robot is moving very slowly
-        if (totalVel.isNear(MetersPerSecond.of(0), MetersPerSecond.of(0.2))) {
+        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.3))) {
             return pose;
         }
 
