@@ -86,8 +86,8 @@ public class ShooterConstants {
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
-        // Still tuning shot table values
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0); // Shooter might not be very accurate and consistent for far shots
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.611);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
     }
 
     public record ShooterSolution(
