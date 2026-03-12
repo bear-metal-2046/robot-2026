@@ -146,7 +146,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         translationAccelerationLimiter = new SlewRateLimiter(
                 MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeedMagnitude(getSpeeds()));
         rotationAccelerationLimiter = new SlewRateLimiter(
-                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),Math.abs(getSpeeds().omegaRadiansPerSecond));
+                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -238,9 +238,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
         double limitedTranslationSpeed = translationAccelerationLimiter.calculate(getSpeedMagnitude(speeds));
-        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(Math.abs(speeds.omegaRadiansPerSecond));
+        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
         double transRatio = getSpeedMagnitude(speeds) != 0 ? limitedTranslationSpeed / getSpeedMagnitude(speeds) : 1;
-        double rotRatio = speeds.omegaRadiansPerSecond != 0 ? limitedRotationSpeed / Math.abs(speeds.omegaRadiansPerSecond) : 1;
+        double rotRatio = speeds.omegaRadiansPerSecond != 0 ? limitedRotationSpeed / speeds.omegaRadiansPerSecond : 1;
         return new ChassisSpeeds(speeds.vxMetersPerSecond*transRatio, speeds.vyMetersPerSecond*transRatio,
                 speeds.omegaRadiansPerSecond*rotRatio);
     }
@@ -384,7 +384,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             translationAccelerationLimiter.reset(getSpeedMagnitude(getSpeeds()));
-            rotationAccelerationLimiter.reset(Math.abs(getSpeeds().omegaRadiansPerSecond));
+            rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
             Logger.recordOutput("Test/limitedRotation", 0d);
             setControl(brakeSwerve);
         }
