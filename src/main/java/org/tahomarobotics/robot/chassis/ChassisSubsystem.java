@@ -230,12 +230,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private double getSpeedMagnitude(ChassisSpeeds speeds) {
+        Logger.recordOutput("Test/getSpeedMagnitude", Math.abs(Math.hypot(speeds.vxMetersPerSecond,speeds.vyMetersPerSecond)));
         return Math.abs(Math.hypot(speeds.vxMetersPerSecond,speeds.vyMetersPerSecond));
     }
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
         double limitedSpeed = chassisAccelerationLimiter.calculate(getSpeedMagnitude(speeds));
-        double ratio = limitedSpeed / getSpeedMagnitude(speeds);
+        double ratio = getSpeedMagnitude(speeds) != 0 ? limitedSpeed / getSpeedMagnitude(speeds) : 1;
         return new ChassisSpeeds(speeds.vxMetersPerSecond*ratio, speeds.vyMetersPerSecond*ratio, speeds.omegaRadiansPerSecond);
     }
 
@@ -382,10 +383,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
         else {
             ChassisSpeeds limited = limitAcceleration(speeds);
+            Logger.recordOutput("Test/RequestedX", limited.vxMetersPerSecond);
+            Logger.recordOutput("Test/RequestedY", limited.vyMetersPerSecond);
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
-                    .withRotationalRate(limited.omegaRadiansPerSecond));
+                    .withRotationalRate(speeds.omegaRadiansPerSecond));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
@@ -401,7 +404,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         setControl(driveFieldCentric
             .withVelocityX(limited.vxMetersPerSecond)
             .withVelocityY(limited.vyMetersPerSecond)
-            .withRotationalRate(limited.omegaRadiansPerSecond));
+            .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
     public void resetProfiledPIDController() {
