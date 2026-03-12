@@ -83,6 +83,8 @@ public class ChassisConstants {
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
+        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(1.25);
+
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555);
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
