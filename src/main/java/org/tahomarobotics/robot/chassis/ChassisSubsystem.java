@@ -103,7 +103,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-    private final SlewRateLimiter chassisAccelerationLimiter;
+    private final SlewRateLimiter translationAccelerationLimiter;
+    private final SlewRateLimiter rotationAccelerationLimiter;
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -142,8 +143,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-        chassisAccelerationLimiter = new SlewRateLimiter(
+        translationAccelerationLimiter = new SlewRateLimiter(
                 MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeedMagnitude(getSpeeds()));
+        rotationAccelerationLimiter = new SlewRateLimiter(
+                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),Math.abs(getSpeeds().omegaRadiansPerSecond));
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -230,14 +233,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private double getSpeedMagnitude(ChassisSpeeds speeds) {
-        Logger.recordOutput("Test/getSpeedMagnitude", Math.abs(Math.hypot(speeds.vxMetersPerSecond,speeds.vyMetersPerSecond)));
         return Math.abs(Math.hypot(speeds.vxMetersPerSecond,speeds.vyMetersPerSecond));
     }
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-        double limitedSpeed = chassisAccelerationLimiter.calculate(getSpeedMagnitude(speeds));
-        double ratio = getSpeedMagnitude(speeds) != 0 ? limitedSpeed / getSpeedMagnitude(speeds) : 1;
-        return new ChassisSpeeds(speeds.vxMetersPerSecond*ratio, speeds.vyMetersPerSecond*ratio, speeds.omegaRadiansPerSecond);
+        double limitedTranslationSpeed = translationAccelerationLimiter.calculate(getSpeedMagnitude(speeds));
+        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(Math.abs(speeds.omegaRadiansPerSecond));
+        double transRatio = getSpeedMagnitude(speeds) != 0 ? limitedTranslationSpeed / getSpeedMagnitude(speeds) : 1;
+        double rotRatio = speeds.omegaRadiansPerSecond != 0 ? limitedRotationSpeed / Math.abs(speeds.omegaRadiansPerSecond) : 1;
+        return new ChassisSpeeds(speeds.vxMetersPerSecond*transRatio, speeds.vyMetersPerSecond*transRatio,
+                speeds.omegaRadiansPerSecond*rotRatio);
     }
 
     @Override
@@ -378,17 +383,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            chassisAccelerationLimiter.reset(getSpeedMagnitude(getSpeeds()));
+            translationAccelerationLimiter.reset(getSpeedMagnitude(getSpeeds()));
+            rotationAccelerationLimiter.reset(Math.abs(getSpeeds().omegaRadiansPerSecond));
             setControl(brakeSwerve);
         }
         else {
             ChassisSpeeds limited = limitAcceleration(speeds);
-            Logger.recordOutput("Test/RequestedX", limited.vxMetersPerSecond);
-            Logger.recordOutput("Test/RequestedY", limited.vyMetersPerSecond);
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
-                    .withRotationalRate(speeds.omegaRadiansPerSecond));
+                    .withRotationalRate(limited.omegaRadiansPerSecond));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
@@ -404,7 +408,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         setControl(driveFieldCentric
             .withVelocityX(limited.vxMetersPerSecond)
             .withVelocityY(limited.vyMetersPerSecond)
-            .withRotationalRate(speeds.omegaRadiansPerSecond));
+            .withRotationalRate(limited.omegaRadiansPerSecond));
     }
 
     public void resetProfiledPIDController() {
