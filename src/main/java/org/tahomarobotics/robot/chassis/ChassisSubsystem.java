@@ -103,8 +103,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-    private final SlewRateLimiter translationAccelerationLimiter;
+    private final SlewRateLimiter translationXAccelerationLimiter;
+    private final SlewRateLimiter translationYAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
+
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -143,8 +145,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-        translationAccelerationLimiter = new SlewRateLimiter(
-                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeedMagnitude(getSpeeds()));
+        translationXAccelerationLimiter = new SlewRateLimiter(
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vxMetersPerSecond);
+        translationYAccelerationLimiter = new SlewRateLimiter(
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vyMetersPerSecond);
         rotationAccelerationLimiter = new SlewRateLimiter(
                 MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
@@ -232,16 +236,14 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return drivetrain.getOperatorForwardDirection();
     }
 
-    private double getSpeedMagnitude(ChassisSpeeds speeds) {
-        return Math.abs(Math.hypot(speeds.vxMetersPerSecond,speeds.vyMetersPerSecond));
-    }
-
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-        double limitedTranslationSpeed = translationAccelerationLimiter.calculate(getSpeedMagnitude(speeds));
+        double limitedTranslationXSpeed = translationXAccelerationLimiter.calculate(speeds.vxMetersPerSecond);
+        double limitedTranslationYSpeed = translationXAccelerationLimiter.calculate(speeds.vyMetersPerSecond);
         double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
-        double transRatio = getSpeedMagnitude(speeds) != 0 ? limitedTranslationSpeed / getSpeedMagnitude(speeds) : 1;
+        double transXRatio = speeds.vxMetersPerSecond != 0 ? limitedTranslationXSpeed / speeds.vxMetersPerSecond : 1;
+        double transYRatio = speeds.vyMetersPerSecond != 0 ? limitedTranslationYSpeed / speeds.vyMetersPerSecond : 1;
         double rotRatio = speeds.omegaRadiansPerSecond != 0 ? limitedRotationSpeed / speeds.omegaRadiansPerSecond : 1;
-        return new ChassisSpeeds(speeds.vxMetersPerSecond*transRatio, speeds.vyMetersPerSecond*transRatio,
+        return new ChassisSpeeds(speeds.vxMetersPerSecond*transXRatio, speeds.vyMetersPerSecond*transYRatio,
                 speeds.omegaRadiansPerSecond*rotRatio);
     }
 
@@ -383,14 +385,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            translationAccelerationLimiter.reset(getSpeedMagnitude(getSpeeds()));
+            translationXAccelerationLimiter.reset(getSpeeds().vxMetersPerSecond);
+            translationYAccelerationLimiter.reset(getSpeeds().vyMetersPerSecond);
             rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
-            Logger.recordOutput("Test/limitedRotation", 0d);
             setControl(brakeSwerve);
         }
         else {
             ChassisSpeeds limited = limitAcceleration(speeds);
-            Logger.recordOutput("Test/limitedRotation", limited.omegaRadiansPerSecond);
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
