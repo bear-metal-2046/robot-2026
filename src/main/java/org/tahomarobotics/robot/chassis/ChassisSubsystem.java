@@ -385,10 +385,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
             translationAccelerationLimiter.reset(getSpeedMagnitude(getSpeeds()));
             rotationAccelerationLimiter.reset(Math.abs(getSpeeds().omegaRadiansPerSecond));
+            Logger.recordOutput("Test/limitedRotation", 0d);
             setControl(brakeSwerve);
         }
         else {
             ChassisSpeeds limited = limitAcceleration(speeds);
+            Logger.recordOutput("Test/limitedRotation", limited.omegaRadiansPerSecond);
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)

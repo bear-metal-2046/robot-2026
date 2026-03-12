@@ -274,6 +274,7 @@ public class ChassisConstants {
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(-6);
+        //required to be in RadiansPerSecondPerSecond unless some additional code changes in ChassisSubsystem
         public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
         public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 4);
 
