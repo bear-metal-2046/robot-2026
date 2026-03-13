@@ -112,10 +112,12 @@ public class ChassisConstants {
         // I don't know if this approach will work
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(Amps.of(40))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
                         .withSupplyCurrentLowerLimit(Amps.of(40))); // TODO: Replace placeholders
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(Amps.of(40))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
                         .withSupplyCurrentLowerLimit(Amps.of(40))); // TODO: Replace placeholders
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
