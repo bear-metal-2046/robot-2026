@@ -238,13 +238,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
         double limitedTranslationXSpeed = translationXAccelerationLimiter.calculate(speeds.vxMetersPerSecond);
-        double limitedTranslationYSpeed = translationXAccelerationLimiter.calculate(speeds.vyMetersPerSecond);
+        double limitedTranslationYSpeed = translationYAccelerationLimiter.calculate(speeds.vyMetersPerSecond);
         double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
-        double transXRatio = speeds.vxMetersPerSecond != 0 ? limitedTranslationXSpeed / speeds.vxMetersPerSecond : 1;
-        double transYRatio = speeds.vyMetersPerSecond != 0 ? limitedTranslationYSpeed / speeds.vyMetersPerSecond : 1;
-        double rotRatio = speeds.omegaRadiansPerSecond != 0 ? limitedRotationSpeed / speeds.omegaRadiansPerSecond : 1;
-        return new ChassisSpeeds(speeds.vxMetersPerSecond*transXRatio, speeds.vyMetersPerSecond*transYRatio,
-                speeds.omegaRadiansPerSecond*rotRatio);
+        return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed,
+                limitedRotationSpeed);
     }
 
     @Override
