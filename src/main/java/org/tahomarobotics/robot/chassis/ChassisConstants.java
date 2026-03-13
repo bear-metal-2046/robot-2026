@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.chassis;
 
 import com.ctre.phoenix6.configs.*;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
@@ -110,7 +111,8 @@ public class ChassisConstants {
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLowerTime(Seconds.of(0.1)));
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1)))
+                .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
@@ -122,7 +124,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        private static final double DRIVE_SUPPLY_CURRENT_LIMIT = 80;
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(80);
 
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
@@ -268,13 +270,15 @@ public class ChassisConstants {
                         WHEEL_COF,
                         DRIVE_MOTOR,
                         DRIVE_GEAR_RATIO,
-                        Amps.ofBaseUnits(DRIVE_SUPPLY_CURRENT_LIMIT),
+                        DRIVE_SUPPLY_CURRENT_LIMIT,
                         1),
                         MODULE_POSITIONS);
                         
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
-        public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(6);
+        public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(-6);
+        //required to be in RadiansPerSecondPerSecond unless some additional code changes in ChassisSubsystem
         public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
+        public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 4);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI / 2, // radians per second
