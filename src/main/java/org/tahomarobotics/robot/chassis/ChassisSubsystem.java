@@ -405,7 +405,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         setControl(driveFieldCentric
             .withVelocityX(limited.vxMetersPerSecond)
             .withVelocityY(limited.vyMetersPerSecond)
-            .withRotationalRate(limited.omegaRadiansPerSecond));
+            .withRotationalRate(speeds.omegaRadiansPerSecond));
     }
 
     public void resetProfiledPIDController() {
