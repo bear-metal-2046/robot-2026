@@ -53,7 +53,9 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -102,11 +104,14 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
     private Rotation2d aimingTargetAngle;
+    private Pose2d sotmAdjustedPose = new Pose2d();
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
     private final SlewRateLimiter translationXAccelerationLimiter;
     private final SlewRateLimiter translationYAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
+
+    private final ChassisSpeeds lastSpeeds = new ChassisSpeeds();
 
     private final ProfiledPIDController profiledPIDController;
 
@@ -258,7 +263,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
 
         Logger.recordOutput("Drive/OdometryPose", state.Pose);
-        Logger.recordOutput("Drive/PoseAfterTOF", getSOTMAdjustedPose());
+        Logger.recordOutput("Drive/PoseAfterTOF", sotmAdjustedPose);
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
@@ -282,6 +287,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Log trench protection regions
         logTrenchRegions();
+
+        // Update last speeds for acceleration tracking
+        lastSpeeds.vxMetersPerSecond = state.Speeds.vxMetersPerSecond;
+        lastSpeeds.vyMetersPerSecond = state.Speeds.vyMetersPerSecond;
+        lastSpeeds.omegaRadiansPerSecond = state.Speeds.omegaRadiansPerSecond;
     }
 
     public ChassisSimulation getSimulation() {
@@ -399,7 +409,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
-        aimingTargetAngle = getSOTMAdjustedPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
+        sotmAdjustedPose = calculateSOTMAdjustedPose(speeds);
+        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
             state.Pose.getRotation().getRadians(),
@@ -407,7 +418,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Limit maximum acceleration
         ChassisSpeeds limited = limitAcceleration(speeds);
-                // Limit maximum speed during aiming
+        // Limit maximum speed during aiming
         LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(limited.vxMetersPerSecond * limited.vxMetersPerSecond + limited.vyMetersPerSecond * limited.vyMetersPerSecond));
         double scale = Math.min(MAX_AIMING_VELOCITY.in(MetersPerSecond) / totalVel.in(MetersPerSecond), 1);
         
@@ -562,14 +573,35 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         this));
     }
 
+    private Pose2d calculateSOTMAdjustedPose(ChassisSpeeds requestedSpeeds) {
+        ChassisSpeeds currentSpeeds = getSpeeds();
+        Time dt = Seconds.of(0.02); // Assuming standard 50Hz TimedRobot loop
 
+        // 1. Measured acceleration (what the robot physically did over the last 20ms)
+        LinearAcceleration measuredAccelX = MetersPerSecond.of(currentSpeeds.vxMetersPerSecond).minus(MetersPerSecond.of(lastSpeeds.vxMetersPerSecond)).div(dt);
+        LinearAcceleration measuredAccelY = MetersPerSecond.of(currentSpeeds.vyMetersPerSecond).minus(MetersPerSecond.of(lastSpeeds.vyMetersPerSecond)).div(dt);
 
+        // // 2. Requested acceleration (what the inputs are asking the robot to do next)
+        // LinearAcceleration requestedAccelX = MetersPerSecond.of(requestedSpeeds.vxMetersPerSecond).minus(MetersPerSecond.of(currentSpeeds.vxMetersPerSecond)).div(dt);
+        // LinearAcceleration requestedAccelY = MetersPerSecond.of(requestedSpeeds.vyMetersPerSecond).minus(MetersPerSecond.of(currentSpeeds.vyMetersPerSecond)).div(dt);
 
+        // // Average them to predict acceleration during the time of flight
+        // // This balances actual physical momentum with future driver intent
+        // LinearAcceleration accelX = measuredAccelX.plus(requestedAccelX).div(2.0);
+        // LinearAcceleration accelY = measuredAccelY.plus(requestedAccelY).div(2.0);
+
+        return calculateSOTMAdjustedPose(measuredAccelX, measuredAccelY);
+    }    
+    
     public Pose2d getPose() {
         return drivetrain.getState().Pose;
     }
 
     public Pose2d getSOTMAdjustedPose() {
+        return sotmAdjustedPose;
+    }
+
+    private Pose2d calculateSOTMAdjustedPose(LinearAcceleration accelerationX, LinearAcceleration accelerationY) {
         Pose2d pose = drivetrain.getState().Pose;
 
         ChassisSpeeds speeds = drivetrain.getState().Speeds;
@@ -580,9 +612,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             return pose;
         }
 
-        Distance x = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF);
-        Distance y = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF);
-        return pose.plus(new Transform2d(x, y, Rotation2d.fromDegrees(0)));
+        // Use ds = v*dt + 0.5*a*dt^2 (second order position prediction)
+        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
+            .plus(accelerationX.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
+        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
+            .plus(accelerationY.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
+        return pose.plus(new Transform2d(dx, dy, Rotation2d.fromDegrees(0)));
     }
 
     public ChassisSpeeds getSpeeds() {

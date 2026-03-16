@@ -53,7 +53,7 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default Command aimShooter(Supplier<Pose2d> poseSupplier) {
+    default Command aimShooter(Supplier<Pose2d> predictedPoseSupplier, Supplier<Pose2d> poseSupplier) {
         return Commands.none();
     }
 
