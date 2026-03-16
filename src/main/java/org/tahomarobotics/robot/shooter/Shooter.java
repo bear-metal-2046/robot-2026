@@ -102,10 +102,8 @@ public class Shooter implements ShooterIF {
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
 
-        }).finallyDo(() -> {
-            shooter.idle();
-            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-        }).withName("Aim Shooter");
+        }).finallyDo(shooter::stopShooterWheel)
+        .withName("Aim Shooter");
     }
 
     public Command spinupShooter(Supplier<Pose2d> poseSupplier) {
