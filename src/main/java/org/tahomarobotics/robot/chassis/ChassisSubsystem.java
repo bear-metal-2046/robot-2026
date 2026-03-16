@@ -43,6 +43,7 @@ import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -100,7 +101,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-    private final SwerveDriveLimiter swerveDriveLimiter;
+    private final SlewRateLimiter translationXAccelerationLimiter;
+    private final SlewRateLimiter translationYAccelerationLimiter;
+    private final SlewRateLimiter rotationAccelerationLimiter;
+
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -138,8 +142,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-        swerveDriveLimiter = new SwerveDriveLimiter(drivetrain.getKinematics(), ChassisConstants.MAX_ACCELERATION);
-        swerveDriveLimiter.reset(getSpeeds()); // Fixes null pointer exception in auto
+        translationXAccelerationLimiter = new SlewRateLimiter(
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vxMetersPerSecond);
+        translationYAccelerationLimiter = new SlewRateLimiter(
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vyMetersPerSecond);
+        rotationAccelerationLimiter = new SlewRateLimiter(
+                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -223,6 +231,14 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public Rotation2d getOperatorPerspectiveForward() {
         return drivetrain.getOperatorForwardDirection();
+    }
+
+    private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
+        double limitedTranslationXSpeed = translationXAccelerationLimiter.calculate(speeds.vxMetersPerSecond);
+        double limitedTranslationYSpeed = translationYAccelerationLimiter.calculate(speeds.vyMetersPerSecond);
+        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
+        return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed,
+                limitedRotationSpeed);
     }
 
     @Override
@@ -363,11 +379,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            swerveDriveLimiter.reset(getSpeeds());
+            translationXAccelerationLimiter.reset(getSpeeds().vxMetersPerSecond);
+            translationYAccelerationLimiter.reset(getSpeeds().vyMetersPerSecond);
+            rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
             setControl(brakeSwerve);
         }
         else {
-            ChassisSpeeds limited = swerveDriveLimiter.calculate(speeds);
+            ChassisSpeeds limited = limitAcceleration(speeds);
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
@@ -383,9 +401,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             state.Pose.getRotation().getRadians(),
             aimingTargetAngle.getRadians());
 
-        ChassisSpeeds limited = swerveDriveLimiter.calculate(new ChassisSpeeds(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond,
-            speeds.omegaRadiansPerSecond));
-
+        ChassisSpeeds limited = limitAcceleration(speeds);
         setControl(driveFieldCentric
             .withVelocityX(limited.vxMetersPerSecond)
             .withVelocityY(limited.vyMetersPerSecond)
@@ -394,7 +410,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void resetProfiledPIDController() {
         double currentHeading = getPose().getRotation().getRadians();
-        profiledPIDController.reset(currentHeading);
+        double currentVelocity = getSpeeds().omegaRadiansPerSecond;
+        profiledPIDController.reset(currentHeading, currentVelocity);
     }
 
     public void setAimingMode(AimingMode mode) {
