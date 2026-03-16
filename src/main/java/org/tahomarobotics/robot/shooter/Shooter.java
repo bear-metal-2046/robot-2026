@@ -58,11 +58,6 @@ public class Shooter implements ShooterIF {
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
-    public Command idle() {
-        return shooter.runOnce(() -> {
-            idleBase();
-        }).withName("Idle Shooter");
-    }
 
     /**
      * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
