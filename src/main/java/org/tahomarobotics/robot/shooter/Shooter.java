@@ -58,11 +58,9 @@ public class Shooter implements ShooterIF {
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
-
     /**
      * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
      * @return A command that will aim and spin the shooter until some outside code disables it
-     *
      */
     public Command aimShooter(Supplier<Pose2d> poseSupplier) {
         return shooter.run(() -> {
@@ -98,7 +96,7 @@ public class Shooter implements ShooterIF {
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
 
-        }).finallyDo(shooter::stopShooterWheel)
+        }).finallyDo(this::idleBase)
         .withName("Aim Shooter");
     }
 
