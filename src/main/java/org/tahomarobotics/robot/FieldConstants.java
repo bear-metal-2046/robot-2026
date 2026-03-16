@@ -43,4 +43,16 @@ public final class FieldConstants {
             new Rotation2d());
 
     public static final Pose2d RED_HUB_POSE = FlippingUtil.flipFieldPose(BLUE_HUB_POSE);
+
+    public static final Pose2d BLUE_DEPOT_PASSING_POSE = new Pose2d(
+            2,
+            7,
+            new Rotation2d());
+
+    public static final Pose2d BLUE_OUTPOST_PASSING_POSE = new Pose2d(
+            2,
+            3,
+            new Rotation2d());
+
+    public static final double WIDTH_CENTER_LINE = FIELD_WIDTH.in(Meters) / 2d;
 }

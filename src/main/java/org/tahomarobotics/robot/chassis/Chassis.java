@@ -39,6 +39,8 @@ import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+
+import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tinylog.Logger;
@@ -102,28 +104,44 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
+    public Command aimChassis(BooleanSupplier isBackward) {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
-            () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(() -> isOnScoringSide(getPose()) && !isPassing.getAsBoolean() && !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
+            () -> {
+            AimingMode mode;
+            if (isOnScoringSide()) {
+                mode = AimingMode.HUB;
+            } else {
+                mode = getPassingSide(getPose()) ? AimingMode.PASS_DEPOT : AimingMode.PASS_OUTPOST;
+            }
+            chassis.setAimingMode(mode);
+            })
+            .onlyWhile(() -> !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
             .withName("Aim Chassis");
     }
 
-    public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    public static boolean getPassingSide(Pose2d robotPose) {
+        if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
+            return true;
+        }
+        else {
+            return false;
+        }
     }
 
-    boolean isOnScoringSide(Pose2d pose) {
+    public Command autoAimChassis(BooleanSupplier isPassing) {
+        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    }
+
+    boolean isOnScoringSide() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        double poseX = pose.getX();
 
         if (isRedAlliance) {
-            return poseX > ShooterConstants.RED_SHOOTING_LINE_X;
+            return getPose().getX() > ShooterConstants.RED_SHOOTING_LINE_X;
         } else {
-            return poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
+            return getPose().getX() < ShooterConstants.BLUE_SHOOTING_LINE_X;
         }
     }
 

@@ -66,6 +66,7 @@ import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
@@ -120,7 +121,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             DeviceConstructor<CANcoder> encoderConstructor,
             SwerveDrivetrainConstants drivetrainConstants,
             SwerveModuleConstants<?, ?, ?>... modules) {
-        
+
         drivetrain = new SwerveDrivetrain<TalonFX, TalonFX, CANcoder>(
             driveMotorConstructor, steerMotorConstructor, encoderConstructor, drivetrainConstants, modules);
 
@@ -215,10 +216,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // }
         // ).ignoringDisable(true));
 
-
-
-
-
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -256,6 +253,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
+        
+        Logger.recordOutput("Chassis/Aiming Mode", aimingMode.toString());
 
         double aimingHeadingError = Math.abs(aimingTargetAngle.minus(drivetrain.getStateCopy().Pose.getRotation()).getDegrees());
         Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
@@ -286,8 +285,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void dummy(Pose2d pose) {
     }
 
-
-
     public void initAlign() {
         // set coast mode
         setSteerNeutralMode(NeutralModeValue.Coast);
@@ -308,10 +305,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private void completeAlign() {
-        
+
         // restore brake mode
         setSteerNeutralMode(NeutralModeValue.Brake);
-        
+
         // compute and set new offsets
         Angle[] newOffsets = Arrays.stream(drivetrain.getModules()).map(module -> {
             var angle = module.getCurrentState().angle.getMeasure().unaryMinus();
@@ -319,7 +316,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             Preferences.setDouble(ChassisConstants.getModuleOffKey(moduleIdMap.get(module)), angle.in(Degrees));
             return angle;
         }).toArray(Angle[]::new);
-        
+
         // set new offsets
         getAndSetOffset(newOffsets);
         org.tinylog.Logger.info("Swerve Modules Aligned");
@@ -339,9 +336,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private void setSteerNeutralMode(NeutralModeValue mode) {
         Arrays.stream(drivetrain.getModules()).forEach(module ->
             module.getSteerMotor().setNeutralMode(mode));
-        
-    }
 
+    }
 
     public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
         Logger.recordOutput("Auto Speeds",
@@ -376,8 +372,30 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
+    BooleanSupplier isOnScoringSide() {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        if (isRedAlliance) {
+            return () -> getPose().getX() > ShooterConstants.RED_SHOOTING_LINE_X;
+        } else {
+            return () -> getPose().getX() < ShooterConstants.BLUE_SHOOTING_LINE_X;
+        }
+    }
+
     public void aimChassis(ChassisSpeeds speeds) {
-        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
+        if (aimingMode == AimingMode.PASS_OUTPOST || aimingMode == AimingMode.PASS_DEPOT) {
+            aimingTargetPose = AimingMode.PASS_OUTPOST.getPassingPose(getPose());
+        } else {
+            aimingTargetPose = aimingMode.getTargetPose();
+        }
+
+        // Log current aiming mode and target to help debug why we may be aiming to HUB
+        Logger.recordOutput("Chassis/AimingModeLoop", aimingMode.toString());
+        Logger.recordOutput("Chassis/AimingTargetX", aimingTargetPose.getX());
+        Logger.recordOutput("Chassis/AimingTargetY", aimingTargetPose.getY());
+
+        // Compute angle from robot to target (target - robot) and apply operator perspective
+        aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
             state.Pose.getRotation().getRadians(),
@@ -532,9 +550,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         this));
     }
 
-
-
-
     public Pose2d getPose() {
         return drivetrain.getState().Pose;
     }
@@ -564,10 +579,14 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain.setControl(request);
     }
 
+    
+
     enum AimingMode {
         NO_AIM(new Pose2d()),
-        HUB(FieldConstants.BLUE_HUB_POSE);
-        
+        HUB(FieldConstants.BLUE_HUB_POSE),
+        PASS_OUTPOST(FieldConstants.BLUE_OUTPOST_PASSING_POSE),
+        PASS_DEPOT(FieldConstants.BLUE_DEPOT_PASSING_POSE);
+
         private Pose2d bluePose;
 
         AimingMode(Pose2d bluePose) {
@@ -581,6 +600,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 return bluePose;
             }
         }
+
+        public Pose2d getPassingPose(Pose2d robotPose) {
+            // Choose between outpost and depot passing poses based on robot Y position
+            if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
+                return PASS_DEPOT.getTargetPose();
+            } else {
+                return PASS_OUTPOST.getTargetPose();
+            }
+        }
+
     }
 
     @Override
