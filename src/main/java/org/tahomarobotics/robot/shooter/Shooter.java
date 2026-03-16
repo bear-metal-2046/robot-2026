@@ -52,8 +52,16 @@ public class Shooter implements ShooterIF {
         this.shooter = shooter;
     }
 
-    public Command turnOff() {
-        return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
+
+    private void idleBase() {
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
+    }
+
+    public Command idle() {
+        return shooter.runOnce(() -> {
+            idleBase();
+        }).withName("Idle Shooter");
     }
 
     /**
@@ -95,7 +103,7 @@ public class Shooter implements ShooterIF {
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
 
         }).finallyDo(() -> {
-            shooter.stopShooterWheel();
+            shooter.idle();
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
         }).withName("Aim Shooter");
     }
