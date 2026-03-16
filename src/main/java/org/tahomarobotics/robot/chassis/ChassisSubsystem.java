@@ -572,7 +572,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     enum AimingMode {
         NO_AIM(new Pose2d(), new Pose2d()),
         HUB(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
-        PASS_OUTPOST(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE),
+        PASS_OUTPOST(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE), // these names dont work for red 🫠
         PASS_DEPOT(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE);
 
         private final Pose2d bluePose;
@@ -592,7 +592,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
 
         public Pose2d getPassingPose(Pose2d robotPose) {
-            // Choose between outpost and depot passing poses based on robot Y position
             if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
                 return PASS_DEPOT.getTargetPose();
             } else {
