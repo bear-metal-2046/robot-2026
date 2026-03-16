@@ -281,8 +281,8 @@ public class ChassisConstants {
         public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 4);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
-                Math.PI / 2, // radians per second
-                Math.PI * 2); // meters per second per second
+                Math.PI * 2, // radians per second
+                Math.PI * 3); // meters per second per second
 
         static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.382);
         static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.957);
