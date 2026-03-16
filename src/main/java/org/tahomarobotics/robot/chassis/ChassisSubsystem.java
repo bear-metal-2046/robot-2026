@@ -226,7 +226,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void subsystemPeriodic() {
         if (!isOperatorPerspectiveApplied || DriverStation.isDisabled()) {
             DriverStation.getAlliance().ifPresent(allianceColor -> {
-                drivetrain.setOperatorPerspectiveForward(allianceColor == Alliance.Red ? Rotation2d.k180deg : Rotation2d.kZero);
+                drivetrain.setOperatorPerspectiveForward(Rotation2d.k180deg);
                 isOperatorPerspectiveApplied = true;
             });
         }
