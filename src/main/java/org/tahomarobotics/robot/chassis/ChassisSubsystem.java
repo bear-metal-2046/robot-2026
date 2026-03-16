@@ -382,7 +382,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/AimingTargetX", aimingTargetPose.getX());
         Logger.recordOutput("Chassis/AimingTargetY", aimingTargetPose.getY());
 
-        // Compute angle from robot to target (target - robot) and apply operator perspective
         aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
