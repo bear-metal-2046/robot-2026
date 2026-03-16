@@ -372,16 +372,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
-    BooleanSupplier isOnScoringSide() {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-        if (isRedAlliance) {
-            return () -> getPose().getX() > ShooterConstants.RED_SHOOTING_LINE_X;
-        } else {
-            return () -> getPose().getX() < ShooterConstants.BLUE_SHOOTING_LINE_X;
-        }
-    }
-
     public void aimChassis(ChassisSpeeds speeds) {
         if (aimingMode == AimingMode.PASS_OUTPOST || aimingMode == AimingMode.PASS_DEPOT) {
             aimingTargetPose = AimingMode.PASS_OUTPOST.getPassingPose(getPose());
@@ -389,8 +379,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimingTargetPose = aimingMode.getTargetPose();
         }
 
-        // Log current aiming mode and target to help debug why we may be aiming to HUB
-        Logger.recordOutput("Chassis/AimingModeLoop", aimingMode.toString());
         Logger.recordOutput("Chassis/AimingTargetX", aimingTargetPose.getX());
         Logger.recordOutput("Chassis/AimingTargetY", aimingTargetPose.getY());
 
@@ -582,20 +570,22 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     
 
     enum AimingMode {
-        NO_AIM(new Pose2d()),
-        HUB(FieldConstants.BLUE_HUB_POSE),
-        PASS_OUTPOST(FieldConstants.BLUE_OUTPOST_PASSING_POSE),
-        PASS_DEPOT(FieldConstants.BLUE_DEPOT_PASSING_POSE);
+        NO_AIM(new Pose2d(), new Pose2d()),
+        HUB(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
+        PASS_OUTPOST(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE),
+        PASS_DEPOT(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE);
 
-        private Pose2d bluePose;
+        private final Pose2d bluePose;
+        private final Pose2d redPose;
 
-        AimingMode(Pose2d bluePose) {
+        AimingMode(Pose2d bluePose, Pose2d redPose) {
             this.bluePose = bluePose;
+            this.redPose = redPose;
         }
 
         public Pose2d getTargetPose() {
             if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
-                return FlippingUtil.flipFieldPose(bluePose);
+                return redPose;
             } else {
                 return bluePose;
             }
