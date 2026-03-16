@@ -132,9 +132,9 @@ public abstract class AbstractSubsystem extends SubsystemBase {
 
         Current getAverageCurrent() {
             Current avg = count > 0 ? total.div(count) : Amps.of(0);
-            Logger.recordOutput("SystemChecks/" + name, avg);
-            Logger.recordOutput("SystemChecks/" + name + "Min Nominal", minNominal);
-            Logger.recordOutput("SystemChecks/" + name + "Max Nominal", maxNominal);
+            Logger.recordOutput("SystemChecks/" + name, roundToTenThou(avg.in(Amps)));
+            Logger.recordOutput("SystemChecks/" + name + "Min Nominal", roundToTenThou(minNominal.in(Amps)));
+            Logger.recordOutput("SystemChecks/" + name + "Max Nominal", roundToTenThou(maxNominal.in(Amps)));
             return avg;
         }
 
@@ -215,25 +215,26 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                     boolean motorGood = true;
                     for (SystemCheckMotor motor : motors) {
                         motorGood = true;
-                        org.tinylog.Logger.info(name + " - " + motor.name + " average current: " + motor.getAverageCurrent().in(Amps) + "A");
                         if (!motor.getIsNominal()) {
-                            org.tinylog.Logger.error(name + " - " + motor.name + " is out of nominal range! Nominal is " + motor.minNominal.in(Amps) + "A to " + motor.maxNominal.in(Amps) + "A");
+                            org.tinylog.Logger.error(name + " - " + motor.name + " is out of nominal range! Nominal is " + roundToTenThou(motor.minNominal.in(Amps)) + "A to " + roundToTenThou(motor.maxNominal.in(Amps)) + "A" +
+                                    " \n " + motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A" );
                             motorGood = false;
+                        } else {
+                            org.tinylog.Logger.info(name + " - " + motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A");
                         }
                         if (!motor.notFaulted()) {
                             org.tinylog.Logger.error(name + " - " + motor.name + " has a fault! Check console above for details.");
                             motorGood = false;
                         }
-                        SmartDashboard.putBoolean(name + " Good " + motor.name + " Min: " + roundToThou(motor.minNominal.in(Amps)) + " \n Max: " + roundToThou(motor.maxNominal.in(Amps)) + " Average: " + roundToThou(motor.getAverageCurrent().in(Amps)), motorGood);
+                        SmartDashboard.putBoolean(name + " Good " + motor.name + " Min: " + roundToTenThou(motor.minNominal.in(Amps)) + " \n Max: " + roundToTenThou(motor.maxNominal.in(Amps)) + " Average: " + roundToTenThou(motor.getAverageCurrent().in(Amps)), motorGood);
                     }
             }));
         }
     }
 
-    public static double roundToThou(double value) {
-       double rounded = Math.round(value * 1000.0) / 1000.0;
+    public static double roundToTenThou(double value) {
+       double rounded = Math.round(value * 10000.0) / 10000.0;
        return rounded;
-
     }
 
     public abstract Current getTotalCurrent();
