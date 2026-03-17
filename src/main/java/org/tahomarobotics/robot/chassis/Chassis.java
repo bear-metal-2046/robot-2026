@@ -106,12 +106,7 @@ public class Chassis implements AutoCloseable {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> {
-                AimingMode mode;
-                if (isPassing.getAsBoolean()) {
-                    mode = getPassingSide(getPose()) ? AimingMode.PASS_DEPOT : AimingMode.PASS_OUTPOST;
-                } else {
-                    mode = AimingMode.HUB;
-                }
+                AimingMode mode = isPassing.getAsBoolean() ? getPassingSide(getPose()) : AimingMode.HUB;
                 chassis.setAimingMode(mode);
             })
             .onlyWhile(() -> !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
@@ -120,17 +115,14 @@ public class Chassis implements AutoCloseable {
     }
 
     /**
-     * Gets whether the robot pose is on aiming to depot or outpost side passing mode
+     * Gets whether to aim chassis at depot or outpost side in passing mode
      * @param robotPose the current pose of the robot
-     * @return true if on depot side
+     * @return passing mode based on whether the robot is on depot or outpost side
      */
-    public static boolean getPassingSide(Pose2d robotPose) {
-        if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
-            return true;
-        }
-        else {
-            return false;
-        }
+    public static AimingMode getPassingSide(Pose2d robotPose) {
+        return robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE
+            ? AimingMode.PASS_DEPOT
+            : AimingMode.PASS_OUTPOST;
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
