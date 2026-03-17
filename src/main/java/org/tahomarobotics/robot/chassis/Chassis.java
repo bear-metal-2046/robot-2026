@@ -110,7 +110,11 @@ public class Chassis implements AutoCloseable {
                             AimingMode mode;
                             if (isPassing.getAsBoolean()) {
                                 mode = getPassingSide(getPose());
-                            } else {
+                            }
+                            else if (isBackward.getAsBoolean()) {
+                                mode = AimingMode.BACKWARDS;
+                            }
+                            else {
                                 mode = AimingMode.HUB;
                             }
                             chassis.setAimingMode(mode);
