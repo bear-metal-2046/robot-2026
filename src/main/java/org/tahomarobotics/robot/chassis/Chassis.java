@@ -104,7 +104,7 @@ public class Chassis implements AutoCloseable {
             .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isBackward) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> {
@@ -136,7 +136,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     boolean isOnScoringSide() {
