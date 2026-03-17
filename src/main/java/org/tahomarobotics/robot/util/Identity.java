@@ -37,6 +37,7 @@ public final class Identity {
         // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
         BEARODACTYL("00:80:2F:43:11:CA"),
         COMP_BOT_B("00:80:2F:33:04:F9"),
+        HINDENBEARG_MK2(""),
         SIMULATION("");
 
         final String[] macs;

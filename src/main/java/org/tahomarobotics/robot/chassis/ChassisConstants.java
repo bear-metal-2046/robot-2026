@@ -57,6 +57,7 @@ import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
+import org.tahomarobotics.robot.util.Identity;
 
 public class ChassisConstants {
         public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
@@ -77,9 +78,18 @@ public class ChassisConstants {
                         }
         }
 
-        public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
-        public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
-        public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
+        public static final double DRIVE_GEAR_RATIO = switch (Identity.getIdentity()) {
+                case HINDENBEARG_MK2 -> DriveGearRatio.L2.driveRatio;
+                default -> DriveGearRatio.L1.driveRatio;
+        };
+        public static final double STEER_GEAR_RATIO = switch (Identity.getIdentity()) {
+                case HINDENBEARG_MK2 -> DriveGearRatio.L2.steeringRatio;
+                default -> DriveGearRatio.L1.steeringRatio;
+        };
+        public static final double COUPLING_GEAR_RATIO = switch (Identity.getIdentity()) {
+                case HINDENBEARG_MK2 -> DriveGearRatio.L2.couplingRatio;
+                default -> DriveGearRatio.L1.couplingRatio;
+        };
 
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
