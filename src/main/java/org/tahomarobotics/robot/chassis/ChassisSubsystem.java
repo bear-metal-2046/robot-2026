@@ -395,8 +395,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimingTargetPose = aimingMode.getTargetPose();
         }
 
-        Logger.recordOutput("Chassis/AimingTargetX", aimingTargetPose.getX());
-        Logger.recordOutput("Chassis/AimingTargetY", aimingTargetPose.getY());
+        Logger.recordOutput("Chassis/Aiming Target Pose", aimingTargetPose);
 
         aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
