@@ -57,16 +57,22 @@ public class ShooterConstants {
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
-    
+
+    private static final double NOMINAL_THRESHOLD = 0.12;
+    private static final double HOOD_CURRENT_AVERAGE = 0.7341;
+    private static final double RIGHT_CURRENT_AVERAGE = 2.4564;
+    private static final double LEFT_CURRENT_AVERAGE = 7.4313;
+    private static final double SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
+
     //TODO: tune these values later
-    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(0.7468 * 0.88);
-    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(0.7468 * 1.12);
-    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(2.9172*0.88);
-    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(2.9172*1.12);
-    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(6.78355*0.88);
-    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(6.78355*1.12);
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(5.67234*0.88);
-    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(5.67234*1.12);
+    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
