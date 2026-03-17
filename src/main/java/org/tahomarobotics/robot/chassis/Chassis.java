@@ -37,12 +37,10 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
-import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tinylog.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -108,13 +106,13 @@ public class Chassis implements AutoCloseable {
         return Commands.startRun(
             () -> chassis.resetProfiledPIDController(),
             () -> {
-            AimingMode mode;
-            if (isOnScoringSide()) {
-                mode = AimingMode.HUB;
-            } else {
-                mode = getPassingSide(getPose()) ? AimingMode.PASS_DEPOT : AimingMode.PASS_OUTPOST;
-            }
-            chassis.setAimingMode(mode);
+                AimingMode mode;
+                if (isPassing.getAsBoolean()) {
+                    mode = getPassingSide(getPose()) ? AimingMode.PASS_DEPOT : AimingMode.PASS_OUTPOST;
+                } else {
+                    mode = AimingMode.HUB;
+                }
+                chassis.setAimingMode(mode);
             })
             .onlyWhile(() -> !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
             .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
@@ -138,18 +136,6 @@ public class Chassis implements AutoCloseable {
     public Command autoAimChassis(BooleanSupplier isPassing) {
         return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
-
-    boolean isOnScoringSide() {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-
-        if (isRedAlliance) {
-            return getPose().getX() > ShooterConstants.RED_SHOOTING_LINE_X;
-        } else {
-            return getPose().getX() < ShooterConstants.BLUE_SHOOTING_LINE_X;
-        }
-    }
-
 
     public Trigger isAiming() {
         return isAiming;
