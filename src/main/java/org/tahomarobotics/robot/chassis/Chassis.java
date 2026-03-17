@@ -108,9 +108,7 @@ public class Chassis implements AutoCloseable {
                         () -> chassis.resetProfiledPIDController(),
                         () -> {
                             AimingMode mode;
-                            if (isBackward.getAsBoolean()) {
-                                mode = AimingMode.HUB_BACKWARDS;
-                            } else if (isPassing.getAsBoolean()) {
+                            if (isPassing.getAsBoolean()) {
                                 mode = getPassingSide(getPose());
                             } else {
                                 mode = AimingMode.HUB;

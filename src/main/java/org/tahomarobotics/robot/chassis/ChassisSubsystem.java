@@ -395,10 +395,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingTargetPose);
 
-        aimingTargetAngle = aimingMode == AimingMode.HUB_BACKWARDS
-                ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle()
-                .rotateBy(Rotation2d.k180deg)
-                : getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
+        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
                 state.Pose.getRotation().getRadians(),
@@ -585,8 +582,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     enum AimingMode {
         NO_AIM(new Pose2d(), new Pose2d()),
         HUB(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
-        HUB_BACKWARDS(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
-        PASS_BOTTOM(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE), // these names dont work for red 🫠
+        PASS_BOTTOM(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE),
         PASS_TOP(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE);
 
         private final Pose2d bluePose;
