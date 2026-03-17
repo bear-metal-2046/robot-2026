@@ -167,7 +167,7 @@ public class Autonomous {
                 .raceWith(shooter.spinupShooter(chassis::getPose))
                 .andThen(shoot(10, 1.5));
     }
-
+    //two path autos
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
@@ -178,6 +178,8 @@ public class Autonomous {
             .alongWith(Commands.waitSeconds(3)
                 .andThen(shooter.spinupShooter(chassis::getPose)));
     }
+
+    
 
     // Auto path definitions
     private AutoPath getOurSideNearCollectAuto(boolean mirrored) {
