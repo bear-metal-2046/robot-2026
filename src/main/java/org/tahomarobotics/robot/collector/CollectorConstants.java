@@ -48,14 +48,14 @@ public class CollectorConstants {
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
     
-   //These were calculated by using the outputted current, and then giving 12% more for max, and 12% less for min
-    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(1.142);
-    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.3420);
-    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(1.453);
-    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(0.4353);
+   //These were calculated by using an outputted current, and then giving 25% more for max, and 25% less for min
+    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(1.297 * 0.75);
+    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.3887 * 0.75);
+    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(1.297 * 1.25);
+    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(0.3887 * 1.25);
 
-    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(4.10432);
-    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(5.223);
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(4.664 * 0.75);
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(4.664 * 1.25);
 
   
     static final Angle DEPLOYED_POSITION;
