@@ -111,9 +111,15 @@ public class ChassisConstants {
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLowerTime(Seconds.of(0.1)))
+                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1))
+                        .withSupplyCurrentLowerLimit(Amps.of(40))) // default
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
-        private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
+        private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
+                .withCurrentLimits(new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1))
+                        .withSupplyCurrentLowerLimit(Amps.of(40))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
@@ -277,8 +283,8 @@ public class ChassisConstants {
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(-6);
         //required to be in RadiansPerSecondPerSecond unless some additional code changes in ChassisSubsystem
-        public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
-        public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 4);
+        public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 6);
+        public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 6);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI * 2, // radians per second
