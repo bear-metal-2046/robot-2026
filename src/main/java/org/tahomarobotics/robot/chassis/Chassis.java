@@ -121,6 +121,11 @@ public class Chassis implements AutoCloseable {
             .withName("Aim Chassis");
     }
 
+    /**
+     * Gets whether the robot pose is on aiming to depot or outpost side passing mode
+     * @param robotPose the current pose of the robot
+     * @return true if on depot side
+     */
     public static boolean getPassingSide(Pose2d robotPose) {
         if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
             return true;
