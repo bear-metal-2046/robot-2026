@@ -70,8 +70,8 @@ public class Autonomous {
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
         autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Depot Side)", getOurSideNearCollectAuto(true));
         autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Outpost Side)", getOurSideNearCollectAuto(false));
-        autoChooser.addOption("Bootleg Citrus Auto (Depot Side)", bootlegCitrusAuto(true));
-        autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
+        autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
+        autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
 
         var selected = autoChooser.getSelected();
 
@@ -169,14 +169,20 @@ public class Autonomous {
     }
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
                 .andThen(collector.deploy())
                 .andThen(collector.collect()))
-            .alongWith(shooter.zeroHoodCommand())
-            .alongWith(climber.zeroClimberCommand())
-            .alongWith(Commands.waitSeconds(3)
-                .andThen(shooter.spinupShooter(chassis::getPose)));
+            .raceWith(shooter.zeroHoodCommand()
+                .andThen(shooter.spinupShooter(chassis::getPose)))
+            .andThen(shoot(3, 1.5));
+    }
+
+    private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .raceWith(collector.collect())
+            .raceWith(shooter.spinupShooter(chassis::getPose))
+            .andThen(shoot(5, 1.5));
     }
 
     // Auto path definitions
@@ -212,17 +218,19 @@ public class Autonomous {
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath bootlegCitrusAuto(boolean mirrored) {
-        String name = "Bootleg Citrus Auto";
+    private AutoPath bootlegCheezyAuto(boolean mirrored) {
+        String name = "Bootleg Cheezy Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus Start to Shoot", startingPoints, pathPoses, mirrored))
+        Command bootlegCheezyAuto = Commands.sequence(
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored),
+            Commands.runOnce(() -> Logger.info("finished?")),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
-        return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
+        return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
         
     }
 
