@@ -85,25 +85,25 @@ public class OI {
         currentBindings = Bindings.TELEOP;
 
         chassis.bindTeleopDrive(
-            driverController::getLeftY,
-            driverController::getLeftX,
-            driverController::getRightX);
+                driverController::getLeftY,
+                driverController::getLeftX,
+                driverController::getRightX);
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-            shooter.aimShooter(chassis::getPose)
-            .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
+                shooter.aimShooter(chassis::getPose)
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
 
         driverController.b().whileTrue(
-            shooter.shootBackwards(chassis::getPose)
-            .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
+                shooter.shootBackwards(chassis::getPose)
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-            .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
-            
+                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
+
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
@@ -150,7 +150,7 @@ public class OI {
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
 
         AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
-            SmartDashboard.putData(name +" SystemCheck", routine.getCommand());
+            SmartDashboard.putData(name + " SystemCheck", routine.getCommand());
         });
     }
 
