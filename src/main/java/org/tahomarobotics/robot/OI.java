@@ -91,9 +91,8 @@ public class OI {
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-                Commands.either(chassis.aimChassis(shooter.isPassing(), () -> true),
                 shooter.aimShooter(chassis::getPose)
-                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)), driverController.b()));
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
 
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
