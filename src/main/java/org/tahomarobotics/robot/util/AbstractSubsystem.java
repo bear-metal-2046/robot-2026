@@ -216,17 +216,17 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                     for (SystemCheckMotor motor : motors) {
                         motorGood = true;
                         if (!motor.getIsNominal()) {
-                            org.tinylog.Logger.error(name + " - " + motor.name + " is out of nominal range! Nominal is " + roundToTenThou(motor.minNominal.in(Amps)) + "A to " + roundToTenThou(motor.maxNominal.in(Amps)) + "A" +
-                                    " \n " + motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A" );
+                            org.tinylog.Logger.info(motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A");
+                            org.tinylog.Logger.error(motor.name + " is out of nominal range! Nominal is " + roundToTenThou(motor.minNominal.in(Amps)) + "A to " + roundToTenThou(motor.maxNominal.in(Amps)) + "A");
                             motorGood = false;
                         } else {
-                            org.tinylog.Logger.info(name + " - " + motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A");
+                            org.tinylog.Logger.info(motor.name + " average current: " + roundToTenThou(motor.getAverageCurrent().in(Amps)) + "A");
                         }
                         if (!motor.notFaulted()) {
-                            org.tinylog.Logger.error(name + " - " + motor.name + " has a fault! Check console above for details.");
+                            org.tinylog.Logger.error(motor.name + " has a fault! Check console above for details.");
                             motorGood = false;
                         }
-                        SmartDashboard.putBoolean(name + " Good " + motor.name + " Min: " + roundToTenThou(motor.minNominal.in(Amps)) + " \n Max: " + roundToTenThou(motor.maxNominal.in(Amps)) + " Average: " + roundToTenThou(motor.getAverageCurrent().in(Amps)), motorGood);
+                        SmartDashboard.putBoolean(motor.name, motorGood);
                     }
             }));
         }
