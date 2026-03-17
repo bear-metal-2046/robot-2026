@@ -44,10 +44,10 @@ public class HopperConstants {
 
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
-    
-    
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(2.2017552152*0.88);
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(2.2017552152*1.12);
+
+    //These were calculated by using an outputted current, and then giving 12% more for max, and 12% less for min
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(2.1126*0.88);
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(2.1126*1.12);
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
