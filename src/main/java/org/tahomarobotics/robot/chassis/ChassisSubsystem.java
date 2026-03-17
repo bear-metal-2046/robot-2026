@@ -52,6 +52,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -239,7 +240,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void subsystemPeriodic() {
         if (!isOperatorPerspectiveApplied || DriverStation.isDisabled()) {
             DriverStation.getAlliance().ifPresent(allianceColor -> {
-                drivetrain.setOperatorPerspectiveForward(Rotation2d.k180deg);
+                drivetrain.setOperatorPerspectiveForward(allianceColor == Alliance.Red ? Rotation2d.k180deg : Rotation2d.kZero);
                 isOperatorPerspectiveApplied = true;
             });
         }
@@ -397,7 +398,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/AimingTargetX", aimingTargetPose.getX());
         Logger.recordOutput("Chassis/AimingTargetY", aimingTargetPose.getY());
 
-        aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
+        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
             state.Pose.getRotation().getRadians(),
