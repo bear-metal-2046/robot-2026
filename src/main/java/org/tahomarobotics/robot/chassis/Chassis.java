@@ -119,7 +119,6 @@ public class Chassis implements AutoCloseable {
                             }
                             chassis.setAimingMode(mode);
                         })
-                .onlyWhile(() -> !isBackward.getAsBoolean())
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
