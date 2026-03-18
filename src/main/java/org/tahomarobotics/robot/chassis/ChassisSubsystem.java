@@ -469,11 +469,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
      * Gets whether the chassis is not moving
      * @return true if the chassis is not moving
      */
-    public boolean isChassisNotMoving() {
+    public boolean isStopped() {
         LinearVelocity totalVelocity = getTotalVelocity();
-        boolean isChassisNotMoving = totalVelocity.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.1));
+        boolean isStopped = totalVelocity.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.01));
 
-        return isChassisNotMoving;
+        return isStopped;
     }
 
     /**

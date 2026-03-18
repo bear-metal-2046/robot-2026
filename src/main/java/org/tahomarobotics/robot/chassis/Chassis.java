@@ -173,6 +173,10 @@ public class Chassis implements AutoCloseable {
         return chassis.getSpeeds();
     }
 
+    public boolean isStopped() {
+        return chassis.isStopped();
+    }
+
     /**
      * returns a reset pose command where an auto can initialize it position at the
      * starting point on the field

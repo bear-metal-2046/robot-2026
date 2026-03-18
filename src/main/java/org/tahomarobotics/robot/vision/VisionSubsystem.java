@@ -51,7 +51,7 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     private final HashMap<String, Integer> failedUpdates = new HashMap<>();
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier, Supplier<Boolean> isChassisStoppedSupplier) {
         this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
     }
 
