@@ -139,6 +139,10 @@ public class Chassis implements AutoCloseable {
         return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
+    public Command disableAimingInPassingMode() {
+        return chassis.runOnce(chassis::disableAimingInPassingMode);
+    }
+
     public Trigger isAiming() {
         return isAiming;
     }

@@ -110,6 +110,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private SwerveDriveState state;
 
+    private boolean isAimingInPassingModeEnabled = true;
+
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
                 ChassisConstants.getModuleConfig(FRONT_LEFT_MODULE),
@@ -387,7 +389,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
-        if (aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP) {
+        if (isAimingInPassingModeEnabled && (aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP)) {
             aimingTargetPose = AimingMode.PASS_BOTTOM.getPassingPose(getPose());
         } else {
             aimingTargetPose = aimingMode.getTargetPose();
@@ -395,7 +397,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingTargetPose);
 
-        aimingTargetAngle = aimingMode == AimingMode.BACKWARDS ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle().rotateBy(Rotation2d.k180deg) : getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
+        aimingTargetAngle =
+            /*aimingMode == AimingMode.BACKWARDS
+            ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle().rotateBy(Rotation2d.k180deg)
+            :*/ getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
 
         speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
                 state.Pose.getRotation().getRadians(),
@@ -451,6 +456,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 })
                 .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
                 .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
+    }
+
+    public void disableAimingInPassingMode() {
+        isAimingInPassingModeEnabled = false;
     }
 
     public boolean isAtShootingAngle() {

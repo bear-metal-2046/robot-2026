@@ -50,8 +50,10 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 public class OI {
 
     private static final int DRIVER_CONTROLLER_INDEX = 0;
+    private static final int MANIP_CONTROLLER_INDEX = 1;
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
+    private final CommandXboxController manipController = new CommandXboxController(MANIP_CONTROLLER_INDEX);
     private final CollectorIF collector;
     private final Chassis chassis;
     private final ShooterIF shooter;
@@ -83,6 +85,8 @@ public class OI {
 
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;
+
+        // -- Drive Controller Bindings --
 
         chassis.bindTeleopDrive(
                 driverController::getLeftY,
@@ -121,6 +125,12 @@ public class OI {
 
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
+
+        // -- Manip Controller Bindings --
+
+        manipController.y().onTrue(chassis.disableAimingInPassingMode());
+
+        // -- Simulation Controller Bindings --
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
