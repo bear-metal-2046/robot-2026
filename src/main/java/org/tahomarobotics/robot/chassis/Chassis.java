@@ -108,15 +108,15 @@ public class Chassis implements AutoCloseable {
                 .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
+    public Command aimChassis(BooleanSupplier isPassing) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> updateAimingMode(isPassing.getAsBoolean(), isBackward.getAsBoolean()))
+                        () -> updateAimingMode(isPassing.getAsBoolean()))
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
 
-    private void updateAimingMode(boolean isPassing, boolean isBackward) {
+    private void updateAimingMode(boolean isPassing) {
         if (isPassing) {
             chassis.setAimingMode(getPassingSide(getPose()));
         } else {
@@ -137,7 +137,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     public Command xSwerve() {
