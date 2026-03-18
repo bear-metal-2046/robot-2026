@@ -91,13 +91,14 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        return stow()
+        return stow().alongWith(Commands.runOnce(() -> collector.setRollerState(COLLECTING)))
                 .andThen(Commands.waitSeconds(0.15))
-                .andThen(deploy())
+                .andThen(deploy().alongWith(Commands.runOnce(() -> collector.setRollerState(IDLE))))
                 .andThen(Commands.waitSeconds(0.45))
+                .repeatedly()
                 .finallyDo(() -> {
                     collector.setPivotState(DEPLOYED);
-                    collector.setRollerState(COLLECTING);
+                    collector.setRollerState(IDLE);
                 });
     }
 

@@ -263,7 +263,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed())
-                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
                 .withTimeout(timeoutSeconds);
     }
 
