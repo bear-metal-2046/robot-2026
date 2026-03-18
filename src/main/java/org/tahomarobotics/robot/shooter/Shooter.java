@@ -28,6 +28,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -44,16 +45,27 @@ import static edu.wpi.first.units.Units.*;
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 
+    private boolean isUsingShotTable = true;
+
     public Shooter() {
         this(new ShooterSubsystem());
     }
 
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
+
+        /* SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> {
+            isUsingShotTable = !isUsingShotTable;
+            SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
+        })); */
+        SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
+        SmartDashboard.putNumber("Shooter Angle", 0);
     }
 
-    public Command turnOff() {
-        return shooter.runOnce(shooter::stopShooterWheel).withName("Turn Off Shooter");
+
+    private void idleBase() {
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
     /**
@@ -83,7 +95,9 @@ public class Shooter implements ShooterIF {
                 solution = ShooterConstants.getShooterSolution(distance);
             }
 
-            Angle targetHoodAngle = solution.hoodAngle();
+            Angle targetHoodAngle = isUsingShotTable
+                ? solution.hoodAngle()
+                : Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
             AngularVelocity targetVelocity = solution.velocity();
 
             shooter.setHoodAngle(targetHoodAngle);
@@ -92,12 +106,11 @@ public class Shooter implements ShooterIF {
             Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
             Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
-            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
+            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
+            Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
 
-        }).finallyDo(() -> {
-            shooter.stopShooterWheel();
-            shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-        }).withName("Aim Shooter");
+        }).finallyDo(this::idleBase)
+        .withName("Aim Shooter");
     }
 
     public Command spinupShooter(Supplier<Pose2d> poseSupplier) {

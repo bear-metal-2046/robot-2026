@@ -122,6 +122,9 @@ public class OI {
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
+        // X key - to X the wheels
+        driverController.x().whileTrue(chassis.xSwerve());
+
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);
         }

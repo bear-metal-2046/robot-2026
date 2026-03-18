@@ -50,7 +50,9 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -101,8 +103,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private Rotation2d aimingTargetAngle;
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-    private final SlewRateLimiter translationXAccelerationLimiter;
-    private final SlewRateLimiter translationYAccelerationLimiter;
+    private final SlewRateLimiter translationAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
 
     private final ProfiledPIDController profiledPIDController;
@@ -142,10 +143,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-        translationXAccelerationLimiter = new SlewRateLimiter(
-                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vxMetersPerSecond);
-        translationYAccelerationLimiter = new SlewRateLimiter(
-                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),getSpeeds().vyMetersPerSecond);
+        translationAccelerationLimiter = new SlewRateLimiter(
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
         rotationAccelerationLimiter = new SlewRateLimiter(
                 MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
@@ -234,11 +233,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-        double limitedTranslationXSpeed = translationXAccelerationLimiter.calculate(speeds.vxMetersPerSecond);
-        double limitedTranslationYSpeed = translationYAccelerationLimiter.calculate(speeds.vyMetersPerSecond);
-        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
-        return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed,
-                limitedRotationSpeed);
+        double totalVel = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        double limitedSpeed = translationAccelerationLimiter.calculate(totalVel);
+        double translationScale = Math.abs(totalVel) > 0 ? limitedSpeed / totalVel : 1;
+        LinearVelocity limitedTranslationXSpeed = MetersPerSecond.of(speeds.vxMetersPerSecond).times(translationScale);
+        LinearVelocity limitedTranslationYSpeed = MetersPerSecond.of(speeds.vyMetersPerSecond).times(translationScale);
+        AngularVelocity limitedRotationSpeed = RadiansPerSecond.of(rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond));
+        return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed, limitedRotationSpeed);
     }
 
     @Override
@@ -379,8 +380,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             aimChassis(speeds);
         }
         else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            translationXAccelerationLimiter.reset(getSpeeds().vxMetersPerSecond);
-            translationYAccelerationLimiter.reset(getSpeeds().vyMetersPerSecond);
+            translationAccelerationLimiter.reset(Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
             rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
             setControl(brakeSwerve);
         }
@@ -410,7 +410,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void resetProfiledPIDController() {
         double currentHeading = getPose().getRotation().getRadians();
-        profiledPIDController.reset(currentHeading);
+        double currentVelocity = getSpeeds().omegaRadiansPerSecond;
+        profiledPIDController.reset(currentHeading, currentVelocity);
     }
 
     public void setAimingMode(AimingMode mode) {
