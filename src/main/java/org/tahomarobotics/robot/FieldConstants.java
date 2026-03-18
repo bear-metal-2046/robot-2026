@@ -45,13 +45,13 @@ public final class FieldConstants {
     public static final Pose2d RED_HUB_POSE = FlippingUtil.flipFieldPose(BLUE_HUB_POSE);
 
     public static final Pose2d BLUE_DEPOT_PASSING_POSE = new Pose2d(
-            2,
-            7,
+            0.5,
+            7.5,
             new Rotation2d());
 
     public static final Pose2d BLUE_OUTPOST_PASSING_POSE = new Pose2d(
-            2,
-            1,
+            0.5,
+            0.5,
             new Rotation2d());
 
     public static final Pose2d RED_DEPOT_PASSING_POSE =
