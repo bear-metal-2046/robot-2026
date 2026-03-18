@@ -228,7 +228,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                         }
                         SmartDashboard.putBoolean(motor.name, motorGood);
                     }
-            }));
+            })).withName(name);
         }
     }
 
