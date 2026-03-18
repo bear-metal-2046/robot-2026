@@ -253,10 +253,10 @@ public class ShooterConstants {
     }
 
     // Passing mode configuration (plug in values when determined)
-    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(10)); // Placeholder
+    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5));
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
-    public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0); // Placeholder
+    public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(45.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 
-    public static final double PASSING_VELOCITY_SCALE = 3;
+    public static final double PASSING_VELOCITY_SCALE = 3.0;
 }

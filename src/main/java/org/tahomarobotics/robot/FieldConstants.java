@@ -46,7 +46,7 @@ public final class FieldConstants {
 
     public static final Pose2d BLUE_DEPOT_PASSING_POSE = new Pose2d(
             0.5,
-            7,
+            6.5,
             new Rotation2d());
 
     public static final Pose2d BLUE_OUTPOST_PASSING_POSE = new Pose2d(
@@ -62,6 +62,6 @@ public final class FieldConstants {
 
     public static final double WIDTH_CENTER_LINE = FIELD_WIDTH.in(Meters) / 2d;
 
-    public static final double BLUE_WALL_LINE = 0.0;
-    public static final double RED_WALL_LINE = 16.5;
+
+    
 }

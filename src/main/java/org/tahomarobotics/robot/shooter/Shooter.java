@@ -76,9 +76,9 @@ public class Shooter implements ShooterIF {
         return shooter.run(() -> {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
-            double wallDistance = getDistanceToWall(pose);
+            double passingDistance = getPassingDistance(pose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * wallDistance);
+            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance);
 
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
@@ -107,7 +107,7 @@ public class Shooter implements ShooterIF {
             shooter.setAngularVelocity(targetVelocity);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
-            Logger.recordOutput("Shooter/WallDistance", wallDistance);
+            Logger.recordOutput("Shooter/PassingDistance", passingDistance);
             Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
@@ -147,9 +147,9 @@ public class Shooter implements ShooterIF {
         return Meters.of(distance);
     }
 
-    private double getDistanceToWall(Pose2d pose) {
-        double wallX = getTargetWallPose();
-        double distance = Math.abs(pose.getX() - wallX);
+    private double getPassingDistance(Pose2d pose) {
+        double trenchLineX = getTrenchLinePose();
+        double distance = Math.abs(pose.getX() - trenchLineX);
         return distance;
     }
 
@@ -159,10 +159,10 @@ public class Shooter implements ShooterIF {
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
     }
 
-    private double getTargetWallPose() {
+    private double getTrenchLinePose() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        return isRedAlliance ? FieldConstants.RED_WALL_LINE : FieldConstants.BLUE_WALL_LINE;
+        return isRedAlliance ? ShooterConstants.RED_SHOOTING_LINE_X : ShooterConstants.BLUE_SHOOTING_LINE_X;
     }
 
     public Command zeroHoodCommand() {
