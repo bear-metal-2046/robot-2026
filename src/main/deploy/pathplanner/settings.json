@@ -1,10 +1,11 @@
 {
-  "robotWidth": 0.8128,
-  "robotLength": 0.8128,
+  "robotWidth": 0.9,
+  "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
-    "Half Field Our Side Collect Auto",
-    "Two Swipe Half Field Auto"
+    "cheese ",
+    "half field ourside ",
+    "lemon"
   ],
   "autoFolders": [],
   "defaultMaxVel": 3.0,
@@ -32,6 +33,6 @@
   "bumperOffsetX": 0.0,
   "bumperOffsetY": 0.0,
   "robotFeatures": [
-    "{\"name\":\"Hopper\",\"type\":\"rounded_rect\",\"data\":{\"center\":{\"x\":0.5334,\"y\":0.0},\"size\":{\"width\":0.813,\"length\":0.254},\"borderRadius\":0.05,\"strokeWidth\":0.02,\"filled\":true}}"
+    "{\"name\":\"Rectangle\",\"type\":\"rounded_rect\",\"data\":{\"center\":{\"x\":0.5,\"y\":0.0},\"size\":{\"width\":0.9,\"length\":0.508},\"borderRadius\":0.05,\"strokeWidth\":0.02,\"filled\":false}}"
   ]
 }
