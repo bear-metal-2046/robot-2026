@@ -51,7 +51,6 @@ import static edu.wpi.first.units.Units.Radians;
 
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.tahomarobotics.robot.sim.ShooterGamePieceSimulation.ShooterPosition;
-import org.tinylog.Logger;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -639,7 +638,6 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
         body.setRestitution(0.03f);
         body.setDamping(0.05f, 0.1f);
         body.setSleepingThresholds(0.04f, 0.04f);
-        Logger.info("Added fuel with ID " + count);
         physicsSpace.addCollisionObject(body);
         fuelBodies.add(fuel);
     }
@@ -688,7 +686,6 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
     public List<Pose3d> getHopperFuel() {
         int count = fuelBodies.size();
         if (lastCount != count) {
-            Logger.info("Fuel count changed: -> " + count);
             lastCount = count;
         }
         
@@ -706,7 +703,6 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
         Fuel fuel = sensors.get(position).poll();
         if (fuel != null) {
-            Logger.info("Obtained fuel from shooter position: " + position + " fuel ID " + fuel.id);
             removeFuel(fuel);
             return true;
         }
@@ -785,14 +781,10 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
 
         if (physicsSpace.contains(fuel.body)) {
             physicsSpace.removeCollisionObject(fuel.body);
-        } else {
-            Logger.warn("fuel not in physics space, fuel ID " + fuel.id);
         }
         if (!fuelBodies.remove(fuel)) {
-            Logger.warn("fuel not in fuelBodies, fuel ID " + fuel.id);
             return false;
         }
-        Logger.info("Removed fuel, fuel ID " + fuel.id);
         return true;
     }
 

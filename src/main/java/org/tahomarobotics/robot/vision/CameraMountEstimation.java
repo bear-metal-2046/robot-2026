@@ -29,6 +29,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 import org.tinylog.Logger;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,7 +48,6 @@ public class CameraMountEstimation {
 
     public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
         // Initialize all of our inputs on SmartDashboard
-        Logger.info(estimate);
         SmartDashboard.putData(
                 "Estimate Camera Positions", Commands.runOnce(() -> estimate.replaceAll((n, v) -> true)).ignoringDisable(true)
         );
@@ -119,7 +119,7 @@ public class CameraMountEstimation {
                     r.getY(),
                     r.getZ()}
             );
-            Logger.info(mountPositions);
+            Logger.info("CameraMountEstimation updated for {}: {}", estimatedRobotPose.camera().getName(), Arrays.toString(mountPositions.get(estimatedRobotPose.camera().getName())));
             estimate.put(estimatedRobotPose.camera().getName(), false);
         }
     }

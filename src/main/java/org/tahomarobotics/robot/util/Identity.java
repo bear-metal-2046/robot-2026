@@ -64,7 +64,7 @@ public final class Identity {
             org.tinylog.Logger.info("Checking for robot identity...");
             try {
                 Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
-                Logger.info("Mac adresses:");
+                Logger.info("Mac addresses:");
                 while (e.hasMoreElements()) {
                     byte[] mac = e.nextElement().getHardwareAddress();
                     if (mac == null || mac.length == 0) continue;

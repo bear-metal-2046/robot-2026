@@ -225,7 +225,6 @@ public class Autonomous {
 
         Command bootlegCheezyAuto = Commands.sequence(
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored),
-            Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);

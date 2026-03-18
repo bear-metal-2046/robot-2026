@@ -125,7 +125,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
         
         rightPivotMotor.setControl(controlRequest);
-        org.tinylog.Logger.info("Collector set to state: " + pivotState);
         leftPivotMotor.setControl(controlRequest);
     }
 
@@ -269,7 +268,7 @@ public Command getZeroingCommand() {
         Logger.recordOutput("Collector/Pivot/Right Current", rightPivotCurrentSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Right Position", rightPivotPositionSignal.getValue().in(Degrees));
         Logger.recordOutput("Collector/Pivot/Left Velocity", leftPivotVelocitySignal.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Collector/Pivot/Left  Voltage", leftPivotVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Pivot/Left Voltage", leftPivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Current", leftPivotCurrentSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Position", leftPivotPositionSignal.getValue().in(Degrees));
     }

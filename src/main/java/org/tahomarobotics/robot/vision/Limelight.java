@@ -195,9 +195,9 @@ public final class Limelight {
         seedHeading();
 
         LimelightHelpers.IMUData data = LimelightHelpers.getIMUData(name);
-        Logger.recordOutput("Vision/" + name + "/ IMU Roll", Degrees.of(data.Roll).in(Radians));
-        Logger.recordOutput("Vision/" + name + "/ IMU Pitch", Degrees.of(data.Pitch).in(Radians));
-        Logger.recordOutput("Vision/" + name + "/ IMU Yaw", Degrees.of(data.Yaw).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/IMU Roll", Degrees.of(data.Roll).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/IMU Pitch", Degrees.of(data.Pitch).in(Radians));
+        Logger.recordOutput("Vision/" + name + "/IMU Yaw", Degrees.of(data.Yaw).in(Radians));
     }
 
     public record EstimatedRobotPose(LimelightHelpers.PoseEstimate poseEstimate, Limelight camera, Vector<N3> stdDevs) {}

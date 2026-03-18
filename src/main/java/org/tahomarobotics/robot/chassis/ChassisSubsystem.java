@@ -255,20 +255,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
 
-        Logger.recordOutput("Drive/OdometryPose", state.Pose);
-        Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
-        Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
-        Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
+        Logger.recordOutput("Chassis/OdometryPose", state.Pose);
+        Logger.recordOutput("Chassis/TargetStates", state.ModuleTargets);
+        Logger.recordOutput("Chassis/MeasuredStates", state.ModuleStates);
+        Logger.recordOutput("Chassis/MeasuredSpeeds", state.Speeds);
 
-        Logger.recordOutput("Drive/Drive SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Drive SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Drive SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Drive SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Drive SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Drive SupplyCurrent/FR", drivetrain.getModule(1).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Drive SupplyCurrent/BL", drivetrain.getModule(2).getDriveMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Drive SupplyCurrent/BR", drivetrain.getModule(3).getDriveMotor().getSupplyCurrent().getValue());
 
-        Logger.recordOutput("Drive/Steer SupplyCurrent/FL", drivetrain.getModule(0).getSteerMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Steer SupplyCurrent/FR", drivetrain.getModule(1).getSteerMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Steer SupplyCurrent/BL", drivetrain.getModule(2).getSteerMotor().getSupplyCurrent().getValue());
-        Logger.recordOutput("Drive/Steer SupplyCurrent/BR", drivetrain.getModule(3).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Steer SupplyCurrent/FL", drivetrain.getModule(0).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Steer SupplyCurrent/FR", drivetrain.getModule(1).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Steer SupplyCurrent/BL", drivetrain.getModule(2).getSteerMotor().getSupplyCurrent().getValue());
+        Logger.recordOutput("Chassis/Steer SupplyCurrent/BR", drivetrain.getModule(3).getSteerMotor().getSupplyCurrent().getValue());
 
         Logger.recordOutput("Chassis/Chassis Heading", state.Pose.getRotation().getDegrees());
         Logger.recordOutput("Chassis/Target Shooting Angle", aimingTargetAngle.getDegrees());
@@ -340,7 +340,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // set new offsets
         getAndSetOffset(newOffsets);
         org.tinylog.Logger.info("Swerve Modules Aligned");
-        org.tinylog.Logger.info("Swerve Modules Aligned");
     }
 
     public Consumer<Boolean> finishAlign() {
@@ -391,7 +390,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withVelocityY(limited.vyMetersPerSecond)
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
-        Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
@@ -417,7 +415,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void setAimingMode(AimingMode mode) {
         aimingMode = mode;
         aimingTargetPose = mode.getTargetPose();
-        Logger.recordOutput("Drive/Aiming Mode", mode.toString());
+        Logger.recordOutput("Chassis/Aiming Mode", mode.toString());
     }
 
     public void setUpHeadingPID() {
