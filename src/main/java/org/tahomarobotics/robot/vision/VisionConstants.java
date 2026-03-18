@@ -83,7 +83,7 @@ public class VisionConstants {
 
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999, 99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
-    public static final Vector<N3> DISABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 5);
+    public static final Vector<N3> RECONVERGE_VISION_HEADING_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 5); // Used while robot is disabled or chassis is stopped
     public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
 
     public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);

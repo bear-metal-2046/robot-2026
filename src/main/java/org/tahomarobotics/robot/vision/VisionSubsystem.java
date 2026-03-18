@@ -47,12 +47,16 @@ public class VisionSubsystem extends AbstractSubsystem {
     private final List<Limelight> limelights;
 
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
+    private final Supplier<Boolean> isChassisStoppedSupplier;
+
     public final VisionSimulation simulation;
 
     private final HashMap<String, Integer> failedUpdates = new HashMap<>();
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier, Supplier<Boolean> isChassisStoppedSupplier) {
-        this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
+            Supplier<Rotation2d> chassisHeadingSupplier,
+            Supplier<Boolean> isChassisStoppedSupplier) {
+        this(visionMeasurementConsumer, isChassisStoppedSupplier, createLimelights(chassisHeadingSupplier));
     }
 
     private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
@@ -68,9 +72,12 @@ public class VisionSubsystem extends AbstractSubsystem {
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
+            Supplier<Boolean> isChassisStoppedSupplier,
             Limelight... limelights) {
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
+        this.isChassisStoppedSupplier = isChassisStoppedSupplier;
+
         CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets,
                 this::saveAppliedCameraOffsets);
 
@@ -138,8 +145,8 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt2Pose.poseEstimate().pose.getTranslation(),
             mt1Pose.poseEstimate().pose.getRotation());
 
-        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean()
-            ? VisionConstants.DISABLED_STANDARD_DEVIATIONS
+        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean() || isChassisStoppedSupplier.get()
+            ? VisionConstants.RECONVERGE_VISION_HEADING_STANDARD_DEVIATIONS
             : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        
 
         visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
