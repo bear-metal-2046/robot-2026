@@ -220,6 +220,22 @@ public class Autonomous {
         return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
     }
 
+    private AutoPath bootlegCheezyAuto(boolean mirrored) {
+        String name = "Bootleg Cheezy Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegCheezyAuto = Commands.sequence(
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored),
+            Commands.runOnce(() -> Logger.info("finished?")),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
+        
+    }
+
     private AutoPath bootlegCitrusAuto(boolean mirrored) {
         String name = "Bootleg Citrus Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
