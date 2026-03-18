@@ -35,6 +35,8 @@ import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -113,6 +115,12 @@ public class Chassis implements AutoCloseable {
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
         return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    }
+
+    public Command xSwerve() {
+        return chassis.run(() ->
+                chassis.setControl(new SwerveRequest.SwerveDriveBrake())
+        ).withName("Chassis::XSwerve");
     }
 
     boolean isOnScoringSide(Pose2d pose) {
