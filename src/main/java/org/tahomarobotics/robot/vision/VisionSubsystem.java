@@ -28,6 +28,7 @@ import static edu.wpi.first.units.Units.Amps;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -47,7 +48,7 @@ public class VisionSubsystem extends AbstractSubsystem {
     private final List<Limelight> limelights;
 
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
-    private final Supplier<Boolean> isChassisStoppedSupplier;
+    private final BooleanSupplier isChassisStoppedSupplier;
 
     public final VisionSimulation simulation;
 
@@ -55,7 +56,7 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
             Supplier<Rotation2d> chassisHeadingSupplier,
-            Supplier<Boolean> isChassisStoppedSupplier) {
+            BooleanSupplier isChassisStoppedSupplier) {
         this(visionMeasurementConsumer, isChassisStoppedSupplier, createLimelights(chassisHeadingSupplier));
     }
 
@@ -72,7 +73,7 @@ public class VisionSubsystem extends AbstractSubsystem {
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
-            Supplier<Boolean> isChassisStoppedSupplier,
+            BooleanSupplier isChassisStoppedSupplier,
             Limelight... limelights) {
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
@@ -147,7 +148,7 @@ public class VisionSubsystem extends AbstractSubsystem {
 
         // If the robot is disabled or the chassis is stopped, reconverge MegaTag1 heading
         // Otherwise don't trust vision heading
-        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean() || isChassisStoppedSupplier.get()
+        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean() || isChassisStoppedSupplier.getAsBoolean()
             ? VisionConstants.RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS
             : VisionConstants.ENABLED_STANDARD_DEVIATIONS;
 

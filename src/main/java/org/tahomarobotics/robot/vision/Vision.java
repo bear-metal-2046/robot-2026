@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.vision;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import org.tahomarobotics.robot.util.TriConsumer;
@@ -35,7 +36,7 @@ import edu.wpi.first.math.numbers.N3;
 public class Vision {
     final VisionSubsystem vision;
 
-    public Vision(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier, Supplier<Boolean> isChassisStoppedSupplier) {
+    public Vision(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier, BooleanSupplier isChassisStoppedSupplier) {
         this(new VisionSubsystem(visionMeasurementConsumer, chassisHeadingSupplier, isChassisStoppedSupplier));
     }
 

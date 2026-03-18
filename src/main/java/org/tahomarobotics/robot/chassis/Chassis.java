@@ -173,8 +173,8 @@ public class Chassis implements AutoCloseable {
         return chassis.getSpeeds();
     }
 
-    public boolean isStopped() {
-        return chassis.isStopped();
+    public Trigger isStopped() {
+        return new Trigger(chassis::isStopped);
     }
 
     /**
