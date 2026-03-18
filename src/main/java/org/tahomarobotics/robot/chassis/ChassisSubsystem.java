@@ -233,7 +233,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-        double totalVel = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        double totalVel = getTotalVelocity().in(MetersPerSecond);
         double limitedSpeed = translationAccelerationLimiter.calculate(totalVel);
         double translationScale = Math.abs(totalVel) > 0 ? limitedSpeed / totalVel : 1;
         LinearVelocity limitedTranslationXSpeed = MetersPerSecond.of(speeds.vxMetersPerSecond).times(translationScale);
@@ -463,6 +463,34 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public Pose2d getAimingTargetPose() {
         return aimingTargetPose;
+    }
+
+    /**
+     * Gets whether the chassis is not moving
+     * @return true if the chassis is not moving
+     */
+    public boolean isChassisNotMoving() {
+        LinearVelocity totalVelocity = getTotalVelocity();
+        boolean isChassisNotMoving = totalVelocity.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.1));
+
+        return isChassisNotMoving;
+    }
+
+    /**
+     * Gets the total velocity of the chassis
+     * @return the total velocity of the chassis
+     */
+    // Note: total velocity calculation is the same for limiting max speed during chassis aiming and shoot on the move
+    public LinearVelocity getTotalVelocity() {
+        ChassisSpeeds speeds = drivetrain.getState().Speeds;
+
+        // Calculate total velocity using the Pythagorean theorem
+        LinearVelocity totalVelocity = MetersPerSecond.of(
+            Math.hypot(
+                speeds.vxMetersPerSecond * speeds.vxMetersPerSecond,
+                speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
+
+        return totalVelocity;
     }
 
     private Angle[] getAndSetOffset(Angle[] newOffsets) {
