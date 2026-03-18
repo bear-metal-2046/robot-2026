@@ -61,4 +61,7 @@ public final class FieldConstants {
             FlippingUtil.flipFieldPose(BLUE_DEPOT_PASSING_POSE);
 
     public static final double WIDTH_CENTER_LINE = FIELD_WIDTH.in(Meters) / 2d;
+
+    public static final double BLUE_WALL_LINE = 0.0;
+    public static final double RED_WALL_LINE = 16.5;
 }

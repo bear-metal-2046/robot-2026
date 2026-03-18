@@ -126,6 +126,9 @@ public class OI {
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
+        // X key - to X the wheels
+        driverController.x().whileTrue(chassis.xSwerve());
+
         // -- Manip Controller Bindings --
 
         manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));

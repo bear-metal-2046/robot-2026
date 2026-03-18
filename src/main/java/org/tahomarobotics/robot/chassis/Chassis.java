@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -137,6 +138,12 @@ public class Chassis implements AutoCloseable {
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
         return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    }
+
+    public Command xSwerve() {
+        return chassis.run(() ->
+                chassis.setControl(new SwerveRequest.SwerveDriveBrake())
+        ).withName("Chassis::XSwerve");
     }
 
     public Command disableAimingInPassingMode() {
