@@ -3,7 +3,8 @@
   "robotLength": 0.8128,
   "holonomicMode": true,
   "pathFolders": [
-    "Half Field Our Side Collect Auto"
+    "Half Field Our Side Collect Auto",
+    "Two Swipe Half Field Auto"
   ],
   "autoFolders": [],
   "defaultMaxVel": 3.0,
