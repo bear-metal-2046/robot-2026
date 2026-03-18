@@ -47,15 +47,14 @@ public class CollectorConstants {
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
-    
-   
-    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(1.2744);
-    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.4356);
-    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(2.0504);
-    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(0.61938);
 
-    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.384);
-    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(4.18);
+    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
+    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
+    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
+    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
+
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.0);
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(7.0);
 
   
     static final Angle DEPLOYED_POSITION;
