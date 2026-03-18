@@ -55,7 +55,7 @@ public class ShooterConstants {
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
-    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
 
     private static final double NOMINAL_THRESHOLD = 0.12;
