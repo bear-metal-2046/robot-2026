@@ -258,5 +258,5 @@ public class ShooterConstants {
     public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 
-    public static final double PASSING_VELOCITY_SCALE = 3.5;
+    public static final double PASSING_VELOCITY_SCALE = 5;
 }
