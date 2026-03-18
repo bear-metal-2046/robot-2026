@@ -84,16 +84,24 @@ public class Collector implements CollectorIF {
     }
 
     public Command stow() {
-        return collector.runOnce(() -> collector.setPivotState(STOWED));
+        return collector.runOnce(() -> {
+            collector.setPivotState(STOWED);
+            collector.setRollerState(IDLE);
+        });
     }
-    
+
     public Command tushPush() {
-        return stow()
-            .andThen(Commands.waitSeconds(0.15))
-            .andThen(deploy())
-            .andThen(Commands.waitSeconds(0.45))
-            .finallyDo(() -> collector.setPivotState(DEPLOYED));
+        return stow().alongWith(Commands.runOnce(() -> collector.setRollerState(COLLECTING)))
+                .andThen(Commands.waitSeconds(0.15))
+                .andThen(deploy().alongWith(Commands.runOnce(() -> collector.setRollerState(IDLE))))
+                .andThen(Commands.waitSeconds(0.45))
+                .repeatedly()
+                .finallyDo(() -> {
+                    collector.setPivotState(DEPLOYED);
+                    collector.setRollerState(IDLE);
+                });
     }
+
 
     public Trigger isCollecting() {
         return isCollecting;

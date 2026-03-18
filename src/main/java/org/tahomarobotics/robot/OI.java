@@ -106,7 +106,7 @@ public class OI {
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
-        driverController.a().onTrue(collector.tushPush().repeatedly());
+        driverController.a().whileTrue(collector.tushPush());
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
