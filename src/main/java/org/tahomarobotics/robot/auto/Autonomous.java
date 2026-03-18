@@ -148,24 +148,24 @@ public class Autonomous {
                 .andThen(collector.deploy())
                 .andThen(collector.collect()))
             .alongWith(shooter.zeroHoodCommand())
-            .alongWith(climber.zeroClimberCommand());
+            .alongWith(climber.zeroClimberCommand()).withName("Auto Start to Plow: " + name);
     }
 
     private Command plowToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(5, 1.5));
+            .andThen(shoot(5, 1.5)).withName("Auto Plow to Shoot: " + name);
     }
 
     private Command shootToCollect(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect());
+            .raceWith(collector.collect()).withName("Auto Shoot to Collect: " + name);
     }
 
     private Command returnToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
                 .raceWith(shooter.spinupShooter(chassis::getPose))
-                .andThen(shoot(10, 1.5));
+                .andThen(shoot(10, 1.5)).withName("Auto Return to Shoot: " + name);
     }
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -175,14 +175,14 @@ public class Autonomous {
                 .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(3, 1.5));
+            .andThen(shoot(3, 1.5)).withName("Auto Start to Shoot: " + name);
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(5, 1.5));
+            .andThen(shoot(5, 1.5)).withName("Auto Collect to Shoot: " + name);
     }
 
     // Auto path definitions

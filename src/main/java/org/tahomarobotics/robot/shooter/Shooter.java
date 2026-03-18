@@ -119,7 +119,7 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
             shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
-        });
+        }).withName("Spinup Shooter");
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {

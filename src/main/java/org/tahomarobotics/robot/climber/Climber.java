@@ -43,15 +43,15 @@ public class Climber implements ClimberIF {
     }
 
     public Command stow() {
-        return climber.runOnce(() -> climber.setClimberState(ClimberState.STOWED));
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.STOWED)).withName("Climber Stow");
     }
 
     public Command deploy() {
-        return climber.runOnce(() -> climber.setClimberState(ClimberState.DEPLOYED));
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.DEPLOYED)).withName("Climber Deploy");
     }
 
     public Command climb() {
-        return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED));
+        return climber.runOnce(() -> climber.setClimberState(ClimberState.CLIMBED)).withName("Climber Climb");
     }
 
     public Command zeroClimberCommand() {

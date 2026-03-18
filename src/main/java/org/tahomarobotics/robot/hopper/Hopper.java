@@ -48,12 +48,12 @@ public class Hopper implements HopperIF {
 
     public Command index() {
         return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase)
-                .withName("Hopper index");
+                .withName("Hopper Index");
     }
 
     public Command eject() {
         return hopper.run(() -> hopper.setState(HopperState.EJECTING)).
-                finallyDo(this::idleBase);
+                finallyDo(this::idleBase).withName("Hopper Eject");
     }
 
     private void idleBase() {
@@ -61,7 +61,7 @@ public class Hopper implements HopperIF {
     }
 
     public Command idle() {
-        return hopper.runOnce(this::idleBase);
+        return hopper.runOnce(this::idleBase).withName("Hopper Idle");
     }
 
     public Trigger isIndexing() {

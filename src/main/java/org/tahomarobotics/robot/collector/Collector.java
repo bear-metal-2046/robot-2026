@@ -63,12 +63,11 @@ public class Collector implements CollectorIF {
      * @return A command that will keep the collector deployed until some outside code disables it
      */
     public Command collect() {
-        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
+        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase).withName("Collector Collect");
     }
 
     public Command eject() {
-        return collector.run(() -> collector.setRollerState(EJECTING)).finallyDo
-                (this::idleBase);
+        return collector.run(() -> collector.setRollerState(EJECTING)).finallyDo(this::idleBase).withName("Collector Eject");
     }
 
     private void idleBase() {
@@ -76,15 +75,15 @@ public class Collector implements CollectorIF {
     }
 
     public Command idle() {
-        return collector.runOnce(this::idleBase);
+        return collector.runOnce(this::idleBase).withName("Collector Idle");
     }
 
     public Command deploy() {
-        return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+        return collector.runOnce(() -> collector.setPivotState(DEPLOYED)).withName("Collector Deploy");
     }
 
     public Command stow() {
-        return collector.runOnce(() -> collector.setPivotState(STOWED));
+        return collector.runOnce(() -> collector.setPivotState(STOWED)).withName("Collector Stow");
     }
     
     public Command tushPush() {
@@ -92,7 +91,7 @@ public class Collector implements CollectorIF {
             .andThen(Commands.waitSeconds(0.25))
             .andThen(deploy())
             .andThen(Commands.waitSeconds(0.75))
-            .finallyDo(() -> collector.setPivotState(DEPLOYED));
+            .finallyDo(() -> collector.setPivotState(DEPLOYED)).withName("Collector Tush Push");
     }
 
     public Trigger isCollecting() {

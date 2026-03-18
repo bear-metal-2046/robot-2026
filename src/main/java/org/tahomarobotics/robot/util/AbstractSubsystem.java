@@ -226,7 +226,7 @@ public abstract class AbstractSubsystem extends SubsystemBase {
                         }
                         SmartDashboard.putBoolean(name + " Good " + motor.name + " Min: " + roundToThou(motor.minNominal.in(Amps)) + " \n Max: " + roundToThou(motor.maxNominal.in(Amps)) + " Average: " + roundToThou(motor.getAverageCurrent().in(Amps)), motorGood);
                     }
-            }));
+            })).withName(name + " System Check");
         }
     }
 

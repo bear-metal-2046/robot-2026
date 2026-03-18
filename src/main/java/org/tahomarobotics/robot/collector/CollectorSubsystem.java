@@ -251,7 +251,7 @@ public Command getZeroingCommand() {
                     && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
             .andThen(this.runOnce(this::zeroPivotMotor))
             .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
-                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor")))).withName("Zero Collector");
 }
 
     @Override

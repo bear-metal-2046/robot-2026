@@ -50,7 +50,7 @@ public class Indexer implements IndexerIF {
         return indexer.run(() -> {
             indexer.setState(IndexerState.INDEXING);
             isIndexing = true;
-        }).finallyDo((this::turnOffBase));
+        }).finallyDo((this::turnOffBase)).withName("Indexer Index");
     }
 
     public void turnOffBase() {
@@ -59,12 +59,12 @@ public class Indexer implements IndexerIF {
     }
 
     public Command turnOff(){
-        return indexer.runOnce(this::turnOffBase);
+        return indexer.runOnce(this::turnOffBase).withName("Indexer Turn Off");
     }
 
     public Command eject() {
         return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
-            .finallyDo((this::turnOffBase));
+            .finallyDo((this::turnOffBase)).withName("Indexer Eject");
     }
 
     public Trigger isIndexing() {

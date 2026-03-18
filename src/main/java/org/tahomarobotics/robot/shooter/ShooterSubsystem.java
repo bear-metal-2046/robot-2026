@@ -201,7 +201,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
                         .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
                         .andThen(this.runOnce(this::zeroHoodMotor))
-                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
+                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE))).withName("Zero Shooter");
     }       
 
     void setAngularVelocity(AngularVelocity angularVelocity) {

@@ -99,7 +99,7 @@ public class Chassis implements AutoCloseable {
                 // angular velocity
                 desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
                     * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
-            .withName("Chassis::TeleopDrive"));
+            .withName("Chassis Teleop Drive"));
     }
 
     public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
@@ -112,7 +112,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds()))).withName("Auto Aim Chassis");
     }
 
     boolean isOnScoringSide(Pose2d pose) {
@@ -139,13 +139,12 @@ public class Chassis implements AutoCloseable {
     public Command alignSwerves(Trigger complete) {
         return new FunctionalCommand(
                 chassis::initAlign,
-                () -> {
-                },
+                () -> {},
                 chassis.finishAlign(),
                 complete,
                 chassis)
                 .ignoringDisable(true)
-                .onlyIf(RobotState::isDisabled);
+                .onlyIf(RobotState::isDisabled).withName("Align Swerves");
     }
 
     public void close() {
@@ -180,7 +179,7 @@ public class Chassis implements AutoCloseable {
     public Command resetRobotPose(Pose2d pose) {
         return runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
-                .withName("chassis::resetRobotPose");
+                .withName("Reset Chassis Pose (no path)");
     }
 
     public void init() {
@@ -189,7 +188,7 @@ public class Chassis implements AutoCloseable {
 
     private Command pathPlannerWarmup() {
         return FollowPathCommand.warmupCommand()
-                .withName("chassis::pathPlannerWarmup");
+                .withName("PathPlanner Warmup");
     }
 
      public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
@@ -216,7 +215,7 @@ public class Chassis implements AutoCloseable {
                 traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
-            return AutoBuilder.followPath(path);
+            return AutoBuilder.followPath(path).withName("Follow Path: " + pathName);
         } catch (Exception e) {
             Logger.error("Failed to load path: " + pathName + " with error {}", e);
             return Commands.waitSeconds(0.1);
@@ -231,7 +230,7 @@ public class Chassis implements AutoCloseable {
                 ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
                 : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
-        });
+        }).withName("Reset Chassis Pose (based on path)");
     }
 
     /**

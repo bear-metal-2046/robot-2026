@@ -125,7 +125,7 @@ public class ClimberSubsystem extends AbstractSubsystem {
                 climberMotor.getConfigurator().apply(currentLimitsConfigs
                     .withStatorCurrentLimit(CLIMBER_CURRENT_LIMIT)))
             .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED)))
-                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed climber motor"))));
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed climber motor")))).withName("Zero Climber");
     }
 
     private void zeroClimberMotor() {
