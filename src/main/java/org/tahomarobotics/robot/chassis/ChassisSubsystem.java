@@ -233,7 +233,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-        double totalVel = getTotalVelocity().in(MetersPerSecond);
+        double totalVel = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
         double limitedSpeed = translationAccelerationLimiter.calculate(totalVel);
         double translationScale = Math.abs(totalVel) > 0 ? limitedSpeed / totalVel : 1;
         LinearVelocity limitedTranslationXSpeed = MetersPerSecond.of(speeds.vxMetersPerSecond).times(translationScale);
@@ -466,29 +466,25 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     /**
-     * Gets whether the chassis is not moving
-     * @return true if the chassis is not moving
+     * Gets whether the chassis is stopped
+     * @return true if the total chassis velocity is below the moving threshold
      */
     public boolean isStopped() {
-        LinearVelocity totalVelocity = getTotalVelocity();
-        boolean isStopped = totalVelocity.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.01));
-
-        return isStopped;
+        return getTotalVelocityAsDouble() < MOVING_VELOCITY_THRESHOLD;
     }
 
     /**
      * Gets the total velocity of the chassis
      * @return the total velocity of the chassis
      */
-    // Note: total velocity calculation is the same for limiting max speed during chassis aiming and shoot on the move
-    public LinearVelocity getTotalVelocity() {
+    public double getTotalVelocityAsDouble() {
         ChassisSpeeds speeds = drivetrain.getState().Speeds;
 
         // Calculate total velocity using the Pythagorean theorem
-        LinearVelocity totalVelocity = MetersPerSecond.of(
-            Math.hypot(
-                speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond,
-                speeds.omegaRadiansPerSecond));
+        double totalVelocity = Math.sqrt(
+            speeds.vxMetersPerSecond * speeds.vxMetersPerSecond
+            + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond
+            + speeds.omegaRadiansPerSecond * speeds.omegaRadiansPerSecond);
 
         return totalVelocity;
     }

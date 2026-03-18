@@ -310,4 +310,5 @@ public class ChassisConstants {
         static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.302);
         static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.376);
 
+        static final double MOVING_VELOCITY_THRESHOLD = 0.001;
 }
