@@ -51,7 +51,7 @@ public final class FieldConstants {
 
     public static final Pose2d BLUE_OUTPOST_PASSING_POSE = new Pose2d(
             2,
-            0.5,
+            1,
             new Rotation2d());
 
     public static final Pose2d RED_DEPOT_PASSING_POSE =
