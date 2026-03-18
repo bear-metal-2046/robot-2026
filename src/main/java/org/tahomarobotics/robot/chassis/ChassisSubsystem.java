@@ -487,8 +487,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         // Calculate total velocity using the Pythagorean theorem
         LinearVelocity totalVelocity = MetersPerSecond.of(
             Math.hypot(
-                speeds.vxMetersPerSecond * speeds.vxMetersPerSecond,
-                speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
+                speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond,
+                speeds.omegaRadiansPerSecond));
 
         return totalVelocity;
     }
