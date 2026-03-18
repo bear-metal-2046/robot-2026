@@ -145,9 +145,11 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt2Pose.poseEstimate().pose.getTranslation(),
             mt1Pose.poseEstimate().pose.getRotation());
 
+        // If the robot is disabled or the chassis is stopped, reconverge MegaTag1 heading
+        // Otherwise don't trust vision heading
         Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean() || isChassisStoppedSupplier.get()
-            ? VisionConstants.RECONVERGE_VISION_HEADING_STANDARD_DEVIATIONS
-            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        
+            ? VisionConstants.RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS
+            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;
 
         visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
 
