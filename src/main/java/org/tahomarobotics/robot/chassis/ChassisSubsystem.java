@@ -470,23 +470,24 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
      * @return true if the total chassis velocity is below the moving threshold
      */
     public boolean isStopped() {
-        return getTotalVelocityAsDouble() < MOVING_VELOCITY_THRESHOLD;
+        return getTotalVelocity().isNear(MetersPerSecond.of(0), MOVING_VELOCITY_THRESHOLD) && getAngularVelocity().isNear(RadiansPerSecond.of(0), MOVING_ANGULAR_VELOCITY_THRESHOLD);
     }
 
     /**
      * Gets the total velocity of the chassis
      * @return the total velocity of the chassis
      */
-    public double getTotalVelocityAsDouble() {
-        ChassisSpeeds speeds = drivetrain.getState().Speeds;
+    public LinearVelocity getTotalVelocity() {
+        ChassisSpeeds speeds = state.Speeds;
 
         // Calculate total velocity using the Pythagorean theorem
-        double totalVelocity = Math.sqrt(
-            speeds.vxMetersPerSecond * speeds.vxMetersPerSecond
-            + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond
-            + speeds.omegaRadiansPerSecond * speeds.omegaRadiansPerSecond);
+        LinearVelocity totalVelocity = MetersPerSecond.of(Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond))   ;
 
         return totalVelocity;
+    }
+
+    public AngularVelocity getAngularVelocity() {
+        return RadiansPerSecond.of(state.Speeds.omegaRadiansPerSecond);
     }
 
     private Angle[] getAndSetOffset(Angle[] newOffsets) {
