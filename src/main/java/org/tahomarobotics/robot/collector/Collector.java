@@ -89,9 +89,9 @@ public class Collector implements CollectorIF {
     
     public Command tushPush() {
         return stow()
-            .andThen(Commands.waitSeconds(0.25))
+            .andThen(Commands.waitSeconds(0.15))
             .andThen(deploy())
-            .andThen(Commands.waitSeconds(0.75))
+            .andThen(Commands.waitSeconds(0.45))
             .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 

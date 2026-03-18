@@ -156,9 +156,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
-                .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)),
 
                 new SystemCheckMotor("Hood Motor",
                     hoodMotor,
