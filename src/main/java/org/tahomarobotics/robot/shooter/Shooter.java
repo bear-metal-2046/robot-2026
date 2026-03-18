@@ -169,8 +169,8 @@ public class Shooter implements ShooterIF {
         return new Trigger(shooter::isAtTargetSpeed);
     }
 
-    public boolean isBackward() {
-        return shooter.getShooterMode() == ShooterMode.BACKWARDS;
+    public Trigger isBackward() {
+        return new Trigger(() -> shooter.getShooterMode() == ShooterMode.BACKWARDS);
     }
 
     private boolean isOnScoringSide(Pose2d pose) {
