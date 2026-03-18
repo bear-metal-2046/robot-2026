@@ -170,14 +170,14 @@ public class Autonomous {
                 .andThen(shoot(10, 1.5));
     }
 
-    private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+    private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
                 .andThen(collector.deploy())
                 .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(3, 1.5));
+            .andThen(shoot(timeoutSeconds, 1.5));
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -226,9 +226,11 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored))
+            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 5),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
         
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
     }
@@ -239,7 +241,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
