@@ -82,7 +82,7 @@ import static edu.wpi.first.units.Units.*;
 public final class ChassisSubsystem extends AbstractSubsystem implements AutoCloseable {
 
     private Angle[] oldOffsets;
-    private final static Angle[] ZERO_OFFSETS = new Angle[]{
+    private final static Angle[] ZERO_OFFSETS = new Angle[] {
             Degrees.of(0.0),
             Degrees.of(0.0),
             Degrees.of(0.0),
@@ -91,7 +91,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> drivetrain;
 
-    private final Map<SwerveModule<?, ?, ?>, ModuleId> moduleIdMap = new HashMap<>();
+    private final Map<SwerveModule<?,?,?>, ModuleId> moduleIdMap = new HashMap<>();
 
     private final ChassisSimulation simulation;
     private boolean isOperatorPerspectiveApplied;
@@ -110,7 +110,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private SwerveDriveState state;
 
-    private boolean isAimingInPassingModeEnabled = true;
+    private boolean isAimingInPassingMode = true;
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -137,6 +137,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         moduleIdMap.put(drivetrain.getModule(3), BACK_RIGHT_MODULE);
 
         oldOffsets = new Angle[drivetrain.getModules().length];
+
+        state = drivetrain.getStateCopy();
+
         aimingTargetAngle = aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle().rotateBy(getOperatorPerspectiveForward());
 
         simulation = Robot.isSimulation() ? new ChassisSimulation(drivetrain.getPigeon2(), drivetrain.getModules(), this::resetPose) : null;
@@ -146,9 +149,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         registerSysIdRoutine("Chassis Rotation", createRotationSysID());
         translationAccelerationLimiter = new SlewRateLimiter(
-                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond), Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
+                MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
         rotationAccelerationLimiter = new SlewRateLimiter(
-                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond), getSpeeds().omegaRadiansPerSecond);
+                MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
 
@@ -204,26 +207,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
-
-        // SmartDashboard.putNumber("Steer kP", 0);
-        // SmartDashboard.putNumber("Steer kI", 0);
-        // SmartDashboard.putNumber("Steer kD", 0);
-        // SmartDashboard.putNumber("Steer kS", 0);
-        // SmartDashboard.putNumber("Steer kV", 0);
-        // SmartDashboard.putNumber("Steer kA", 0);
-        // SmartDashboard.putData("Apply Steer PID", Commands.runOnce(
-        // () -> {
-        // Slot0Configs cfg = new Slot0Configs();
-        // cfg.kP = SmartDashboard.getNumber("Steer kP", 0);
-        // cfg.kI = SmartDashboard.getNumber("Steer kI", 0);
-        // cfg.kD = SmartDashboard.getNumber("Steer kD", 0);
-        // cfg.kS = SmartDashboard.getNumber("Steer kS", 0);
-        // cfg.kV = SmartDashboard.getNumber("Steer kV", 0);
-        // cfg.kA = SmartDashboard.getNumber("Steer kA", 0);
-        // setSteerSlot0Configs(cfg);
-        // }
-        // ).ignoringDisable(true));
-
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -273,8 +256,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/Is At Shooting Angle", isAtShootingAngle());
 
         Logger.recordOutput("Chassis/Aiming Mode", aimingMode.toString());
+        Logger.recordOutput("Chassis/Aiming While Passing?", isAimingInPassingMode);
 
-        double aimingHeadingError = Math.abs(aimingTargetAngle.minus(drivetrain.getStateCopy().Pose.getRotation()).getDegrees());
+        double aimingHeadingError = Math.abs(aimingTargetAngle.minus(state.Pose.getRotation()).getDegrees());
         Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
 
         // Log trench protection regions
@@ -359,7 +343,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
         Logger.recordOutput("Auto Speeds",
-                ChassisSpeeds.fromRobotRelativeSpeeds(speeds, drivetrain.getState().Pose.getRotation()));
+                ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));
 
         if (aimingMode != AimingMode.NO_AIM) {
             aimChassis(speeds);
@@ -389,22 +373,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public void aimChassis(ChassisSpeeds speeds) {
-        if (isAimingInPassingModeEnabled && (aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP)) {
-            aimingTargetPose = AimingMode.PASS_BOTTOM.getPassingPose(getPose());
-        } else {
-            aimingTargetPose = aimingMode.getTargetPose();
+        Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
+
+        aimingTargetAngle = getPose().getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
+        
+        // Aim the chassis while passing only if we are aiming in passing mode.
+        if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
+            speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
+                    state.Pose.getRotation().getRadians(),
+                    aimingTargetAngle.getRadians());
         }
-
-        Logger.recordOutput("Chassis/Aiming Target Pose", aimingTargetPose);
-
-        aimingTargetAngle =
-            /*aimingMode == AimingMode.BACKWARDS
-            ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle().rotateBy(Rotation2d.k180deg)
-            :*/ getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
-
-        speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
-                state.Pose.getRotation().getRadians(),
-                aimingTargetAngle.getRadians());
 
         ChassisSpeeds limited = limitAcceleration(speeds);
         setControl(driveFieldCentric
@@ -444,7 +422,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     Angle targetHeading = Degrees.of(SmartDashboard.getNumber("Target Heading", 0));
 
                     double omegaRadiansPerSecond = profiledPIDController.calculate(
-                            drivetrain.getStateCopy().Pose.getRotation().getRadians(),
+                            state.Pose.getRotation().getRadians(),
                             targetHeading.in(Radians));
 
                     setControl(driveFieldCentric
@@ -452,14 +430,22 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
                     Logger.recordOutput("Chassis/Target Heading", targetHeading.in(Degrees));
                     Logger.recordOutput("Chassis/Heading Error",
-                            Math.abs(targetHeading.in(Degrees) - drivetrain.getStateCopy().Pose.getRotation().getDegrees()));
+                            Math.abs(targetHeading.in(Degrees) - state.Pose.getRotation().getDegrees()));
                 })
                 .raceWith(Commands.waitUntil(new Trigger(() -> isAtShootingAngle())))
                 .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
     public void disableAimingInPassingMode() {
-        isAimingInPassingModeEnabled = false;
+        isAimingInPassingMode = false;
+    }
+
+    public void enableAimingInPassingMode() {
+        isAimingInPassingMode = true;
+    }
+
+    public boolean isAimingInPassingMode() {
+        return isAimingInPassingMode;
     }
 
     public boolean isAtShootingAngle() {
@@ -559,11 +545,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     }
 
     public Pose2d getPose() {
-        return drivetrain.getState().Pose;
+        return state.Pose;
     }
 
     public ChassisSpeeds getSpeeds() {
-        return drivetrain.getState().Speeds;
+        return state.Speeds;
     }
 
     @Override
@@ -591,7 +577,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     enum AimingMode {
         NO_AIM(new Pose2d(), new Pose2d()),
         HUB(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
-        BACKWARDS(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
         PASS_BOTTOM(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE),
         PASS_TOP(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE);
 
@@ -610,15 +595,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 return bluePose;
             }
         }
-
-        public Pose2d getPassingPose(Pose2d robotPose) {
-            if (robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE) {
-                return PASS_TOP.getTargetPose();
-            } else {
-                return PASS_BOTTOM.getTargetPose();
-            }
-        }
-
     }
 
     @Override

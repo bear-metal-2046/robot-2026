@@ -66,6 +66,8 @@ public class Chassis implements AutoCloseable {
     final ChassisSubsystem chassis;
 
     final Trigger isAiming;
+    final Trigger isAtShootingAngle;
+    final Trigger isAimingInPassingMode;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -86,6 +88,8 @@ public class Chassis implements AutoCloseable {
                 chassis);
 
         isAiming = new Trigger(chassis::isAiming);
+        isAtShootingAngle = new Trigger(chassis::isAtShootingAngle);
+        isAimingInPassingMode = new Trigger(chassis::isAimingInPassingMode);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -106,21 +110,17 @@ public class Chassis implements AutoCloseable {
     public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> {
-                            AimingMode mode;
-                            if (isPassing.getAsBoolean()) {
-                                mode = getPassingSide(getPose());
-                            }
-                            else if (isBackward.getAsBoolean()) {
-                                mode = AimingMode.BACKWARDS;
-                            }
-                            else {
-                                mode = AimingMode.HUB;
-                            }
-                            chassis.setAimingMode(mode);
-                        })
+                        () -> updateAimingMode(isPassing.getAsBoolean(), isBackward.getAsBoolean()))
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
+    }
+
+    private void updateAimingMode(boolean isPassing, boolean isBackward) {
+        if (isPassing) {
+            chassis.setAimingMode(getPassingSide(getPose()));
+        } else {
+            chassis.setAimingMode(AimingMode.HUB);
+        }
     }
 
     /**
@@ -140,7 +140,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command disableAimingInPassingMode() {
-        return chassis.runOnce(chassis::disableAimingInPassingMode);
+        return Commands.runOnce(chassis::disableAimingInPassingMode);
+    }
+
+    public Command enableAimingInPassingMode() {
+        return Commands.runOnce(chassis::enableAimingInPassingMode);
     }
 
     public Trigger isAiming() {
@@ -148,7 +152,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public Trigger isAtShootingAngle() {
-        return new Trigger(chassis::isAtShootingAngle);
+        return isAtShootingAngle;
+    }
+
+    public Trigger isAimingInPassingMode() {
+        return isAimingInPassingMode;
     }
 
     public Command alignSwerves(Trigger complete) {

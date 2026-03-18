@@ -96,7 +96,7 @@ public class OI {
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
                 shooter.aimShooter(chassis::getPose)
-                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter::isBackward)));
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter.isBackward())));
 
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
@@ -128,7 +128,7 @@ public class OI {
 
         // -- Manip Controller Bindings --
 
-        manipController.y().onTrue(chassis.disableAimingInPassingMode());
+        manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
 
         // -- Simulation Controller Bindings --
 
@@ -159,7 +159,7 @@ public class OI {
         driverController.povRight().whileTrue(deferSysId(sendableChooser, r -> r.quasistatic(SysIdRoutine.Direction.kForward)));
 
         AbstractSubsystem.getSystemCheckRoutines().forEach((name, routine) -> {
-            SmartDashboard.putData(name + " SystemCheck", routine.getCommand());
+            SmartDashboard.putData(name +" SystemCheck", routine.getCommand());
         });
     }
 
