@@ -52,8 +52,8 @@ public class VisionConstants {
     public static final CameraConfiguration ANGLED_HINDENBEARG_CAMERA = new CameraConfiguration(
         "limelight",
         new Transform3d(
-                    new Translation3d(-0.269, 0.296, 0.488),
-                    new Rotation3d(-0.015, -0.636, -3.115)
+                    new Translation3d(-0.26, 0, 0.40),
+                    new Rotation3d(0.0127, -0.2763, 3.134)
         )
     );
 

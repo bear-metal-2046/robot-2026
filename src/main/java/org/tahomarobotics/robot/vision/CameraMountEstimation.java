@@ -56,7 +56,6 @@ public class CameraMountEstimation {
 
     public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
         // Initialize all of our inputs on SmartDashboard
-        Logger.info(estimate);
         SmartDashboard.putData(
                 "Estimate Camera Positions", Commands.runOnce(() -> estimate.replaceAll((n, v) -> true)).ignoringDisable(true)
         );
@@ -128,7 +127,10 @@ public class CameraMountEstimation {
                     r.getY(),
                     r.getZ()}
             );
-            Logger.info(mountPositions);
+            Logger.info(cameraToRobotTransform);
+            Logger.info(cameraToRobotTransform.getRotation().getX());
+            Logger.info(cameraToRobotTransform.getRotation().getY());
+            Logger.info(cameraToRobotTransform.getRotation().getZ());
             estimate.put(estimatedRobotPose.camera().getName(), false);
         }
     }
