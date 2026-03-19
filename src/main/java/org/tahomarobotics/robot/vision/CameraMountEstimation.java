@@ -30,9 +30,11 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import org.tinylog.Logger;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
+import org.tahomarobotics.robot.util.Identity;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Inches;
@@ -42,8 +44,15 @@ public class CameraMountEstimation {
 
     // Whether to estimate the next AprilTag update from each camera.
     private static final Map<String, Boolean> estimate =
-                Stream.of(VisionConstants.ANGLED_BEARODACTYL_CAMERA.name())
+                getCameraNames().stream()
                         .collect(Collectors.toMap(s -> s, $ -> false));
+        
+    private static List<String> getCameraNames() {
+        return switch (Identity.getIdentity()) {
+            case BEARODACTYL -> List.of(VisionConstants.ANGLED_BEARODACTYL_CAMERA.name());
+            case HINDENBEARG_MK2, SIMULATION -> List.of(VisionConstants.ANGLED_HINDENBEARG_CAMERA.name());
+        };
+    }
 
     public static void publishCameraMountEstimationCommands(Runnable applyEstimatedCameraOffsets, Runnable saveAppliedCameraOffsets) {
         // Initialize all of our inputs on SmartDashboard
