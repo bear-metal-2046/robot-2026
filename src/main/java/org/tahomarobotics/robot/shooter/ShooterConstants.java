@@ -221,8 +221,8 @@ public class ShooterConstants {
 
 
 
-    public static final double BLUE_TRENCH_LINE_X = 5.25;
-    public static final double RED_TRENCH_LINE_X = 11.25;
+    public static final Distance BLUE_TRENCH_LINE_X = Meters.of(5.25);
+    public static final Distance RED_TRENCH_LINE_X = Meters.of(11.25);
 
     public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
             new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));

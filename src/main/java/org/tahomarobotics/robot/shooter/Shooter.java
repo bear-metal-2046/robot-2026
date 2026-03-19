@@ -162,7 +162,7 @@ public class Shooter implements ShooterIF {
     private Distance getTrenchLine() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        return isRedAlliance ? Meters.of(ShooterConstants.RED_TRENCH_LINE_X) : Meters.of(ShooterConstants.BLUE_TRENCH_LINE_X);
+        return isRedAlliance ? ShooterConstants.RED_TRENCH_LINE_X : ShooterConstants.BLUE_TRENCH_LINE_X;
     }
 
     public Command zeroHoodCommand() {
@@ -192,11 +192,11 @@ public class Shooter implements ShooterIF {
     private boolean isOnScoringSide(Pose2d pose) {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        double poseX = pose.getX();
+        Distance poseX = pose.getMeasureX();
 
         return isRedAlliance
-            ? poseX > ShooterConstants.RED_TRENCH_LINE_X
-            : poseX < ShooterConstants.BLUE_TRENCH_LINE_X;
+            ? poseX.gt(ShooterConstants.RED_TRENCH_LINE_X)
+            : poseX.lt(ShooterConstants.BLUE_TRENCH_LINE_X);
     }
 
     public void updateShooterMode(Pose2d pose) {
