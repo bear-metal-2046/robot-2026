@@ -40,6 +40,7 @@ public final class RobotMap {
         public static final int INDEXER_MOTOR_ID = 8;
         public static final int INDEXER_REAR_MOTOR_ID = 10;
 
+        public static final int SECOND_RIGHT_SHOOTER_MOTOR_ID = 20;
         public static final int SECOND_LEFT_SHOOTER_MOTOR_ID = 5;
         public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
         public static final int LEFT_SHOOTER_MOTOR_ID = 7;

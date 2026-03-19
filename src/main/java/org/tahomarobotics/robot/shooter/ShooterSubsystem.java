@@ -61,6 +61,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> secondLeftCurrent;
     private final StatusSignal<Voltage> secondLeftVoltage;
 
+    private final StatusSignal<AngularVelocity> secondRightVelocity;
+    private final StatusSignal<Current> secondRightCurrent;
+    private final StatusSignal<Voltage> secondRightVoltage;
+
     private final StatusSignal<AngularVelocity> hoodVelocity;
     private final StatusSignal<Current> hoodCurrent;
     private final StatusSignal<Voltage> hoodVoltage;
@@ -76,6 +80,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
     private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
@@ -88,10 +93,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Second Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, HOOD_MOTOR_CONFIG);
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
@@ -109,6 +116,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         secondLeftCurrent = secondLeftShooterMotor.getSupplyCurrent();
         secondLeftVoltage = secondLeftShooterMotor.getMotorVoltage();
 
+        // second right motor status signals
+        secondRightVelocity = secondRightShooterMotor.getVelocity();
+        secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
+        secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
+
         hoodVelocity = hoodMotor.getVelocity();
         hoodCurrent = hoodMotor.getSupplyCurrent();
         hoodVoltage = hoodMotor.getMotorVoltage();
@@ -124,6 +136,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 rightCurrent,
                 leftCurrent,
                 secondLeftCurrent,
+                secondRightCurrent,
                 hoodVelocity,
                 hoodVoltage,
                 hoodCurrent,
@@ -133,7 +146,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 leftVelocity,
                 leftVoltage,
                 secondLeftVelocity,
-                secondLeftVoltage
+                secondLeftVoltage,
+                secondRightVelocity,
+                secondRightVoltage
         );
 
         hoodMotor.optimizeBusUtilization();
@@ -242,6 +257,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 rightCurrent, rightVoltage, rightVelocity,
                 leftCurrent, leftVoltage, leftVelocity,
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
+                secondRightCurrent, secondRightVoltage, secondRightVelocity,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
 
@@ -259,6 +275,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Second Left Motor/Velocity", secondLeftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Second Left Motor/Current", secondLeftCurrent.getValue());
         Logger.recordOutput("Shooter/Second Left Motor/Voltage", secondLeftVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
+        Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
 
         Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
         Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
@@ -311,7 +331,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
+        return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(secondRightCurrent.getValue()).plus(hoodCurrent.getValue());
     }
 
     ShooterMode getShooterMode() {
