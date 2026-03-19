@@ -76,9 +76,9 @@ public class Shooter implements ShooterIF {
         return shooter.run(() -> {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
-            double passingDistance = getPassingDistance(pose);
+            Distance passingDistance = getPassingDistance(pose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance);
+            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
 
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
@@ -147,9 +147,9 @@ public class Shooter implements ShooterIF {
         return Meters.of(distance);
     }
 
-    private double getPassingDistance(Pose2d pose) {
-        double trenchLineX = getTrenchLinePose();
-        double distance = Math.abs(pose.getX() - trenchLineX);
+    private Distance getPassingDistance(Pose2d pose) {
+        Distance trenchLineX = getTrenchLine();
+        Distance distance = Meters.of(Math.abs(pose.getX() - trenchLineX.in(Meters)));
         return distance;
     }
 
@@ -159,10 +159,10 @@ public class Shooter implements ShooterIF {
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
     }
 
-    private double getTrenchLinePose() {
+    private Distance getTrenchLine() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        return isRedAlliance ? ShooterConstants.RED_TRENCH_LINE_X : ShooterConstants.BLUE_TRENCH_LINE_X;
+        return isRedAlliance ? Meters.of(ShooterConstants.RED_TRENCH_LINE_X) : Meters.of(ShooterConstants.BLUE_TRENCH_LINE_X);
     }
 
     public Command zeroHoodCommand() {
