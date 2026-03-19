@@ -69,12 +69,12 @@ public final class RobotContainer implements AutoCloseable {
 
     public RobotContainer() {
         chassis = new Chassis();
-        indexer = new Indexer();
-        collector = new Collector();
-        hopper = new Hopper();
+        indexer = new IndexerIF(){};
+        collector = new CollectorIF(){};
+        hopper = new HopperIF(){};
         
         shooter = switch (Identity.getIdentity()) {
-            case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> new Shooter();
+            case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> new ShooterIF(){};
         };
 
         climber = switch (Identity.getIdentity()) {
