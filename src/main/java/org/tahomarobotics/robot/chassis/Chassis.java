@@ -35,12 +35,14 @@ import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 import java.util.ArrayList;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+
+import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
-import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tinylog.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
@@ -65,6 +67,8 @@ public class Chassis implements AutoCloseable {
     final ChassisSubsystem chassis;
 
     final Trigger isAiming;
+    final Trigger isAtShootingAngle;
+    final Trigger isAimingInPassingMode;
 
     public Chassis() {
         this(new ChassisSubsystem());
@@ -81,59 +85,85 @@ public class Chassis implements AutoCloseable {
                 chassis::autoDrive,
                 new PPHolonomicDriveController(ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
                 ChassisConstants.PP_RobotConfig,
-                () ->  getAlliance().orElse(Blue) == Red,
+                () -> getAlliance().orElse(Blue) == Red,
                 chassis);
 
         isAiming = new Trigger(chassis::isAiming);
+        isAtShootingAngle = new Trigger(chassis::isAtShootingAngle);
+        isAimingInPassingMode = new Trigger(chassis::isAimingInPassingMode);
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
         chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
-            new ChassisSpeeds(
-                // x velocity
-                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
-                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
-                // y velocity
-                desensitizePowerBased(-strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
-                    * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
-                // angular velocity
-                desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
-                    * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
-            .withName("Chassis::TeleopDrive"));
+                        new ChassisSpeeds(
+                                // x velocity
+                                desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
+                                        * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                                // y velocity
+                                desensitizePowerBased(-strafe.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
+                                        * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
+                                // angular velocity
+                                desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
+                                        * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
+                .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
+    public Command aimChassis(BooleanSupplier isPassing) {
         return Commands.startRun(
-            () -> chassis.resetProfiledPIDController(),
-            () -> chassis.setAimingMode(AimingMode.HUB))
-            .onlyWhile(() -> isOnScoringSide(getPose()) && !isPassing.getAsBoolean() && !isBackward.getAsBoolean()) // this does not appear to be working inside aimChassis
-            .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
-            .withName("Aim Chassis");
+                        () -> chassis.resetProfiledPIDController(),
+                        () -> updateAimingMode(isPassing.getAsBoolean()))
+                .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
+                .withName("Aim Chassis");
     }
 
-    public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(isPassing, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
-    }
-
-    boolean isOnScoringSide(Pose2d pose) {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-        double poseX = pose.getX();
-
-        if (isRedAlliance) {
-            return poseX > ShooterConstants.RED_SHOOTING_LINE_X;
+    private void updateAimingMode(boolean isPassing) {
+        if (isPassing) {
+            chassis.setAimingMode(getPassingSide(getPose()));
         } else {
-            return poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
+            chassis.setAimingMode(AimingMode.HUB);
         }
     }
 
+    /**
+     * Gets whether to aim chassis at depot or outpost side in passing mode
+     *
+     * @param robotPose the current pose of the robot
+     * @return passing mode based on whether the robot is on depot or outpost side
+     */
+    public static AimingMode getPassingSide(Pose2d robotPose) {
+        return robotPose.getY() > FieldConstants.WIDTH_CENTER_LINE
+                ? AimingMode.PASS_TOP
+                : AimingMode.PASS_BOTTOM;
+    }
+
+    public Command autoAimChassis(BooleanSupplier isPassing) {
+        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    }
+
+    public Command xSwerve() {
+        return chassis.run(() ->
+                chassis.setControl(new SwerveRequest.SwerveDriveBrake())
+        ).withName("Chassis::XSwerve");
+    }
+
+    public Command disableAimingInPassingMode() {
+        return Commands.runOnce(chassis::disableAimingInPassingMode);
+    }
+
+    public Command enableAimingInPassingMode() {
+        return Commands.runOnce(chassis::enableAimingInPassingMode);
+    }
 
     public Trigger isAiming() {
         return isAiming;
     }
 
     public Trigger isAtShootingAngle() {
-        return new Trigger(chassis::isAtShootingAngle);
+        return isAtShootingAngle;
+    }
+
+    public Trigger isAimingInPassingMode() {
+        return isAimingInPassingMode;
     }
 
     public Command alignSwerves(Trigger complete) {
@@ -158,7 +188,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public void addVisionPositionMeasurement(Pose2d pose, double timestampSeconds, Vector<N3> stdDevs) {
-        chassis.addVisionPositionMeasurement(pose, timestampSeconds, stdDevs);   
+        chassis.addVisionPositionMeasurement(pose, timestampSeconds, stdDevs);
     }
 
     public Rotation2d getChassisHeading() {
@@ -171,6 +201,10 @@ public class Chassis implements AutoCloseable {
 
     public ChassisSpeeds getSpeeds() {
         return chassis.getSpeeds();
+    }
+
+    public Trigger isStopped() {
+        return new Trigger(chassis::isStopped);
     }
 
     /**
@@ -192,7 +226,7 @@ public class Chassis implements AutoCloseable {
                 .withName("chassis::pathPlannerWarmup");
     }
 
-     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
+    public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         return pathCommand(pathName, startingPoints, pathPoses, false);
     }
 
@@ -208,11 +242,11 @@ public class Chassis implements AutoCloseable {
 
             if (pathPoses != null) {
                 com.pathplanner.lib.trajectory.PathPlannerTrajectory traj = path.generateTrajectory(
-                    new ChassisSpeeds(),
-                    path.getStartingHolonomicPose()
-                        .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
-                        .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
-                    ChassisConstants.PP_RobotConfig);
+                        new ChassisSpeeds(),
+                        path.getStartingHolonomicPose()
+                                .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
+                                .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
+                        ChassisConstants.PP_RobotConfig);
                 traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
@@ -227,9 +261,9 @@ public class Chassis implements AutoCloseable {
     public Command resetPoseCommand(PathPlannerPath path) {
         return runOnce(() -> {
             Logger.info("Resetting Starting Point: " + path.name);
-            Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red) 
-                ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
-                : path.getStartingHolonomicPose().get();
+            Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red)
+                    ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
+                    : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
         });
     }
@@ -238,6 +272,7 @@ public class Chassis implements AutoCloseable {
      * Applies a controller deadband to an input value, then raises that value to the
      * input power to decrease it (a number less than 1 to a power greater than 1 will
      * get smaller).
+     *
      * @param value a double from -1.0 to 1.0, likely from a joystick axis
      * @param power the power that the value will be raised to. Values should be greater
      *              than 1.0, with larger values being more desensitized (likely won't be
@@ -258,10 +293,10 @@ public class Chassis implements AutoCloseable {
     public void removeDefaultCommand() {
         chassis.removeDefaultCommand();
     }
+
     public Trigger createTrenchProtectionTrigger() {
         return chassis.createTrenchProtectionTrigger();
     }
-
 
 
 }

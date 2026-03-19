@@ -50,8 +50,10 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 public class OI {
 
     private static final int DRIVER_CONTROLLER_INDEX = 0;
+    private static final int MANIP_CONTROLLER_INDEX = 1;
 
     private final CommandXboxController driverController = new CommandXboxController(DRIVER_CONTROLLER_INDEX);
+    private final CommandXboxController manipController = new CommandXboxController(MANIP_CONTROLLER_INDEX);
     private final CollectorIF collector;
     private final Chassis chassis;
     private final ShooterIF shooter;
@@ -84,29 +86,31 @@ public class OI {
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;
 
+        // -- Drive Controller Bindings --
+
         chassis.bindTeleopDrive(
-            driverController::getLeftY,
-            driverController::getLeftX,
-            driverController::getRightX);
+                driverController::getLeftY,
+                driverController::getLeftX,
+                driverController::getRightX);
 
         // Hold RB - Aim Shooter
         driverController.rightBumper().whileTrue(
-            shooter.aimShooter(chassis::getPose)
-            .alongWith(Commands.either(chassis.aimChassis(() -> shooter.isPassing().getAsBoolean(), shooter::isBackward), Commands.none(), shooter.isPassing().negate())));
+                shooter.aimShooter(chassis::getPose)
+                        .alongWith(chassis.aimChassis(shooter.isPassing())));
 
         driverController.b().whileTrue(
-            shooter.shootBackwards(chassis::getPose));
+                shooter.shootBackwards(chassis::getPose));
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-            .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
-            
+                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
+
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
-        driverController.a().onTrue(collector.tushPush().repeatedly());
+        driverController.a().whileTrue(collector.tushPush());
 
         // Menu Button - Begin and finish swerve alignment sequence
         driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
@@ -121,6 +125,15 @@ public class OI {
 
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
+
+        // X key - to X the wheels
+        driverController.x().whileTrue(chassis.xSwerve());
+
+        // -- Manip Controller Bindings --
+
+        manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
+
+        // -- Simulation Controller Bindings --
 
         if (Robot.isSimulation()) {
             simulation.bindControls(driverController);

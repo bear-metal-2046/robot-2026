@@ -61,8 +61,8 @@ public interface ShooterIF {
         return Commands.none();
     }
 
-    default boolean isBackward() {
-        return false;
+    default Trigger isBackward() {
+        return new Trigger(() -> false);
     }
 
     default Command shootBackwards(Supplier<Pose2d> poseSupplier) {

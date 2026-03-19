@@ -82,7 +82,7 @@ public final class RobotContainer implements AutoCloseable {
             case BEARODACTYL, HINDENBEARG_MK2 -> new ClimberIF() {};
         };
 
-        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading);
+        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading, chassis.isStopped());
         visualization = new RobotVisualization(
             collector.getPivotAngleSupplier(), 
             shooter.getHoodAngleSupplier(), 
