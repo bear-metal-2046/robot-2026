@@ -76,7 +76,10 @@ public class Shooter implements ShooterIF {
         return shooter.run(() -> {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
+            Distance passingDistance = getPassingDistance(pose);
             ShooterConstants.ShooterSolution solution;
+            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
+
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
                 updateShooterMode(pose);
@@ -89,7 +92,7 @@ public class Shooter implements ShooterIF {
                 );
             } else if (shooter.isPassing()) {
                 solution = new ShooterConstants.ShooterSolution(
-                        ShooterConstants.PASSING_SHOOTER_VELOCITY,
+                        passingVelocity,
                         ShooterConstants.PASSING_HOOD_ANGLE);
             } else {
                 solution = ShooterConstants.getShooterSolution(distance);
@@ -104,6 +107,7 @@ public class Shooter implements ShooterIF {
             shooter.setAngularVelocity(targetVelocity);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+            Logger.recordOutput("Shooter/PassingDistance", passingDistance);
             Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
@@ -143,10 +147,22 @@ public class Shooter implements ShooterIF {
         return Meters.of(distance);
     }
 
+    private Distance getPassingDistance(Pose2d pose) {
+        Distance trenchLineX = getTrenchLine();
+        Distance distance = Meters.of(Math.abs(pose.getX() - trenchLineX.in(Meters)));
+        return distance;
+    }
+
     private Pose2d getTargetHubPose() {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
+    }
+
+    private Distance getTrenchLine() {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        return isRedAlliance ? ShooterConstants.RED_TRENCH_LINE_X : ShooterConstants.BLUE_TRENCH_LINE_X;
     }
 
     public Command zeroHoodCommand() {
@@ -169,18 +185,18 @@ public class Shooter implements ShooterIF {
         return new Trigger(shooter::isAtTargetSpeed);
     }
 
-    public boolean isBackward() {
-        return shooter.getShooterMode() == ShooterMode.BACKWARDS;
+    public Trigger isBackward() {
+        return new Trigger(() -> shooter.getShooterMode() == ShooterMode.BACKWARDS);
     }
 
     private boolean isOnScoringSide(Pose2d pose) {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
-        double poseX = pose.getX();
+        Distance poseX = pose.getMeasureX();
 
         return isRedAlliance
-            ? poseX > ShooterConstants.RED_SHOOTING_LINE_X
-            : poseX < ShooterConstants.BLUE_SHOOTING_LINE_X;
+            ? poseX.gt(ShooterConstants.RED_TRENCH_LINE_X)
+            : poseX.lt(ShooterConstants.BLUE_TRENCH_LINE_X);
     }
 
     public void updateShooterMode(Pose2d pose) {

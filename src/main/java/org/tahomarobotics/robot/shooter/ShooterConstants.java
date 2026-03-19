@@ -55,7 +55,7 @@ public class ShooterConstants {
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
-    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
 
     private static final double NOMINAL_THRESHOLD = 0.12;
@@ -221,8 +221,8 @@ public class ShooterConstants {
 
 
 
-    public static final double BLUE_SHOOTING_LINE_X = 5.25;  // Center of blue trench
-    public static final double RED_SHOOTING_LINE_X = 11.25;  // Center of red trench
+    public static final Distance BLUE_TRENCH_LINE_X = Meters.of(5.25);
+    public static final Distance RED_TRENCH_LINE_X = Meters.of(11.25);
 
     public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
             new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
@@ -253,8 +253,10 @@ public class ShooterConstants {
     }
 
     // Passing mode configuration (plug in values when determined)
-    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5)); // Placeholder
+    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5));
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
-    public static final AngularVelocity PASSING_SHOOTER_VELOCITY = RotationsPerSecond.of(60.0); // Placeholder
+    public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
+
+    public static final double PASSING_VELOCITY_SCALE = 5;
 }
