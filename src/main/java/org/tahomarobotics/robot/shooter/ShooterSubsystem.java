@@ -192,7 +192,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
         );
 
-        setupZeroing();
+        // setupZeroing();
     }
 
     private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
