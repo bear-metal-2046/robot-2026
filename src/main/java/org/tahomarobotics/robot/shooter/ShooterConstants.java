@@ -45,7 +45,7 @@ public class ShooterConstants {
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
         case COMP_BOT_B -> Degrees.of(-3.4);
-        case BEARODACTYL, SIMULATION -> Degrees.of(-10);
+        case BEARODACTYL, SIMULATION, HINDENBEARG -> Degrees.of(-10);
     };
 
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);

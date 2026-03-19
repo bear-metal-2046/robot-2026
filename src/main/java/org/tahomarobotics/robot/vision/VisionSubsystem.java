@@ -69,6 +69,10 @@ public class VisionSubsystem extends AbstractSubsystem {
                 new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
                 new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
             };
+            case HINDENBEARG -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
+                new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
+            };
         };
     }
 

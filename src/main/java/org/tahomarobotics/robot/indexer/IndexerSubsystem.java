@@ -225,7 +225,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     @Override
     public Current getTotalCurrent() {
         return switch (Identity.getIdentity()) {
-            case BEARODACTYL, SIMULATION -> currentSignal.getValue().plus(backCurrentSignal.getValue());
+            case BEARODACTYL, SIMULATION, HINDENBEARG -> currentSignal.getValue().plus(backCurrentSignal.getValue());
             case COMP_BOT_B -> currentSignal.getValue();
         };
     }
