@@ -67,6 +67,14 @@ public class VisionConstants {
         )
     );
 
+    public static final CameraConfiguration HINDENBEARG_CAMERA = new CameraConfiguration(
+        "hindenbearg-camera",
+        new Transform3d(
+            new Translation3d(Inches.of(0), Inches.of(0), Inches.of(0)),
+            new Rotation3d(Degrees.of(0), Degrees.of(0), Degrees.of(0))
+        )
+    );
+
 
     public record CameraConfiguration(String name, Transform3d offset){
         public double[] getTransformArray() {
