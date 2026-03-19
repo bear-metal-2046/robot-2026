@@ -75,12 +75,11 @@ public final class RobotContainer implements AutoCloseable {
         
         shooter = switch (Identity.getIdentity()) {
             case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> new Shooter();
-            case COMP_BOT_B -> new ShooterIF() {};
         };
 
         climber = switch (Identity.getIdentity()) {
             case SIMULATION -> new Climber();
-            case BEARODACTYL, COMP_BOT_B, HINDENBEARG_MK2 -> new ClimberIF() {};
+            case BEARODACTYL, HINDENBEARG_MK2 -> new ClimberIF() {};
         };
 
         vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading);

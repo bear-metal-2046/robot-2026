@@ -54,27 +54,7 @@ public class HopperConstants {
 
     static {
         switch (Identity.getIdentity()) {
-                case COMP_BOT_B:
-                    HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
-                    HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.48504)
-                                        .withKS(0.71757)
-                                        .withKV(0.21734)
-                                        .withKA(0.010076)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
-                        .withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000))
-                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
-                    break;
-                    
+                case HINDENBEARG_MK2:
                 case BEARODACTYL:
                 case SIMULATION:
                 default:

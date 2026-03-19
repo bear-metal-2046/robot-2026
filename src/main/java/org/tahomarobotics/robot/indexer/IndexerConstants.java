@@ -75,27 +75,7 @@ public class IndexerConstants {
 
     static {
         switch (Identity.getIdentity()) {
-            case COMP_BOT_B:
-                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.70498)
-                                        .withKS(0.34421)
-                                        .withKV(0.27727)
-                                        .withKA(0.0069119)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
-                        .withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000))
-                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
-                INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG.clone();
-                break;
-            
+            case HINDENBEARG_MK2:
             case BEARODACTYL:
             case SIMULATION:
             default:

@@ -119,14 +119,6 @@ public final class IndexerSubsystem extends AbstractSubsystem {
                 indexerBackRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
 
                 break;
-            
-            case COMP_BOT_B: {          
-                backMotor = null;
-                backVoltageSignal = null;
-                backVelocitySignal = null;
-                backCurrentSignal = null;
-                break;
-            }
         }
 
         simulation = new IndexerSimulation(frontMotor.getSimState());
@@ -227,7 +219,6 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     public Current getTotalCurrent() {
         return switch (Identity.getIdentity()) {
             case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> currentSignal.getValue().plus(backCurrentSignal.getValue());
-            case COMP_BOT_B -> currentSignal.getValue();
         };
     }
 

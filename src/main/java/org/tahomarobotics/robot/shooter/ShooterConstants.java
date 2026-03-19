@@ -44,8 +44,8 @@ public class ShooterConstants {
     public static final AngularVelocity SHOOTER_TARGET_VELOCITY_THRESHOLD = RotationsPerSecond.of(3);
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
-        case COMP_BOT_B -> Degrees.of(-3.4);
-        case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> Degrees.of(-10);
+        case HINDENBEARG_MK2 -> Degrees.of(-10);
+        case BEARODACTYL, SIMULATION -> Degrees.of(-10);
     };
 
     public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
@@ -111,51 +111,7 @@ public class ShooterConstants {
 
     static {
         switch(Identity.getIdentity()) {
-            case COMP_BOT_B:
-                 SHOOTER_GEAR_RATIO = 30.0/36.0;
-                 HOOD_GEAR_RATIO = 150.0/10.0;
-                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
-                         .withSlot0(
-                                 new Slot0Configs()
-                                         .withKP(0.1845)
-                                         .withKI(0)
-                                         .withKS(0.015717)
-                                         .withKV(0.098571)
-                                         .withKA(0.012939)
-                         ).withMotorOutput(new MotorOutputConfigs()
-                                 .withNeutralMode(NeutralModeValue.Coast)
-                                 .withInverted(InvertedValue.Clockwise_Positive)
-                         ).withMotionMagic(new MotionMagicConfigs()
-                                 .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
-                                 .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
-                                 .withMotionMagicJerk(5000)
-                         )
-                         .withFeedback(new FeedbackConfigs()
-                                 .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-                         );
-                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
-                         .withSlot0(
-                                 new Slot0Configs()
-                                         .withKP(135.0)
-                                         .withKI(0)
-                                         .withKD(4.0)
-                                         //     .withKS(0.1)
-                                         .withKV(2.5)
-                                         .withKA(0)
-                                         .withKG(0.6)
-                         ).withMotorOutput(new MotorOutputConfigs()
-                                 .withNeutralMode(NeutralModeValue.Brake)
-                                 .withInverted(InvertedValue.CounterClockwise_Positive)
-                         ).withMotionMagic(new MotionMagicConfigs()
-                                 .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
-                                 .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
-                                 .withMotionMagicJerk(5000)
-                         )
-                         .withFeedback(new FeedbackConfigs()
-                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
-                         );
-                 break;
-            
+            case HINDENBEARG_MK2:
             case BEARODACTYL:
             case SIMULATION:
             default: {
