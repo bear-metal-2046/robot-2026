@@ -38,7 +38,7 @@ import org.tahomarobotics.robot.util.Identity;
 import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
-    static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
+    static final double INDEXER_GEAR_RATIO;
 
     // First roller in the indexer to touch the fuel on Bearodactyl
     static final double INDEXER_FRONT_GEAR_RATIO = (28d / 14d) * (20d / 18d);
@@ -76,9 +76,30 @@ public class IndexerConstants {
     static {
         switch (Identity.getIdentity()) {
             case HINDENBEARG_MK2:
+                INDEXER_GEAR_RATIO = (28.0/16.0);
+                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.16059)
+                                        .withKS(0.42788)
+                                        .withKV(0.21645)
+                                        .withKA(0.0074507)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.CounterClockwise_Positive))
+                        .withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000))
+                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                INDEXER_REAR_MOTOR_CONFIG = null;
+                break;
             case BEARODACTYL:
             case SIMULATION:
             default:
+                INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()

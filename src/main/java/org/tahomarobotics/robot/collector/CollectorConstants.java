@@ -77,6 +77,24 @@ public class CollectorConstants {
     static {
         switch (Identity.getIdentity()) {
             case HINDENBEARG_MK2:
+                PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);
+                ROLLER_GEAR_RATIO = 36d / 12d;
+                DEPLOYED_POSITION = Degrees.of(-11.0);
+                COLLECTOR_ROLLER_GAINS = new Slot0Configs()
+                        .withKP(0)
+                        .withKI(0)
+                        .withKS(0.12276)
+                        .withKV(0.19782)
+                        .withKA(0.043909)
+                        .withKG(0);
+                COLLECTOR_PIVOT_GAINS = new Slot0Configs()
+                        .withKP(62.077)
+                        .withKD(1.906)
+                        //     .withKS(0.22321)
+                        .withKV(1.0615)
+                        //     .withKA(1.0943)
+                        .withKG(0.3457);
+                break;
             default:
             case BEARODACTYL:
             case SIMULATION:
