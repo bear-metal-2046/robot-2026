@@ -41,6 +41,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.Identity;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -74,6 +75,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
+    private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
@@ -84,6 +86,15 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private ShooterMode shooterMode = ShooterMode.SHOOTING;
 
     ShooterSubsystem() {
+        switch(Identity.getIdentity()) {
+            case SIMULATION, HINDENBEARG_MK2 -> {
+                secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
+                RobustConfigurator.tryConfigureTalonFX("Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
+                secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+            }
+            default -> secondRightShooterMotor = null;
+        }
+
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
