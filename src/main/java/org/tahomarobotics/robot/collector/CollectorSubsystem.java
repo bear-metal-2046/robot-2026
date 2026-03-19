@@ -190,7 +190,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
-        // setupZeroing();
+        setupZeroing();
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {

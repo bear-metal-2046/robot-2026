@@ -48,9 +48,16 @@ public class ShooterConstants {
         case BEARODACTYL, SIMULATION -> Degrees.of(-10);
     };
 
-    public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
+    public static final Angle MIN_HOOD_ANGLE = switch(Identity.getIdentity()) {
+        case HINDENBEARG_MK2 -> Degrees.of(-7);
+        case BEARODACTYL, SIMULATION -> Degrees.of(-8);
+    };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
-    public static final Angle MAX_HOOD_ANGLE = Degrees.of(50);
+    public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
+        case HINDENBEARG_MK2 -> Degrees.of(29);
+        case BEARODACTYL, SIMULATION -> Degrees.of(50);
+    };
+
     public static final Angle HOOD_BACKWARDS_ANGLE = MIN_HOOD_ANGLE;
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
@@ -90,8 +97,8 @@ public class ShooterConstants {
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.611);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
+        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.0);
+        // SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
     }
 
     public record ShooterSolution(
@@ -122,14 +129,14 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.22324)
+                                        .withKP(0.048754)
                                         .withKI(0)
-                                        .withKS(0.10623)
-                                        .withKV(0.14749)
-                                        .withKA(0.014308)
+                                        .withKS(0.09087)
+                                        .withKV(0.14048)
+                                        .withKA(0.012556)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive)
+                                .withInverted(InvertedValue.CounterClockwise_Positive)
                         ).withMotionMagic(new MotionMagicConfigs()
                                 .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
                                 .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
@@ -141,16 +148,16 @@ public class ShooterConstants {
                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(325.0)
+                                        .withKP(100.0)
                                         // .withKI(0)
                                         // .withKD(0)
-                                        .withKS(0.1)
-                                        .withKV(2.5)
+                                        // .withKS(0.1)
+                                        .withKV(3.0)
                                         // .withKA(0)
-                                        .withKG(0.2)
+                                        .withKG(0.3)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Brake)
-                                .withInverted(InvertedValue.Clockwise_Positive)
+                                .withInverted(InvertedValue.CounterClockwise_Positive)
                         ).withMotionMagic(new MotionMagicConfigs()
                                 .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
                                 .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)

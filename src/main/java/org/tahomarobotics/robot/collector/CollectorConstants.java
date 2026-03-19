@@ -82,9 +82,9 @@ public class CollectorConstants {
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
-                        .withKS(0.12276)
-                        .withKV(0.19782)
-                        .withKA(0.043909)
+                        .withKS(0.027649)
+                        .withKV(0.34928)
+                        .withKA(0.08771)
                         .withKG(0);
                 COLLECTOR_PIVOT_GAINS = new Slot0Configs()
                         .withKP(62.077)
