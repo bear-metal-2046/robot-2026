@@ -54,10 +54,10 @@ public class Shooter implements ShooterIF {
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
 
-        /* SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> {
+        SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> {
             isUsingShotTable = !isUsingShotTable;
             SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
-        })); */
+        }).ignoringDisable(true));
         SmartDashboard.putNumber("Shooter Angle", 0);
     }
 

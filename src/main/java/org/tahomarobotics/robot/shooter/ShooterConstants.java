@@ -91,8 +91,8 @@ public class ShooterConstants {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
                 }
                 case HINDENBEARG_MK2, SIMULATION -> {
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 2.82008);
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 26.307266);
+                                SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 7.10771918334);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 29.4291113854);
                 }
         }
     }
@@ -105,7 +105,7 @@ public class ShooterConstants {
    static ShooterSolution getShooterSolution(Distance distance) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.252 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity = RotationsPerSecond.of(1.5 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
                 velocity,
@@ -212,7 +212,7 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.088754)
+                                        .withKP(0.168754)
                                         .withKI(0)
                                         .withKS(0.09087)
                                         .withKV(0.14048)
