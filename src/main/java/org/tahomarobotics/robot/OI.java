@@ -105,7 +105,7 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index()));
+                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing())));
 
         driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 

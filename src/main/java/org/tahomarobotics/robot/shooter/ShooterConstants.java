@@ -26,8 +26,6 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.geometry.Rectangle2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import org.tahomarobotics.robot.util.Identity;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
@@ -54,11 +52,16 @@ public class ShooterConstants {
     };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(29);
+        case HINDENBEARG_MK2 -> Degrees.of(40);
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
-    public static final Angle HOOD_BACKWARDS_ANGLE = MIN_HOOD_ANGLE;
+    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(40);
+
+    public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
+        case BEARODACTYL -> MIN_HOOD_ANGLE;
+        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-8);
+    };
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
@@ -86,19 +89,32 @@ public class ShooterConstants {
     private static final InterpolatingDoubleTreeMap SHOOTER_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
 
     static {
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.0);
-        // SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
+        switch (Identity.getIdentity()) {
+                case BEARODACTYL -> {
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
+                }
+                case HINDENBEARG_MK2, SIMULATION -> {
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.27, 7.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.81, 11.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.4, 13.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(11.123, 15.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(13.59, 18.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(15.48, 19.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.22, 21.0);
+                }
+        }
     }
 
     public record ShooterSolution(
@@ -129,7 +145,7 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.048754)
+                                        .withKP(0.088754)
                                         .withKI(0)
                                         .withKS(0.09087)
                                         .withKV(0.14048)
@@ -224,42 +240,8 @@ public class ShooterConstants {
         return getShooterSolution(distance).velocity();
     }
 
-
-
-
-    public static final Distance BLUE_TRENCH_LINE_X = Meters.of(5.25);
-    public static final Distance RED_TRENCH_LINE_X = Meters.of(11.25);
-
-    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
-    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 6.0), new Translation2d(5.5, 8.0));
-    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(11, 0.0), new Translation2d(12.75, 2.0));
-    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(11, 6.0), new Translation2d(12.75, 8.0));
-
-    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
-    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
-
-    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
-        public Rectangle2d rect() {
-            return new Rectangle2d(ll, ur);
-        }
-
-        public RectangleWithCorners expand(double amount) {
-            return new RectangleWithCorners(
-                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
-                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
-        }
-
-        public boolean contains(Translation2d point) {
-            return rect().contains(point);
-        }
-    }
-
     // Passing mode configuration (plug in values when determined)
-    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5));
+    public static final Angle PASSING_HOOD_ANGLE = Degrees.of(40);
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
     public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);

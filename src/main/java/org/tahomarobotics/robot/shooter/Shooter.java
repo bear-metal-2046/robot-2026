@@ -58,7 +58,6 @@ public class Shooter implements ShooterIF {
             isUsingShotTable = !isUsingShotTable;
             SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
         })); */
-        SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
         SmartDashboard.putNumber("Shooter Angle", 0);
     }
 
@@ -87,7 +86,7 @@ public class Shooter implements ShooterIF {
 
             if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
-                        ShooterConstants.getShooterSolution(distance).velocity(),
+                        ShooterConstants.BACKWARDS_SHOT_SPEED,
                         ShooterConstants.HOOD_BACKWARDS_ANGLE
                 );
             } else if (shooter.isPassing()) {
@@ -127,7 +126,7 @@ public class Shooter implements ShooterIF {
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
-        return new Trigger(() -> isOnScoringSide(poseSupplier.get()));
+        return new Trigger(() -> FieldConstants.isOnScoringSide(poseSupplier.get()));
     }
 
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
@@ -138,7 +137,7 @@ public class Shooter implements ShooterIF {
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
-        return () -> isOnScoringSide(pose);
+        return () -> FieldConstants.isOnScoringSide(pose);
     }
 
     private Distance getDistanceToHub(Pose2d pose) {
@@ -148,7 +147,7 @@ public class Shooter implements ShooterIF {
     }
 
     private Distance getPassingDistance(Pose2d pose) {
-        Distance trenchLineX = getTrenchLine();
+        Distance trenchLineX = FieldConstants.getTrenchLine();
         Distance distance = Meters.of(Math.abs(pose.getX() - trenchLineX.in(Meters)));
         return distance;
     }
@@ -157,12 +156,6 @@ public class Shooter implements ShooterIF {
         boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
                 == DriverStation.Alliance.Red;
         return isRedAlliance ? FieldConstants.RED_HUB_POSE : FieldConstants.BLUE_HUB_POSE;
-    }
-
-    private Distance getTrenchLine() {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-        return isRedAlliance ? ShooterConstants.RED_TRENCH_LINE_X : ShooterConstants.BLUE_TRENCH_LINE_X;
     }
 
     public Command zeroHoodCommand() {
@@ -189,18 +182,8 @@ public class Shooter implements ShooterIF {
         return new Trigger(() -> shooter.getShooterMode() == ShooterMode.BACKWARDS);
     }
 
-    private boolean isOnScoringSide(Pose2d pose) {
-        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
-                == DriverStation.Alliance.Red;
-        Distance poseX = pose.getMeasureX();
-
-        return isRedAlliance
-            ? poseX.gt(ShooterConstants.RED_TRENCH_LINE_X)
-            : poseX.lt(ShooterConstants.BLUE_TRENCH_LINE_X);
-    }
-
     public void updateShooterMode(Pose2d pose) {
-        boolean onScoringSide = isOnScoringSide(pose);
+        boolean onScoringSide = FieldConstants.isOnScoringSide(pose);
         if (onScoringSide) {
             shooter.setShooterMode(ShooterMode.SHOOTING);
         } else {
