@@ -97,7 +97,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 RobustConfigurator.tryConfigureTalonFX("Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
                 secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
 
-                // second right motor status signals
+                // -- Second Right Motor --
+
                 secondRightVelocity = secondRightShooterMotor.getVelocity();
                 secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
                 secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
@@ -106,16 +107,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     secondRightShooterMotor,
                     ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT);
-
-                break;
             }
             default -> {
                 secondRightShooterMotor = null;
                 secondRightVelocity = null;
                 secondRightCurrent = null;
                 secondRightVoltage = null;
-
-                break;
             }
         }
 

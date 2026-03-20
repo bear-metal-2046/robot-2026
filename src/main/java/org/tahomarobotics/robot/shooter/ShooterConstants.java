@@ -129,7 +129,7 @@ public class ShooterConstants {
 
     static {
         switch(Identity.getIdentity()) {
-            case HINDENBEARG_MK2:
+            case HINDENBEARG_MK2 -> {
                 SHOOTER_GEAR_RATIO = 36.0 / 30.0;
                 HOOD_GEAR_RATIO = (144.0 / 10.0) * (40.0 / 10.0) * (18.0 / 24.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -192,12 +192,9 @@ public class ShooterConstants {
                 LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-                
-                break;
+            }
 
-        case BEARODACTYL:
-        case SIMULATION:
-            default: {
+            default -> {
                 SHOOTER_GEAR_RATIO = 36.0/30.0;
                 HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -262,7 +259,7 @@ public class ShooterConstants {
                 SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
             }
         }
-}
+    }
 
     static Angle getAngleForDistance(Distance distance) {
         return getShooterSolution(distance).hoodAngle();
