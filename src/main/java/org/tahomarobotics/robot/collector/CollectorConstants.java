@@ -119,7 +119,7 @@ public class CollectorConstants {
             default:
                 PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = 36d / 12d;
-                DEPLOYED_POSITION = Degrees.of(-11.0);
+                DEPLOYED_POSITION = Degrees.of(-10.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)

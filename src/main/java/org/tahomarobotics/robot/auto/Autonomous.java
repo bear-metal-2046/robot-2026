@@ -184,7 +184,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(5, 0.5));
+            .andThen(shoot(3, 0.5));
     }
 
     // Auto path definitions
@@ -226,8 +226,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 2),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 2.5),
             Commands.runOnce(() -> Logger.info("finished?")),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);

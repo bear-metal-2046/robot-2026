@@ -56,7 +56,7 @@ public class ShooterConstants {
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
-    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(40);
+    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(45);
 
     public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
         case BEARODACTYL -> MIN_HOOD_ANGLE;
