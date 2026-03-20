@@ -74,21 +74,16 @@ public class HopperConstants {
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
 
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-
                     NOMINAL_RANGE = 0.20;
                     HOPPER_CURRENT_AVERAGE = 2.1126;
-                        break;
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                
+                    break;
+
                 case BEARODACTYL:
-
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-
-                    NOMINAL_RANGE = 0.20;
-                    HOPPER_CURRENT_AVERAGE = 2.1126;
-
-            case SIMULATION:
+                case SIMULATION:
                 default:
                         HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -107,11 +102,11 @@ public class HopperConstants {
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
 
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-
                     NOMINAL_RANGE = 0.20;
                     HOPPER_CURRENT_AVERAGE = 2.1126;
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
         }
     }
 }
