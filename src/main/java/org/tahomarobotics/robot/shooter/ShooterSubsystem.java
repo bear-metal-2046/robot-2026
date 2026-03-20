@@ -101,11 +101,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondRightVelocity = secondRightShooterMotor.getVelocity();
                 secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
                 secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
-
-                new SystemCheckMotor("Second Right Shooter",
-                    secondRightShooterMotor,
-                    ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT);
             }
             default -> {
                 secondRightShooterMotor = null;
@@ -186,29 +181,67 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)),
-
-                new SystemCheckMotor("Hood Motor",
-                    hoodMotor,
-                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Right Shooter",
-                    rightShooterMotor,
-                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Left Shooter",
-                    leftShooterMotor,
-                    ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Second Left Shooter",
-                    secondLeftShooterMotor,
-                    ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+            getSystemCheckMotors()
         );
 
         setupZeroing();
+    }
+
+    private SystemCheckMotor[] getSystemCheckMotors() {
+        switch (Identity.getIdentity()) {
+            case BEARODACTYL -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                };
+            }
+
+            default -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Right Shooter",
+                            secondRightShooterMotor,
+                            ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
+                            ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                    };
+                }
+            }
     }
 
     private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
