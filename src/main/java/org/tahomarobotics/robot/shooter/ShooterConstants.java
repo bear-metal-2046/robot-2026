@@ -134,7 +134,53 @@ public class ShooterConstants {
 
     static {
         switch(Identity.getIdentity()) {
+            case BEARODACTYL:
+                SHOOTER_GEAR_RATIO = 36.0/30.0;
+                HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
+                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.22324)
+                                        .withKI(0)
+                                        .withKS(0.10623)
+                                        .withKV(0.14749)
+                                        .withKA(0.014308)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                        );
+                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(325.0)
+                                        // .withKI(0)
+                                        // .withKD(0)
+                                        .withKS(0.1)
+                                        .withKV(2.5)
+                                        // .withKA(0)
+                                        .withKG(0.2)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Brake)
+                                .withInverted(InvertedValue.Clockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
+                        );
+                break;
+            case SIMULATION:
             case HINDENBEARG_MK2:
+            default:
                 SHOOTER_GEAR_RATIO = 36.0 / 30.0;
                 HOOD_GEAR_RATIO = (144.0 / 10.0) * (40.0 / 10.0) * (18.0 / 24.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -178,52 +224,6 @@ public class ShooterConstants {
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
                 break;
-            case BEARODACTYL:
-            case SIMULATION:
-            default: {
-                SHOOTER_GEAR_RATIO = 36.0/30.0;
-                HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
-                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.22324)
-                                        .withKI(0)
-                                        .withKS(0.10623)
-                                        .withKV(0.14749)
-                                        .withKA(0.014308)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive)
-                        ).withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000)
-                        )
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-                        );
-                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(325.0)
-                                        // .withKI(0)
-                                        // .withKD(0)
-                                        .withKS(0.1)
-                                        .withKV(2.5)
-                                        // .withKA(0)
-                                        .withKG(0.2)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Brake)
-                                .withInverted(InvertedValue.Clockwise_Positive)
-                        ).withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000)
-                        )
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
-                        );
-                }
         }
 }
 

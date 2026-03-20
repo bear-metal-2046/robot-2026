@@ -76,30 +76,7 @@ public class IndexerConstants {
 
     static {
         switch (Identity.getIdentity()) {
-            case HINDENBEARG_MK2:
-                INDEXER_GEAR_RATIO = (28.0/16.0);
-                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.016216)
-                                        .withKS(0.062964)
-                                        .withKV(0.25697)
-                                        .withKA(0.0059751)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
-                        .withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000))
-                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
-                INDEXER_REAR_MOTOR_CONFIG = null;
-                break;
             case BEARODACTYL:
-            case SIMULATION:
-            default:
                 INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
@@ -138,6 +115,29 @@ public class IndexerConstants {
                         .withCurrentLimits(new CurrentLimitsConfigs()
                                 .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT)
                                 .withSupplyCurrentLowerTime(INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME));
+                break;
+            case HINDENBEARG_MK2:
+            case SIMULATION:
+            default:
+                INDEXER_GEAR_RATIO = (28.0/16.0);
+                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.016216)
+                                        .withKS(0.062964)
+                                        .withKV(0.25697)
+                                        .withKA(0.0059751)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive))
+                        .withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000))
+                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                INDEXER_REAR_MOTOR_CONFIG = null;
                 break;
         }
     }
