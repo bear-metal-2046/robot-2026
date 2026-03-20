@@ -226,7 +226,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 2),
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
@@ -262,7 +262,7 @@ public class Autonomous {
         return Commands.parallel(
                     aimShooter, 
                     aimChassis, 
-                    Commands.waitUntil(shooter.isAtTargetSpeed())
+                    Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
                         .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
                 .withTimeout(timeoutSeconds);
     }

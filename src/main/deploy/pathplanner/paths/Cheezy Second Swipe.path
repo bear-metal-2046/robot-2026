@@ -80,16 +80,32 @@
     },
     {
       "anchor": {
-        "x": 6.214994068801899,
-        "y": 3.943546856465006
+        "x": 5.946014234875446,
+        "y": 4.4169513641755636
       },
       "prevControl": {
-        "x": 6.5899395589834135,
-        "y": 4.106984634236436
+        "x": 6.583165071249108,
+        "y": 5.169947807162613
       },
       "nextControl": {
-        "x": 5.795385527876632,
-        "y": 3.760640569395018
+        "x": 5.784528674508902,
+        "y": 4.2261047928332856
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.741589561091342,
+        "y": 1.899300118623961
+      },
+      "prevControl": {
+        "x": 5.473960284892885,
+        "y": 2.668734287694529
+      },
+      "nextControl": {
+        "x": 5.8276631079478065,
+        "y": 1.6518386714116229
       },
       "isLocked": false,
       "linkedName": null
@@ -100,12 +116,12 @@
         "y": 0.7480664294187431
       },
       "prevControl": {
-        "x": 6.236512455516015,
-        "y": 1.070842230130487
+        "x": 6.311826809015422,
+        "y": 1.017046263345195
       },
       "nextControl": {
-        "x": 5.219856269470932,
-        "y": 0.6530383180571648
+        "x": 5.212471345942015,
+        "y": 0.6734976811347569
       },
       "isLocked": false,
       "linkedName": null
@@ -154,23 +170,23 @@
       "rotationDegrees": 96.01920065408846
     },
     {
-      "waypointRelativePos": 4.47602131438723,
+      "waypointRelativePos": 4.36234458259324,
       "rotationDegrees": 135.0066329990202
     },
     {
-      "waypointRelativePos": 5.285968028419202,
+      "waypointRelativePos": 5.55,
       "rotationDegrees": -89.92954762185572
     },
     {
-      "waypointRelativePos": 5.570159857904079,
-      "rotationDegrees": -88.89760744941097
+      "waypointRelativePos": 6.15,
+      "rotationDegrees": -72.89575336938182
     },
     {
-      "waypointRelativePos": 6.095914742451147,
+      "waypointRelativePos": 7.095914742451147,
       "rotationDegrees": -90.0
     },
     {
-      "waypointRelativePos": 6.77797513321493,
+      "waypointRelativePos": 7.77797513321493,
       "rotationDegrees": -90.0
     }
   ],
