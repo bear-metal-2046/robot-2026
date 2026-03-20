@@ -118,6 +118,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
         secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
         // right motor status signals
         rightVelocity = rightShooterMotor.getVelocity();
@@ -226,9 +227,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
 
                     new SystemCheckMotor("Second Right Shooter",
-                            secondRightShooterMotor,
-                            ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
-                            ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
+                        secondRightShooterMotor,
+                        ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
 
                     new SystemCheckMotor("Left Shooter",
                         leftShooterMotor,
