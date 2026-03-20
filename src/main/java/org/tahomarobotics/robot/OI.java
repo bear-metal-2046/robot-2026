@@ -126,6 +126,9 @@ public class OI {
         // Left D-Pad - Eject Indexer + Hopper
         driverController.povLeft().whileTrue((hopper.eject().alongWith(indexer.eject())));
 
+        // Down D-Pad - Eject Collector
+        driverController.povDown().whileTrue(collector.eject());
+
         // X key - to X the wheels
         driverController.x().whileTrue(chassis.xSwerve());
 
