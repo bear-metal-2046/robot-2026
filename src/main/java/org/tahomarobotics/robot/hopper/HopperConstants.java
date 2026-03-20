@@ -45,12 +45,11 @@ public class HopperConstants {
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
 
-    private static double NOMINAL_RANGE;
-    private static double HOPPER_CURRENT_AVERAGE;
+    private static final double NOMINAL_RANGE;
+    private static final double HOPPER_CURRENT_AVERAGE;
 
-    static Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
-    static Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
-
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 
