@@ -45,11 +45,11 @@ public class HopperConstants {
     static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
 
-    private static final double NOMINAL_RANGE = 0.20;
-    private static final double HOPPER_CURRENT_AVERAGE = 2.1126;
+    private static double NOMINAL_RANGE;
+    private static double HOPPER_CURRENT_AVERAGE;
 
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+    static Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
+    static Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
 
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
@@ -73,9 +73,22 @@ public class HopperConstants {
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
+                    NOMINAL_RANGE = 0.20;
+                    HOPPER_CURRENT_AVERAGE = 2.1126;
                         break;
                 case BEARODACTYL:
-                case SIMULATION:
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
+                    NOMINAL_RANGE = 0.20;
+                    HOPPER_CURRENT_AVERAGE = 2.1126;
+
+            case SIMULATION:
                 default:
                         HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -93,6 +106,12 @@ public class HopperConstants {
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
+                    NOMINAL_RANGE = 0.20;
+                    HOPPER_CURRENT_AVERAGE = 2.1126;
         }
     }
 }
