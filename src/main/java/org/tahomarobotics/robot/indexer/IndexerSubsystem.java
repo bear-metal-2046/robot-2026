@@ -51,6 +51,8 @@ import java.util.function.Supplier;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_MOTOR_ID;
 import static org.tahomarobotics.robot.RobotMap.INDEXER_REAR_MOTOR_ID;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT;
 
@@ -103,7 +105,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
 
         registerSysIdRoutine("Indexer Motor", createIndexerSysid());
 
-        indexerFrontRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
+        indexerRegisterSystemCheckRoutine(this::indexerSystemCheckCommand);
 
         switch(Identity.getIdentity()) {
             case BEARODACTYL:
@@ -119,15 +121,19 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         simulation = new IndexerSimulation(frontMotor.getSimState());
     }
 
-    void indexerFrontRegisterSystemCheckRoutine(Supplier<Command> command) {
-        this.registerSystemCheckRoutine("Indexer Front",command,
+    void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
+        this.registerSystemCheckRoutine("Indexer",
+            command,
             new SystemCheckMotor(
                 "Indexer Front Motor",
                 frontMotor,
                 INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT,
-                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT));
-        }
-
+                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT),
+            new SystemCheckMotor("Indexer Back Motor",
+                backMotor,
+                INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT,
+                INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT));
+    }
 
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
