@@ -65,21 +65,6 @@ public class ShooterConstants {
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
 
-    private static final double NOMINAL_THRESHOLD = 0.12;
-    private static final double HOOD_CURRENT_AVERAGE = 0.7341;
-    private static final double RIGHT_CURRENT_AVERAGE = 2.4564;
-    private static final double LEFT_CURRENT_AVERAGE = 7.4313;
-    private static final double SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
-
-    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
 
@@ -117,9 +102,30 @@ public class ShooterConstants {
         );
    }
 
+    // -- Identity-Dependent Constants --
     public static final double SHOOTER_GEAR_RATIO;
     static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG;
     static final TalonFXConfiguration HOOD_MOTOR_CONFIG;
+
+    // System Check Currents
+
+    private static final double NOMINAL_THRESHOLD;
+    private static final double HOOD_CURRENT_AVERAGE;
+    private static final double RIGHT_CURRENT_AVERAGE;
+    private static final double SECOND_RIGHT_CURRENT_AVERAGE;
+    private static final double LEFT_CURRENT_AVERAGE;
+    private static final double SECOND_LEFT_CURRENT_AVERAGE;
+
+    static final Current HOOD_MIN_NOMINAL_CURRENT;
+    static final Current HOOD_MAX_NOMINAL_CURRENT;
+    static final Current RIGHT_MIN_NOMINAL_CURRENT;
+    static final Current RIGHT_MAX_NOMINAL_CURRENT;
+    static final Current SECOND_RIGHT_MIN_NOMINAL_CURRENT;
+    static final Current SECOND_RIGHT_MAX_NOMINAL_CURRENT;
+    static final Current LEFT_MIN_NOMINAL_CURRENT;
+    static final Current LEFT_MAX_NOMINAL_CURRENT;
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT;
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT;
 
     static {
         switch(Identity.getIdentity()) {
@@ -166,9 +172,31 @@ public class ShooterConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
+                
+                // TODO: Add shooter nominal current averages for Hindenbearg
+
+                NOMINAL_THRESHOLD = 0.12;
+                HOOD_CURRENT_AVERAGE = 0.7341;
+                RIGHT_CURRENT_AVERAGE = 2.4564;
+                SECOND_RIGHT_CURRENT_AVERAGE = 0;
+                LEFT_CURRENT_AVERAGE = 7.4313;
+                SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
+
+                HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE - (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                
                 break;
-            case BEARODACTYL:
-            case SIMULATION:
+
+        case BEARODACTYL:
+        case SIMULATION:
             default: {
                 SHOOTER_GEAR_RATIO = 36.0/30.0;
                 HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
@@ -212,7 +240,27 @@ public class ShooterConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
-                }
+
+                NOMINAL_THRESHOLD = 0.12;
+                HOOD_CURRENT_AVERAGE = 0.7341;
+                RIGHT_CURRENT_AVERAGE = 2.4564;
+                LEFT_CURRENT_AVERAGE = 7.4313;
+                SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
+
+                HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                // Bearodactyl doesn't have a second right shooter motor
+                SECOND_RIGHT_CURRENT_AVERAGE = 0;
+                SECOND_RIGHT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE - (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+            }
         }
 }
 

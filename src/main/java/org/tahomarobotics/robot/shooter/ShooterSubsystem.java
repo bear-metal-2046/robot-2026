@@ -101,12 +101,21 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondRightVelocity = secondRightShooterMotor.getVelocity();
                 secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
                 secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
+
+                new SystemCheckMotor("Second Right Shooter",
+                    secondRightShooterMotor,
+                    ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
+                    ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT);
+
+                break;
             }
             default -> {
                 secondRightShooterMotor = null;
                 secondRightVelocity = null;
                 secondRightCurrent = null;
                 secondRightVoltage = null;
+
+                break;
             }
         }
 
