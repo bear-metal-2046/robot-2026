@@ -194,6 +194,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     enum IndexerState {
         IDLE(new NeutralOut(), new NeutralOut(), RotationsPerSecond.of(0)),
         INDEXING(new VelocityVoltage(IndexerConstants.INDEX_SPEED), new VelocityVoltage(IndexerConstants.INDEX_SPEED), IndexerConstants.INDEX_SPEED),
+        PASSING(new VelocityVoltage(IndexerConstants.PASS_SPEED), new VelocityVoltage(IndexerConstants.PASS_SPEED), IndexerConstants.PASS_SPEED),
         EJECTING(new VelocityVoltage(IndexerConstants.EJECT_SPEED), new VelocityVoltage(IndexerConstants.EJECT_SPEED), IndexerConstants.EJECT_SPEED);
 
         public final ControlRequest frontControlRequest;

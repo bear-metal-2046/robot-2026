@@ -74,7 +74,6 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
-import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
@@ -154,6 +153,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
         profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
+        profiledPIDController.setTolerance(0.1);
 
         setUpHeadingPID();
 
@@ -638,15 +638,15 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
 
             double expand = 0.0;
-            if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
-                expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
-                        * ShooterConstants.TRENCH_EXPAND_SCALE;
+            if (speedMagnitude > FieldConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+                expand = (speedMagnitude - FieldConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                        * FieldConstants.TRENCH_EXPAND_SCALE;
             }
 
-            return ShooterConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
-                    ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
-                    ShooterConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
-                    ShooterConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
+            return FieldConstants.BLUE_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    FieldConstants.BLUE_RIGHT_TRENCH.expand(expand).contains(robotPos) ||
+                    FieldConstants.RED_LEFT_TRENCH.expand(expand).contains(robotPos) ||
+                    FieldConstants.RED_RIGHT_TRENCH.expand(expand).contains(robotPos);
         });
         return protectedTrigger;
     }
@@ -655,18 +655,18 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void logTrenchRegions() {
         double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);
         double expand = 0.0;
-        if (speedMagnitude > ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
-            expand = (speedMagnitude - ShooterConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
-                    * ShooterConstants.TRENCH_EXPAND_SCALE;
+        if (speedMagnitude > FieldConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD) {
+            expand = (speedMagnitude - FieldConstants.TRENCH_EXPAND_VELOCITY_THRESHOLD)
+                    * FieldConstants.TRENCH_EXPAND_SCALE;
         }
 
-        Logger.recordOutput("Chassis/Regions/BlueLeftTrench", rectangleToPoses(ShooterConstants.BLUE_LEFT_TRENCH.expand(expand)));
-        Logger.recordOutput("Chassis/Regions/BlueRightTrench", rectangleToPoses(ShooterConstants.BLUE_RIGHT_TRENCH.expand(expand)));
-        Logger.recordOutput("Chassis/Regions/RedLeftTrench", rectangleToPoses(ShooterConstants.RED_LEFT_TRENCH.expand(expand)));
-        Logger.recordOutput("Chassis/Regions/RedRightTrench", rectangleToPoses(ShooterConstants.RED_RIGHT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/BlueLeftTrench", rectangleToPoses(FieldConstants.BLUE_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/BlueRightTrench", rectangleToPoses(FieldConstants.BLUE_RIGHT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedLeftTrench", rectangleToPoses(FieldConstants.RED_LEFT_TRENCH.expand(expand)));
+        Logger.recordOutput("Chassis/Regions/RedRightTrench", rectangleToPoses(FieldConstants.RED_RIGHT_TRENCH.expand(expand)));
     }
 
-    private Pose2d[] rectangleToPoses(ShooterConstants.RectangleWithCorners rect) {
+    private Pose2d[] rectangleToPoses(FieldConstants.RectangleWithCorners rect) {
         double minX = Math.min(rect.ll().getX(), rect.ur().getX());
         double minY = Math.min(rect.ll().getY(), rect.ur().getY());
         double maxX = Math.max(rect.ll().getX(), rect.ur().getX());

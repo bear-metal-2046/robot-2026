@@ -226,7 +226,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 2),
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
@@ -242,7 +242,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 5),
+            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 2.5),
             collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -256,13 +256,13 @@ public class Autonomous {
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
-        Command index = indexer.index().raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
+        Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
             .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
 
         return Commands.parallel(
                     aimShooter, 
                     aimChassis, 
-                    Commands.waitUntil(shooter.isAtTargetSpeed())
+                    Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
                         .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
                 .withTimeout(timeoutSeconds);
     }

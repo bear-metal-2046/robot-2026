@@ -42,7 +42,6 @@ import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.Identity;
-import org.tahomarobotics.robot.util.SmartDashboardPID;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -208,8 +207,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                     ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
                     ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
         );
-
-        new SmartDashboardPID("Shooter Hood", hoodMotor.getConfigurator());
 
         setupZeroing();
     }
