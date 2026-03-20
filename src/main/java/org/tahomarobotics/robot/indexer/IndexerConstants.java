@@ -57,7 +57,7 @@ public class IndexerConstants {
     public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
     static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(60);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
