@@ -193,7 +193,6 @@ public class ShooterConstants {
                 SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
             }
-
             default -> {
                 SHOOTER_GEAR_RATIO = 36.0/30.0;
                 HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
