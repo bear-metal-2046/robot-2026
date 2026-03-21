@@ -48,13 +48,7 @@ public class CollectorConstants {
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
-    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
-    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
-    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
-    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
 
-    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.0);
-    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(7.0);
 
   
     static final Angle DEPLOYED_POSITION;
@@ -73,31 +67,22 @@ public class CollectorConstants {
     static final Slot0Configs COLLECTOR_PIVOT_GAINS;
     static final Slot0Configs COLLECTOR_ROLLER_GAINS;
 
+    static final Current COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT;
+    static final Current COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT;
+    static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT;
+    static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT;
+
+    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT;
+    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT;
+
+    static final double NOMINAL_RANGE;
+    static final double COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE;
+    static final double COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE;
+    static final double COLLECTOR_ROLLER_CURRENT_AVERAGE;
+
     static {
         switch (Identity.getIdentity()) {
-            case COMP_BOT_B:
-                PIVOT_GEAR_RATIO = (72d / 10d) * (36d / 12d);
-                ROLLER_GEAR_RATIO = (20d / 12d + 46d / 22d * 20d / 30d)/2;
-                DEPLOYED_POSITION = Degrees.of(-19);
-                COLLECTOR_ROLLER_GAINS = new Slot0Configs()
-                        .withKP(.37853)
-                        .withKI(0)
-                        .withKS(0.18396)
-                        .withKV(0.18159)
-                        .withKA(0.0056645)
-                        .withKG(0);
-                COLLECTOR_PIVOT_GAINS = new Slot0Configs()
-                        .withKP(62.077)
-                        .withKD(1.906)
-                        //     .withKS(0.22321)
-                        .withKV(1.0615)
-                        //     .withKA(1.0943)
-                        .withKG(0.3457);
-                break;
-        
-            default:
             case BEARODACTYL:
-            case SIMULATION:
                 PIVOT_GEAR_RATIO = (72d / 9d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = ((36d / 12d) + (36d / 12d) * (18d / 20d) * (20d / 18d))/2;
                 DEPLOYED_POSITION = Degrees.of(-11.0);
@@ -115,6 +100,56 @@ public class CollectorConstants {
                         .withKV(1.0615)
                         //     .withKA(1.0943)
                         .withKG(0.3457);
+                
+                NOMINAL_RANGE = 0.2;
+                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 0.67;
+                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 6.9;
+                COLLECTOR_ROLLER_CURRENT_AVERAGE = 8.4;
+
+                COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
+                COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
+                COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
+                COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
+
+                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.0);
+                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(7.0);
+                break;
+            case HINDENBEARG_MK2:
+            case SIMULATION:
+            default:
+                PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);
+                ROLLER_GEAR_RATIO = 36d / 12d;
+                DEPLOYED_POSITION = Degrees.of(-10.0);
+                COLLECTOR_ROLLER_GAINS = new Slot0Configs()
+                        .withKP(0)
+                        .withKI(0)
+                        .withKS(0.12276)
+                        .withKV(0.19782)
+                        .withKA(0.043909)
+                        .withKG(0);
+                COLLECTOR_PIVOT_GAINS = new Slot0Configs()
+                        .withKP(62.077)
+                        .withKD(1.906)
+                        //     .withKS(0.22321)
+                        .withKV(1.0615)
+                        //     .withKA(1.0943)
+                        .withKG(0.3457);
+
+
+
+                NOMINAL_RANGE = 0.2;
+                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 3.6428;
+                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 1.560;
+                COLLECTOR_ROLLER_CURRENT_AVERAGE = 12.4686;
+
+                COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of( COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE + (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE + (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
+
+                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_ROLLER_CURRENT_AVERAGE - (COLLECTOR_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_ROLLER_CURRENT_AVERAGE + (COLLECTOR_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
                 break;
         }
     }

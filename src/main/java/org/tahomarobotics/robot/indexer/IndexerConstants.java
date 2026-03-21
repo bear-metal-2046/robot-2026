@@ -38,7 +38,7 @@ import org.tahomarobotics.robot.util.Identity;
 import static edu.wpi.first.units.Units.*;
 
 public class IndexerConstants {
-    static final double INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
+    static final double INDEXER_GEAR_RATIO;
 
     // First roller in the indexer to touch the fuel on Bearodactyl
     static final double INDEXER_FRONT_GEAR_RATIO = (28d / 14d) * (20d / 18d);
@@ -48,19 +48,19 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    private static final double NOMINAL_THRESHOLD = 0.20;
-    private static final double FRONT_CURRENT_AVERAGE = 20.1094;
-    private static final double BACK_CURRENT_AVERAGE = 36.2613;
-    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(20);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(20);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
-    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(2000);
+    static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
+
+    static AngularVelocity getVelocityForDistance(Distance distance) {
+        // Placeholder function until final function is derived
+        return INDEX_SPEED;
+    }
+
+    // -- Identity-Dependent Constants --
 
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
@@ -68,37 +68,20 @@ public class IndexerConstants {
     static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(80);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
-    static AngularVelocity getVelocityForDistance(Distance distance) {
-        // Placeholder function until final function is derived
-        return INDEX_SPEED;
-    }
+    // System Check Currents
+
+    private static final double NOMINAL_THRESHOLD;
+    private static final double FRONT_CURRENT_AVERAGE;
+    private static final double BACK_CURRENT_AVERAGE;
+    public static final Current INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT;
+    public static final Current INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT;
+    public static final Current INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT;
+    public static final Current INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT;
 
     static {
         switch (Identity.getIdentity()) {
-            case COMP_BOT_B:
-                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.70498)
-                                        .withKS(0.34421)
-                                        .withKV(0.27727)
-                                        .withKA(0.0069119)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
-                        .withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000))
-                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_GEAR_RATIO));
-                INDEXER_REAR_MOTOR_CONFIG = INDEXER_MOTOR_CONFIG.clone();
-                break;
-            
             case BEARODACTYL:
-            case SIMULATION:
-            default:
+                INDEXER_GEAR_RATIO = (18.0/24.0) * (54.0/18.0);
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
@@ -136,6 +119,44 @@ public class IndexerConstants {
                         .withCurrentLimits(new CurrentLimitsConfigs()
                                 .withSupplyCurrentLowerLimit(INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT)
                                 .withSupplyCurrentLowerTime(INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME));
+                NOMINAL_THRESHOLD = 0.20;
+                FRONT_CURRENT_AVERAGE = 20.1094;
+                BACK_CURRENT_AVERAGE = 36.2613;
+                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                break;
+            case HINDENBEARG_MK2:
+            case SIMULATION:
+            default:
+                INDEXER_GEAR_RATIO = (28.0/16.0);
+                INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.016216)
+                                        .withKS(0.062964)
+                                        .withKV(0.25697)
+                                        .withKA(0.0059751)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.Clockwise_Positive))
+                        .withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000))
+                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                INDEXER_REAR_MOTOR_CONFIG = null;
+                NOMINAL_THRESHOLD = 0.20;
+                FRONT_CURRENT_AVERAGE = 8.775;
+                BACK_CURRENT_AVERAGE = 8.2922;
+                INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 break;
         }
     }

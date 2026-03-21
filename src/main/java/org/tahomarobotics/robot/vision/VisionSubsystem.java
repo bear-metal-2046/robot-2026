@@ -65,9 +65,8 @@ public class VisionSubsystem extends AbstractSubsystem {
             case BEARODACTYL, SIMULATION -> new Limelight[] {
                 new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
             };
-            case COMP_BOT_B -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
-                new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
+            case HINDENBEARG_MK2 -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier)
             };
         };
     }
@@ -85,6 +84,7 @@ public class VisionSubsystem extends AbstractSubsystem {
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
 
         for (Limelight limelight : limelights) {
+            org.tinylog.Logger.info(limelight.getName());
             failedUpdates.put(limelight.getName(), 0);
         }
     }

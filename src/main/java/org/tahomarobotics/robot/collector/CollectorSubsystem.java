@@ -243,8 +243,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             .onTrue(getZeroingCommand());
    }
 
-public Command getZeroingCommand() {
-    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))
+    public Command getZeroingCommand() {
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))
             .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
             .andThen(Commands.waitSeconds(ZEROING_DELAY))
             .andThen(Commands.waitUntil(() ->
@@ -253,7 +253,7 @@ public Command getZeroingCommand() {
             .andThen(this.runOnce(this::zeroPivotMotor))
             .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
                     .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
-}
+    }
 
     @Override
     public void subsystemPeriodic() {

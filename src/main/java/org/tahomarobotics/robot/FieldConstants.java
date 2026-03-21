@@ -26,6 +26,9 @@ package org.tahomarobotics.robot;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Rectangle2d;
 
 import static edu.wpi.first.units.Units.Meters;
 
@@ -62,6 +65,50 @@ public final class FieldConstants {
 
     public static final double WIDTH_CENTER_LINE = FIELD_WIDTH.in(Meters) / 2d;
 
+    public static Distance getTrenchLine() {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        return isRedAlliance ? RED_TRENCH_LINE_X : BLUE_TRENCH_LINE_X;
+    }
 
-    
+    public static boolean isOnScoringSide(Pose2d pose) {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        Distance poseX = pose.getMeasureX();
+
+        return isRedAlliance
+            ? poseX.gt(RED_TRENCH_LINE_X)
+            : poseX.lt(BLUE_TRENCH_LINE_X);
+    }
+
+    public static final Distance BLUE_TRENCH_LINE_X = Meters.of(5.25);
+    public static final Distance RED_TRENCH_LINE_X = Meters.of(11.25);
+
+    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
+    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(3.75, 6.0), new Translation2d(5.5, 8.0));
+    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
+            new Translation2d(11, 0.0), new Translation2d(12.75, 2.0));
+    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
+            new Translation2d(11, 6.0), new Translation2d(12.75, 8.0));
+
+    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
+    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
+
+    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
+        public Rectangle2d rect() {
+            return new Rectangle2d(ll, ur);
+        }
+
+        public RectangleWithCorners expand(double amount) {
+            return new RectangleWithCorners(
+                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
+                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
+        }
+
+        public boolean contains(Translation2d point) {
+            return rect().contains(point);
+        }
+    }
 }
