@@ -74,6 +74,7 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
         autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
+        autoChooser.addOption("Bootleg Cheezy Depot Auto (Depot Side)", bootlegCheezyDepotAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -230,6 +231,23 @@ public class Autonomous {
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
+        
+    }
+
+    private AutoPath bootlegCheezyDepotAuto(boolean mirrored) {
+        String name = "Bootleg Cheezy Depot Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegCheezyAuto = Commands.sequence(
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            Commands.runOnce(() -> Logger.info("finished?")),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Cheezy Depot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         

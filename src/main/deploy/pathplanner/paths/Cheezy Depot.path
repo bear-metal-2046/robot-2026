@@ -1,0 +1,79 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.1916607354685653,
+        "y": 1.1999525504151847
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.5783867141162524,
+        "y": 1.8670225385527872
+      },
+      "isLocked": false,
+      "linkedName": "Cheezy Shoot"
+    },
+    {
+      "anchor": {
+        "x": 0.35,
+        "y": 1.75
+      },
+      "prevControl": {
+        "x": 1.3733570581335655,
+        "y": 1.7379122182665379
+      },
+      "nextControl": {
+        "x": 0.09285800793079257,
+        "y": 1.7530373331086504
+      },
+      "isLocked": false,
+      "linkedName": "end depot"
+    },
+    {
+      "anchor": {
+        "x": 2.051186239628227,
+        "y": 2.2651126927623864
+      },
+      "prevControl": {
+        "x": 1.9220759193435297,
+        "y": 1.6948754448383054
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.6056838365897017,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -145.00797980144134
+  },
+  "reversed": false,
+  "folder": "cheese ",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -119.1974860460644
+  },
+  "useDefaultConstraints": true
+}
