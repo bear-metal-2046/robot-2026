@@ -226,7 +226,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 2.5),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
