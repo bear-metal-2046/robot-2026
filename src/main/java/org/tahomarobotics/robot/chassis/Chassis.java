@@ -174,8 +174,7 @@ public class Chassis implements AutoCloseable {
                 chassis.finishAlign(),
                 complete,
                 chassis)
-                .ignoringDisable(true)
-                .onlyIf(RobotState::isDisabled);
+                .ignoringDisable(true);
     }
 
     public void close() {
