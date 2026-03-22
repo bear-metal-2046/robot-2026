@@ -230,7 +230,7 @@ public class Autonomous {
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
             Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
-            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored))
+            collectToShoot("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         

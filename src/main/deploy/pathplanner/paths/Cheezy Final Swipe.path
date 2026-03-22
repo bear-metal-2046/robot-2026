@@ -1,0 +1,215 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.1916607354685653,
+        "y": 1.1999525504151847
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.3147122039904566,
+        "y": 0.5916255443032173
+      },
+      "isLocked": false,
+      "linkedName": "Cheezy Shoot"
+    },
+    {
+      "anchor": {
+        "x": 3.600510083036774,
+        "y": 0.5759193357058121
+      },
+      "prevControl": {
+        "x": 3.363807829181496,
+        "y": 0.8448991696322663
+      },
+      "nextControl": {
+        "x": 3.7656670567597796,
+        "y": 0.38824095647512236
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.214994068801899,
+        "y": 0.7050296559905087
+      },
+      "prevControl": {
+        "x": 5.466399701878823,
+        "y": 0.5362631439294094
+      },
+      "nextControl": {
+        "x": 6.715653288778777,
+        "y": 0.8179005431092878
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.108007117437722,
+        "y": 1.6088018979833918
+      },
+      "prevControl": {
+        "x": 6.969642483526422,
+        "y": 1.4005827151913355
+      },
+      "nextControl": {
+        "x": 7.3215540071312075,
+        "y": 1.9301597305655742
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.5060972716488745,
+        "y": 2.6524436536180303
+      },
+      "prevControl": {
+        "x": 7.563212722846851,
+        "y": 2.1135401733951173
+      },
+      "nextControl": {
+        "x": 7.399348146962509,
+        "y": 3.659657526530075
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.214994068801899,
+        "y": 3.889750889679715
+      },
+      "prevControl": {
+        "x": 6.852144905175561,
+        "y": 4.642747332666764
+      },
+      "nextControl": {
+        "x": 6.053508508435355,
+        "y": 3.698904318337437
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.419418742586004,
+        "y": 2.146761565836299
+      },
+      "prevControl": {
+        "x": 6.151789466387547,
+        "y": 2.9161957349068666
+      },
+      "nextControl": {
+        "x": 6.5054922894424685,
+        "y": 1.8993001186239606
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.451091340450772,
+        "y": 0.7480664294187431
+      },
+      "prevControl": {
+        "x": 6.311826809015422,
+        "y": 1.017046263345195
+      },
+      "nextControl": {
+        "x": 5.2124713459420144,
+        "y": 0.6734976811347567
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.600510083036774,
+        "y": 0.9094543297746145
+      },
+      "prevControl": {
+        "x": 3.944804270462635,
+        "y": 0.5651601423487547
+      },
+      "nextControl": {
+        "x": 3.3212106628449027,
+        "y": 1.1887537499664842
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.1916607354685653,
+        "y": 1.1999525504151847
+      },
+      "prevControl": {
+        "x": 3.3853262158956117,
+        "y": 1.0385646500593122
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Cheezy Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.065719360568361,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.4635879218472485,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.65,
+      "rotationDegrees": 96.01920065408846
+    },
+    {
+      "waypointRelativePos": 4.36234458259324,
+      "rotationDegrees": 35.007000000000005
+    },
+    {
+      "waypointRelativePos": 5.55,
+      "rotationDegrees": 29.930000000000003
+    },
+    {
+      "waypointRelativePos": 6.15,
+      "rotationDegrees": 22.896
+    },
+    {
+      "waypointRelativePos": 7.095914742451147,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 7.77797513321493,
+      "rotationDegrees": -90.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 6.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -119.1974860460644
+  },
+  "reversed": false,
+  "folder": "cheese ",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -119.1974860460644
+  },
+  "useDefaultConstraints": false
+}
