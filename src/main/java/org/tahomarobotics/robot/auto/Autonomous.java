@@ -74,7 +74,7 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
         autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
-        autoChooser.addOption("Bootleg Cheezy Depot Auto (Depot Side)", bootlegCheezyDepotAuto(true));
+        autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -239,7 +239,7 @@ public class Autonomous {
     }
 
     private AutoPath bootlegCheezyDepotAuto(boolean mirrored) {
-        String name = "Bootleg Cheezy Depot Auto";
+        String name = "Bootleg Bear Metal Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
