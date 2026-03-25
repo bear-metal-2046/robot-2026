@@ -53,9 +53,7 @@ import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -389,7 +387,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void aimChassis(ChassisSpeeds speeds) {
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
-        sotmAdjustedPose = calculateSOTMAdjustedPose(speeds);
+        sotmAdjustedPose = calculateSOTMAdjustedPose();
         aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
         
         // Aim the chassis while passing only if we are aiming in passing mode.
@@ -593,27 +591,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         this));
     }
 
-    private Pose2d calculateSOTMAdjustedPose(ChassisSpeeds requestedSpeeds) {
-        ChassisSpeeds currentSpeeds = getSpeeds();
-        Time dt = Seconds.of(0.02); // Assuming standard 50Hz TimedRobot loop
-
-        // 1. Measured acceleration (what the robot physically did over the last 20ms)
-        LinearAcceleration measuredAccelX = MetersPerSecond.of(currentSpeeds.vxMetersPerSecond).minus(MetersPerSecond.of(lastSpeeds.vxMetersPerSecond)).div(dt);
-        LinearAcceleration measuredAccelY = MetersPerSecond.of(currentSpeeds.vyMetersPerSecond).minus(MetersPerSecond.of(lastSpeeds.vyMetersPerSecond)).div(dt);
-
-        // // 2. Requested acceleration (what the inputs are asking the robot to do next)
-        // LinearAcceleration requestedAccelX = MetersPerSecond.of(requestedSpeeds.vxMetersPerSecond).minus(MetersPerSecond.of(currentSpeeds.vxMetersPerSecond)).div(dt);
-        // LinearAcceleration requestedAccelY = MetersPerSecond.of(requestedSpeeds.vyMetersPerSecond).minus(MetersPerSecond.of(currentSpeeds.vyMetersPerSecond)).div(dt);
-
-        // // Average them to predict acceleration during the time of flight
-        // // This balances actual physical momentum with future driver intent
-        // LinearAcceleration accelX = measuredAccelX.plus(requestedAccelX).div(2.0);
-        // LinearAcceleration accelY = measuredAccelY.plus(requestedAccelY).div(2.0);
-
-        return calculateSOTMAdjustedPose(measuredAccelX, measuredAccelY);
-    }    
-    
-
     public Pose2d getPose() {
         return state.Pose;
     }
@@ -622,22 +599,21 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return sotmAdjustedPose;
     }
 
-    private Pose2d calculateSOTMAdjustedPose(LinearAcceleration accelerationX, LinearAcceleration accelerationY) {
+    private Pose2d calculateSOTMAdjustedPose() {
         Pose2d pose = drivetrain.getState().Pose;
 
         ChassisSpeeds speeds = drivetrain.getState().Speeds;
         LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
 
         // To avoid creating noise, don't apply the adjustment if the robot is moving very slowly
-        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.3))) {
+        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.1))) {
             return pose;
         }
 
-        // Use ds = v*dt + 0.5*a*dt^2 (second order position prediction)
-        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
-            .plus(accelerationX.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
-        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
-            .plus(accelerationY.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
+        // Use ds = v*dt (first order position prediction)
+        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF); // v * dt
+        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF); // v * dt
+        
         return pose.plus(new Transform2d(dx, dy, Rotation2d.fromDegrees(0)));
     }
 
