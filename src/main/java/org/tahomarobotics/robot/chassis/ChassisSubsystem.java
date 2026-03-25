@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
@@ -90,6 +91,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             Degrees.of(0.0),
             Degrees.of(0.0)
     };
+
+    private final CANBus canivore = new CANBus("*");
 
     private final SwerveDrivetrain<TalonFX, TalonFX, CANcoder> drivetrain;
 
@@ -264,6 +267,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         Logger.recordOutput("Chassis/Aiming Mode", aimingMode.toString());
         Logger.recordOutput("Chassis/Aiming While Passing?", isAimingInPassingMode);
+        
+        Logger.recordOutput("CANivore/Bus Utilization", canivore.getStatus().BusUtilization);
+        Logger.recordOutput("CANivore/Status", canivore.getStatus().Status.getName());
 
         double aimingHeadingError = Math.abs(aimingTargetAngle.minus(state.Pose.getRotation()).getDegrees());
         Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);

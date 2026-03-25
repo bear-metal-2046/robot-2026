@@ -64,7 +64,7 @@ public class Robot extends LoggedRobot {
             WatchDog.disableWatchdog(this);
             WatchDog.disableWatchdog(CommandScheduler.getInstance());
             // initialize AdvantageScope publishing
-            Logger.addDataReceiver(new WPILOGWriter("/u/logs" ));
+            Logger.addDataReceiver(new WPILOGWriter("/home/lvuser/alogs" ));
         }
 
         Logger.start();
