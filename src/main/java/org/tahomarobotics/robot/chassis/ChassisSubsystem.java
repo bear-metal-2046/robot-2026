@@ -56,7 +56,6 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -79,6 +78,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
@@ -616,29 +616,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public Pose2d getPose() {
         return state.Pose;
-    }
-
-    public Pose2d getSOTMAdjustedPose() {
-        return sotmAdjustedPose;
-    }
-
-    private Pose2d calculateSOTMAdjustedPose(LinearAcceleration accelerationX, LinearAcceleration accelerationY) {
-        Pose2d pose = drivetrain.getState().Pose;
-
-        ChassisSpeeds speeds = drivetrain.getState().Speeds;
-        LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
-
-        // To avoid creating noise, don't apply the adjustment if the robot is moving very slowly
-        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.3))) {
-            return pose;
-        }
-
-        // Use ds = v*dt + 0.5*a*dt^2 (second order position prediction)
-        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
-            .plus(accelerationX.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
-        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF) // v * dt
-            .plus(accelerationY.times(ShooterConstants.SHOOT_TOF).times(ShooterConstants.SHOOT_TOF).div(2)); // 0.5 * a * dt^2
-        return pose.plus(new Transform2d(dx, dy, Rotation2d.fromDegrees(0)));
     }
 
     public Pose2d getSOTMAdjustedPose() {
