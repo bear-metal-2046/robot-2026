@@ -55,6 +55,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -393,7 +394,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void aimChassis(ChassisSpeeds speeds) {
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
-        sotmAdjustedPose = calculateSOTMAdjustedPose();
+        sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
         aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
         
         // Aim the chassis while passing only if we are aiming in passing mode.
@@ -605,7 +606,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return sotmAdjustedPose;
     }
 
-    private Pose2d calculateSOTMAdjustedPose() {
+    private Pose2d calculateSOTMAdjustedPose(boolean isAimingAndPassing) {
         Pose2d pose = drivetrain.getState().Pose;
 
         ChassisSpeeds speeds = drivetrain.getState().Speeds;
@@ -617,9 +618,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
 
         // Use ds = v*dt (first order position prediction)
-        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(ShooterConstants.SHOOT_TOF); // v * dt
-        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(ShooterConstants.SHOOT_TOF); // v * dt
-        
+        Time tof = isAimingAndPassing ? ShooterConstants.PASS_TOF : ShooterConstants.SHOOT_TOF;
+        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(tof); // v * dt
+        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(tof); // v * dt
+
         return pose.plus(new Transform2d(dx, dy, Rotation2d.fromDegrees(0)));
     }
 

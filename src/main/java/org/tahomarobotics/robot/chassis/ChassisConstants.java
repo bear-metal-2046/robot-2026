@@ -84,7 +84,7 @@ public class ChassisConstants {
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
-        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(1.25);
+        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2);
 
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555);
 
