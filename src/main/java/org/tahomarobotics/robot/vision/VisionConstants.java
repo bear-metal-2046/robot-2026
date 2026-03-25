@@ -24,7 +24,6 @@
 package org.tahomarobotics.robot.vision;
 
 import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Radians;
 
 import org.photonvision.simulation.SimCameraProperties;
@@ -42,23 +41,6 @@ import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 
 public class VisionConstants {
-
-    public static final CameraConfiguration ANGLED_CAMERA = new CameraConfiguration(
-            "limelight-angled",
-            new Transform3d(
-                new Translation3d(Inches.of(-9.372), Inches.of(2.938), Inches.of(17.873)),
-                new Rotation3d(Degrees.of(0), Degrees.of(-144), Degrees.of(180))
-            )
-    );
-
-    public static final CameraConfiguration FLAT_CAMERA = new CameraConfiguration(
-            "limelight",
-            new Transform3d(
-                    new Translation3d(Inches.of(-10.704), Inches.of(-2.938), Inches.of(17.355)),
-                    new Rotation3d(Degrees.of(0), Degrees.of(54.0), Degrees.of(180))
-            )
-    );
-
     public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA = new CameraConfiguration(
         "limelight",
         new Transform3d(
@@ -67,6 +49,13 @@ public class VisionConstants {
         )
     );
 
+    public static final CameraConfiguration ANGLED_HINDENBEARG_CAMERA = new CameraConfiguration(
+        "limelight",
+        new Transform3d(
+                    new Translation3d(-0.26, 0, 0.40),
+                    new Rotation3d(0.0127, -0.2763, 3.134)
+        )
+    );
 
     public record CameraConfiguration(String name, Transform3d offset){
         public double[] getTransformArray() {
@@ -83,7 +72,7 @@ public class VisionConstants {
 
     public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999, 99999, 0);
     public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
-    public static final Vector<N3> DISABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 5);
+    public static final Vector<N3> RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 5); // Used while robot is disabled or chassis is stopped
     public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
 
     public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);

@@ -28,6 +28,7 @@ import static edu.wpi.first.units.Units.Amps;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
@@ -47,12 +48,16 @@ public class VisionSubsystem extends AbstractSubsystem {
     private final List<Limelight> limelights;
 
     private final TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer;
+    private final BooleanSupplier isChassisStoppedSupplier;
+
     public final VisionSimulation simulation;
 
     private final HashMap<String, Integer> failedUpdates = new HashMap<>();
 
-    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier) {
-        this(visionMeasurementConsumer, createLimelights(chassisHeadingSupplier));
+    VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
+            Supplier<Rotation2d> chassisHeadingSupplier,
+            BooleanSupplier isChassisStoppedSupplier) {
+        this(visionMeasurementConsumer, isChassisStoppedSupplier, createLimelights(chassisHeadingSupplier));
     }
 
     private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
@@ -60,23 +65,26 @@ public class VisionSubsystem extends AbstractSubsystem {
             case BEARODACTYL, SIMULATION -> new Limelight[] {
                 new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
             };
-            case COMP_BOT_B -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_CAMERA, chassisHeadingSupplier),
-                new Limelight(VisionConstants.FLAT_CAMERA, chassisHeadingSupplier)
+            case HINDENBEARG_MK2 -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier)
             };
         };
     }
 
     private VisionSubsystem(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
+            BooleanSupplier isChassisStoppedSupplier,
             Limelight... limelights) {
         this.limelights = Arrays.asList(limelights);
         this.visionMeasurementConsumer = visionMeasurementConsumer;
+        this.isChassisStoppedSupplier = isChassisStoppedSupplier;
+
         CameraMountEstimation.publishCameraMountEstimationCommands(this::applyEstimatedCameraOffsets,
                 this::saveAppliedCameraOffsets);
 
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
 
         for (Limelight limelight : limelights) {
+            org.tinylog.Logger.info(limelight.getName());
             failedUpdates.put(limelight.getName(), 0);
         }
     }
@@ -138,9 +146,11 @@ public class VisionSubsystem extends AbstractSubsystem {
             mt2Pose.poseEstimate().pose.getTranslation(),
             mt1Pose.poseEstimate().pose.getRotation());
 
-        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean()
-            ? VisionConstants.DISABLED_STANDARD_DEVIATIONS
-            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;        
+        // If the robot is disabled or the chassis is stopped, reconverge MegaTag1 heading
+        // Otherwise don't trust vision heading
+        Vector<N3> standardDeviations = RobotModeTriggers.disabled().getAsBoolean() || isChassisStoppedSupplier.getAsBoolean()
+            ? VisionConstants.RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS
+            : VisionConstants.ENABLED_STANDARD_DEVIATIONS;
 
         visionMeasurementConsumer.accept(integratedPose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
 

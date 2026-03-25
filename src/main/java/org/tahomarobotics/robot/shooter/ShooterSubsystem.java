@@ -41,6 +41,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.Identity;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -52,6 +53,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<AngularVelocity> rightVelocity;
     private final StatusSignal<Current> rightCurrent;
     private final StatusSignal<Voltage> rightVoltage;
+
+    private final StatusSignal<AngularVelocity> secondRightVelocity;
+    private final StatusSignal<Current> secondRightCurrent;
+    private final StatusSignal<Voltage> secondRightVoltage;
 
     private final StatusSignal<AngularVelocity> leftVelocity;
     private final StatusSignal<Current> leftCurrent;
@@ -74,6 +79,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private boolean isHoodZeroed = false;
 
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
+    private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
     private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
@@ -84,6 +90,26 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private ShooterMode shooterMode = ShooterMode.SHOOTING;
 
     ShooterSubsystem() {
+        switch(Identity.getIdentity()) {
+            case SIMULATION, HINDENBEARG_MK2 -> {
+                secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
+                RobustConfigurator.tryConfigureTalonFX("Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
+                secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+
+                // -- Second Right Motor --
+
+                secondRightVelocity = secondRightShooterMotor.getVelocity();
+                secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
+                secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
+            }
+            default -> {
+                secondRightShooterMotor = null;
+                secondRightVelocity = null;
+                secondRightCurrent = null;
+                secondRightVoltage = null;
+            }
+        }
+
         // Configure motors
         RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
@@ -143,8 +169,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
-        setupZeroing();
-
         registerSysIdRoutine("Shooter Wheel", createShooterSysid());
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
@@ -156,32 +180,68 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
-                .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(HOOD_ZERO_ANGLE), this)),
-
-                new SystemCheckMotor("Hood Motor",
-                    hoodMotor,
-                    ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Right Shooter",
-                    rightShooterMotor,
-                    ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Left Shooter",
-                    leftShooterMotor,
-                    ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
-
-                new SystemCheckMotor("Second Left Shooter",
-                    secondLeftShooterMotor,
-                    ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
-                    ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)),
+            getSystemCheckMotors()
         );
 
         setupZeroing();
+    }
+
+    private SystemCheckMotor[] getSystemCheckMotors() {
+        switch (Identity.getIdentity()) {
+            case BEARODACTYL -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                };
+            }
+
+            default -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Right Shooter",
+                        secondRightShooterMotor,
+                        ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                    };
+                }
+            }
     }
 
     private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
@@ -246,6 +306,16 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
+
+        if (secondRightShooterMotor != null) {
+            BaseStatusSignal.refreshAll(
+                    secondRightCurrent, secondRightVoltage, secondRightVelocity
+            );
+
+            Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
+            Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
+            Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
+        }
 
         // Log shooter state
         Logger.recordOutput("Shooter/Mode", shooterMode.name());

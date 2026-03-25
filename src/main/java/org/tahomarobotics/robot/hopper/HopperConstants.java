@@ -42,42 +42,21 @@ public class HopperConstants {
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
-    static final AngularVelocity INDEXING_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity INDEXING_VELOCITY;
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
-    
-    
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(1.95862948207);
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(2.44488095238);
 
+    private static final double NOMINAL_RANGE;
+    private static final double HOPPER_CURRENT_AVERAGE;
+
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
+    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 
     static {
         switch (Identity.getIdentity()) {
-                case COMP_BOT_B:
-                    HOPPER_GEAR_RATIO = (20.0/18.0) * (18.0/12.0);
-                    HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
-                        .withSlot0(
-                                new Slot0Configs()
-                                        .withKP(0.48504)
-                                        .withKS(0.71757)
-                                        .withKV(0.21734)
-                                        .withKA(0.010076)
-                        ).withMotorOutput(new MotorOutputConfigs()
-                                .withNeutralMode(NeutralModeValue.Coast)
-                                .withInverted(InvertedValue.Clockwise_Positive))
-                        .withMotionMagic(new MotionMagicConfigs()
-                                .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
-                                .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
-                                .withMotionMagicJerk(5000))
-                        .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
-                        .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
-                    break;
-                    
                 case BEARODACTYL:
-                case SIMULATION:
-                default:
+                        INDEXING_VELOCITY = RotationsPerSecond.of(30);
                         HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
@@ -94,6 +73,40 @@ public class HopperConstants {
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+                        NOMINAL_RANGE = 0.20;
+                        HOPPER_CURRENT_AVERAGE = 2.1126;
+
+                        HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                        HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                        break;
+                case HINDENBEARG_MK2:
+                case SIMULATION:
+                default:
+                        INDEXING_VELOCITY = RotationsPerSecond.of(50);
+                        HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
+                        HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
+                                .withSlot0(
+                                        new Slot0Configs()
+                                                .withKP(0.11648)
+                                                .withKS(0.23188)
+                                                .withKV(0.1256)
+                                                .withKA(0.012045)
+                                ).withMotorOutput(new MotorOutputConfigs()
+                                        .withNeutralMode(NeutralModeValue.Coast)
+                                        .withInverted(InvertedValue.CounterClockwise_Positive))
+                                .withMotionMagic(new MotionMagicConfigs()
+                                        .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
+                                        .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
+                                        .withMotionMagicJerk(5000))
+                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+
+                    NOMINAL_RANGE = 0.20;
+                    HOPPER_CURRENT_AVERAGE = 4.9071;
+
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                
+                    break;
         }
     }
 }

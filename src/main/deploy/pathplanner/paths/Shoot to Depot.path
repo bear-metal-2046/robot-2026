@@ -20,7 +20,7 @@
         "y": 1.75
       },
       "prevControl": {
-        "x": 1.9657413997627526,
+        "x": 1.9657413997627518,
         "y": 1.67335705812574
       },
       "nextControl": null,
@@ -50,7 +50,7 @@
     "rotation": 180.0
   },
   "reversed": false,
-  "folder": "Half Field Our Side Collect Auto",
+  "folder": "half field ourside ",
   "idealStartingState": {
     "velocity": 0,
     "rotation": -135.0

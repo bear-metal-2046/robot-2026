@@ -57,6 +57,7 @@ import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
+import org.tahomarobotics.robot.util.Identity;
 
 public class ChassisConstants {
         public static final double CONTROLLER_ROTATIONAL_SENSITIVITY = 2d;
@@ -80,7 +81,6 @@ public class ChassisConstants {
         public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
         public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
         public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
-
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
@@ -113,9 +113,15 @@ public class ChassisConstants {
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLowerTime(Seconds.of(0.1)))
+                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1))
+                        .withSupplyCurrentLowerLimit(Amps.of(40))) // default
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
-        private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration();
+        private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
+                .withCurrentLimits(new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLowerTime(Seconds.of(0.1))
+                        .withSupplyCurrentLowerLimit(Amps.of(40))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
@@ -279,31 +285,111 @@ public class ChassisConstants {
         public static final LinearAcceleration MAX_ACCELERATION = MetersPerSecondPerSecond.of(6);
         public static final LinearAcceleration MAX_DECELERATION = MetersPerSecondPerSecond.of(-6);
         //required to be in RadiansPerSecondPerSecond unless some additional code changes in ChassisSubsystem
-        public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 4);
-        public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 4);
+        public static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RadiansPerSecondPerSecond.of(Math.PI * 6);
+        public static final AngularAcceleration MAX_ANGULAR_DECELERATION = RadiansPerSecondPerSecond.of(-Math.PI * 6);
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI * 2, // radians per second
                 Math.PI * 3); // meters per second per second
 
-        static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.382);
-        static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.957);
-        static final Current CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.289);
-        static final Current CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.364);
+        private static final double NOMINAL_THRESHOLD;
+        private static final double CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE;
+        private static final double CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE;
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT;
 
-        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.064);
-        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.973);
-        static final Current CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.326);
-        static final Current CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.409);
+        private static final double CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE;
+        private static final double CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE;
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT;
 
-        static final Current CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(2.071);
-        static final Current CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(2.619);
-        static final Current CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.313);
-        static final Current CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.399);
+        private static final double CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE;
+        private static final double CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE;
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT;
 
-        static final Current CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(3.115);
-        static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(3.907);
-        static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(0.302);
-        static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(0.376);
+        private static final double CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE;
+        private static final double CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE;
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT;
+        static final Current CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT;
 
+        static {
+            switch (Identity.getIdentity()) {
+                case BEARODACTYL:
+                    // TODO: Add chassis nominal current averages for Hindenbearg
+                
+                    NOMINAL_THRESHOLD = 0.30;
+                    CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 2.033;
+                    CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.3364;
+                    CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE = 2.607;
+                    CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE = 0.3653;
+                    CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE = 1.5788;
+                    CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE = 0.3505;
+                    CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE = 2.67;
+                    CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE = 0.337;
+                    CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    break;
+                case HINDENBEARG_MK2:
+                case SIMULATION:
+                default:
+                    NOMINAL_THRESHOLD = 0.30;
+                    CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 3.3865;
+                    CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.3215;
+                    CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE = 3.4289;
+                    CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE = 3.257;
+                    CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE = 3.7932;
+                    CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE = 0.3419;
+                    CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                    CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE = 4.4128;
+                    CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE = 0.5832;
+                    CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                    break;
+            }
+        }
+
+        static final LinearVelocity MOVING_VELOCITY_THRESHOLD = MetersPerSecond.of(0.001);
+        static final AngularVelocity MOVING_ANGULAR_VELOCITY_THRESHOLD = RadiansPerSecond.of(0.01);
 }

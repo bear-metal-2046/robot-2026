@@ -26,8 +26,6 @@ package org.tahomarobotics.robot.shooter;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import edu.wpi.first.math.geometry.Rectangle2d;
-import edu.wpi.first.math.geometry.Translation2d;
 import org.tahomarobotics.robot.util.Identity;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.units.measure.*;
@@ -44,31 +42,33 @@ public class ShooterConstants {
     public static final AngularVelocity SHOOTER_TARGET_VELOCITY_THRESHOLD = RotationsPerSecond.of(3);
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
-        case COMP_BOT_B -> Degrees.of(-3.4);
+        case HINDENBEARG_MK2 -> Degrees.of(-10);
         case BEARODACTYL, SIMULATION -> Degrees.of(-10);
     };
 
-    public static final Angle MIN_HOOD_ANGLE = Degrees.of(-8);
+    public static final Angle MIN_HOOD_ANGLE = switch(Identity.getIdentity()) {
+        case HINDENBEARG_MK2 -> Degrees.of(-7);
+        case BEARODACTYL, SIMULATION -> Degrees.of(-8);
+    };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
-    public static final Angle MAX_HOOD_ANGLE = Degrees.of(50);
-    public static final Angle HOOD_BACKWARDS_ANGLE = MIN_HOOD_ANGLE;
+    public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
+        case HINDENBEARG_MK2 -> Degrees.of(40);
+        case BEARODACTYL, SIMULATION -> Degrees.of(50);
+    };
+
+    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(45);
+
+    public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
+        case BEARODACTYL -> MIN_HOOD_ANGLE;
+        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-8);
+    };
 
     public static final Time SHOOT_TOF = Seconds.of(1.033);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
-    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(30);
+    static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_WHEEL_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(60);
-    
-    //TODO: tune these values later
-    static final Current HOOD_MIN_NOMINAL_CURRENT = Amps.of(0.7468 * 0.9);
-    static final Current HOOD_MAX_NOMINAL_CURRENT = Amps.of(0.7468 * 1.1);
-    static final Current RIGHT_MIN_NOMINAL_CURRENT = Amps.of(2.9172*0.9);
-    static final Current RIGHT_MAX_NOMINAL_CURRENT = Amps.of(2.9172*1.1);
-    static final Current LEFT_MIN_NOMINAL_CURRENT = Amps.of(6.78355*0.9);
-    static final Current LEFT_MAX_NOMINAL_CURRENT = Amps.of(6.78355*1.1);
-    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(5.67234*0.9);
-    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(5.67234*1.1);
 
     static final AngularVelocity MAX_HOOD_VELOCITY = RotationsPerSecond.of(100);
     static final AngularAcceleration MAX_HOOD_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(50);
@@ -76,18 +76,27 @@ public class ShooterConstants {
     private static final InterpolatingDoubleTreeMap SHOOTER_TREE_MAP_FEET_TO_DEGREES = new InterpolatingDoubleTreeMap();
 
     static {
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
-        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(16.420, 26.0);
+        switch (Identity.getIdentity()) {
+                case BEARODACTYL -> {
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(3.966, 13.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(4.993, 14.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(5.934, 16.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(6.912, 17.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(7.913, 18.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(8.984, 19.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(9.896, 20.75);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(10.964, 21.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.027, 22.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(12.994, 23.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(14.021, 25.5);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.0);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
+                }
+                case HINDENBEARG_MK2, SIMULATION -> {
+                                SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 7.10771918334);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 29.4291113854);
+                }
+        }
     }
 
     public record ShooterSolution(
@@ -98,7 +107,7 @@ public class ShooterConstants {
    static ShooterSolution getShooterSolution(Distance distance) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.252 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity = RotationsPerSecond.of(1.5 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
                 velocity,
@@ -106,60 +115,34 @@ public class ShooterConstants {
         );
    }
 
+    // -- Identity-Dependent Constants --
     public static final double SHOOTER_GEAR_RATIO;
     static final TalonFXConfiguration SHOOTER_MOTOR_CONFIG;
     static final TalonFXConfiguration HOOD_MOTOR_CONFIG;
 
+    // System Check Currents
+
+    private static final double NOMINAL_THRESHOLD;
+    private static final double HOOD_CURRENT_AVERAGE;
+    private static final double RIGHT_CURRENT_AVERAGE;
+    private static final double SECOND_RIGHT_CURRENT_AVERAGE;
+    private static final double LEFT_CURRENT_AVERAGE;
+    private static final double SECOND_LEFT_CURRENT_AVERAGE;
+
+    static final Current HOOD_MIN_NOMINAL_CURRENT;
+    static final Current HOOD_MAX_NOMINAL_CURRENT;
+    static final Current RIGHT_MIN_NOMINAL_CURRENT;
+    static final Current RIGHT_MAX_NOMINAL_CURRENT;
+    static final Current SECOND_RIGHT_MIN_NOMINAL_CURRENT;
+    static final Current SECOND_RIGHT_MAX_NOMINAL_CURRENT;
+    static final Current LEFT_MIN_NOMINAL_CURRENT;
+    static final Current LEFT_MAX_NOMINAL_CURRENT;
+    static final Current SECOND_LEFT_MIN_NOMINAL_CURRENT;
+    static final Current SECOND_LEFT_MAX_NOMINAL_CURRENT;
+
     static {
         switch(Identity.getIdentity()) {
-            case COMP_BOT_B:
-                 SHOOTER_GEAR_RATIO = 30.0/36.0;
-                 HOOD_GEAR_RATIO = 150.0/10.0;
-                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
-                         .withSlot0(
-                                 new Slot0Configs()
-                                         .withKP(0.1845)
-                                         .withKI(0)
-                                         .withKS(0.015717)
-                                         .withKV(0.098571)
-                                         .withKA(0.012939)
-                         ).withMotorOutput(new MotorOutputConfigs()
-                                 .withNeutralMode(NeutralModeValue.Coast)
-                                 .withInverted(InvertedValue.Clockwise_Positive)
-                         ).withMotionMagic(new MotionMagicConfigs()
-                                 .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
-                                 .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
-                                 .withMotionMagicJerk(5000)
-                         )
-                         .withFeedback(new FeedbackConfigs()
-                                 .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-                         );
-                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
-                         .withSlot0(
-                                 new Slot0Configs()
-                                         .withKP(135.0)
-                                         .withKI(0)
-                                         .withKD(4.0)
-                                         //     .withKS(0.1)
-                                         .withKV(2.5)
-                                         .withKA(0)
-                                         .withKG(0.6)
-                         ).withMotorOutput(new MotorOutputConfigs()
-                                 .withNeutralMode(NeutralModeValue.Brake)
-                                 .withInverted(InvertedValue.CounterClockwise_Positive)
-                         ).withMotionMagic(new MotionMagicConfigs()
-                                 .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
-                                 .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
-                                 .withMotionMagicJerk(5000)
-                         )
-                         .withFeedback(new FeedbackConfigs()
-                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
-                         );
-                 break;
-            
             case BEARODACTYL:
-            case SIMULATION:
-            default: {
                 SHOOTER_GEAR_RATIO = 36.0/30.0;
                 HOOD_GEAR_RATIO = (164.0/10.0) * (50.0 / 9.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -202,9 +185,94 @@ public class ShooterConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
-                }
+                NOMINAL_THRESHOLD = 0.12;
+                HOOD_CURRENT_AVERAGE = 0.7341;
+                RIGHT_CURRENT_AVERAGE = 2.4564;
+                LEFT_CURRENT_AVERAGE = 7.4313;
+                SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
+
+                HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                // Bearodactyl doesn't have a second right shooter motor
+                SECOND_RIGHT_CURRENT_AVERAGE = 0;
+                SECOND_RIGHT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE - (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                
+                break;
+            case SIMULATION:
+            case HINDENBEARG_MK2:
+            default:
+                SHOOTER_GEAR_RATIO = 36.0 / 30.0;
+                HOOD_GEAR_RATIO = (144.0 / 10.0) * (40.0 / 10.0) * (18.0 / 24.0);
+                SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(0.168754)
+                                        .withKI(0)
+                                        .withKS(0.09087)
+                                        .withKV(0.14048)
+                                        .withKA(0.012556)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Coast)
+                                .withInverted(InvertedValue.CounterClockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_WHEEL_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_WHEEL_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
+                        );
+                HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
+                        .withSlot0(
+                                new Slot0Configs()
+                                        .withKP(100.0)
+                                        // .withKI(0)
+                                        // .withKD(0)
+                                        // .withKS(0.1)
+                                        .withKV(3.0)
+                                        // .withKA(0)
+                                        .withKG(0.3)
+                        ).withMotorOutput(new MotorOutputConfigs()
+                                .withNeutralMode(NeutralModeValue.Brake)
+                                .withInverted(InvertedValue.CounterClockwise_Positive)
+                        ).withMotionMagic(new MotionMagicConfigs()
+                                .withMotionMagicCruiseVelocity(MAX_HOOD_VELOCITY)
+                                .withMotionMagicAcceleration(MAX_HOOD_ANGULAR_ACCELERATION)
+                                .withMotionMagicJerk(5000)
+                        )
+                        .withFeedback(new FeedbackConfigs()
+                                .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
+                        );
+                
+                NOMINAL_THRESHOLD = 0.12;
+                HOOD_CURRENT_AVERAGE = 0.5457;
+                RIGHT_CURRENT_AVERAGE = -2.464;
+                LEFT_CURRENT_AVERAGE = 9.0464;
+                SECOND_RIGHT_CURRENT_AVERAGE = 8.9598;
+                SECOND_LEFT_CURRENT_AVERAGE = 7.4108;
+
+                HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MIN_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE - (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                RIGHT_MAX_NOMINAL_CURRENT = Amps.of(RIGHT_CURRENT_AVERAGE + (RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MIN_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE - (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                LEFT_MAX_NOMINAL_CURRENT = Amps.of(LEFT_CURRENT_AVERAGE + (LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE - (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE - (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+
+                break;
         }
-}
+    }
 
     static Angle getAngleForDistance(Distance distance) {
         return getShooterSolution(distance).hoodAngle();
@@ -214,43 +282,11 @@ public class ShooterConstants {
         return getShooterSolution(distance).velocity();
     }
 
-
-
-
-    public static final double BLUE_SHOOTING_LINE_X = 5.25;  // Center of blue trench
-    public static final double RED_SHOOTING_LINE_X = 11.25;  // Center of red trench
-
-    public static final RectangleWithCorners BLUE_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 0.0), new Translation2d(5.5, 2.0));
-    public static final RectangleWithCorners BLUE_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(3.75, 6.0), new Translation2d(5.5, 8.0));
-    public static final RectangleWithCorners RED_LEFT_TRENCH = new RectangleWithCorners(
-            new Translation2d(11, 0.0), new Translation2d(12.75, 2.0));
-    public static final RectangleWithCorners RED_RIGHT_TRENCH = new RectangleWithCorners(
-            new Translation2d(11, 6.0), new Translation2d(12.75, 8.0));
-
-    public static final double TRENCH_EXPAND_VELOCITY_THRESHOLD = 2.5; // m/s - minimum speed to start expanding
-    public static final double TRENCH_EXPAND_SCALE = 0.3; // meters expansion per m/s of velocity
-
-    public record RectangleWithCorners(Translation2d ll, Translation2d ur) {
-        public Rectangle2d rect() {
-            return new Rectangle2d(ll, ur);
-        }
-
-        public RectangleWithCorners expand(double amount) {
-            return new RectangleWithCorners(
-                    new Translation2d(ll.getX() - amount, ll.getY() - amount),
-                    new Translation2d(ur.getX() + amount, ur.getY() + amount));
-        }
-
-        public boolean contains(Translation2d point) {
-            return rect().contains(point);
-        }
-    }
-
     // Passing mode configuration (plug in values when determined)
-    public static final Angle PASSING_HOOD_ANGLE = MAX_HOOD_ANGLE.minus(Degrees.of(5)); // Placeholder
+    public static final Angle PASSING_HOOD_ANGLE = Degrees.of(40);
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
-    public static final AngularVelocity PASSING_SHOOTER_VELOCITY = RotationsPerSecond.of(60.0); // Placeholder
+    public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
+
+    public static final double PASSING_VELOCITY_SCALE = 5;
 }
