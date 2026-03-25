@@ -44,8 +44,8 @@ public class VisionConstants {
     public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA = new CameraConfiguration(
         "limelight",
         new Transform3d(
-                    new Translation3d(-0.269, 0.296, 0.488),
-                    new Rotation3d(-0.015, -0.636, -3.115)
+                    new Translation3d(-0.16, 0.28, 0.47),
+                    new Rotation3d(-0.010, -0.462, -3.108)
         )
     );
 
