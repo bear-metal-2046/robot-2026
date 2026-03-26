@@ -189,16 +189,11 @@ public class Autonomous {
             .andThen(shoot(3, 0.5));
     }
 
-    private Command collectBeforeSOTM(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect())
-            .raceWith(shooter.spinupShooter(chassis::getPose));
-    }
-
     private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .alongWith(collector.collect())
-            .alongWith(shoot(3, 0.5).asProxy());
+            .raceWith(collector.collect())
+            .alongWith(shooter.spinupShooter(chassis::getPose)
+                .andThen(shoot(3, 0.5).asProxy()));
     }
 
     // Auto path definitions
@@ -275,8 +270,7 @@ public class Autonomous {
 
         Command sotmCheesyDepotAuto = Commands.sequence(
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            Commands.runOnce(() -> Logger.info("finished?")),
-            collectBeforeSOTM("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored), // TODO: End heading needs to be adjusted based on chassis aiming
+            shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored), // TODO: End heading needs to be adjusted based on chassis aiming
             shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored)) // TODO: Heading in path needs to be adjusted based on chassis aiming
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
