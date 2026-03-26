@@ -442,6 +442,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
+    public void zeroHeading() {
+        drivetrain.seedFieldCentric();
+    }
+
     public void disableAimingInPassingMode() {
         isAimingInPassingMode = false;
     }
