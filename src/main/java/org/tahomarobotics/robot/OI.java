@@ -132,6 +132,9 @@ public class OI {
         // X key - to X the wheels
         driverController.x().whileTrue(chassis.xSwerve());
 
+        // Y Button - Zero Chassis Heading
+        driverController.y().onTrue(chassis.zeroHeading());
+
         // -- Manip Controller Bindings --
 
         manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
