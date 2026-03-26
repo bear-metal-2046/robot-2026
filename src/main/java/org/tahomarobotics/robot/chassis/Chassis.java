@@ -158,6 +158,14 @@ public class Chassis implements AutoCloseable {
         return Commands.runOnce(chassis::enableAimingInPassingMode);
     }
 
+    public Command overrideRotationFeedback() {
+        return Commands.runOnce(() -> PPHolonomicDriveController.overrideRotationFeedback(() -> chassis.getRotationalRateRadiansPerSecond(getSpeeds())));
+    }
+
+    public Command clearRotationFeedbackOverride() {
+        return Commands.runOnce(() -> PPHolonomicDriveController.clearRotationFeedbackOverride());
+    }
+
     public Trigger isAiming() {
         return isAiming;
     }

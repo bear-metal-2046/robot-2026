@@ -394,15 +394,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void aimChassis(ChassisSpeeds speeds) {
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
-        sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
-        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
-        
-        // Aim the chassis while passing only if we are aiming in passing mode.
-        if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
-            speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
-                    state.Pose.getRotation().getRadians(),
-                    aimingTargetAngle.getRadians());
-        }
+        speeds.omegaRadiansPerSecond = getRotationalRateRadiansPerSecond(speeds);
 
         // Limit maximum acceleration
         ChassisSpeeds limited = limitAcceleration(speeds);
@@ -418,6 +410,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .withVelocityX(limited.vxMetersPerSecond)
                 .withVelocityY(limited.vyMetersPerSecond)
                 .withRotationalRate(speeds.omegaRadiansPerSecond));
+    }
+
+    public double getRotationalRateRadiansPerSecond(ChassisSpeeds speeds) {
+        sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
+        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
+        
+        // Aim the chassis while passing only if we are aiming in passing mode.
+        if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
+            speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
+                    state.Pose.getRotation().getRadians(),
+                    aimingTargetAngle.getRadians());
+        }
+
+        return speeds.omegaRadiansPerSecond;
     }
 
     public void resetProfiledPIDController() {

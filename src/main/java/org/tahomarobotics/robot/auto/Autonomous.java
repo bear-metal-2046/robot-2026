@@ -191,9 +191,11 @@ public class Autonomous {
 
     private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .alongWith(chassis.overrideRotationFeedback()
+                .andThen(chassis.aimChassis(() -> false)))
             .raceWith(collector.collect())
-            .alongWith(shooter.spinupShooter(chassis::getPose)
-                .andThen(shoot(3, 0.5).asProxy()));
+            // .alongWith(continuousShoot(0.5))
+            .finallyDo(() -> chassis.clearRotationFeedbackOverride());
     }
 
     // Auto path definitions
@@ -269,9 +271,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command sotmCheesyDepotAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored), // TODO: End heading needs to be adjusted based on chassis aiming
-            shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored)) // TODO: Heading in path needs to be adjusted based on chassis aiming
+            // startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            // shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+            shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
@@ -307,6 +309,18 @@ public class Autonomous {
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
                         .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
                 .withTimeout(timeoutSeconds);
+    }
+
+    private Command continuousShoot(double tushPushWait) {
+        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
+
+        Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
+            .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
+
+        return Commands.parallel(
+                    aimShooter,
+                    Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))));
     }
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
