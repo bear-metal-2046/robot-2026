@@ -37,6 +37,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -55,6 +56,7 @@ import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOT
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT;
 import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT;
+import static org.tahomarobotics.robot.indexer.IndexerConstants.INDEX_SPEED;
 
 public final class IndexerSubsystem extends AbstractSubsystem {
     private final TalonFX frontMotor = new TalonFX(INDEXER_MOTOR_ID);
@@ -119,6 +121,8 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         }
 
         simulation = new IndexerSimulation(frontMotor.getSimState());
+
+        SmartDashboard.putNumber("Indexer Speed", INDEX_SPEED.in(RotationsPerSecond));
     }
 
     void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
@@ -138,9 +142,13 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     void setState(IndexerState state) {
         Logger.recordOutput("Indexer/State", state.toString());
         Logger.recordOutput("Indexer/Requested Velocity", state.targetVelocity);
-        frontMotor.setControl(state.frontControlRequest);
+        ControlRequest controlRequest = state.frontControlRequest;
+        if (state.frontControlRequest instanceof VelocityVoltage) {
+            controlRequest = ((VelocityVoltage) state.frontControlRequest).withVelocity(SmartDashboard.getNumber("Indexer Speed", INDEX_SPEED.in(RotationsPerSecond)));
+        }
+        frontMotor.setControl(controlRequest);
         if (backMotor != null && Identity.getIdentity() == Identity.RobotIdentity.BEARODACTYL) {
-            backMotor.setControl(state.frontControlRequest);
+            backMotor.setControl(controlRequest);
         }
     }
 
