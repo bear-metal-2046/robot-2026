@@ -113,7 +113,8 @@ public class ChassisConstants {
                 .withCurrentLimits(new CurrentLimitsConfigs()
                         .withSupplyCurrentLimit(Amps.of(40))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(40))) // default
+                        .withSupplyCurrentLowerLimit(Amps.of(40)) // default
+                        .withSupplyCurrentLimitEnable(false)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
