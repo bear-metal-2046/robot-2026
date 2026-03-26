@@ -92,7 +92,9 @@ public class Autonomous {
             {if (!RobotState.isEnabled()) {
                 autoChooser.getSelected().resetToStartingPosition(chassis);
                 logSelectedPath(autoChooser.getSelected());
-            }}
+            }
+            chassis.getElasticFieldVisualizer().getObject("autoTrajectory").setPoses(autoChooser.getSelected().pathPoses);
+            }
         );
 
         // In case the auto doesn't get reselected, reset to the starting position before a new one is selected.

@@ -39,6 +39,7 @@ import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.DriveFeedforwards;
 
 import edu.wpi.first.math.Vector;
@@ -49,6 +50,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.trajectory.Trajectory;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -115,7 +117,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     private boolean isAimingInPassingMode = true;
 
-    private final Field2d field = new Field2d();
+    private final Field2d elasticFieldVisualizer = new Field2d();
+    Field2d getElasticFieldVisualizer() {return elasticFieldVisualizer;}
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -240,9 +243,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         state = drivetrain.getStateCopy();
 
-        field.setRobotPose(getPose());
-        //field.getObject("cameraPose").setPose(will be the limelight.getEstimatedRobotPoseMegaTag2().pose or something);
-        SmartDashboard.putData(field);
+        elasticFieldVisualizer.setRobotPose(getPose());
+        SmartDashboard.putData(elasticFieldVisualizer);
 
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
 
