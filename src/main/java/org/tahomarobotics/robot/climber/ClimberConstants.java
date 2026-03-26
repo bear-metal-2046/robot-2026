@@ -36,6 +36,7 @@ import edu.wpi.first.units.measure.Distance;
 import static edu.wpi.first.units.Units.*;
 
 public class ClimberConstants {
+
     public static final Angle CLIMBER_ZEROING_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_STOWED_ANGLE = Rotations.of(0);
     public static final Angle CLIMBER_DEPLOYED_ANGLE = Rotations.of(1.9);

@@ -64,7 +64,7 @@ public class Autonomous {
         indexer = container.indexer;
         climber = container.climber;
 
-        autoChooser.setDefaultOption("nothingburger", new AutoPath());
+        autoChooser.setDefaultOption("SOTM Cheesy Depot Auto (Depot Side)", sotmCheesyDepotAuto(true));
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
         autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
@@ -271,8 +271,8 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command sotmCheesyDepotAuto = Commands.sequence(
-            // startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            // shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+             shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
