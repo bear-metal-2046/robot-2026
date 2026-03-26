@@ -1,0 +1,70 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.192,
+        "y": 1.75
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.2859999999999996,
+        "y": 1.75
+      },
+      "isLocked": true,
+      "linkedName": "Cheezy Shoot"
+    },
+    {
+      "anchor": {
+        "x": 0.65,
+        "y": 1.75
+      },
+      "prevControl": {
+        "x": 1.6734284454220636,
+        "y": 1.7499999999999998
+      },
+      "nextControl": {
+        "x": 0.39284007023306833,
+        "y": 1.75
+      },
+      "isLocked": true,
+      "linkedName": "end depot"
+    },
+    {
+      "anchor": {
+        "x": 3.192,
+        "y": 1.75
+      },
+      "prevControl": {
+        "x": 3.776670842204438,
+        "y": 1.75
+      },
+      "nextControl": null,
+      "isLocked": true,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 6.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "SOTM Cheesy Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": false
+}

@@ -75,6 +75,7 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
         autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
+        autoChooser.addOption("SOTM Cheesy Depot Auto (Depot Side)", sotmCheesyDepotAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -188,6 +189,18 @@ public class Autonomous {
             .andThen(shoot(3, 0.5));
     }
 
+    private Command collectBeforeSOTM(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .raceWith(collector.collect())
+            .raceWith(shooter.spinupShooter(chassis::getPose));
+    }
+
+    private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .alongWith(collector.collect())
+            .alongWith(shoot(3, 0.5).asProxy());
+    }
+
     // Auto path definitions
     private AutoPath getOurSideNearCollectAuto(boolean mirrored) {
         String name = "ANTI DISRUPT - Our Side Near Collect Auto";
@@ -253,6 +266,22 @@ public class Autonomous {
         
         return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
         
+    }
+
+    private AutoPath sotmCheesyDepotAuto(boolean mirrored) {
+        String name = "SOTM Cheesy Depot Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command sotmCheesyDepotAuto = Commands.sequence(
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            Commands.runOnce(() -> Logger.info("finished?")),
+            collectBeforeSOTM("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored), // TODO: End heading needs to be adjusted based on chassis aiming
+            shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored)) // TODO: Heading in path needs to be adjusted based on chassis aiming
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        return new AutoPath(name, sotmCheesyDepotAuto, startingPoints, pathPoses);
     }
 
     private AutoPath bootlegCitrusAuto(boolean mirrored) {
