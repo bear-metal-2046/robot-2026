@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
@@ -192,10 +193,12 @@ public class Autonomous {
     private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .alongWith(chassis.overrideRotationFeedback()
-                .andThen(chassis.aimChassis(() -> false)))
+                    .andThen(Commands.waitSeconds(6.5).andThen())
+                .andThen(shoot(3, 0.5)))
             .raceWith(collector.collect())
             // .alongWith(continuousShoot(0.5))
             .finallyDo(() -> chassis.clearRotationFeedbackOverride());
+
     }
 
     // Auto path definitions
@@ -271,6 +274,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command sotmCheesyDepotAuto = Commands.sequence(
+                Commands.waitSeconds(6.5),
              startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
              shootToCollect("SOTM Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             shootOnTheMove("SOTM Cheezy Depot", startingPoints, pathPoses, mirrored))

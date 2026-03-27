@@ -365,7 +365,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));
 
         if (aimingMode != AimingMode.NO_AIM) {
-            aimChassis(speeds);
+            aimChassis(ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));
+
         } else {
             drivetrain.setControl(applyRobotSpeeds
                     .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
