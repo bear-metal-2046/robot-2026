@@ -146,6 +146,11 @@ public class Chassis implements AutoCloseable {
         ).withName("Chassis::XSwerve");
     }
 
+    public Command zeroHeading() {
+        return Commands.runOnce(chassis::zeroHeading)
+            .withName("Zero Chassis Heading");
+    }
+
     public Command disableAimingInPassingMode() {
         return Commands.runOnce(chassis::disableAimingInPassingMode);
     }

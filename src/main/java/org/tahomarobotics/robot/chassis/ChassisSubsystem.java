@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.chassis;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -60,7 +61,9 @@ import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -214,6 +217,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
+
+        RobotModeTriggers.teleop().onTrue(enableSupplyCurrentLimitCommand());
+        RobotModeTriggers.teleop().onFalse(disableSupplyCurrentLimitCommand());
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -449,6 +455,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 .andThen(() -> org.tinylog.Logger.info("Applied target heading")));
     }
 
+    public void zeroHeading() {
+        drivetrain.seedFieldCentric();
+    }
+
     public void disableAimingInPassingMode() {
         isAimingInPassingMode = false;
     }
@@ -611,6 +621,22 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         drivetrain.setControl(request);
     }
 
+    private Command enableSupplyCurrentLimitCommand() {
+        return Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true));
+    }
+
+    private Command disableSupplyCurrentLimitCommand() {
+        return Commands.runOnce(() -> setSupplyCurrentLimitEnabled(false));
+    }
+
+    private void setSupplyCurrentLimitEnabled(boolean enabled) {
+        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
+            var driveMotor = module.getDriveMotor();
+            CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
+            driveMotor.getConfigurator().refresh(cfg, 0.01);
+            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+        }
+    }
 
     enum AimingMode {
         NO_AIM(new Pose2d(), new Pose2d()),
