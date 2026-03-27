@@ -699,7 +699,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             var driveMotor = module.getDriveMotor();
             CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
             driveMotor.getConfigurator().refresh(cfg, 0.01);
-            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled).withSupplyCurrentLimit(Amps.of(40)));
         }
     }
 
