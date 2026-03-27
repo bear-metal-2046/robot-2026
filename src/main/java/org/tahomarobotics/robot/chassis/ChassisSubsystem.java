@@ -365,7 +365,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));
 
         if (aimingMode != AimingMode.NO_AIM) {
-            aimChassis(speeds);
+            aimChassisAuto(speeds, feedforwards);
         } else {
             drivetrain.setControl(applyRobotSpeeds
                     .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
@@ -389,6 +389,25 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
+    }
+
+    private void aimChassisAuto(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+        Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
+
+        sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
+        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
+        
+        // Aim the chassis while passing only if we are aiming in passing mode.
+        if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
+            speeds.omegaRadiansPerSecond = profiledPIDController.calculate(
+                    state.Pose.getRotation().getRadians(),
+                    aimingTargetAngle.getRadians());
+        }
+
+        setControl(applyRobotSpeeds
+            .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+            .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+            .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
     }
 
     public void aimChassis(ChassisSpeeds speeds) {

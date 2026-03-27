@@ -188,14 +188,15 @@ public class Autonomous {
             .andThen(shoot(3, 0.5));
     }
 
-    private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        Command waitAndSpinup = collector.collect()
-                .alongWith(shooter.spinupShooter(chassis::getPose))
-                .raceWith(Commands.waitUntil(chassis.isOnScoringSide().negate())
-                    .andThen(Commands.waitUntil(chassis.isOnScoringSide())));
-
+    private Command collectNoShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(waitAndSpinup.andThen(shootContinuously(0.5)));
+            .raceWith(collector.collect())
+            .raceWith(shooter.spinupShooter(chassis::getPose));
+    }
+
+    private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .raceWith(collector.collect().alongWith(shootContinuously(0.5)));
     }
 
     // Auto path definitions
@@ -238,7 +239,6 @@ public class Autonomous {
 
         Command bootlegCheezyAuto = Commands.sequence(
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            Commands.runOnce(() -> Logger.info("finished?")),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectToShoot("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
@@ -255,9 +255,9 @@ public class Autonomous {
 
         Command bootlegCheezyAuto = Commands.sequence(
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            Commands.runOnce(() -> Logger.info("finished?")),
-            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
-            shootOnTheMove("Cheezy Depot", startingPoints, pathPoses, mirrored))
+            collectNoShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+            shootOnTheMove("Cheezy Depot", startingPoints, pathPoses, mirrored),
+            shoot(5, 0.5))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
@@ -281,9 +281,9 @@ public class Autonomous {
     }
 
     private Command shootContinuously(double tushPushWait) {
-        Command aimShooter = shooter.aimShooter(chassis::getPose);
+        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
-        Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
+        Command aimChassis = chassis.aimChassis(shooter.isPassing());
 
         Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
             .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
@@ -294,7 +294,7 @@ public class Autonomous {
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
                         .andThen(index));
     }
-    
+
     private Command shoot(double timeoutSeconds, double tushPushWait) {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
