@@ -61,6 +61,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -120,6 +121,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private SwerveDriveState state;
 
     private boolean isAimingInPassingMode = true;
+
+    private final Field2d elasticFieldVisualizer = new Field2d();
+    Field2d getElasticFieldVisualizer() {return elasticFieldVisualizer;}
 
     public ChassisSubsystem() {
         this(TalonFX::new, TalonFX::new, CANcoder::new, ChassisConstants.DRIVETRAIN_CONSTANTS,
@@ -243,6 +247,9 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         }
 
         state = drivetrain.getStateCopy();
+
+        elasticFieldVisualizer.setRobotPose(getPose());
+        SmartDashboard.putData(elasticFieldVisualizer);
 
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
 
