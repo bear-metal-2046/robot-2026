@@ -30,9 +30,9 @@
           },
           {
             "title": "Auto Chooser",
-            "x": 448.0,
+            "x": 768.0,
             "y": 448.0,
-            "width": 320.0,
+            "width": 448.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
@@ -43,10 +43,10 @@
           },
           {
             "title": "Aiming Mode",
-            "x": 224.0,
-            "y": 672.0,
-            "width": 224.0,
-            "height": 128.0,
+            "x": 576.0,
+            "y": 544.0,
+            "width": 192.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Chassis/Aiming Mode",
@@ -57,10 +57,10 @@
           },
           {
             "title": "Is At Target Speed",
-            "x": 448.0,
-            "y": 576.0,
+            "x": 576.0,
+            "y": 448.0,
             "width": 192.0,
-            "height": 224.0,
+            "height": 96.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Is At Target Speed",
@@ -74,10 +74,10 @@
           },
           {
             "title": "Mode",
-            "x": 0.0,
-            "y": 672.0,
-            "width": 224.0,
-            "height": 128.0,
+            "x": 576.0,
+            "y": 640.0,
+            "width": 192.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Mode",
@@ -91,7 +91,7 @@
             "x": 1216.0,
             "y": 448.0,
             "width": 288.0,
-            "height": 256.0,
+            "height": 288.0,
             "type": "Graph",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Total Currents/Total Current",
@@ -106,8 +106,8 @@
             "title": "MatchTime",
             "x": 0.0,
             "y": 448.0,
-            "width": 448.0,
-            "height": 224.0,
+            "width": 576.0,
+            "height": 288.0,
             "type": "Match Time",
             "properties": {
               "topic": "/AdvantageKit/DriverStation/MatchTime",
@@ -121,7 +121,7 @@
           {
             "title": "Connected",
             "x": 768.0,
-            "y": 448.0,
+            "y": 576.0,
             "width": 224.0,
             "height": 160.0,
             "type": "Boolean Box",
@@ -138,7 +138,7 @@
           {
             "title": "BrownedOut",
             "x": 992.0,
-            "y": 448.0,
+            "y": 576.0,
             "width": 224.0,
             "height": 160.0,
             "type": "Boolean Box",
