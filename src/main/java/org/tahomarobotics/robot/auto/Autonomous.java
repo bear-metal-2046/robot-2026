@@ -93,7 +93,6 @@ public class Autonomous {
                 autoChooser.getSelected().resetToStartingPosition(chassis);
                 logSelectedPath(autoChooser.getSelected());
             }
-            chassis.getElasticFieldVisualizer().getObject("autoTrajectory").setPoses(autoChooser.getSelected().pathPoses);
             }
         );
 
@@ -143,6 +142,7 @@ public class Autonomous {
         Pose2d[] poses = auto.pathPoses().stream()
             .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
             .toArray(Pose2d[]::new);
+        chassis.getElasticFieldVisualizer().getObject("autoTrajectory").setPoses(poses);
         org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
     }
     
