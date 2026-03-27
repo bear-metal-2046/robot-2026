@@ -120,8 +120,8 @@
         "y": 1.017046263345195
       },
       "nextControl": {
-        "x": 5.212471345942015,
-        "y": 0.6734976811347569
+        "x": 5.2124713459420144,
+        "y": 0.6734976811347567
       },
       "isLocked": false,
       "linkedName": null
@@ -194,8 +194,8 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 4.0,
-    "maxAcceleration": 6.0,
+    "maxVelocity": 100.0,
+    "maxAcceleration": 100.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 720.0,
     "nominalVoltage": 12.0,
