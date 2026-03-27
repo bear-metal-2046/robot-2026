@@ -250,13 +250,13 @@ public class ShooterConstants {
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
                 
-                NOMINAL_THRESHOLD = 0.12;
+                NOMINAL_THRESHOLD = 0.15;
 
-                HOOD_CURRENT_AVERAGE = 0.5457;
-                RIGHT_CURRENT_AVERAGE = -2.464;
-                LEFT_CURRENT_AVERAGE = 9.0464;
-                SECOND_RIGHT_CURRENT_AVERAGE = 8.9598;
-                SECOND_LEFT_CURRENT_AVERAGE = 7.4108;
+                HOOD_CURRENT_AVERAGE = 0.55;
+                RIGHT_CURRENT_AVERAGE = 6;
+                LEFT_CURRENT_AVERAGE = 9;
+                SECOND_RIGHT_CURRENT_AVERAGE = 9;
+                SECOND_LEFT_CURRENT_AVERAGE = 7.5;
 
                 HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
