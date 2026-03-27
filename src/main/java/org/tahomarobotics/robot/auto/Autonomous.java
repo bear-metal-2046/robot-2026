@@ -187,7 +187,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(3, 0.5));
+            .andThen(shoot(2.5, 0.5));
     }
 
     private Command collectNoShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -240,7 +240,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,2.5),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectToShoot("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
