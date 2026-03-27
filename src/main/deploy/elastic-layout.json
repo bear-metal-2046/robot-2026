@@ -11,8 +11,8 @@
             "title": "Field",
             "x": 0.0,
             "y": 0.0,
-            "width": 928.0,
-            "height": 448.0,
+            "width": 832.0,
+            "height": 384.0,
             "type": "Field",
             "properties": {
               "topic": "/SmartDashboard/Field",
@@ -30,9 +30,9 @@
           },
           {
             "title": "Auto Chooser",
-            "x": 768.0,
-            "y": 448.0,
-            "width": 448.0,
+            "x": 640.0,
+            "y": 384.0,
+            "width": 384.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
@@ -43,24 +43,23 @@
           },
           {
             "title": "Aiming Mode",
-            "x": 576.0,
-            "y": 544.0,
+            "x": 832.0,
+            "y": 512.0,
             "width": 192.0,
-            "height": 96.0,
-            "type": "Text Display",
+            "height": 128.0,
+            "type": "Large Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Chassis/Aiming Mode",
               "period": 0.06,
-              "data_type": "string",
-              "show_submit_button": false
+              "data_type": "string"
             }
           },
           {
             "title": "Is At Target Speed",
-            "x": 576.0,
-            "y": 448.0,
+            "x": 832.0,
+            "y": 0.0,
             "width": 192.0,
-            "height": 96.0,
+            "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Is At Target Speed",
@@ -74,24 +73,23 @@
           },
           {
             "title": "Mode",
-            "x": 576.0,
-            "y": 640.0,
+            "x": 640.0,
+            "y": 512.0,
             "width": 192.0,
-            "height": 96.0,
-            "type": "Text Display",
+            "height": 128.0,
+            "type": "Large Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Mode",
               "period": 0.06,
-              "data_type": "string",
-              "show_submit_button": false
+              "data_type": "string"
             }
           },
           {
             "title": "Total Current",
-            "x": 1216.0,
-            "y": 448.0,
-            "width": 288.0,
-            "height": 288.0,
+            "x": 1024.0,
+            "y": 384.0,
+            "width": 512.0,
+            "height": 256.0,
             "type": "Graph",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Total Currents/Total Current",
@@ -105,9 +103,9 @@
           {
             "title": "MatchTime",
             "x": 0.0,
-            "y": 448.0,
-            "width": 576.0,
-            "height": 288.0,
+            "y": 384.0,
+            "width": 640.0,
+            "height": 256.0,
             "type": "Match Time",
             "properties": {
               "topic": "/AdvantageKit/DriverStation/MatchTime",
@@ -120,10 +118,10 @@
           },
           {
             "title": "Connected",
-            "x": 768.0,
-            "y": 576.0,
-            "width": 224.0,
-            "height": 160.0,
+            "x": 832.0,
+            "y": 128.0,
+            "width": 192.0,
+            "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RadioStatus/Connected",
@@ -137,10 +135,10 @@
           },
           {
             "title": "BrownedOut",
-            "x": 992.0,
-            "y": 576.0,
-            "width": 224.0,
-            "height": 160.0,
+            "x": 832.0,
+            "y": 256.0,
+            "width": 192.0,
+            "height": 128.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/SystemStats/BrownedOut",
@@ -154,15 +152,17 @@
           },
           {
             "title": "limelight",
-            "x": 928.0,
+            "x": 1024.0,
             "y": 0.0,
-            "width": 576.0,
-            "height": 448.0,
+            "width": 512.0,
+            "height": 384.0,
             "type": "Camera Stream",
             "properties": {
               "topic": "/CameraPublisher/limelight",
               "period": 0.06,
-              "rotation_turns": 0
+              "rotation_turns": 0,
+              "compression": 100,
+              "fps": 1
             }
           }
         ]
