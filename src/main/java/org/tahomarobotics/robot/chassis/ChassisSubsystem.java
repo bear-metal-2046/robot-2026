@@ -26,7 +26,6 @@ package org.tahomarobotics.robot.chassis;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
-import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -64,9 +63,7 @@ import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -224,9 +221,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
-
-        RobotModeTriggers.teleop().onTrue(enableSupplyCurrentLimitCommand());
-        RobotModeTriggers.teleop().onFalse(disableSupplyCurrentLimitCommand());
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -649,7 +643,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
 
         // To avoid creating noise, don't apply the adjustment if the robot is moving very slowly
-        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.1))) {
+        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.25))) {
             return pose;
         }
 
@@ -684,30 +678,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void setControl(SwerveRequest request) {
         drivetrain.setControl(request);
-    }
-
-    private Command enableSupplyCurrentLimitCommand() {
-        return Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true));
-    }
-
-    private Command disableSupplyCurrentLimitCommand() {
-        return Commands.runOnce(() -> setSupplyCurrentLimitEnabled(false));
-    }
-
-    private void setSupplyCurrentLimitEnabled(boolean enabled) {
-        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
-            TalonFX driveMotor = module.getDriveMotor();
-            CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
-            driveMotor.getConfigurator().refresh(cfg, 0.01);
-            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled).withSupplyCurrentLimit(Amps.of(40)));
-        }
-
-        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
-            TalonFX steerMotor = module.getSteerMotor();
-            CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
-            steerMotor.getConfigurator().refresh(cfg, 0.01);
-            steerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled).withSupplyCurrentLimit(Amps.of(40)));
-        }
     }
 
     enum AimingMode {
