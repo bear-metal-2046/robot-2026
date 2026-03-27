@@ -9,10 +9,10 @@
         "containers": [
           {
             "title": "Field",
-            "x": 448.0,
+            "x": 0.0,
             "y": 0.0,
-            "width": 1056.0,
-            "height": 480.0,
+            "width": 928.0,
+            "height": 448.0,
             "type": "Field",
             "properties": {
               "topic": "/SmartDashboard/Field",
@@ -30,9 +30,9 @@
           },
           {
             "title": "Auto Chooser",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 448.0,
+            "x": 448.0,
+            "y": 448.0,
+            "width": 320.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
@@ -43,8 +43,8 @@
           },
           {
             "title": "Aiming Mode",
-            "x": 448.0,
-            "y": 608.0,
+            "x": 224.0,
+            "y": 672.0,
             "width": 224.0,
             "height": 128.0,
             "type": "Text Display",
@@ -58,9 +58,9 @@
           {
             "title": "Is At Target Speed",
             "x": 448.0,
-            "y": 480.0,
-            "width": 224.0,
-            "height": 128.0,
+            "y": 576.0,
+            "width": 192.0,
+            "height": 224.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Is At Target Speed",
@@ -74,8 +74,8 @@
           },
           {
             "title": "Mode",
-            "x": 448.0,
-            "y": 736.0,
+            "x": 0.0,
+            "y": 672.0,
             "width": 224.0,
             "height": 128.0,
             "type": "Text Display",
@@ -88,8 +88,8 @@
           },
           {
             "title": "Total Current",
-            "x": 0.0,
-            "y": 352.0,
+            "x": 1216.0,
+            "y": 448.0,
             "width": 288.0,
             "height": 256.0,
             "type": "Graph",
@@ -105,7 +105,7 @@
           {
             "title": "MatchTime",
             "x": 0.0,
-            "y": 128.0,
+            "y": 448.0,
             "width": 448.0,
             "height": 224.0,
             "type": "Match Time",
@@ -120,10 +120,10 @@
           },
           {
             "title": "Connected",
-            "x": 288.0,
-            "y": 352.0,
-            "width": 160.0,
-            "height": 128.0,
+            "x": 768.0,
+            "y": 448.0,
+            "width": 224.0,
+            "height": 160.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RadioStatus/Connected",
@@ -137,10 +137,10 @@
           },
           {
             "title": "BrownedOut",
-            "x": 288.0,
-            "y": 480.0,
-            "width": 160.0,
-            "height": 128.0,
+            "x": 992.0,
+            "y": 448.0,
+            "width": 224.0,
+            "height": 160.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/SystemStats/BrownedOut",
@@ -153,16 +153,16 @@
             }
           },
           {
-            "title": "Console",
-            "x": 672.0,
-            "y": 480.0,
-            "width": 832.0,
-            "height": 384.0,
-            "type": "Large Text Display",
+            "title": "limelight",
+            "x": 928.0,
+            "y": 0.0,
+            "width": 576.0,
+            "height": 448.0,
+            "type": "Camera Stream",
             "properties": {
-              "topic": "/AdvantageKit/RealOutputs/Console",
+              "topic": "/CameraPublisher/limelight",
               "period": 0.06,
-              "data_type": "string"
+              "rotation_turns": 0
             }
           }
         ]
