@@ -34,7 +34,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -81,8 +80,6 @@ public final class HopperSubsystem extends AbstractSubsystem {
             HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
         
         simulation = new HopperSimulation(hopperMotor.getSimState());
-
-        SmartDashboard.putNumber("Hopper Speed", HopperConstants.INDEXING_VELOCITY.in(RotationsPerSecond));
     }
     
     private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
@@ -91,13 +88,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     void setState(HopperState state) {
         currentState = state;
-
-        ControlRequest controlRequest = state.getControlRequest();
-        if (state == HopperState.INDEXING) {
-            controlRequest = ((MotionMagicVelocityVoltage) controlRequest).withVelocity(RotationsPerSecond.of(SmartDashboard.getNumber("Hopper Speed", HopperConstants.INDEXING_VELOCITY.in(RotationsPerSecond))));
-        }
-
-        hopperMotor.setControl(controlRequest);
+        hopperMotor.setControl(state.getControlRequest());
 
         // Log the requested velocity
         if (state.getControlRequest() instanceof MotionMagicVelocityVoltage) {
