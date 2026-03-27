@@ -39,6 +39,7 @@ import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import org.tahomarobotics.robot.FieldConstants;
@@ -300,6 +301,8 @@ public class Chassis implements AutoCloseable {
     public Trigger createTrenchProtectionTrigger() {
         return chassis.createTrenchProtectionTrigger();
     }
+
+    public Field2d getElasticFieldVisualizer() {return chassis.getElasticFieldVisualizer();}
 
 
 }
