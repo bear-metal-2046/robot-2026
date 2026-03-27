@@ -301,5 +301,7 @@ public class Chassis implements AutoCloseable {
         return chassis.createTrenchProtectionTrigger();
     }
 
-
+    public Trigger isOnScoringSide() {
+        return new Trigger(() -> FieldConstants.isOnScoringSide(chassis.getPose()));
+    }
 }
