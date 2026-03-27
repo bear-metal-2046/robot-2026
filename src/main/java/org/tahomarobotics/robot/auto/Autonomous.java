@@ -296,7 +296,7 @@ public class Autonomous {
     }
     
     private Command shoot(double timeoutSeconds, double tushPushWait) {
-        Command aimShooter = shooter.aimShooter(chassis::getPose);
+        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 

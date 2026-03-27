@@ -202,6 +202,10 @@ public class Chassis implements AutoCloseable {
         return chassis.getPose();
     }
 
+    public Pose2d getSOTMAdjustedPose() {
+        return chassis.getSOTMAdjustedPose();
+    }
+
     public ChassisSpeeds getSpeeds() {
         return chassis.getSpeeds();
     }

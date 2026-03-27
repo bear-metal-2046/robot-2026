@@ -71,11 +71,12 @@ public class Shooter implements ShooterIF {
      * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
      * @return A command that will aim and spin the shooter until some outside code disables it
      */
-    public Command aimShooter(Supplier<Pose2d> poseSupplier) {
+    public Command aimShooter(Supplier<Pose2d> predictedPoseSupplier, Supplier<Pose2d> poseSupplier) {
         return shooter.run(() -> {
+            Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
-            Distance distance = getDistanceToHub(pose);
-            Distance passingDistance = getPassingDistance(pose);
+            Distance distance = getDistanceToHub(predictedPose);
+            Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
             AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
 
@@ -131,7 +132,7 @@ public class Shooter implements ShooterIF {
 
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
         return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.BACKWARDS))
-            .andThen(aimShooter(poseSupplier))
+            .andThen(aimShooter(poseSupplier, poseSupplier))
             .finallyDo(() -> updateShooterMode(poseSupplier.get()))
             .withName("Shoot Backwards");
     }

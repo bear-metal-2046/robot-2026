@@ -46,13 +46,16 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -75,6 +78,7 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
+import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
 import static edu.wpi.first.units.Units.*;
@@ -103,10 +107,13 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private AimingMode aimingMode = AimingMode.NO_AIM;
     private Pose2d aimingTargetPose = AimingMode.HUB.getTargetPose();
     private Rotation2d aimingTargetAngle;
+    private Pose2d sotmAdjustedPose = new Pose2d();
     private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
     private final SlewRateLimiter translationAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
+
+    private final ChassisSpeeds lastSpeeds = new ChassisSpeeds();
 
     private final ProfiledPIDController profiledPIDController;
 
@@ -240,6 +247,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("BatteryVoltage", RobotController.getBatteryVoltage());
 
         Logger.recordOutput("Drive/OdometryPose", state.Pose);
+        Logger.recordOutput("Drive/PoseAfterTOF", sotmAdjustedPose);
         Logger.recordOutput("Drive/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Drive/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Drive/MeasuredSpeeds", state.Speeds);
@@ -269,6 +277,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Log trench protection regions
         logTrenchRegions();
+
+        // Update last speeds for acceleration tracking
+        lastSpeeds.vxMetersPerSecond = state.Speeds.vxMetersPerSecond;
+        lastSpeeds.vyMetersPerSecond = state.Speeds.vyMetersPerSecond;
+        lastSpeeds.omegaRadiansPerSecond = state.Speeds.omegaRadiansPerSecond;
     }
 
     public ChassisSimulation getSimulation() {
@@ -381,7 +394,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void aimChassis(ChassisSpeeds speeds) {
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
-        aimingTargetAngle = getPose().getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
+        sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
+        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
         
         // Aim the chassis while passing only if we are aiming in passing mode.
         if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
@@ -390,7 +404,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     aimingTargetAngle.getRadians());
         }
 
+        // Limit maximum acceleration
         ChassisSpeeds limited = limitAcceleration(speeds);
+        // Limit maximum speed during aiming
+        LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(limited.vxMetersPerSecond * limited.vxMetersPerSecond + limited.vyMetersPerSecond * limited.vyMetersPerSecond));
+        double scale = Math.min(MAX_AIMING_VELOCITY.in(MetersPerSecond) / totalVel.in(MetersPerSecond), 1);
+        
+        limited.vxMetersPerSecond *= scale;
+        limited.vyMetersPerSecond *= scale;
+
+        // Apply speeds
         setControl(driveFieldCentric
                 .withVelocityX(limited.vxMetersPerSecond)
                 .withVelocityY(limited.vyMetersPerSecond)
@@ -581,6 +604,29 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public Pose2d getPose() {
         return state.Pose;
+    }
+
+    public Pose2d getSOTMAdjustedPose() {
+        return sotmAdjustedPose;
+    }
+
+    private Pose2d calculateSOTMAdjustedPose(boolean isAimingAndPassing) {
+        Pose2d pose = drivetrain.getState().Pose;
+
+        ChassisSpeeds speeds = drivetrain.getState().Speeds;
+        LinearVelocity totalVel = MetersPerSecond.of(Math.sqrt(speeds.vxMetersPerSecond * speeds.vxMetersPerSecond + speeds.vyMetersPerSecond * speeds.vyMetersPerSecond));
+
+        // To avoid creating noise, don't apply the adjustment if the robot is moving very slowly
+        if (totalVel.isNear(MetersPerSecond.zero(), MetersPerSecond.of(0.1))) {
+            return pose;
+        }
+
+        // Use ds = v*dt (first order position prediction)
+        Time tof = isAimingAndPassing ? ShooterConstants.PASS_TOF : ShooterConstants.SHOOT_TOF;
+        Distance dx = MetersPerSecond.of(speeds.vxMetersPerSecond).times(tof); // v * dt
+        Distance dy = MetersPerSecond.of(speeds.vyMetersPerSecond).times(tof); // v * dt
+
+        return pose.plus(new Transform2d(dx, dy, Rotation2d.fromDegrees(0)));
     }
 
     public ChassisSpeeds getSpeeds() {
