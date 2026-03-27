@@ -79,7 +79,6 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
-        //delete me!
     }
 
     @Override
