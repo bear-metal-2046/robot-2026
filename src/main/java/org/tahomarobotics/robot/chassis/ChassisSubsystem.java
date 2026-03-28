@@ -114,8 +114,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SlewRateLimiter translationAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
 
-    private final ChassisSpeeds lastSpeeds = new ChassisSpeeds();
-
     private final ProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
@@ -284,11 +282,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Log trench protection regions
         logTrenchRegions();
-
-        // Update last speeds for acceleration tracking
-        lastSpeeds.vxMetersPerSecond = state.Speeds.vxMetersPerSecond;
-        lastSpeeds.vyMetersPerSecond = state.Speeds.vyMetersPerSecond;
-        lastSpeeds.omegaRadiansPerSecond = state.Speeds.omegaRadiansPerSecond;
     }
 
     public ChassisSimulation getSimulation() {

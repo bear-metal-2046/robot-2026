@@ -198,7 +198,7 @@ public class Autonomous {
 
     private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect().alongWith(shootContinuously(0.5)));
+            .raceWith(collector.collect().alongWith(shootContinuously()));
     }
 
     // Auto path definitions
@@ -282,7 +282,7 @@ public class Autonomous {
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
     }
 
-    private Command shootContinuously(double tushPushWait) {
+    private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
         Command aimChassis = chassis.aimChassis(shooter.isPassing());
