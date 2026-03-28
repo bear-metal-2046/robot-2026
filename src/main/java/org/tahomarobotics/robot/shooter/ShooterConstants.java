@@ -254,11 +254,11 @@ public class ShooterConstants {
                         );
                 
                 NOMINAL_THRESHOLD = 0.12;
-                HOOD_CURRENT_AVERAGE = 0.5457;
-                RIGHT_CURRENT_AVERAGE = -2.464;
-                LEFT_CURRENT_AVERAGE = 9.0464;
-                SECOND_RIGHT_CURRENT_AVERAGE = 8.9598;
-                SECOND_LEFT_CURRENT_AVERAGE = 7.4108;
+                HOOD_CURRENT_AVERAGE = 0.7065;
+                RIGHT_CURRENT_AVERAGE = 7.488;
+                LEFT_CURRENT_AVERAGE = 5.8032;
+                SECOND_RIGHT_CURRENT_AVERAGE = 5.789;
+                SECOND_LEFT_CURRENT_AVERAGE = 3.6529;
 
                 HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
