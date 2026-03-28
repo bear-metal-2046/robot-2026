@@ -75,7 +75,8 @@ public class Shooter implements ShooterIF {
         return shooter.run(() -> {
             Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
-            Distance distance = getDistanceToHub(predictedPose);
+            Distance realDistance = getDistanceToHub(predictedPose);
+            Distance distance = realDistance.minus(ShooterConstants.DISTANCE_FUDGE);
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
             AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
@@ -106,7 +107,7 @@ public class Shooter implements ShooterIF {
             shooter.setHoodAngle(targetHoodAngle);
             shooter.setAngularVelocity(targetVelocity);
 
-            Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+            Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
             Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
