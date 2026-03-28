@@ -187,10 +187,10 @@ public class ShooterConstants {
                                 .withSensorToMechanismRatio(HOOD_GEAR_RATIO)
                         );
                 NOMINAL_THRESHOLD = 0.12;
-                HOOD_CURRENT_AVERAGE = 0.7341;
-                RIGHT_CURRENT_AVERAGE = 2.4564;
-                LEFT_CURRENT_AVERAGE = 7.4313;
-                SECOND_LEFT_CURRENT_AVERAGE = 6.1334;
+                HOOD_CURRENT_AVERAGE = 0.6744;
+                RIGHT_CURRENT_AVERAGE = 7.4679;
+                LEFT_CURRENT_AVERAGE = 5.8804;
+                SECOND_LEFT_CURRENT_AVERAGE = 3.5366;
 
                 HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
@@ -202,7 +202,7 @@ public class ShooterConstants {
                 SECOND_LEFT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_LEFT_CURRENT_AVERAGE + (SECOND_LEFT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
                 // Bearodactyl doesn't have a second right shooter motor
-                SECOND_RIGHT_CURRENT_AVERAGE = 0;
+                SECOND_RIGHT_CURRENT_AVERAGE = 6.0989;
                 SECOND_RIGHT_MIN_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE - (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 SECOND_RIGHT_MAX_NOMINAL_CURRENT = Amps.of(SECOND_RIGHT_CURRENT_AVERAGE + (SECOND_RIGHT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 

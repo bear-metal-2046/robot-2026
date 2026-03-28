@@ -102,9 +102,9 @@ public class CollectorConstants {
                         .withKG(0.3457);
                 
                 NOMINAL_RANGE = 0.2;
-                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 0.67;
-                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 6.9;
-                COLLECTOR_ROLLER_CURRENT_AVERAGE = 8.4;
+                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 1.0273;
+                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 1.1982;
+                COLLECTOR_ROLLER_CURRENT_AVERAGE = 6.1731;
 
                 COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
                 COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
