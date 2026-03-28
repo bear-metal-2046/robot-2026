@@ -94,8 +94,8 @@ public class ShooterConstants {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
                 }
                 case HINDENBEARG_MK2, SIMULATION -> {
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 5.57547737802);
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 29.9994934054);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 6.9141403923);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 27.7689968643);
                 }
         }
     }
