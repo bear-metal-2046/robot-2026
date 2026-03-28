@@ -84,6 +84,8 @@ public class ChassisConstants {
         private static final Distance WHEEL_RADIUS = Inches.of(2d);
         private static final double WHEEL_COF = 1.2;
 
+        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2);
+
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555);
 
         private static final SwerveModuleConstants.ClosedLoopOutputType STEER_CLOSED_LOOP_OUTPUT = SwerveModuleConstants.ClosedLoopOutputType.Voltage;
@@ -114,7 +116,7 @@ public class ChassisConstants {
                         .withSupplyCurrentLimit(Amps.of(40))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
                         .withSupplyCurrentLowerLimit(Amps.of(40)) // default
-                        .withSupplyCurrentLimitEnable(false)) // disable drive current limit by default so we don't use it in auto
+                        .withSupplyCurrentLimitEnable(true)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
@@ -131,7 +133,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(113);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
