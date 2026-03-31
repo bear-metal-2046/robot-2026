@@ -187,7 +187,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(2.5, 0.5));
+            .andThen(shoot(3.5, 0.5));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -240,7 +240,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,2.5),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,3.5),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
@@ -273,8 +273,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 2.5),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored))
+            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         

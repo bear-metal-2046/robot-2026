@@ -23,7 +23,6 @@
  */
 package org.tahomarobotics.robot;
 
-
 import com.ctre.phoenix6.SignalLogger;
 
 import edu.wpi.first.wpilibj.DriverStation;
@@ -46,9 +45,7 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
-
 public class OI {
-
     private static final int DRIVER_CONTROLLER_INDEX = 0;
     private static final int MANIP_CONTROLLER_INDEX = 1;
 
@@ -81,7 +78,6 @@ public class OI {
         hopper = robotContainer.hopper;
         bindTeleopControls();
     }
-
 
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;

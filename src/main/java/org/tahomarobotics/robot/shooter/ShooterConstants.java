@@ -66,6 +66,8 @@ public class ShooterConstants {
     public static final Time SHOOT_TOF = Seconds.of(1.033);
     public static final Time PASS_TOF = Seconds.of(1.033);
 
+    public static final Distance DISTANCE_FUDGE = Inches.of(6);
+
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
     static final AngularVelocity IDLE_VELOCITY = RotationsPerSecond.of(45);
@@ -94,8 +96,8 @@ public class ShooterConstants {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
                 }
                 case HINDENBEARG_MK2, SIMULATION -> {
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 6.17819521143);
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 25.096420197);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 6.9141403923);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 27.7689968643);
                 }
         }
     }
@@ -254,11 +256,11 @@ public class ShooterConstants {
                         );
                 
                 NOMINAL_THRESHOLD = 0.12;
-                HOOD_CURRENT_AVERAGE = 0.5457;
-                RIGHT_CURRENT_AVERAGE = -2.464;
-                LEFT_CURRENT_AVERAGE = 9.0464;
-                SECOND_RIGHT_CURRENT_AVERAGE = 8.9598;
-                SECOND_LEFT_CURRENT_AVERAGE = 7.4108;
+                HOOD_CURRENT_AVERAGE = 0.7065;
+                RIGHT_CURRENT_AVERAGE = 7.488;
+                LEFT_CURRENT_AVERAGE = 5.8032;
+                SECOND_RIGHT_CURRENT_AVERAGE = 5.789;
+                SECOND_LEFT_CURRENT_AVERAGE = 3.6529;
 
                 HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
