@@ -66,7 +66,7 @@ public class ShooterConstants {
     public static final Time SHOOT_TOF = Seconds.of(1.033);
     public static final Time PASS_TOF = Seconds.of(1.033);
 
-    public static final Distance DISTANCE_FUDGE = Inches.of(6);
+    public static final Distance DISTANCE_FUDGE = Inches.of(0);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
@@ -110,7 +110,7 @@ public class ShooterConstants {
    static ShooterSolution getShooterSolution(Distance distance) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.5 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity = RotationsPerSecond.of(1.5 * 0.75 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
                 velocity,
