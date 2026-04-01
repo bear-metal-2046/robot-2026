@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 class CollectorPivotStateTest {
 
     @Test
-    void tushPushUsesTorqueCurrentControlRequest() {
+    void pushingStateUsesTorqueCurrentControlRequest() {
         assertInstanceOf(TorqueCurrentFOC.class, CollectorSubsystem.PivotState.PUSHING.controlRequest);
     }
 }

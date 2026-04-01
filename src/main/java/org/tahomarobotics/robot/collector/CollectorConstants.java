@@ -44,7 +44,7 @@ public class CollectorConstants {
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(1); 
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
-    static final Current TUSH_PUSH_CURRENT = Amps.of(10.0);
+    static final Current PUSHING_TORQUE_CURRENT = Amps.of(10.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
