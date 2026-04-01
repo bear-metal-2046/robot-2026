@@ -116,7 +116,7 @@ public class ChassisConstants {
                         .withSupplyCurrentLimit(Amps.of(40))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
                         .withSupplyCurrentLowerLimit(Amps.of(40)) // default
-                        .withSupplyCurrentLimitEnable(true)) // disable drive current limit by default so we don't use it in auto
+                        .withSupplyCurrentLimitEnable(false)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
@@ -325,8 +325,6 @@ public class ChassisConstants {
         static {
             switch (Identity.getIdentity()) {
                 case BEARODACTYL:
-                    // TODO: Add chassis nominal current averages for Hindenbearg
-                
                     NOMINAL_THRESHOLD = 0.30;
                     CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 2.033;
                     CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.3364;

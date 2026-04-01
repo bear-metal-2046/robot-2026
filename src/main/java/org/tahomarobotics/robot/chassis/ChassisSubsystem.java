@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.chassis;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -64,6 +65,7 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -219,6 +221,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
+
+        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop())
+            .onTrue(Commands.waitSeconds(1)
+                .andThen(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true))).withName("Enable Chassis Supply Current Limits"));
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -705,6 +711,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return totalCurrent;
     }
 
+    public void setSupplyCurrentLimitEnabled(boolean enabled) {
+        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
+            var driveMotor = module.getDriveMotor();
+            CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
+            driveMotor.getConfigurator().refresh(cfg, 0.01);
+            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+        }
+
+        org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
+    }
 
     public Trigger createTrenchProtectionTrigger() {
         Trigger protectedTrigger = new Trigger(() -> {
