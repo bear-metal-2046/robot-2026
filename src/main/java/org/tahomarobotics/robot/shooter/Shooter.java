@@ -41,6 +41,8 @@ import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
 
 import static edu.wpi.first.units.Units.*;
+import static org.tahomarobotics.robot.shooter.ShooterConstants.IDLE_VELOCITY;
+import static org.tahomarobotics.robot.shooter.ShooterConstants.MAX_SHOOTING_VELOCITY;
 
 public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
@@ -79,7 +81,9 @@ public class Shooter implements ShooterIF {
             Distance distance = realDistance.minus(ShooterConstants.DISTANCE_FUDGE);
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
+            AngularVelocity passingVelocity = (RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond)
+                    + ShooterConstants.PASSING_VELOCITY_SCALE *
+                    passingDistance.in(Meters)));
 
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
@@ -105,7 +109,9 @@ public class Shooter implements ShooterIF {
             AngularVelocity targetVelocity = solution.velocity();
 
             shooter.setHoodAngle(targetHoodAngle);
-            shooter.setAngularVelocity(targetVelocity);
+
+            AngularVelocity maximumShootingVelocity = targetVelocity.lt(MAX_SHOOTING_VELOCITY) ? targetVelocity : MAX_SHOOTING_VELOCITY;
+            shooter.setAngularVelocity(maximumShootingVelocity);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);

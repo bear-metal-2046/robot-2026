@@ -289,6 +289,7 @@ public class ShooterConstants {
     public static final Angle PASSING_HOOD_ANGLE = Degrees.of(40);
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
     public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
+    public static final AngularVelocity MAX_SHOOTING_VELOCITY = RotationsPerSecond.of(60);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 
     public static final double PASSING_VELOCITY_SCALE = 5;
