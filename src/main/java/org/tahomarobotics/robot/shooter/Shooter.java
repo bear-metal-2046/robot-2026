@@ -41,7 +41,6 @@ import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
 
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.shooter.ShooterConstants.IDLE_VELOCITY;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.MAX_SHOOTING_VELOCITY;
 
 public class Shooter implements ShooterIF {
