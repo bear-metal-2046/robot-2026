@@ -133,7 +133,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(113);
 
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
