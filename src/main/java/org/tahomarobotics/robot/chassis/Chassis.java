@@ -108,23 +108,35 @@ public class Chassis implements AutoCloseable {
                 .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> updateAimingMode(isPassing.getAsBoolean()))
+        () -> {
+            AimingMode mode = isPassing.getAsBoolean() ? getPassingSide(getPose()) : AimingMode.HUB;
+            AimingMode mode;
+            if (isBackward.getAsBoolean()) {
+                    mode = AimingMode.HUB_BACKWARDS;
+            } else if (isPassing.getAsBoolean()) {
+                mode = getPassingSide(getPose());
+            } else {
+                mode = AimingMode.HUB;
+            }
+            chassis.setAimingMode(mode);
+            if (isBackward.getAsBoolean()) {
+                    mode = AimingMode.HUB_BACKWARDS;
+            } else if (isPassing.getAsBoolean()) {
+                mode = getPassingSide(getPose());
+            } else {
+                mode = AimingMode.HUB;
+            }
+            chassis.setAimingMode(mode);
+        }
+
+                .onlyWhile(() -> !isBackward.getAsBoolean())
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
-                .withName("Aim Chassis");
+                .withName("Aim Chassis"));
     }
 
-    public Command aimChassisWhileShootingBackwards(BooleanSupplier isPassing, BooleanSupplier isBackwards) {
-        AimingMode mode;
-        return Commands.startRun(
-
-                () -> chassis.resetProfiledPIDController(),
-
-                AimingMode mode = isPassing.getAsBoolean() ? getPassingSide(getPose()) : AimingMode.HUB);
-        )
-    }
 
     private void updateAimingMode(boolean isPassing) {
         if (isPassing) {

@@ -94,8 +94,17 @@ public class OI {
                 shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose)
                 .alongWith(chassis.aimChassis(shooter.isPassing())));
 
+
+
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
+
+        // negate when b is pressed
+
+        driverController.b().negate().and(driverController.rightBumper()).whileTrue(
+                shooter.shootBackwards(chassis::getPose).alongWith(chassis.aimChassis(shooter.isBackward(), shooter.isPassing())
+                ));
+
 
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
