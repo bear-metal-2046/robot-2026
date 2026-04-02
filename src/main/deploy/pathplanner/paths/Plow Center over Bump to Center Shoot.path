@@ -1,0 +1,86 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 8.081,
+        "y": 3.799
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 7.8165,
+        "y": 2.8688571428571423
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.034892857142856,
+        "y": 2.4477499999999996
+      },
+      "prevControl": {
+        "x": 7.524964285714285,
+        "y": 2.4963392857142854
+      },
+      "nextControl": {
+        "x": 4.656549277979575,
+        "y": 2.402804013722936
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.2153645833333333,
+        "y": 2.775
+      },
+      "prevControl": {
+        "x": 3.3935252976190475,
+        "y": 2.078553571428572
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Center Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.0,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.7352941176470558,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 10.0,
+    "maxAcceleration": 11.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 2800.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -135.0
+  },
+  "reversed": false,
+  "folder": "Wait 3 sec",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "useDefaultConstraints": true
+}
