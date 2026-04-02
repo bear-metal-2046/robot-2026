@@ -154,11 +154,16 @@ public class CollectorConstants {
         }
     }
 
-    static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
-                .withSlot0(COLLECTOR_ROLLER_GAINS)
-                .withMotorOutput(new MotorOutputConfigs()
+    static final MotorOutputConfigs COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
                         .withNeutralMode(NeutralModeValue.Coast)
-                        .withInverted(InvertedValue.CounterClockwise_Positive))
+                        .withInverted(InvertedValue.CounterClockwise_Positive);
+
+    static final MotorOutputConfigs COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
+                        .withNeutralMode(NeutralModeValue.Coast)
+                        .withInverted(InvertedValue.Clockwise_Positive);
+
+    static final TalonFXConfiguration BASE_COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
+                .withSlot0(COLLECTOR_ROLLER_GAINS)
                 .withMotionMagic(new MotionMagicConfigs()
                         .withMotionMagicCruiseVelocity(ROLLER_MAX_ANGULAR_VELOCITY)
                         .withMotionMagicAcceleration(ROLLER_MAX_ANGULAR_ACCELERATION)
@@ -188,6 +193,8 @@ public class CollectorConstants {
                         .withSensorToMechanismRatio(PIVOT_GEAR_RATIO))
                 .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT));
 
+    static final TalonFXConfiguration COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG);
     static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG);
     static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG);
 }

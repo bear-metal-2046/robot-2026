@@ -146,7 +146,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         switch(Identity.getIdentity()) {
             case SIMULATION, HINDENBEARG_MK2 -> {
                 leftRollerMotor = new TalonFX(RobotMap.COLLECTOR_LEFT_ROLLER_MOTOR_ID);
-                RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
+                RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG);
                 leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Aligned));
 
                 leftRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
@@ -164,7 +164,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rollerVoltageOut = new VoltageOut(0.0);
         pivotVoltageOut = new VoltageOut(0.0);
 
-        RobustConfigurator.tryConfigureTalonFX("rightRollerMotor", rightRollerMotor, COLLECTOR_ROLLER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("rightRollerMotor", rightRollerMotor, COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG);
 
