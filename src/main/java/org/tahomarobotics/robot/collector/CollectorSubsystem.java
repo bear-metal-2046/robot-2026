@@ -186,7 +186,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rightPivotMotor.optimizeBusUtilization();
         leftPivotMotor.optimizeBusUtilization();
 
-        registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
+        registerSysIdRoutine("Collector Right Roller", createRollerSysIdRoutine());
+        registerSysIdRoutine("Collector Left Roller", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
         registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
@@ -350,7 +351,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         state -> SignalLogger.writeString("State", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
-                        (volts) -> rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts))),
+                        (volts) -> {
+                            rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
+                            leftRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
+                        },
                         null,
                         this)
         );
