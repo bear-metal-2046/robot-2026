@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.6118742586002375,
-        "y": 0.5974377224199281
+        "x": 4.350464285714285,
+        "y": 0.4393928571428569
       },
       "prevControl": null,
       "nextControl": {
-        "x": 8.082223469776991,
-        "y": 0.7849764024856409
+        "x": 7.820813496891041,
+        "y": 0.6269315372085698
       },
       "isLocked": false,
       "linkedName": null
@@ -200,7 +200,7 @@
   "folder": "cheese ",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 45.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": true
 }

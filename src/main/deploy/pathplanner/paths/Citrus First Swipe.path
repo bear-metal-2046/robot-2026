@@ -3,13 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.633392645314355,
-        "y": 0.6189561091340454
+        "x": 4.350464285714285,
+        "y": 0.4393928571428569
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.4421133747841015,
-        "y": 0.2346041711733428
+        "x": 7.817310016900787,
+        "y": 0.7735055273440387
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.974285714285714,
+        "y": 0.6823392857142858
+      },
+      "prevControl": {
+        "x": 6.26835054265714,
+        "y": 0.5575881965799456
+      },
+      "nextControl": {
+        "x": 7.921760021145215,
+        "y": 0.8497745637085043
       },
       "isLocked": false,
       "linkedName": null
@@ -94,35 +110,39 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.85,
+      "waypointRelativePos": 0.4,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.65,
       "rotationDegrees": 100.0
     },
     {
-      "waypointRelativePos": 1.634103019538188,
+      "waypointRelativePos": 3.65,
       "rotationDegrees": 115.0
     },
     {
-      "waypointRelativePos": 2.3235294117647056,
+      "waypointRelativePos": 4.323529411764706,
       "rotationDegrees": -150.0
     },
     {
-      "waypointRelativePos": 2.8475935828877006,
+      "waypointRelativePos": 4.847593582887701,
       "rotationDegrees": -150.0
     },
     {
-      "waypointRelativePos": 3.783422459893049,
+      "waypointRelativePos": 5.783422459893049,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 4.4572192513369,
+      "waypointRelativePos": 6.4572192513369,
       "rotationDegrees": 180.0
     }
   ],
   "constraintZones": [
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.35,
-      "maxWaypointRelativePos": 2.2237288135593225,
+      "minWaypointRelativePos": 2.68135593220339,
+      "maxWaypointRelativePos": 4.2237288135593225,
       "constraints": {
         "maxVelocity": 2.5,
         "maxAcceleration": 6.0,
@@ -135,7 +155,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.15,
+      "maxWaypointRelativePos": 2.2677165354330917,
       "constraints": {
         "maxVelocity": 10.0,
         "maxAcceleration": 11.0,
@@ -164,7 +184,7 @@
   "folder": "lemon",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 45.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": false
 }
