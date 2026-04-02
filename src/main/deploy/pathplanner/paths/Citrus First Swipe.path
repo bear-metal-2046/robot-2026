@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 8.100238376500855,
-        "y": 0.9530687793352272
+        "x": 7.4421133747841015,
+        "y": 0.2346041711733428
       },
       "isLocked": false,
       "linkedName": null
@@ -20,28 +20,12 @@
         "y": 1.3625892857142856
       },
       "prevControl": {
-        "x": 8.097796421566906,
-        "y": 1.1368429624618004
+        "x": 8.021427478176514,
+        "y": 1.1904787278146778
       },
       "nextControl": {
-        "x": 8.312632149861662,
-        "y": 1.5883356089667708
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 8.334785714285713,
-        "y": 2.528732142857143
-      },
-      "prevControl": {
-        "x": 8.380765541134217,
-        "y": 1.8871146474430265
-      },
-      "nextControl": {
-        "x": 8.316915949431595,
-        "y": 2.778092668009098
+        "x": 8.52022312716036,
+        "y": 1.657585146249332
       },
       "isLocked": false,
       "linkedName": null
@@ -52,12 +36,12 @@
         "y": 3.7596607142857144
       },
       "prevControl": {
-        "x": 8.646157527888258,
-        "y": 3.3632909837023943
+        "x": 9.03812774461497,
+        "y": 3.264731523473155
       },
       "nextControl": {
-        "x": 7.285007265878288,
-        "y": 4.191412858394246
+        "x": 7.387506734303132,
+        "y": 4.047641282216628
       },
       "isLocked": false,
       "linkedName": null
@@ -68,12 +52,12 @@
         "y": 3.079410714285714
       },
       "prevControl": {
-        "x": 6.286772743119996,
-        "y": 3.1990996618686043
+        "x": 6.441807027806143,
+        "y": 3.304760879652738
       },
       "nextControl": {
-        "x": 5.34349940688019,
-        "y": 2.684721233689205
+        "x": 5.3881789860792155,
+        "y": 2.6707909429176273
       },
       "isLocked": false,
       "linkedName": null
@@ -84,12 +68,12 @@
         "y": 2.469537366548043
       },
       "prevControl": {
-        "x": 4.926544783720974,
-        "y": 2.5315579446195704
+        "x": 4.9869426176045515,
+        "y": 2.6347715548833177
       },
       "nextControl": {
-        "x": 4.34450444499437,
-        "y": 2.424182367977993
+        "x": 4.327300937839455,
+        "y": 2.359937968726386
       },
       "isLocked": false,
       "linkedName": null
@@ -100,8 +84,8 @@
         "y": 2.017651245551601
       },
       "prevControl": {
-        "x": 4.2568208778173195,
-        "y": 2.4480189798339267
+        "x": 4.669738946808659,
+        "y": 2.4896753114555557
       },
       "nextControl": null,
       "isLocked": false,
@@ -114,31 +98,31 @@
       "rotationDegrees": 100.0
     },
     {
-      "waypointRelativePos": 2.65,
+      "waypointRelativePos": 1.634103019538188,
       "rotationDegrees": 115.0
     },
     {
-      "waypointRelativePos": 3.3235294117647056,
+      "waypointRelativePos": 2.3235294117647056,
       "rotationDegrees": -150.0
     },
     {
-      "waypointRelativePos": 3.8475935828877006,
+      "waypointRelativePos": 2.8475935828877006,
       "rotationDegrees": -150.0
     },
     {
-      "waypointRelativePos": 4.783422459893049,
+      "waypointRelativePos": 3.783422459893049,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 5.4572192513369,
+      "waypointRelativePos": 4.4572192513369,
       "rotationDegrees": 180.0
     }
   ],
   "constraintZones": [
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.68135593220339,
-      "maxWaypointRelativePos": 3.2237288135593225,
+      "minWaypointRelativePos": 1.35,
+      "maxWaypointRelativePos": 2.2237288135593225,
       "constraints": {
         "maxVelocity": 2.5,
         "maxAcceleration": 6.0,
@@ -151,7 +135,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.2677165354330917,
+      "maxWaypointRelativePos": 1.15,
       "constraints": {
         "maxVelocity": 10.0,
         "maxAcceleration": 11.0,
