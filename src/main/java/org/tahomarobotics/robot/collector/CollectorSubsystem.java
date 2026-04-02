@@ -198,7 +198,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                rightRollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
+                leftRollerMotor.getSimState(), rightRollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled

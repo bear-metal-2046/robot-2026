@@ -62,8 +62,8 @@ public class CollectorSimulation extends AbstractSimulation {
     private static final Angle MAX_PIVOT_ANGLE = Degrees.of(125.0);
     private static final Mass COLLECTOR_MASS = Pounds.of(7.303);
 
-
-    private final TalonFXSimState collectorMotorSimState;
+    private final TalonFXSimState leftRollerMotorSimState;
+    private final TalonFXSimState rightRollerMotorSimState;
     private final TalonFXSimState leftPivotMotorSimState;
     private final TalonFXSimState rightPivotMotorSimState;
 
@@ -75,12 +75,18 @@ public class CollectorSimulation extends AbstractSimulation {
 
     private Angle collectorAngle = Degrees.of(0);
 
-    public CollectorSimulation(TalonFXSimState collectorMotorSimState, TalonFXSimState leftPivotMotorSimState, TalonFXSimState rightPivotMotorSimState) {
+    public CollectorSimulation(
+        TalonFXSimState leftRollerMotorSimState,
+        TalonFXSimState rightRollerMotorSimState,
+        TalonFXSimState leftPivotMotorSimState,
+        TalonFXSimState rightPivotMotorSimState) {
         super(CollectorSimulation.class.getSimpleName());
 
-        // setup collector motor simulation
-        this.collectorMotorSimState = collectorMotorSimState;
-        this.collectorMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
+        // setup roller motor simulation
+        this.leftRollerMotorSimState = leftRollerMotorSimState;
+        this.leftRollerMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
+        this.rightRollerMotorSimState = rightRollerMotorSimState;
+        this.rightRollerMotorSimState.Orientation = ChassisReference.CounterClockwise_Positive;
         
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(
@@ -138,9 +144,10 @@ public class CollectorSimulation extends AbstractSimulation {
 
 
         // update collector roller simulation
-        collectorMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        leftRollerMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        rightRollerMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        double motorVoltage = collectorMotorSimState.getMotorVoltageMeasure().in(Volts);
+        double motorVoltage = rightRollerMotorSimState.getMotorVoltageMeasure().in(Volts);
 
         motorSim.setInputVoltage(motorVoltage);
         motorSim.update(SIM_PERIOD_SECONDS);
@@ -148,9 +155,14 @@ public class CollectorSimulation extends AbstractSimulation {
         double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
         double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        collectorMotorSimState
+        leftRollerMotorSimState
                 .setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
-        collectorMotorSimState
+        leftRollerMotorSimState
+                .setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
+
+        rightRollerMotorSimState
+                .setRawRotorPosition(Radians.of(angularPositionRad * CollectorConstants.ROLLER_GEAR_RATIO));
+        rightRollerMotorSimState
                 .setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * CollectorConstants.ROLLER_GEAR_RATIO));
 
         if (collectorVelocityConsumer != null) {
