@@ -113,7 +113,6 @@ public class Chassis implements AutoCloseable {
                         () -> chassis.resetProfiledPIDController(),
         () -> {
             AimingMode mode = isPassing.getAsBoolean() ? getPassingSide(getPose()) : AimingMode.HUB;
-            AimingMode mode;
             if (isBackward.getAsBoolean()) {
                     mode = AimingMode.HUB_BACKWARDS;
             } else if (isPassing.getAsBoolean()) {
@@ -131,10 +130,11 @@ public class Chassis implements AutoCloseable {
             }
             chassis.setAimingMode(mode);
         }
+                )
 
                 .onlyWhile(() -> !isBackward.getAsBoolean())
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
-                .withName("Aim Chassis"));
+                .withName("Aim Chassis");
     }
 
 
@@ -158,8 +158,8 @@ public class Chassis implements AutoCloseable {
                 : AimingMode.PASS_BOTTOM;
     }
 
-    public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+    public Command autoAimChassis(BooleanSupplier isPassing,  BooleanSupplier isBackward) {
+        return aimChassis(() -> false, () -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     public Command xSwerve() {
