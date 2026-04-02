@@ -193,21 +193,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         collectorRegisterSystemCheckRoutine("Collector", () ->
                 collectorRollerSystemCheck()
                 .alongWith(collectorPivotSystemCheck()),
-            new SystemCheckMotor(
-                "Collector Roller",
-                rightRollerMotor,
-                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT,
-                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT),
-            new SystemCheckMotor(
-                "Collector Left Pivot",
-                leftPivotMotor,
-                COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT, 
-                COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT),
-            new SystemCheckMotor(
-                "Collector Right Pivot",
-                rightPivotMotor,
-                COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT,
-                COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT)
+                getSystemCheckMotors()
         );
     
         simulation = Robot.isReal() ? null : new CollectorSimulation(
@@ -237,6 +223,55 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         .andThen(Commands.waitSeconds(1)))
                 .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED)))
                 .withName("collectorPivotSystemCheck");
+    }
+
+    private SystemCheckMotor[] getSystemCheckMotors() {
+        switch (Identity.getIdentity()) {
+            case BEARODACTYL -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor(
+                        "Collector Right Roller",
+                        rightRollerMotor,
+                        COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Left Pivot",
+                        leftPivotMotor,
+                        COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT, 
+                        COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Right Pivot",
+                        rightPivotMotor,
+                        COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT)
+                };
+            }
+
+            default -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor(
+                        "Collector Right Roller",
+                        rightRollerMotor,
+                        COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Left Roller",
+                        leftRollerMotor,
+                        COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Left Pivot",
+                        leftPivotMotor,
+                        COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT, 
+                        COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Right Pivot",
+                        rightPivotMotor,
+                        COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT)
+                };
+            }
+        }
     }
 
     RollerState getCurrentRollerState() {
