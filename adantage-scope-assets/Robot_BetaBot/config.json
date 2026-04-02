@@ -1,0 +1,61 @@
+{
+  "name": "BetaBot",
+  "rotations": [],
+  "position": [ 0.0, 0.0, 0.04445],
+  "cameras": [],
+ "components": [
+    {
+      "name": "BlueBumper",
+      "zeroedRotations": [
+        {"axis": "x", "degrees": 90},
+        {"axis": "y", "degrees": 0},
+        {"axis": "z", "degrees": 90}
+      ],
+      "zeroedPosition": [
+        -0.92,
+        0.17,
+        -0.15
+      ]
+    },
+    {
+      "name": "RedBumper",
+      "zeroedRotations": [
+        {"axis": "x", "degrees": 90},
+        {"axis": "y", "degrees": 0},
+        {"axis": "z", "degrees": 90}
+      ],
+      "zeroedPosition": [
+        -0.92,
+        0.17,
+        -0.15
+      ]
+    },
+    {
+      "name": "Collector",
+      "zeroedRotations": [
+        {"axis": "x", "degrees": 90},
+        {"axis": "y", "degrees": 0},
+        {"axis": "z", "degrees": 180}
+      ],
+      "zeroedPosition": [3.07, 0.37, -0.17]
+    },
+    {
+      "name": "Hopper",
+      "zeroedRotations": [
+        {"axis": "x", "degrees": 90},
+        {"axis": "y", "degrees": 0},
+        {"axis": "z", "degrees": 180}
+      ],
+      "zeroedPosition": [3.347, 0.37, 0.25]
+    },
+    {
+      "name": "ShooterHood",
+      "zeroedRotations": [
+        {"axis": "x", "degrees": 90},
+        {"axis": "y", "degrees": 0},
+        {"axis": "z", "degrees": 180}
+      ],
+      "zeroedPosition": [3.54, 0.240, -0.46]
+    }
+  ]
+}

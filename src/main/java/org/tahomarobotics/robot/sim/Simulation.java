@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
@@ -106,7 +107,8 @@ public class Simulation {
             hopperGamePieceSimulation,
             shooterSimulation::getShooterVelocity,
             indexerSimulation::getIndexerVelocity,
-            shooterSimulation::getShooterAngle);
+            shooterSimulation::getShooterAngle,
+            (translation) -> arena.addGamePiece(new RebuiltFuelOnField(translation)));
 
 
         // create fuel intake and hook up to collector simulation
