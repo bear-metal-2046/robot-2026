@@ -66,15 +66,10 @@ public class Autonomous {
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
-        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Depot Side)", getOurSideNearCollectAuto(true));
-        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Outpost Side)", getOurSideNearCollectAuto(false));
         autoChooser.addOption("Bootleg Citrus Auto (Depot Side)", bootlegCitrusAuto(true));
         autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
-        autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
-        autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
-        autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
+        autoChooser.addOption("Your Auto (Depot Side)", yourAuto(true));
+        autoChooser.addOption("Your Auto (Outpost Side)", yourAuto(false));
 
         var selected = autoChooser.getSelected();
 
@@ -281,6 +276,22 @@ public class Autonomous {
         
         
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath yourAuto(boolean mirrored) {
+        String name = "Your Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command yourAuto = Commands.sequence(
+            startToShoot("your first path", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("your second path", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("your third path", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        
+        return new AutoPath(name, yourAuto, startingPoints, pathPoses);
     }
 
     private Command shootContinuously() {
