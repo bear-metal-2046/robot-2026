@@ -116,6 +116,16 @@ public class Chassis implements AutoCloseable {
                 .withName("Aim Chassis");
     }
 
+    public Command aimChassisWhileShootingBackwards(BooleanSupplier isPassing, BooleanSupplier isBackwards) {
+        AimingMode mode;
+        return Commands.startRun(
+
+                () -> chassis.resetProfiledPIDController(),
+
+                AimingMode mode = isPassing.getAsBoolean() ? getPassingSide(getPose()) : AimingMode.HUB);
+        )
+    }
+
     private void updateAimingMode(boolean isPassing) {
         if (isPassing) {
             chassis.setAimingMode(getPassingSide(getPose()));
@@ -264,6 +274,8 @@ public class Chassis implements AutoCloseable {
             return Commands.waitSeconds(0.1);
         }
     }
+
+    //left bumper + b
 
 
     public Command resetPoseCommand(PathPlannerPath path) {
