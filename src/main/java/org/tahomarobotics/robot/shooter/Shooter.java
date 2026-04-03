@@ -99,6 +99,11 @@ public class Shooter implements ShooterIF {
                 solution = ShooterConstants.getShooterSolution(distance);
             }
 
+            solution = new ShooterConstants.ShooterSolution(
+                        ShooterConstants.BACKWARDS_SHOT_SPEED,
+                        Degrees.of(25)
+                );
+
             Angle targetHoodAngle = isUsingShotTable
                 ? solution.hoodAngle()
                 : Degrees.of(SmartDashboard.getNumber("Shooter Angle", 0));
