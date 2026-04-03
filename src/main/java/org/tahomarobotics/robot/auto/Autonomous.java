@@ -301,7 +301,7 @@ public class Autonomous {
     private Command shoot(double timeoutSeconds, double tushPushWait) {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
-        Command aimChassis = chassis.autoAimChassis(shooter.isPassing(),shooter.isBackward());
+        Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 
         Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
             .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
