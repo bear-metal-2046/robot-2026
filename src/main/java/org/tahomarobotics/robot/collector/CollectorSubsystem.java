@@ -152,6 +152,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 leftRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
                 leftRollerVelocitySignal = leftRollerMotor.getVelocity();
                 leftRollerCurrentSignal = leftRollerMotor.getSupplyCurrent();
+                leftRollerMotor.optimizeBusUtilization();
+
             }
             default -> {
                 leftRollerMotor = null;
@@ -318,6 +320,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
+                leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
                 rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
                 leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
         Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
