@@ -186,8 +186,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rightPivotMotor.optimizeBusUtilization();
         leftPivotMotor.optimizeBusUtilization();
 
-        registerSysIdRoutine("Collector Right Roller", createRollerSysIdRoutine());
-        registerSysIdRoutine("Collector Left Roller", createRollerSysIdRoutine());
+        registerSysIdRoutine("Collector Rollers", createRollerSysIdRoutine());
         registerSysIdRoutine("Collector Right Pivot", createPivotSysIdRoutine());
         registerSysIdRoutine("Collector Left Pivot", createPivotSysIdRoutine());
 
