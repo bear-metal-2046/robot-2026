@@ -99,15 +99,6 @@ public class OI {
                 shooter.shootBackwards(chassis::getPose)
                 .alongWith(chassis.aimChassis(shooter.isPassing(),shooter.isBackward())));
 
-        driverController.rightBumper().and(driverController.b()).whileTrue(
-                chassis.aimChassis(shooter.isPassing(),shooter.isBackward()));
-
-
-
-        driverController.b().whileTrue(
-                shooter.shootBackwards(chassis::getPose));
-
-
         // Menu Button - Begin and finish swerve alignment sequence
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
