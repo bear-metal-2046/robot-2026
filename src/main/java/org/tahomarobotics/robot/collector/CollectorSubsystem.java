@@ -122,6 +122,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rightRollerMotor.setControl(controlRequest);
+        leftRollerMotor.setControl(controlRequest);
     }
 
     void setPivotState(PivotState pivotState) {
@@ -147,7 +148,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             case SIMULATION, HINDENBEARG_MK2 -> {
                 leftRollerMotor = new TalonFX(RobotMap.COLLECTOR_LEFT_ROLLER_MOTOR_ID);
                 RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG);
-                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+//                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
                 leftRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
                 leftRollerVelocitySignal = leftRollerMotor.getVelocity();
