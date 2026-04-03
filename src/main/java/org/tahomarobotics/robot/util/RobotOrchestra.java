@@ -26,8 +26,9 @@ public class RobotOrchestra {
         }
     }
 
-    private void play() {
+    private void play(OrchestraSound sound) {
         playCount++;
+        orchestra.loadMusic(sound.filePath);
         orchestra.play();
     }
 
@@ -40,7 +41,8 @@ public class RobotOrchestra {
     }
 
     public Command playSoundCommand(OrchestraSound sound) {
-        return Commands.runOnce(this::play).withTimeout(sound.length).andThen(this::stop);
+        return Commands.runOnce(() -> play(sound)).andThen(Commands.waitSeconds(sound.length)).andThen(this::stop)
+            .ignoringDisable(true).withName("Play " + sound.name());
     }
 
     public enum OrchestraSound {

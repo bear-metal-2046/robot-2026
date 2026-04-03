@@ -78,6 +78,7 @@ public class Robot extends LoggedRobot {
     @Override
     public void robotInit() {
         robotContainer.chassis.init();
+        robotContainer.setupOrchestra();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
     }
 

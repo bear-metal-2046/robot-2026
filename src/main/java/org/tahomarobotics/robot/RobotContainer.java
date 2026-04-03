@@ -35,7 +35,7 @@ import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
 
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.Climber;
@@ -115,10 +115,12 @@ public final class RobotContainer implements AutoCloseable {
         auto = new Autonomous(this);
 
         hopper.bindToIndexingTriggers(indexer.isIndexing());
+    }
 
+    public void setupOrchestra() {
         shooter.registerOrchestra(orchestra);
         indexer.registerOrchestra(orchestra);
-        RobotModeTriggers.disabled().onTrue(orchestra.playSoundCommand(OrchestraSound.STARTUP).onlyIf(() -> !orchestra.hasPlayed()));
+        CommandScheduler.getInstance().schedule(orchestra.playSoundCommand(OrchestraSound.STARTUP));
     }
 
     @Override
