@@ -122,6 +122,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rightRollerMotor.setControl(controlRequest);
+        leftRollerMotor.setControl(controlRequest);
     }
 
     void setPivotState(PivotState pivotState) {
@@ -147,11 +148,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             case SIMULATION, HINDENBEARG_MK2 -> {
                 leftRollerMotor = new TalonFX(RobotMap.COLLECTOR_LEFT_ROLLER_MOTOR_ID);
                 RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG);
-                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+//                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
                 leftRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
                 leftRollerVelocitySignal = leftRollerMotor.getVelocity();
                 leftRollerCurrentSignal = leftRollerMotor.getSupplyCurrent();
+                leftRollerMotor.optimizeBusUtilization();
+
             }
             default -> {
                 leftRollerMotor = null;
@@ -317,9 +320,16 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
-                rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
-                leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+        if (leftRollerMotor != null) {
+                    BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
+                    leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
+                    rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
+                    leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+        } else {
+                    BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
+                    rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
+                    leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+        }
         Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
         Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
