@@ -232,7 +232,8 @@ public class ShooterConstants {
                         )
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(SHOOTER_GEAR_RATIO)
-                        );
+                        ).withAudio(new AudioConfigs()
+                                .withAllowMusicDurDisable(true));
                 HOOD_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
