@@ -57,6 +57,22 @@ public class VisionConstants {
         )
     );
 
+    public static final CameraConfiguration LEFT_HINDENBEARG_CAMERA = new CameraConfiguration(
+        "limelight-left",
+        new Transform3d(
+                    new Translation3d(0.10, 0.38, 0.56),
+                    new Rotation3d(0.0140, -0.253, -1.605)
+        )
+    );
+
+    public static final CameraConfiguration RIGHT_HINDENBEARG_CAMERA = new CameraConfiguration(
+        "limelight-right",
+        new Transform3d(
+                    new Translation3d(0.09, -0.39, 0.55),
+                    new Rotation3d(-0.003, -0.277, 1.557)
+        )
+    );
+
     public record CameraConfiguration(String name, Transform3d offset){
         public double[] getTransformArray() {
             return new double[] {
