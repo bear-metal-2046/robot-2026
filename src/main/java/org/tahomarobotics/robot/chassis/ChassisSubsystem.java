@@ -414,7 +414,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
         sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
-        aimingTargetAngle = getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
         aimingTargetAngle = aimingMode == AimingMode.HUB_BACKWARDS
                 ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle()
                 .rotateBy(Rotation2d.k180deg)
