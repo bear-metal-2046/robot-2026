@@ -54,8 +54,8 @@ import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.
 import java.util.function.Supplier;
 
 public final class CollectorSubsystem extends AbstractSubsystem {
-    private final TalonFX leftRollerMotor;
     private final TalonFX rightRollerMotor;
+    private final TalonFX leftRollerMotor;
     private final TalonFX rightPivotMotor;
     private final TalonFX leftPivotMotor;
     private final VoltageOut rollerVoltageOut;
@@ -120,9 +120,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/Requested Velocity", currentRollerState.angularVelocity.in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
-        rightRollerMotor.setControl(controlRequest);
-        if (leftRollerMotor != null) {
-            leftRollerMotor.setControl(controlRequest);
+        leftRollerMotor.setControl(controlRequest);
+        if (rightRollerMotor != null) {
+            rightRollerMotor.setControl(controlRequest);
         }
     }
 
@@ -141,24 +141,24 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
-        rightRollerMotor = new TalonFX(COLLECTOR_RIGHT_ROLLER_MOTOR_ID);
+        leftRollerMotor = new TalonFX(COLLECTOR_LEFT_ROLLER_MOTOR_ID);
         rightPivotMotor = new TalonFX(COLLECTOR_RIGHT_PIVOT_MOTOR_ID);
         leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
 
         switch(Identity.getIdentity()) {
-            case SIMULATION, HINDENBEARG_MK2 -> {
-                leftRollerMotor = new TalonFX(RobotMap.COLLECTOR_LEFT_ROLLER_MOTOR_ID);
-                RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG);
-//                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+//             case SIMULATION, HINDENBEARG_MK2 -> {
+//                 rightRollerMotor = new TalonFX(RobotMap.COLLECTOR_RIGHT_ROLLER_MOTOR_ID);
+//                 RobustConfigurator.tryConfigureTalonFX("rightRollerMotor", rightRollerMotor, COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG);
+// //                leftRollerMotor.setControl(new Follower(rightRollerMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
-                leftRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
-                leftRollerVelocitySignal = leftRollerMotor.getVelocity();
-                leftRollerCurrentSignal = leftRollerMotor.getSupplyCurrent();
-                leftRollerMotor.optimizeBusUtilization();
+//                 leftRollerVoltageSignal = rightRollerMotor.getMotorVoltage();
+//                 leftRollerVelocitySignal = rightRollerMotor.getVelocity();
+//                 leftRollerCurrentSignal = rightRollerMotor.getSupplyCurrent();
+//                 rightRollerMotor.optimizeBusUtilization();
 
-            }
+//             }
             default -> {
-                leftRollerMotor = null;
+                rightRollerMotor = null;
                 leftRollerVoltageSignal = null;
                 leftRollerVelocitySignal = null;
                 leftRollerCurrentSignal = null;
@@ -168,13 +168,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         rollerVoltageOut = new VoltageOut(0.0);
         pivotVoltageOut = new VoltageOut(0.0);
 
-        RobustConfigurator.tryConfigureTalonFX("rightRollerMotor", rightRollerMotor, COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("leftRollerMotor", leftRollerMotor, COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("rightPivotMotor", rightPivotMotor, COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("leftPivotMotor", leftPivotMotor, COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG);
 
-        rightRollerVoltageSignal = rightRollerMotor.getMotorVoltage();
-        rightRollerVelocitySignal = rightRollerMotor.getVelocity();
-        rightRollerCurrentSignal = rightRollerMotor.getSupplyCurrent();
+        rightRollerVoltageSignal = leftRollerMotor.getMotorVoltage();
+        rightRollerVelocitySignal = leftRollerMotor.getVelocity();
+        rightRollerCurrentSignal = leftRollerMotor.getSupplyCurrent();
 
         rightPivotVoltageSignal = rightPivotMotor.getMotorVoltage();
         rightPivotVelocitySignal = rightPivotMotor.getVelocity();
@@ -186,7 +186,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotCurrentSignal = leftPivotMotor.getSupplyCurrent();
         leftPivotPositionSignal = leftPivotMotor.getPosition();
 
-        rightRollerMotor.optimizeBusUtilization();
+        leftRollerMotor.optimizeBusUtilization();
         rightPivotMotor.optimizeBusUtilization();
         leftPivotMotor.optimizeBusUtilization();
 
@@ -201,7 +201,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         );
     
         simulation = Robot.isReal() ? null : new CollectorSimulation(
-                leftRollerMotor.getSimState(), rightRollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
+                rightRollerMotor.getSimState(), leftRollerMotor.getSimState(), leftPivotMotor.getSimState(), rightPivotMotor.getSimState()
         );
 
         //creates and binds a zeroing command to run the first time the robot is enabled
@@ -235,7 +235,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
                         "Collector Right Roller",
-                        rightRollerMotor,
+                        leftRollerMotor,
                         COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
@@ -255,12 +255,12 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
                         "Collector Right Roller",
-                        rightRollerMotor,
+                        leftRollerMotor,
                         COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
                         "Collector Left Roller",
-                        leftRollerMotor,
+                        rightRollerMotor,
                         COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
@@ -321,11 +321,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        if (leftRollerMotor != null) {
+        if (rightRollerMotor != null) {
                     BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
                     leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
                     rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
                     leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+                    Logger.recordOutput("Collector/Roller/Left Velocity", leftRollerVelocitySignal.getValue().in(RotationsPerSecond));
+                Logger.recordOutput("Collector/Roller/Left Voltage", leftRollerVoltageSignal.getValue());
+                Logger.recordOutput("Collector/Roller/Left Current", leftRollerCurrentSignal.getValue());
         } else {
                     BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
                     rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
@@ -334,9 +337,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
         Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
-        Logger.recordOutput("Collector/Roller/Left Velocity", leftRollerVelocitySignal.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Collector/Roller/Left Voltage", leftRollerVoltageSignal.getValue());
-        Logger.recordOutput("Collector/Roller/Left Current", leftRollerCurrentSignal.getValue());
 
         Logger.recordOutput("Collector/Pivot/Right Velocity", rightPivotVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Pivot/Right Voltage", rightPivotVoltageSignal.getValue());
@@ -362,8 +362,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 ),
                 new SysIdRoutine.Mechanism(
                         (volts) -> {
-                            rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
                             leftRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
+                            rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
                         },
                         null,
                         this)
