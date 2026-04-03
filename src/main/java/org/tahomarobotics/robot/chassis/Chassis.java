@@ -123,7 +123,7 @@ public class Chassis implements AutoCloseable {
                 mode = AimingMode.HUB;
             }
             chassis.setAimingMode(mode);
-        }).onlyWhile(() -> !isBackward.getAsBoolean())
+        })
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
@@ -277,9 +277,6 @@ public class Chassis implements AutoCloseable {
             return Commands.waitSeconds(0.1);
         }
     }
-
-    //left bumper + b
-
 
     public Command resetPoseCommand(PathPlannerPath path) {
         return runOnce(() -> {
