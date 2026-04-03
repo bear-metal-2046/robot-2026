@@ -110,7 +110,7 @@ public class ShooterConstants {
    static ShooterSolution getShooterSolution(Distance distance) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.5 * 0.75 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity = RotationsPerSecond.of(1.5 * 0.8 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
                 velocity,
