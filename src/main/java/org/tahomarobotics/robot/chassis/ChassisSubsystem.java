@@ -418,7 +418,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         aimingTargetAngle = aimingMode == AimingMode.HUB_BACKWARDS
                 ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle()
                 .rotateBy(Rotation2d.k180deg)
-                : getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
+                :  sotmAdjustedPose.getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
         
         // Aim the chassis while passing only if we are aiming in passing mode.
         if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
