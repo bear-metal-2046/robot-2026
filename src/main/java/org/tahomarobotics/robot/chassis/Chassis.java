@@ -129,13 +129,13 @@ public class Chassis implements AutoCloseable {
     }
 
 
-    private void updateAimingMode(boolean isPassing) {
+    /*private void updateAimingMode(boolean isPassing) {
         if (isPassing) {
             chassis.setAimingMode(getPassingSide(getPose()));
         } else {
             chassis.setAimingMode(AimingMode.HUB);
         }
-    }
+    }*/
 
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
