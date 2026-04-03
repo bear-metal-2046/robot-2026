@@ -39,10 +39,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
-import org.tahomarobotics.robot.shooter.ShooterOrchestra.OrchestraSound;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
@@ -186,9 +186,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         );
 
         setupZeroing();
-
-        ShooterOrchestra orchestra = new ShooterOrchestra(leftShooterMotor, rightShooterMotor, secondLeftShooterMotor, secondRightShooterMotor);
-        RobotModeTriggers.disabled().onTrue(orchestra.playSoundCommand(OrchestraSound.STARTUP).onlyIf(() -> !orchestra.hasPlayed()));
     }
 
     private SystemCheckMotor[] getSystemCheckMotors() {
@@ -413,5 +410,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public boolean isAtTargetSpeed() {
         return rightVelocity.isNear(targetVelocity, ShooterConstants.SHOOTER_TARGET_VELOCITY_THRESHOLD);
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        orchestra.addMotors(rightShooterMotor, leftShooterMotor, secondRightShooterMotor, secondLeftShooterMotor);
     }
 }

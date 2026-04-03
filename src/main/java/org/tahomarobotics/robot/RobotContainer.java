@@ -34,12 +34,17 @@ import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
+
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.Climber;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.RobotOrchestra;
+import org.tahomarobotics.robot.util.RobotOrchestra.OrchestraSound;
 
 
 /**
@@ -66,6 +71,8 @@ public final class RobotContainer implements AutoCloseable {
     final Simulation simulation;
     final Autonomous auto;
     public ShooterIF shooter;
+
+    final RobotOrchestra orchestra = new RobotOrchestra();
 
     public RobotContainer() {
         chassis = new Chassis();
@@ -108,6 +115,10 @@ public final class RobotContainer implements AutoCloseable {
         auto = new Autonomous(this);
 
         hopper.bindToIndexingTriggers(indexer.isIndexing());
+
+        shooter.registerOrchestra(orchestra);
+        indexer.registerOrchestra(orchestra);
+        RobotModeTriggers.disabled().onTrue(orchestra.playSoundCommand(OrchestraSound.STARTUP).onlyIf(() -> !orchestra.hasPlayed()));
     }
 
     @Override

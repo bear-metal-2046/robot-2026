@@ -1,4 +1,4 @@
-package org.tahomarobotics.robot.shooter;
+package org.tahomarobotics.robot.util;
 
 import java.util.Arrays;
 
@@ -8,12 +8,22 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 
-public class ShooterOrchestra {
+public class RobotOrchestra {
     Orchestra orchestra;
     int playCount = 0;
 
-    public ShooterOrchestra(TalonFX... motors) {
+    public RobotOrchestra(TalonFX... motors) {
         this.orchestra = new Orchestra(Arrays.asList(motors));
+    }
+
+    public RobotOrchestra() {
+        this.orchestra = new Orchestra();
+    }
+
+    public void addMotors(TalonFX... motors) {
+        for (TalonFX motor : motors) {
+            orchestra.addInstrument(motor);
+        }
     }
 
     private void play() {
@@ -33,7 +43,7 @@ public class ShooterOrchestra {
         return Commands.runOnce(this::play).withTimeout(sound.length).andThen(this::stop);
     }
 
-    enum OrchestraSound {
+    public enum OrchestraSound {
         STARTUP("mice_on_venus.chrp", 5);
 
         String filePath;

@@ -25,6 +25,8 @@ package org.tahomarobotics.robot.indexer;
 
 import java.util.function.BooleanSupplier;
 
+import org.tahomarobotics.robot.util.RobotOrchestra;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -56,4 +58,6 @@ public interface IndexerIF {
     default IndexerSimulation getSimulation() {
         return null;
     }
+
+    default void registerOrchestra(RobotOrchestra orchestra) {}
 }

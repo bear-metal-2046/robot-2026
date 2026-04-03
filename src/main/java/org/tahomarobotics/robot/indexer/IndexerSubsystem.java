@@ -44,6 +44,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
 import java.util.function.Supplier;
@@ -195,6 +196,10 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         return switch (Identity.getIdentity()) {
             case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> currentSignal.getValue().plus(backCurrentSignal.getValue());
         };
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        orchestra.addMotors(backMotor, frontMotor);
     }
 
     enum IndexerState {

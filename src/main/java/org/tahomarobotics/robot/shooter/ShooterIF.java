@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.shooter;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
+import org.tahomarobotics.robot.util.RobotOrchestra;
+
 import static edu.wpi.first.units.Units.Degrees;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -88,4 +90,6 @@ public interface ShooterIF {
     default Trigger isAtTargetSpeed() {
         return new Trigger(() -> false);
     }
+
+    default void registerOrchestra(RobotOrchestra orchestra) {}
 }

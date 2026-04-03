@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import java.util.function.BooleanSupplier;
 
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
@@ -88,4 +89,8 @@ public class Indexer implements IndexerIF {
     public IndexerSimulation getSimulation() {
         return indexer.simulation;
     }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        indexer.registerOrchestra(orchestra);
+    } 
 }

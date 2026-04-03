@@ -39,6 +39,7 @@ import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -191,5 +192,9 @@ public class Shooter implements ShooterIF {
         } else {
             shooter.setShooterMode(ShooterMode.PASSING);
         }
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        shooter.registerOrchestra(orchestra);
     }
 }
