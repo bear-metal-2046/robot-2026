@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
 import edu.wpi.first.units.measure.*;
 
@@ -131,10 +132,11 @@ static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
-                        .withKS(0.12276)
-                        .withKV(0.19782)
-                        .withKA(0.043909)
-                        .withKG(0);
+                        .withKS(0.087585)
+                        .withKV(0.3616)
+                        .withKA(0.11305)
+                        .withKG(0)
+                        .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
                 COLLECTOR_PIVOT_GAINS = new Slot0Configs()
                         .withKP(62.077)
                         .withKD(1.906)
