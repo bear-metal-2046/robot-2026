@@ -170,11 +170,11 @@ static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
 
     static final MotorOutputConfigs COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
                 .withNeutralMode(NeutralModeValue.Coast)
-                .withInverted(InvertedValue.CounterClockwise_Positive);
+                .withInverted(InvertedValue.Clockwise_Positive);
 
     static final MotorOutputConfigs COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
                 .withNeutralMode(NeutralModeValue.Coast)
-                .withInverted(InvertedValue.Clockwise_Positive);
+                .withInverted(InvertedValue.CounterClockwise_Positive);
 
     static final TalonFXConfiguration BASE_COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withSlot0(COLLECTOR_ROLLER_GAINS)
