@@ -75,6 +75,8 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
         autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
+        autoChooser.addOption("Anti VR Auto (Outpost Side)", antiVRAuto(false));
+        autoChooser.addOption("Anti VR Auto (Depot Side)", antiVRAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -175,7 +177,7 @@ public class Autonomous {
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
-            .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
+            .raceWith(collector.zeroCollectorCommand()
                 .andThen(collector.deploy())
                 .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
@@ -281,6 +283,18 @@ public class Autonomous {
         
         
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath antiVRAuto(boolean mirrored) {
+        String name = "Anti VR Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command antiVRAuto = Commands.sequence(
+            startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5)
+        );
+
+        return new AutoPath(name, antiVRAuto, startingPoints, pathPoses);
     }
 
     private Command shootContinuously() {

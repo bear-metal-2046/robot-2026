@@ -3,6 +3,7 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
+    "anti disrupt",
     "cheese ",
     "half field ourside ",
     "lemon"
