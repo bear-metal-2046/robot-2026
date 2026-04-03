@@ -28,7 +28,6 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -122,7 +121,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller/State", currentRollerState);
 
         rightRollerMotor.setControl(controlRequest);
-        leftRollerMotor.setControl(controlRequest);
+        if (leftRollerMotor != null) {
+            leftRollerMotor.setControl(controlRequest);
+        }
     }
 
     void setPivotState(PivotState pivotState) {
