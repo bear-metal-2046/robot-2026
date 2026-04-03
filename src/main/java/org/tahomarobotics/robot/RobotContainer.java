@@ -118,6 +118,8 @@ public final class RobotContainer implements AutoCloseable {
     }
 
     public void setupOrchestra() {
+        chassis.registerOrchestra(orchestra);
+        hopper.registerOrchestra(orchestra);
         shooter.registerOrchestra(orchestra);
         indexer.registerOrchestra(orchestra);
         CommandScheduler.getInstance().schedule(orchestra.playSoundCommand(OrchestraSound.STARTUP));

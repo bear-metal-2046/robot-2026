@@ -49,6 +49,7 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.FollowPathCommand;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -184,6 +185,10 @@ public class Chassis implements AutoCloseable {
 
     public void close() {
         chassis.close();
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        chassis.registerOrchestra(orchestra);
     }
 
 

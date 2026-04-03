@@ -39,6 +39,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
@@ -152,5 +153,9 @@ public final class HopperSubsystem extends AbstractSubsystem {
     @Override
     public Current getTotalCurrent() {
         return currentSignal.getValue();
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        orchestra.addMotors(hopperMotor);
     }
 }

@@ -81,6 +81,7 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.RobotOrchestra;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -752,5 +753,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 new Pose2d(minX, maxY, Rotation2d.kZero),
                 new Pose2d(minX, minY, Rotation2d.kZero)
         };
+    }
+
+    public void registerOrchestra(RobotOrchestra orchestra) {
+        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
+            orchestra.addMotors(module.getDriveMotor(), module.getSteerMotor());
+        }
     }
 }
