@@ -48,6 +48,7 @@ public class CollectorConstants {
     static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
+    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
 
 
 
@@ -184,7 +185,8 @@ static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
                         .withMotionMagicJerk(5000))
                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                 .withFeedback(new FeedbackConfigs()
-                        .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
+                        .withSensorToMechanismRatio(ROLLER_GEAR_RATIO))
+                .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT));
 
     static final MotorOutputConfigs COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG = new MotorOutputConfigs()
                         .withNeutralMode(NeutralModeValue.Coast)
