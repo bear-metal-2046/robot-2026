@@ -397,6 +397,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return () -> rightPivotPositionSignal.getValue();
     }
 
+    public Angle getPivotAngle() {
+        return rightPivotPositionSignal.getValue();
+    }
+
     @Override
     public Current getTotalCurrent() {
         return rightRollerMotor != null

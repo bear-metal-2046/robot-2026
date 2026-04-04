@@ -135,7 +135,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     enum HopperState {
         INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
-        COLLECTING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
+        COLLECTING(new MotionMagicVelocityVoltage(HopperConstants.COLLECTING_VELOCITY)),
         EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),
         IDLE(new NeutralOut());
 
