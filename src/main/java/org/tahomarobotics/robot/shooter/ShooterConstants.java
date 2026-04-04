@@ -294,5 +294,5 @@ public class ShooterConstants {
     public static final double PASSING_VELOCITY_SCALE = 5;
 
     public static final AngularVelocity MAX_PASSING_VELOCITY = RotationsPerSecond.of(60);
-    public static final AngularVelocity PASSING_POACHING_SHOOTER_VELOCITY = RotationsPerSecond.of(50);
+    public static final AngularVelocity PASSING_POACHING_SHOOTER_VELOCITY = RotationsPerSecond.of(45);
 }
