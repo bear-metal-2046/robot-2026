@@ -47,7 +47,7 @@ public class ShooterConstants {
     };
 
     public static final Angle MIN_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(-7);
+        case HINDENBEARG_MK2 -> Degrees.of(-9);
         case BEARODACTYL, SIMULATION -> Degrees.of(-8);
     };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
@@ -56,11 +56,11 @@ public class ShooterConstants {
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
-    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(45);
+    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(42.5);
 
     public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
         case BEARODACTYL -> MIN_HOOD_ANGLE;
-        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-8);
+        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-9);
     };
 
     public static final Time SHOOT_TOF = Seconds.of(1.033);
