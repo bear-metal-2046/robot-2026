@@ -291,8 +291,12 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command antiVRAuto = Commands.sequence(
-            startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5)
-        );
+            startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
+            chassis.pathCommand("Anti VR to Cheezy Second Start", startingPoints, pathPoses),
+            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, antiVRAuto, startingPoints, pathPoses);
     }

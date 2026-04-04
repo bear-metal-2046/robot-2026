@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 2.9008111111097836,
+        "y": 2.8851555555520827
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.8226356474863885,
+        "y": 3.3817532730984454
+      },
+      "isLocked": false,
+      "linkedName": "Anti VR Swipe End"
+    },
+    {
+      "anchor": {
+        "x": 3.1916607354685653,
+        "y": 1.1999525504151847
+      },
+      "prevControl": {
+        "x": 2.9934046184206404,
+        "y": 2.180102800148908
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Cheezy Shoot"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 10.0,
+    "maxAcceleration": 11.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 2800.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -119.1974860460644
+  },
+  "reversed": false,
+  "folder": "anti disrupt",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -147.0
+  },
+  "useDefaultConstraints": true
+}
