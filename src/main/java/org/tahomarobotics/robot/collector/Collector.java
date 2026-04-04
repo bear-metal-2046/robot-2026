@@ -96,10 +96,10 @@ public class Collector implements CollectorIF {
                     collector.setPivotState(PUSHING);
                     collector.setRollerState(COLLECTING);
                 }).until(() -> collector.getPivotAngle().gt(TUSH_PUSH_POSITION))
-                .andThen(collector.run(() -> {
-                    collector.setPivotState(PUSHING);
+                .andThen(collector.runOnce(() -> {
                     collector.setRollerState(IDLE);
-                })).until(() -> collector.getPivotAngle().gt(STOWED_POSITION))
+                    collector.setPivotState(STOWED);
+                }))
                 .finallyDo(() -> {
                     collector.setPivotState(DEPLOYED);
                 });
