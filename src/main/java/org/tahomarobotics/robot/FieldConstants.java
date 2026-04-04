@@ -81,6 +81,16 @@ public final class FieldConstants {
             : poseX.lt(BLUE_TRENCH_LINE_X);
     }
 
+    public static boolean isOnPoachingSide(Pose2d pose) {
+        boolean isRedAlliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue)
+                == DriverStation.Alliance.Red;
+        Distance poseX = pose.getMeasureX();
+
+        return isRedAlliance
+            ? poseX.lt(BLUE_TRENCH_LINE_X)
+            : poseX.gt(RED_TRENCH_LINE_X);
+    }
+
     public static final Distance BLUE_TRENCH_LINE_X = Meters.of(5.25);
     public static final Distance RED_TRENCH_LINE_X = Meters.of(11.25);
 
