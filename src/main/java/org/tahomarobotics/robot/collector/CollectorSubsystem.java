@@ -325,10 +325,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
             leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
             rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
-            leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+            leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal,
+            leftPivotMotor.getTorqueCurrent(), rightPivotMotor.getTorqueCurrent());
             Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
             Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
             Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
+            Logger.recordOutput("Collector/Pivot/Right Torque Current", leftPivotMotor.getTorqueCurrent().getValue());
+            Logger.recordOutput("Collector/Pivot/Left Torque Current", rightPivotMotor.getTorqueCurrent().getValue());
         } else {
             BaseStatusSignal.refreshAll(leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
             rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
