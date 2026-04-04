@@ -101,8 +101,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum PivotState{
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
-        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
-        PUSHING(new TorqueCurrentFOC(PUSHING_TORQUE_CURRENT), STOWED_POSITION);
+        ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
