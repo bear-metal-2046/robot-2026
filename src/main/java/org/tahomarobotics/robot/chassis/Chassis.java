@@ -108,21 +108,26 @@ public class Chassis implements AutoCloseable {
                 .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> updateAimingMode(isPassing.getAsBoolean()))
+        () -> {
+            AimingMode mode;
+            if (isBackward.getAsBoolean()) {
+                mode = AimingMode.HUB_BACKWARDS;
+            }
+            else if (isPassing.getAsBoolean()) {
+                mode = getPassingSide(getPose());
+            }
+            else {
+                mode = AimingMode.HUB;
+            }
+            chassis.setAimingMode(mode);
+        })
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
 
-    private void updateAimingMode(boolean isPassing) {
-        if (isPassing) {
-            chassis.setAimingMode(getPassingSide(getPose()));
-        } else {
-            chassis.setAimingMode(AimingMode.HUB);
-        }
-    }
 
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
@@ -137,7 +142,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false, ()-> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     public Command xSwerve() {
@@ -264,7 +269,6 @@ public class Chassis implements AutoCloseable {
             return Commands.waitSeconds(0.1);
         }
     }
-
 
     public Command resetPoseCommand(PathPlannerPath path) {
         return runOnce(() -> {

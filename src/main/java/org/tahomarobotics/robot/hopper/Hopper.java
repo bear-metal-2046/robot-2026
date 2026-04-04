@@ -51,6 +51,11 @@ public class Hopper implements HopperIF {
                 .withName("Hopper index");
     }
 
+    public Command collect() {
+        return hopper.run(() -> hopper.setState(HopperState.COLLECTING)).finallyDo(this::idleBase)
+                .withName("Hopper collect");
+    }
+
     public Command eject() {
         return hopper.run(() -> hopper.setState(HopperState.EJECTING)).
                 finallyDo(this::idleBase);
@@ -82,6 +87,14 @@ public class Hopper implements HopperIF {
             combinedIndexTrigger = combinedIndexTrigger.or(t);
         }
         combinedIndexTrigger.whileTrue(index());
+    }
+
+    public void bindToCollectingTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(collect());
     }
 
     public void removeDefaultCommand() {

@@ -138,7 +138,7 @@ public class IndexerConstants {
                                         .withKP(0.016216)
                                         .withKS(0.062964)
                                         .withKV(0.25697)
-                                        .withKA(0.0059751)
+                                        .withKA(0.0059751*2)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.Clockwise_Positive))

@@ -53,6 +53,7 @@ public interface HopperIF {
     }
 
     default void bindToIndexingTriggers(Trigger... indexTriggers) {}
+    default void bindToCollectingTriggers(Trigger... indexTriggers) {}
 
     default void removeDefaultCommand() {}
 
