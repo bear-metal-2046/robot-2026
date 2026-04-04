@@ -322,21 +322,22 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         if (rightRollerMotor != null) {
-                    BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
-                    leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
-                    rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
-                    leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
-                Logger.recordOutput("Collector/Roller/Left Velocity", leftRollerVelocitySignal.getValue().in(RotationsPerSecond));
-                Logger.recordOutput("Collector/Roller/Left Voltage", leftRollerVoltageSignal.getValue());
-                Logger.recordOutput("Collector/Roller/Left Current", leftRollerCurrentSignal.getValue());
+            BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
+            leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
+            rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
+            leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+            Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
+            Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
+            Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
         } else {
-                    BaseStatusSignal.refreshAll(leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
-                    rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
-                    leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
+            BaseStatusSignal.refreshAll(leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
+            rightPivotVoltageSignal, rightPivotVelocitySignal, rightPivotCurrentSignal, rightPivotPositionSignal,
+            leftPivotVoltageSignal, leftPivotVelocitySignal, leftPivotCurrentSignal, leftPivotPositionSignal);
         }
-        Logger.recordOutput("Collector/Roller/Right Velocity", rightRollerVelocitySignal.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
-        Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
+        
+        Logger.recordOutput("Collector/Roller/Left Velocity", leftRollerVelocitySignal.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Collector/Roller/Left Voltage", leftRollerVoltageSignal.getValue());
+        Logger.recordOutput("Collector/Roller/Left Current", leftRollerCurrentSignal.getValue());
 
         Logger.recordOutput("Collector/Pivot/Right Velocity", rightPivotVelocitySignal.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Collector/Pivot/Right Voltage", rightPivotVoltageSignal.getValue());
@@ -363,7 +364,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 new SysIdRoutine.Mechanism(
                         (volts) -> {
                             leftRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
-                            rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
+                            if (rightRollerMotor != null) {
+                                rightRollerMotor.setControl(rollerVoltageOut.withOutput(volts.in(Volts)));
+                            }
                         },
                         null,
                         this)
@@ -393,8 +396,13 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return rightRollerCurrentSignal.getValue()
-            .plus(leftPivotCurrentSignal.getValue())
-            .plus(rightPivotCurrentSignal.getValue());
+        return rightRollerMotor != null
+            ? leftRollerCurrentSignal.getValue()
+                .plus(rightRollerCurrentSignal.getValue())
+                .plus(leftPivotCurrentSignal.getValue())
+                .plus(rightPivotCurrentSignal.getValue())
+            : leftRollerCurrentSignal.getValue()
+                .plus(leftPivotCurrentSignal.getValue())
+                .plus(rightPivotCurrentSignal.getValue());
     }
 }
