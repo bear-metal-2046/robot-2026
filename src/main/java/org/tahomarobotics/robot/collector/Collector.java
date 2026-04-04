@@ -92,11 +92,9 @@ public class Collector implements CollectorIF {
     public Command tushPush() {
         return collector.run(() -> {
                     collector.setPivotState(PUSHING);
-                    collector.setRollerState(COLLECTING);
                 })
                 .finallyDo(() -> {
                     collector.setPivotState(DEPLOYED);
-                    collector.setRollerState(IDLE);
                 });
     }
 
