@@ -79,8 +79,13 @@ public class Shooter implements ShooterIF {
             Distance distance = realDistance.minus(ShooterConstants.DISTANCE_FUDGE);
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
-
+            AngularVelocity passingVelocity = RotationsPerSecond.of(Math.min(
+            ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters), 
+                ShooterConstants.MAX_PASSING_VELOCITY.in(RotationsPerSecond)));
+            
+            if (FieldConstants.isOnPoachingSide(pose)) {
+                passingVelocity = ShooterConstants.PASSING_POACHING_SHOOTER_VELOCITY;
+            }
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
                 updateShooterMode(pose);
