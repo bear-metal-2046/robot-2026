@@ -414,7 +414,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/Aiming Target Pose", aimingMode.getTargetPose());
 
         sotmAdjustedPose = calculateSOTMAdjustedPose(aimingMode == AimingMode.PASS_BOTTOM || aimingMode == AimingMode.PASS_TOP);
-        aimingTargetAngle = sotmAdjustedPose.getTranslation().minus(aimingMode.getTargetPose().getTranslation()).getAngle();
+        aimingTargetAngle = aimingMode == AimingMode.HUB_BACKWARDS
+                ? getPose().getTranslation().minus(aimingTargetPose.getTranslation()).getAngle()
+                .rotateBy(Rotation2d.k180deg)
+                :  sotmAdjustedPose.getTranslation().minus(aimingTargetPose.getTranslation()).getAngle();
         
         // Aim the chassis while passing only if we are aiming in passing mode.
         if (aimingMode != AimingMode.PASS_BOTTOM && aimingMode != AimingMode.PASS_TOP || isAimingInPassingMode) {
@@ -677,7 +680,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         NO_AIM(new Pose2d(), new Pose2d()),
         HUB(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE),
         PASS_BOTTOM(FieldConstants.BLUE_OUTPOST_PASSING_POSE, FieldConstants.RED_OUTPOST_PASSING_POSE),
-        PASS_TOP(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE);
+        PASS_TOP(FieldConstants.BLUE_DEPOT_PASSING_POSE, FieldConstants.RED_DEPOT_PASSING_POSE),
+        HUB_BACKWARDS(FieldConstants.BLUE_HUB_POSE, FieldConstants.RED_HUB_POSE);
 
         private final Pose2d bluePose;
         private final Pose2d redPose;

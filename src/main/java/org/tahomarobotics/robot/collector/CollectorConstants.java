@@ -45,7 +45,7 @@ public class CollectorConstants {
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(1); 
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
-    static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
+    static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
     static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
@@ -54,6 +54,7 @@ public class CollectorConstants {
 
   
     static final Angle DEPLOYED_POSITION;
+    static final Angle TUSH_PUSH_POSITION = Degrees.of(95);
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
