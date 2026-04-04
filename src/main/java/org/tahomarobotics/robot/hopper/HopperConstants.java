@@ -31,6 +31,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 
 import static edu.wpi.first.units.Units.Amps;
+import static edu.wpi.first.units.Units.Rotation;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
 
@@ -43,6 +44,7 @@ public class HopperConstants {
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
 
     static final AngularVelocity INDEXING_VELOCITY;
+    static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(5);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
 
     private static final double NOMINAL_RANGE;
