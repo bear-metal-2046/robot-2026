@@ -201,7 +201,7 @@
   "folder": "anti disrupt",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -119.1974860460644
+    "rotation": 0.0
   },
   "useDefaultConstraints": true
 }
