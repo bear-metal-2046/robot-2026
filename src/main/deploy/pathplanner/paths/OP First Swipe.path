@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.480035714285714,
-        "y": 0.4393928571428569
+        "x": 4.633392645314355,
+        "y": 0.6189561091340454
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.766558695037293,
-        "y": 0.5612564695599611
+        "x": 4.919915545159149,
+        "y": 0.7408199117771836
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "trench start"
     },
     {
       "anchor": {
@@ -136,7 +136,7 @@
   "folder": "devious shenanigans",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 45.0
   },
   "useDefaultConstraints": true
 }
