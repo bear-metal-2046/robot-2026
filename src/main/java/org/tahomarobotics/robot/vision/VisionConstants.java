@@ -69,7 +69,7 @@ public class VisionConstants {
         "limelight-right",
         new Transform3d(
                     new Translation3d(0.13, -0.37, 0.49),
-                    new Rotation3d(0.028, -0.284, 1.535)
+                    new Rotation3d(0.013, -0.269, 1.578)
         )
     );
 
