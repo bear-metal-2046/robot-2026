@@ -25,6 +25,7 @@ package org.tahomarobotics.robot.collector;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static org.tahomarobotics.robot.collector.CollectorConstants.TUSH_PUSH_POSITION;
@@ -92,7 +93,7 @@ public class Collector implements CollectorIF {
 
     public Command tushPush() {
         return collector.runOnce(() -> collector.setPivotState(STOWED))
-                .alongWith(collector.run(() -> collector.setRollerState(COLLECTING))
+                .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING))
                     .until(() -> collector.getPivotAngle().gt(TUSH_PUSH_POSITION))
                     .finallyDo(() -> collector.setRollerState(IDLE)))
                 .finallyDo(() -> collector.setPivotState(DEPLOYED));
