@@ -284,8 +284,7 @@ public class Autonomous {
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-        
-        
+
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
     }
 
@@ -295,10 +294,11 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegOpDisrupt = Commands.sequence(
-            startToShoot("OP First Swipe", startingPoints, pathPoses, mirrored, 3.5)
+            startToShoot("OP First Swipe", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
-                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming));
-        
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
         return new AutoPath(name, bootlegOpDisrupt, startingPoints, pathPoses);
     }

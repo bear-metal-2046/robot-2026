@@ -64,16 +64,32 @@
     },
     {
       "anchor": {
-        "x": 2.9575714285714283,
-        "y": 2.5611249999999997
+        "x": 4.60111506524318,
+        "y": 2.415741399762752
       },
       "prevControl": {
-        "x": 4.48276393831554,
-        "y": 1.834744958481613
+        "x": 6.214994068801899,
+        "y": 2.5448517200474496
+      },
+      "nextControl": {
+        "x": 3.9044792812169837,
+        "y": 2.3600105370406563
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.256215895610914,
+        "y": 2.017651245551601
+      },
+      "prevControl": {
+        "x": 3.9017674970344016,
+        "y": 2.275871886120997
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Citrus Shoot"
     }
   ],
   "rotationTargets": [
@@ -86,17 +102,24 @@
       "rotationDegrees": 62.69873484489062
     },
     {
-      "waypointRelativePos": 2.8,
-      "rotationDegrees": 100.0
+      "waypointRelativePos": 3.8809946714031995,
+      "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 3.4387211367673216,
-      "rotationDegrees": -156.15743122664992
+      "waypointRelativePos": 4.094138543516871,
+      "rotationDegrees": 180.0
     }
   ],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [],
+  "eventMarkers": [
+    {
+      "name": "",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
   "globalConstraints": {
     "maxVelocity": 10.0,
     "maxAcceleration": 11.0,
@@ -107,7 +130,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -137.04540848888723
+    "rotation": -131.42366562500266
   },
   "reversed": false,
   "folder": "devious shenanigans",
