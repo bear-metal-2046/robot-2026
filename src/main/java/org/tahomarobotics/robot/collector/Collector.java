@@ -92,7 +92,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        return collector.runOnce(() -> collector.setPivotState(STOWED))
+        return collector.run(() -> collector.setPivotState(STOWED))
                 .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING))
                     .until(() -> collector.getPivotAngle().gt(TUSH_PUSH_POSITION))
                     .finallyDo(() -> collector.setRollerState(IDLE)))
