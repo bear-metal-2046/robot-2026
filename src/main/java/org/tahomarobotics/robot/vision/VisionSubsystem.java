@@ -139,8 +139,12 @@ public class VisionSubsystem extends AbstractSubsystem {
 
         if (avgAmbiguity > 0.5) {
             int failedUpdatesCount = failedUpdates.get(cameraName);
-            Logger.recordOutput("Vision/" + cameraName + "/Failed Updates", failedUpdatesCount);
+            Logger.recordOutput("Vision/" + cameraName + "/Failed MT1 Updates", failedUpdatesCount);
             failedUpdates.put(cameraName, failedUpdatesCount + 1);
+
+            // Accept MT2 position even if the tag was too ambiguous for MT1
+            Vector<N3> standardDeviations = VisionConstants.ENABLED_STANDARD_DEVIATIONS;
+            visionMeasurementConsumer.accept(mt2Pose.poseEstimate().pose, mt2Pose.poseEstimate().timestampSeconds, standardDeviations);
             return;
         }
 
