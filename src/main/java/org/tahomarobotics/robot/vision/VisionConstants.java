@@ -60,16 +60,16 @@ public class VisionConstants {
     public static final CameraConfiguration LEFT_HINDENBEARG_CAMERA = new CameraConfiguration(
         "limelight-left",
         new Transform3d(
-                    new Translation3d(0.13, 0.37, 0.49),
-                    new Rotation3d(0.013, -0.269, -1.578)
+                    new Translation3d(0.081915, 0.3399536, 0.5329174),
+                    new Rotation3d(0, -0.2617993878, -1.5707963268)
         )
     );
 
     public static final CameraConfiguration RIGHT_HINDENBEARG_CAMERA = new CameraConfiguration(
         "limelight-right",
         new Transform3d(
-                    new Translation3d(0.13, -0.37, 0.49),
-                    new Rotation3d(0.013, -0.269, 1.578)
+                    new Translation3d(0.081915, -0.3399536, 0.5329174),
+                    new Rotation3d(0, -0.2617993878, 1.5707963268)
         )
     );
 
