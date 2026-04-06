@@ -113,16 +113,16 @@ public class ChassisConstants {
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLimit(Amps.of(60))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(40)) // default
-                        .withSupplyCurrentLimitEnable(false)) // disable drive current limit by default so we don't use it in auto
+                        .withSupplyCurrentLowerLimit(Amps.of(60)) // default
+                        .withSupplyCurrentLimitEnable(true)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLimit(Amps.of(60))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(40))); // default
+                        .withSupplyCurrentLowerLimit(Amps.of(60))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
@@ -138,6 +138,11 @@ public class ChassisConstants {
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
+
+        public static final CurrentLimitsConfigs lowerCurrentLimitsConfig = new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(Amps.of(40))
+            .withSupplyCurrentLowerTime(Seconds.of(0.1))
+            .withSupplyCurrentLowerLimit(Amps.of(40));
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)

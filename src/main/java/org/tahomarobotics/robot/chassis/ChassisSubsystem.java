@@ -720,7 +720,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void setSupplyCurrentLimitEnabled(boolean enabled) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
             var driveMotor = module.getDriveMotor();
-            CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
+            CurrentLimitsConfigs cfg = lowerCurrentLimitsConfig;
             driveMotor.getConfigurator().refresh(cfg, 0.01);
             driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
         }
