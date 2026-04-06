@@ -141,6 +141,14 @@ public class OI {
 
         manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
 
+        // Up D-Pad - Increase Distance Fudge
+
+        manipController.povUp().onTrue(shooter.increaseFudgeCommand());
+
+        // Down D-Pad - Decrease Distance Fudge
+
+        manipController.povDown().onTrue(shooter.decreaseFudgeCommand());
+
         // -- Simulation Controller Bindings --
 
         if (Robot.isSimulation()) {
