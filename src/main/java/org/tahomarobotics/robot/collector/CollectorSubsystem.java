@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 
@@ -211,6 +213,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         //creates and binds a zeroing command to run the first time the robot is enabled
         setupZeroing();
+
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> disableFasterCollector(true)));
+
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
@@ -232,6 +237,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         .andThen(Commands.waitSeconds(1)))
                 .andThen(Commands.runOnce(() -> setPivotState(CollectorSubsystem.PivotState.STOWED)))
                 .withName("collectorPivotSystemCheck");
+    }
+
+    public void disableFasterCollector(boolean enabled) {
+        CurrentLimitsConfigs cfg = new CurrentLimitsConfigs().withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT);
+        leftRollerMotor.getConfigurator().refresh(cfg, 0.01);
+        leftRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+        rightRollerMotor.getConfigurator().refresh(cfg, 0.01);
+        rightRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
     }
 
     private SystemCheckMotor[] getSystemCheckMotors() {
