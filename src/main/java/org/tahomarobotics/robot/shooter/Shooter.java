@@ -61,11 +61,11 @@ public class Shooter implements ShooterIF {
         }).ignoringDisable(true));
         SmartDashboard.putNumber("Shooter Angle", 0);
 
-        SmartDashboard.putData("Set Backwards Shooting Velocity", Commands.runOnce(() -> {
+        SmartDashboard.putData("Toggle Backwards Shooting Velocity", Commands.runOnce(() -> {
             isUsingBackwardsShootingVelocity = !isUsingBackwardsShootingVelocity;
             SmartDashboard.putBoolean("Is Using Backwards Shooting Velocity", isUsingBackwardsShootingVelocity);
         }).ignoringDisable(true));
-        SmartDashboard.putNumber("Backwards Shooting", 0);
+        SmartDashboard.putNumber("Backwards Shot Velocity", 0);
     }
 
 
@@ -100,9 +100,10 @@ public class Shooter implements ShooterIF {
 
             if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
-                    isUsingBackwardsShootingVelocity ?
-                        ShooterConstants.BACKWARDS_SHOT_SPEED:
-                        RotationsPerSecond.of(SmartDashboard.getNumber("Backwards Shooting", 0)), ShooterConstants.HOOD_BACKWARDS_ANGLE
+                    isUsingBackwardsShootingVelocity
+                        ? ShooterConstants.BACKWARDS_SHOT_SPEED
+                        : RotationsPerSecond.of(SmartDashboard.getNumber("Backwards Shot Velocity", 0)),
+                        ShooterConstants.HOOD_BACKWARDS_ANGLE
                 );
             } else if (shooter.isPassing()) {
                 solution = new ShooterConstants.ShooterSolution(
