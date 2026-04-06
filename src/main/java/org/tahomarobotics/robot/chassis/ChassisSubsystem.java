@@ -720,9 +720,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     public void setSupplyCurrentLimitEnabled(boolean enabled) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
             var driveMotor = module.getDriveMotor();
+            var steerMotor = module.getSteerMotor();
             CurrentLimitsConfigs cfg = lowerCurrentLimitsConfig;
             driveMotor.getConfigurator().refresh(cfg, 0.01);
             driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+            steerMotor.getConfigurator().refresh(cfg, 0.01);
+            steerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
         }
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
