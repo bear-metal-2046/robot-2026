@@ -76,7 +76,7 @@ public class Shooter implements ShooterIF {
             Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
             Distance realDistance = getDistanceToHub(predictedPose);
-            Distance distance = realDistance.minus(ShooterConstants.DISTANCE_FUDGE);
+            Distance distance = realDistance.minus(shooter.getDistanceFudge());
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
             AngularVelocity passingVelocity = RotationsPerSecond.of(Math.min(
@@ -141,6 +141,13 @@ public class Shooter implements ShooterIF {
             .andThen(aimShooter(poseSupplier, poseSupplier))
             .finallyDo(() -> updateShooterMode(poseSupplier.get()))
             .withName("Shoot Backwards");
+    }
+
+    public Command increaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(6)));
+    }
+    public Command decreaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(6)));
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {

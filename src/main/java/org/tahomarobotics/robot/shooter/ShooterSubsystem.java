@@ -77,7 +77,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
     private boolean isHoodZeroed = false;
-
+    private Distance distanceFudge = Inches.of(0);
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
@@ -296,6 +296,18 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+    }
+
+    public void increaseFudge(Distance amount){
+        distanceFudge = distanceFudge.plus(amount);
+        Logger.recordOutput("Shooter/Fudge", distanceFudge);
+    }
+    public void decreaseFudge(Distance amount){
+        distanceFudge = distanceFudge.minus(amount);
+        Logger.recordOutput("Shooter/Fudge", distanceFudge);
+    }
+    public Distance getDistanceFudge(){
+        return distanceFudge;
     }
 
     @Override
