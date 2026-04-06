@@ -90,10 +90,16 @@ public class OI {
                 driverController::getRightX);
 
         // Hold RB - Aim Shooter
-        driverController.rightBumper().whileTrue(
+        driverController.rightBumper().and(driverController.b().negate()).whileTrue(
                 shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose)
-                .alongWith(chassis.aimChassis(shooter.isPassing())));
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter.isBackward())));
 
+        // Hold RB and b - Shoot and Aim Backwards
+        driverController.rightBumper().and(driverController.b()).whileTrue(
+                shooter.shootBackwards(chassis::getPose)
+                    .alongWith(chassis.aimChassis(shooter.isPassing(),shooter.isBackward())));
+
+        // Hold b - Shoot Backwards
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
 
