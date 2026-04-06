@@ -28,6 +28,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
+import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.*;
 
 import static edu.wpi.first.units.Units.*;
@@ -50,12 +51,15 @@ public class CollectorConstants {
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
     static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
 
-
-
+    // Tush Push Dynamic Motion Magic Voltage Constants
+    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.5);
+    static final AngularAcceleration TUSH_PUSH_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
+    static final Velocity<AngularAccelerationUnit> TUSH_PUSH_JERK = RotationsPerSecondPerSecond.per(Second).of(5000);
   
     static final Angle DEPLOYED_POSITION;
-    static final Angle TUSH_PUSH_POSITION = Degrees.of(30);
     static final Angle STOWED_POSITION = Degrees.of(107);
+    static final Angle TUSH_PUSH_POSITION = STOWED_POSITION;
+    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
     static final double ZEROING_DELAY = 0.1; //seconds
