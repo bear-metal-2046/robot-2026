@@ -91,7 +91,7 @@ public class HopperConstants {
                                                 .withKP(0.11648)
                                                 .withKS(0.23188)
                                                 .withKV(0.1256)
-                                                .withKA(0.012045)
+                                                .withKA(0.012045*2)
                                 ).withMotorOutput(new MotorOutputConfigs()
                                         .withNeutralMode(NeutralModeValue.Coast)
                                         .withInverted(InvertedValue.CounterClockwise_Positive))
