@@ -1,0 +1,174 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.6118742586002375,
+        "y": 0.5974377224199281
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 6.596445899000169,
+        "y": 0.6446244704287403
+      },
+      "isLocked": false,
+      "linkedName": "45deg starting"
+    },
+    {
+      "anchor": {
+        "x": 7.443982142857143,
+        "y": 1.4759642857142854
+      },
+      "prevControl": {
+        "x": 6.886570649271588,
+        "y": 1.1329418281231742
+      },
+      "nextControl": {
+        "x": 8.286196428571428,
+        "y": 1.9942499999999996
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.767910714285714,
+        "y": 3.7596607142857144
+      },
+      "prevControl": {
+        "x": 9.241785714285715,
+        "y": 2.9984285714285717
+      },
+      "nextControl": {
+        "x": 7.189878986502627,
+        "y": 4.0582045736901655
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.067285714285714,
+        "y": 3.079410714285714
+      },
+      "prevControl": {
+        "x": 6.429992642167586,
+        "y": 3.3145027107004794
+      },
+      "nextControl": {
+        "x": 5.443343206717114,
+        "y": 2.6749963552632963
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.590355871886122,
+        "y": 2.469537366548043
+      },
+      "prevControl": {
+        "x": 5.007639921506951,
+        "y": 2.6021186253562605
+      },
+      "nextControl": {
+        "x": 4.331033076001188,
+        "y": 2.3871442275164116
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.256215895610914,
+        "y": 2.017651245551601
+      },
+      "prevControl": {
+        "x": 4.652632176060192,
+        "y": 2.527671973741221
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Citrus Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.85,
+      "rotationDegrees": 31.436507783256673
+    },
+    {
+      "waypointRelativePos": 1.2165775401069514,
+      "rotationDegrees": 36.2282870377206
+    },
+    {
+      "waypointRelativePos": 1.634103019538188,
+      "rotationDegrees": 95.24883559423758
+    },
+    {
+      "waypointRelativePos": 2.3235294117647056,
+      "rotationDegrees": -146.88389490390128
+    },
+    {
+      "waypointRelativePos": 2.8475935828877006,
+      "rotationDegrees": -150.0
+    },
+    {
+      "waypointRelativePos": 3.783422459893049,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 4.4572192513369,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 1.35,
+      "maxWaypointRelativePos": 2.2237288135593225,
+      "constraints": {
+        "maxVelocity": 2.5,
+        "maxAcceleration": 6.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 720.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    },
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 1.15,
+      "constraints": {
+        "maxVelocity": 10.0,
+        "maxAcceleration": 11.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 720.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 6.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -131.42366562500266
+  },
+  "reversed": false,
+  "folder": "bear bump",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 45.0
+  },
+  "useDefaultConstraints": false
+}
