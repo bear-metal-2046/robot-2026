@@ -298,6 +298,13 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
     }
 
+    public void increaseFudge(Distance amount){
+        DISTANCE_FUDGE = DISTANCE_FUDGE.plus(amount);
+    }
+    public void decreaseFudge(Distance amount){
+        DISTANCE_FUDGE = DISTANCE_FUDGE.minus(amount);
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(

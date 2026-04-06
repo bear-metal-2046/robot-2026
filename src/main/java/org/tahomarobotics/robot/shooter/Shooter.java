@@ -143,6 +143,13 @@ public class Shooter implements ShooterIF {
             .withName("Shoot Backwards");
     }
 
+    public Command increaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(.02)));
+    }
+    public Command decreaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(0.02)));
+    }
+
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
         return () -> FieldConstants.isOnScoringSide(pose);
     }
