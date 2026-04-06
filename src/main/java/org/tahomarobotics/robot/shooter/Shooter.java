@@ -144,10 +144,10 @@ public class Shooter implements ShooterIF {
     }
 
     public Command increaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(.02)));
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(6)));
     }
     public Command decreaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(0.02)));
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(6)));
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {

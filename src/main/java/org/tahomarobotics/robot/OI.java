@@ -143,11 +143,11 @@ public class OI {
 
         // Up D-Pad - Increase Distance Fudge
 
-        manipController.povUp().whileTrue(shooter.increaseFudgeCommand());
+        manipController.povUp().onTrue(shooter.increaseFudgeCommand());
 
         // Down D-Pad - Decrease Distance Fudge
 
-        manipController.povDown().whileTrue(shooter.decreaseFudgeCommand());
+        manipController.povDown().onTrue(shooter.decreaseFudgeCommand());
 
         // -- Simulation Controller Bindings --
 
