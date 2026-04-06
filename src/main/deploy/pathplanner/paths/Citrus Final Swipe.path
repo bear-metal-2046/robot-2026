@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.256215895610914,
-        "y": 2.017651245551601
+        "x": 3.0429707792207794,
+        "y": 1.4759642857142854
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.8790391459074738,
-        "y": 1.2645077105575329
+        "x": 1.6657940295173392,
+        "y": 0.7228207507202171
       },
       "isLocked": false,
       "linkedName": "Citrus Shoot"
@@ -123,7 +123,7 @@
   "folder": "lemon",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -124.88080141783718
+    "rotation": -117.29437814195053
   },
   "useDefaultConstraints": true
 }
