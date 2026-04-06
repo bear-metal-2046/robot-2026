@@ -83,6 +83,9 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Bear BUMP Auto (Outpost Side)", bootlegBearBumpAuto(false));
         autoChooser.addOption("Bootleg Bear BUMP Auto (Depot Side)", bootlegBearBumpAuto(true));
 
+        autoChooser.addOption("Bootleg Bear Trench Auto (Outpost Side)", bootlegBearTrenchAuto(false));
+        autoChooser.addOption("Bootleg Bear Trench Auto (Depot Side)", bootlegBearTrenchAuto(true));
+
         var selected = autoChooser.getSelected();
 
         if (selected == null) {
@@ -305,7 +308,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegBearBumpAuto = Commands.sequence(
-            startToShoot("Bear Bump First Swipe", startingPoints, pathPoses, mirrored, 3.5, 0.2),
+            startToShoot("Bear Bump First Swipe", startingPoints, pathPoses, mirrored, 3.5, 0.02),
             collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
@@ -314,6 +317,23 @@ public class Autonomous {
         
         return new AutoPath(name, bootlegBearBumpAuto, startingPoints, pathPoses);
     }
+
+        private AutoPath bootlegBearTrenchAuto(boolean mirrored) {
+        String name = "Bootleg Bear Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegBearTrenchAuto = Commands.sequence(
+            startToShoot("Bear Trench First Swipe", startingPoints, pathPoses, mirrored, 3.5, 0.02),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        
+        return new AutoPath(name, bootlegBearTrenchAuto, startingPoints, pathPoses);
+    }
+    
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
