@@ -77,7 +77,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
     private boolean isHoodZeroed = false;
-
+    private Distance distanceFudge = Inches.of(0);
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
@@ -299,12 +299,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public void increaseFudge(Distance amount){
-        DISTANCE_FUDGE = DISTANCE_FUDGE.plus(amount);
-        Logger.recordOutput("Shooter/Fudge", ShooterConstants.DISTANCE_FUDGE);
+        distanceFudge = distanceFudge.plus(amount);
+        Logger.recordOutput("Shooter/Fudge", distanceFudge);
     }
     public void decreaseFudge(Distance amount){
-        DISTANCE_FUDGE = DISTANCE_FUDGE.minus(amount);
-        Logger.recordOutput("Shooter/Fudge", ShooterConstants.DISTANCE_FUDGE);
+        distanceFudge = distanceFudge.minus(amount);
+        Logger.recordOutput("Shooter/Fudge", distanceFudge);
     }
 
     @Override

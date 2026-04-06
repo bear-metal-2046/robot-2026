@@ -66,7 +66,6 @@ public class ShooterConstants {
     public static final Time SHOOT_TOF = Seconds.of(1.033);
     public static final Time PASS_TOF = Seconds.of(1.033);
 
-    protected static Distance DISTANCE_FUDGE = Inches.of(0);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
