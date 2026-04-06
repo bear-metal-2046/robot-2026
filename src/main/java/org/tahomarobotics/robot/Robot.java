@@ -54,7 +54,7 @@ public class Robot extends LoggedRobot {
         if (Robot.isSimulation()) {
             PerformanceMonitor.registerTask("Simulation/Total", PerformanceMonitor.PERIOD_SLOW_MS);
         }
-
+        
         Logger.addDataReceiver(new NT4Publisher());
 
         this.robotContainer = new RobotContainer();
