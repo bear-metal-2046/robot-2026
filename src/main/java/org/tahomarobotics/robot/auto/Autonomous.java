@@ -188,7 +188,7 @@ public class Autonomous {
             .alongWith(Commands.waitSeconds(1)
                 .andThen(chassis.enableCurrentLimits()))
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
-                .andThen(collector.tushPush())
+                .andThen(collector.tushPush()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
 
