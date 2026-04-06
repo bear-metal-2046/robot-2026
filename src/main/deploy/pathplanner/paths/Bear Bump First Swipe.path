@@ -3,45 +3,45 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.6118742586002375,
+        "x": 4.612,
         "y": 0.5974377224199281
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.903582443653619,
-        "y": 0.5221233689205222
+        "x": 6.596571640399931,
+        "y": 0.6446244704287403
       },
       "isLocked": false,
       "linkedName": "45deg starting"
     },
     {
       "anchor": {
-        "x": 7.495338078291816,
-        "y": 1.3936180308422308
+        "x": 7.443982142857143,
+        "y": 1.4759642857142854
       },
       "prevControl": {
-        "x": 7.274631955000314,
-        "y": 1.2761922792302602
+        "x": 6.886570649271588,
+        "y": 1.1329418281231742
       },
       "nextControl": {
-        "x": 9.160573017285206,
-        "y": 2.279599178105406
+        "x": 8.286196428571428,
+        "y": 1.9942499999999996
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.9902609727164915,
-        "y": 3.8467141162514817
+        "x": 7.767910714285714,
+        "y": 3.7596607142857144
       },
       "prevControl": {
-        "x": 8.855809356377014,
-        "y": 3.8027031814890817
+        "x": 9.241785714285715,
+        "y": 2.9984285714285717
       },
       "nextControl": {
-        "x": 7.35546856465006,
-        "y": 3.8789916963226565
+        "x": 7.189878986502627,
+        "y": 4.0582045736901655
       },
       "isLocked": false,
       "linkedName": null
@@ -95,19 +95,19 @@
   "rotationTargets": [
     {
       "waypointRelativePos": 0.85,
-      "rotationDegrees": 49.98780478669822
+      "rotationDegrees": 31.436507783256673
     },
     {
       "waypointRelativePos": 1.2165775401069514,
-      "rotationDegrees": 47.47435542376417
+      "rotationDegrees": 36.2282870377206
     },
     {
       "waypointRelativePos": 1.634103019538188,
-      "rotationDegrees": 113.21264322822861
+      "rotationDegrees": 95.24883559423758
     },
     {
       "waypointRelativePos": 2.3235294117647056,
-      "rotationDegrees": -153.49800531289983
+      "rotationDegrees": -146.88389490390128
     },
     {
       "waypointRelativePos": 2.8475935828877006,
@@ -162,7 +162,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -131.42366562500266
+    "rotation": -124.88080141783718
   },
   "reversed": false,
   "folder": "bear bump",

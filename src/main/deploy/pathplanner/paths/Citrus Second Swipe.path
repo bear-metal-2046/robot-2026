@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 6.132071428575414,
-        "y": 0.5365714285674958
+        "y": 0.5365714285674957
       },
       "nextControl": {
         "x": 6.239597228091824,
@@ -165,13 +165,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -131.42366562500266
+    "rotation": -124.88080141783718
   },
   "reversed": false,
   "folder": "lemon",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -131.42366562500266
+    "rotation": -124.88080141783718
   },
   "useDefaultConstraints": false
 }
