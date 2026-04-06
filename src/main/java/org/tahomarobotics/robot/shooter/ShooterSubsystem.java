@@ -306,6 +306,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         distanceFudge = distanceFudge.minus(amount);
         Logger.recordOutput("Shooter/Fudge", distanceFudge);
     }
+    public Distance getDistanceFudge(){
+        return distanceFudge;
+    }
 
     @Override
     public void subsystemPeriodic() {
