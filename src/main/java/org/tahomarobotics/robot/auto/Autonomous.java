@@ -89,8 +89,8 @@ public class Autonomous {
         autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchAuto(false));
         autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchAuto(true));
 
-        autoChooser.addOption("Compatible Bump (Outpost Side)", compatibleBumpAuto(false));
-        autoChooser.addOption("Compatible Bump (Depot Side)", compatibleBumpAuto(true));
+        autoChooser.addOption("Compatible Bump (Outpost Side)", compatibleReturnToBumpAuto(false));
+        autoChooser.addOption("Compatible Bump (Depot Side)", compatibleReturnToBumpAuto(true));
 
 
 
@@ -357,39 +357,36 @@ public class Autonomous {
                 return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
     }
 
-    /*private AutoPath compatibleTrenchAuto(boolean mirrored) {
-        String name = "Compatible Trench Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-
-        Command bootlegTrenchAuto = Commands.sequence(
-                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
-                plowToShoot("Plow Center Though Trench to Low Shoot", startingPoints, pathPoses, mirrored),
-                shootToCollect("Low Shoot to Depot", startingPoints, pathPoses, mirrored),
-                returnToShoot("Depot to Low Shoot", startingPoints, pathPoses, mirrored))
-                    .withName(name)
-                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-        return new AutoPath(name,  bootlegTrenchAuto, startingPoints, pathPoses);
-    }
-    */
-
-
-    private AutoPath compatibleBumpAuto(boolean mirrored) {
-        String name = "Compatible Bump Auto";
+    private AutoPath compatibleReturnToBumpAuto(boolean mirrored) {
+        String name = "Compatible return To Bump Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegBumpAuto = Commands.sequence(
-                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
-                plowToShoot("Plow Center over Bump to Center Shoot", startingPoints, pathPoses, mirrored),
-                shootToCollect("Center Shoot to Depot", startingPoints, pathPoses, mirrored),
-                returnToShoot("Depot to Center Shoot", startingPoints, pathPoses, mirrored))
+                        startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
+                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
+                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                 .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
+
     }
+//    private AutoPath compatibleBumpAuto(boolean mirrored) {
+//        String name = "Compatible Bump Auto";
+//        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+//        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+//
+//        Command bootlegBumpAuto = Commands.sequence(
+//                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
+//                plowToShoot("Plow Center over Bump to Center Shoot", startingPoints, pathPoses, mirrored),
+//                shootToCollect("Center Shoot to Depot", startingPoints, pathPoses, mirrored),
+//                returnToShoot("Depot to Center Shoot", startingPoints, pathPoses, mirrored))
+//                .withName(name)
+//                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+//
+//        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
+//    }
     
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
