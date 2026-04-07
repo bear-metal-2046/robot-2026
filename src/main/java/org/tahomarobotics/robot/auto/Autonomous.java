@@ -77,11 +77,21 @@ public class Autonomous {
         
         autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
-        
+
         autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
         
         autoChooser.addOption("Are you faster than the bear? (Outpost Side)", bootlegBearBumpAuto(false));
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bootlegBearBumpAuto(true));
+
+        autoChooser.addOption("Speedy Trench (Outpost Side)", bootlegBearTrenchAuto(false));
+        autoChooser.addOption("Speedy Trench (Depot Side)", bootlegBearTrenchAuto(true));
+
+        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchAuto(false));
+        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchAuto(true));
+
+        autoChooser.addOption("Compatible Bump (Outpost Side)", compatibleBumpAuto(false));
+        autoChooser.addOption("Compatible Bump (Depot Side)", compatibleBumpAuto(true));
+
 
 
         var selected = autoChooser.getSelected();
@@ -315,6 +325,53 @@ public class Autonomous {
         
         
         return new AutoPath(name, bootlegBearBumpAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath bootlegBearTrenchAuto(boolean mirrored) {
+        String name = "Bootleg Bear Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegBearTrenchAuto = Commands.sequence(
+                startToShoot("Bear Trench First Swipe", startingPoints, pathPoses, mirrored, 3.5),
+                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                    .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegBearTrenchAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath compatibleTrenchAuto(boolean mirrored) {
+        String name = "Compatible Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegTrenchAuto = Commands.sequence(
+                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
+                plowToShoot("Plow Center Though Trench to Low Shoot", startingPoints, pathPoses, mirrored),
+                shootToCollect("Low Shoot to Depot", startingPoints, pathPoses, mirrored),
+                returnToShoot("Depot to Low Shoot", startingPoints, pathPoses, mirrored))
+                    .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name,  bootlegTrenchAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath compatibleBumpAuto(boolean mirrored) {
+        String name = "Compatible Bump Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegBumpAuto = Commands.sequence(
+                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
+                plowToShoot("Plow Center over Bump to Center Shoot", startingPoints, pathPoses, mirrored),
+                shootToCollect("Center Shoot to Depot", startingPoints, pathPoses, mirrored),
+                returnToShoot("Depot to Center Shoot", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
     }
     
     private Command shootContinuously() {
