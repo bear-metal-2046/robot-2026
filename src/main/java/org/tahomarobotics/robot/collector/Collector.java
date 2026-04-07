@@ -99,6 +99,10 @@ public class Collector implements CollectorIF {
             .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 
+    public Command disableFastCollect() {
+        return Commands.runOnce(() -> collector.disableFasterCollector(true));
+    }
+
 
     public Trigger isCollecting() {
         return isCollecting;
