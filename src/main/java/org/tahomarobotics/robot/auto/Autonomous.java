@@ -324,7 +324,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegOpDisrupt = Commands.sequence(
-            startToShoot("steal it all", startingPoints, pathPoses, mirrored, 3.5),
+            startToShoot("OP First Swipe", startingPoints, pathPoses, mirrored, 3.5),
             collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
