@@ -348,6 +348,21 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegTrenchAuto = Commands.sequence(
+                startToShoot("Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3.5),
+                shootToCollect("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
+                returnToShoot("Compatable Depot to Trench Shoot", startingPoints, pathPoses, mirrored))
+                        .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+                return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
+    }
+
+    /*private AutoPath compatibleTrenchAuto(boolean mirrored) {
+        String name = "Compatible Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegTrenchAuto = Commands.sequence(
                 startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
                 plowToShoot("Plow Center Though Trench to Low Shoot", startingPoints, pathPoses, mirrored),
                 shootToCollect("Low Shoot to Depot", startingPoints, pathPoses, mirrored),
@@ -357,6 +372,8 @@ public class Autonomous {
 
         return new AutoPath(name,  bootlegTrenchAuto, startingPoints, pathPoses);
     }
+    */
+
 
     private AutoPath compatibleBumpAuto(boolean mirrored) {
         String name = "Compatible Bump Auto";
