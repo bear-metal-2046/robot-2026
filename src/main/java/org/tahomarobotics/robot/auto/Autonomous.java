@@ -86,14 +86,23 @@ public class Autonomous {
         autoChooser.addOption("Speedy Trench (Outpost Side)", bootlegBearTrenchAuto(false));
         autoChooser.addOption("Speedy Trench (Depot Side)", bootlegBearTrenchAuto(true));
 
-        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchAuto(false));
-        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchAuto(true));
+        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchWithDepotTrenchShootAuto(false));
+        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchWithDepotTrenchShootAuto(true));
 
-        autoChooser.addOption("Compatible Return To Bump (Outpost Side)", compatibleReturnToBumpAuto(false));
-        autoChooser.addOption("Compatible Return Bump (Depot Side)", compatibleReturnToBumpAuto(true));
+        autoChooser.addOption("Compatible Return To Bump (Outpost Side)", compatibleReturnToBumpWithDepotBumpShootAuto(false));
+        autoChooser.addOption("Compatible Return To Bump (Depot Side)", compatibleReturnToBumpWithDepotBumpShootAuto(true));
 
-        autoChooser.addOption("Compatible Double Bump (Outpost Side)", compatibleStayAtBumpAuto(false));
-        autoChooser.addOption("Compatible Double Bump (Depot Side)", compatibleStayAtBumpAuto(true));
+        autoChooser.addOption("Compatible Double Bump (Outpost Side)", compatibleStayAtBumpWithDepotBumpShootAuto(false));
+        autoChooser.addOption("Compatible Double Bump (Depot Side)", compatibleStayAtBumpWithDepotBumpShootAuto(true));
+
+        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchWithDepotBumpShootAuto(false));
+        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchWithDepotBumpShootAuto(true));
+
+        autoChooser.addOption("Compatible Return To Bump (Outpost Side)", compatibleReturnToBumpWithDepotTrenchShootAuto(false));
+        autoChooser.addOption("Compatible Return To Bump (Depot Side)", compatibleReturnToBumpWithDepotTrenchShootAuto(true));
+
+        autoChooser.addOption("Compatible Double Bump (Outpost Side)", compatibleStayAtBumpWithDepotTrenchShootAuto(false));
+        autoChooser.addOption("Compatible Double Bump (Depot Side)", compatibleStayAtBumpWithDepotTrenchShootAuto(true));
 
 
         var selected = autoChooser.getSelected();
@@ -344,7 +353,7 @@ public class Autonomous {
         return new AutoPath(name, bootlegBearTrenchAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath compatibleTrenchAuto(boolean mirrored) {
+    private AutoPath compatibleTrenchWithDepotTrenchShootAuto(boolean mirrored) {
         String name = "Compatible Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
@@ -359,35 +368,82 @@ public class Autonomous {
                 return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath compatibleReturnToBumpAuto(boolean mirrored) {
+    private AutoPath compatibleReturnToBumpWithDepotBumpShootAuto(boolean mirrored) {
         String name = "Compatible return To Bump Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command bootlegBumpAuto = Commands.sequence(
+        Command bootlegReturnToBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
                         shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
                         returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                 .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
-        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
+        return new AutoPath(name, bootlegReturnToBumpAuto, startingPoints, pathPoses);
 
     }
 
-    private AutoPath compatibleStayAtBumpAuto(boolean mirrored) {
+    private AutoPath compatibleStayAtBumpWithDepotBumpShootAuto(boolean mirrored) {
         String name = "Compatible Stay at Bump Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command bootlegBumpAuto = Commands.sequence(
+        Command bootlegDoubleBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
                         shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
                         returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
                 .withName(name)
                 .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
-        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
+        return new AutoPath(name, bootlegDoubleBumpAuto, startingPoints, pathPoses);
+
+    }
+
+    private AutoPath compatibleTrenchWithDepotBumpShootAuto(boolean mirrored) {
+        String name = "Compatible Trench Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegTrenchAuto = Commands.sequence(
+                        startToShoot("Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3.5),
+                        shootToCollect("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
+                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath compatibleReturnToBumpWithDepotTrenchShootAuto(boolean mirrored) {
+        String name = "Compatible return To Bump Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegReturnToBumpAuto = Commands.sequence(
+                        startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
+                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
+                        returnToShoot("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegReturnToBumpAuto, startingPoints, pathPoses);
+
+    }
+
+    private AutoPath compatibleStayAtBumpWithDepotTrenchShootAuto(boolean mirrored) {
+        String name = "Compatible Stay at Bump Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegDoubleBumpAuto = Commands.sequence(
+                        startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
+                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
+                        returnToShoot("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegDoubleBumpAuto, startingPoints, pathPoses);
 
     }
 
