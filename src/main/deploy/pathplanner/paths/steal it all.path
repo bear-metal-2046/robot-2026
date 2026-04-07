@@ -1,0 +1,150 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.633,
+        "y": 0.6189561091340454
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 5.0483736222014155,
+        "y": 0.7637588862238053
+      },
+      "isLocked": false,
+      "linkedName": "trench start"
+    },
+    {
+      "anchor": {
+        "x": 6.925100830367736,
+        "y": 1.1676749703440101
+      },
+      "prevControl": {
+        "x": 6.204234875444842,
+        "y": 0.4898457888493477
+      },
+      "nextControl": {
+        "x": 7.152133470261382,
+        "y": 1.3811534227813194
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.657330960854093,
+        "y": 2.6201660735468555
+      },
+      "prevControl": {
+        "x": 8.681408324576015,
+        "y": 1.7079300381193443
+      },
+      "nextControl": {
+        "x": 8.648148299162797,
+        "y": 2.968076043786372
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.9902609727164915,
+        "y": 3.9005100830367736
+      },
+      "prevControl": {
+        "x": 8.492375652833204,
+        "y": 4.149384315790274
+      },
+      "nextControl": {
+        "x": 6.752953736654805,
+        "y": 3.2872360616844607
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.60111506524318,
+        "y": 2.415741399762752
+      },
+      "prevControl": {
+        "x": 6.559288256227758,
+        "y": 2.803072360616844
+      },
+      "nextControl": {
+        "x": 4.204001127645104,
+        "y": 2.337191390127968
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.0429707792207794,
+        "y": 1.4759642857142854
+      },
+      "prevControl": {
+        "x": 3.9730197934264897,
+        "y": 1.9573940003183283
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Citrus Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5595026642984016,
+      "rotationDegrees": 29.999999999999996
+    },
+    {
+      "waypointRelativePos": 1.4351687388987435,
+      "rotationDegrees": 52.882840332839926
+    },
+    {
+      "waypointRelativePos": 2.2024866785079937,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 3.3481349911190077,
+      "rotationDegrees": -160.0
+    },
+    {
+      "waypointRelativePos": 3.863232682060395,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 4.094138543516871,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": null,
+      "command": null
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 10.0,
+    "maxAcceleration": 11.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 2800.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -117.29437814195053
+  },
+  "reversed": false,
+  "folder": "devious shenanigans",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 45.0
+  },
+  "useDefaultConstraints": true
+}

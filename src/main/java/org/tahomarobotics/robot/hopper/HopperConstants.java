@@ -45,6 +45,7 @@ public class HopperConstants {
     static final AngularVelocity INDEXING_VELOCITY;
     static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(5);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
+    static final AngularVelocity BACKWARDS_SHOT_INDEXING_VELOCITY = RotationsPerSecond.of(50);
 
     private static final double NOMINAL_RANGE;
     private static final double HOPPER_CURRENT_AVERAGE;
