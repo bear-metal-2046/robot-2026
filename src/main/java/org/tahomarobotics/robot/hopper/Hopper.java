@@ -46,6 +46,11 @@ public class Hopper implements HopperIF {
         idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
+    public Command indexForBackwardsShot() {
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING_FOR_BACKWARDS_SHOT)).finallyDo(this::idleBase)
+            .withName("Hopper index for backwards shot");
+    }
+
     public Command index() {
         return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase)
                 .withName("Hopper index");
@@ -79,6 +84,14 @@ public class Hopper implements HopperIF {
 
     public Trigger isIdle() {
         return idleTrigger;
+    }
+
+    public void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(indexForBackwardsShot());
     }
 
     public void bindToIndexingTriggers(Trigger... indexTriggers) {
