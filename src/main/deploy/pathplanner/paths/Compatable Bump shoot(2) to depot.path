@@ -1,0 +1,91 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.1519285714285714,
+        "y": 2.448
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.192160714285714,
+        "y": 2.44775
+      },
+      "isLocked": false,
+      "linkedName": "Compatable Bump Shooting "
+    },
+    {
+      "anchor": {
+        "x": 0.35,
+        "y": 1.75
+      },
+      "prevControl": {
+        "x": 0.285160714285714,
+        "y": 1.200625
+      },
+      "nextControl": {
+        "x": 0.3882404662010902,
+        "y": 2.0740065939621415
+      },
+      "isLocked": false,
+      "linkedName": "end depot"
+    },
+    {
+      "anchor": {
+        "x": 1.8562142857142856,
+        "y": 2.091428571428571
+      },
+      "prevControl": {
+        "x": 1.2896392462438138,
+        "y": 1.9061516621596162
+      },
+      "nextControl": {
+        "x": 2.5040714285714283,
+        "y": 2.3032857142857144
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.1519285714285714,
+        "y": 2.448
+      },
+      "prevControl": {
+        "x": 2.1519285714285714,
+        "y": 2.448
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Compatable Bump Shooting "
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 1379.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -135.0
+  },
+  "reversed": false,
+  "folder": "Compatable",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -135.0
+  },
+  "useDefaultConstraints": true
+}
