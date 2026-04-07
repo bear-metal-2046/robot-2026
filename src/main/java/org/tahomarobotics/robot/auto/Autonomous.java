@@ -151,6 +151,7 @@ public class Autonomous {
     }
     
     //Auto path helpers
+    @SuppressWarnings("unused")
     private Command startToPlow(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
@@ -160,17 +161,20 @@ public class Autonomous {
             .alongWith(climber.zeroClimberCommand());
     }
 
+    @SuppressWarnings("unused")
     private Command plowToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(shooter.spinupShooter(chassis::getPose))
             .andThen(shoot(5, 1.5));
     }
 
+    @SuppressWarnings("unused")
     private Command shootToCollect(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect());
     }
 
+    @SuppressWarnings("unused")
     private Command returnToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
                 .raceWith(shooter.spinupShooter(chassis::getPose))
@@ -186,15 +190,6 @@ public class Autonomous {
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
 
-            .andThen(shoot(timeoutSeconds, 1.5));
-    }
-
-   private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds, double collectorDeployWait) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
-            .raceWith(collector.zeroCollectorCommand().andThen(Commands.waitSeconds(collectorDeployWait)).andThen(collector.deploy())
-                .andThen(collector.collect()))
-            .raceWith(shooter.zeroHoodCommand()
-                .andThen(shooter.spinupShooter(chassis::getPose)))
             .andThen(shoot(timeoutSeconds, 1.5));
     }
 
@@ -217,38 +212,6 @@ public class Autonomous {
     }
 
     // Auto path definitions
-    private AutoPath getOurSideNearCollectAuto(boolean mirrored) {
-        String name = "ANTI DISRUPT - Our Side Near Collect Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();      
-
-        Command NearCollectAuto = Commands.sequence(
-            Commands.waitSeconds(0.5), 
-            startToPlow("Start to Plow Ourside Near", startingPoints, pathPoses, mirrored), 
-            plowToShoot("Ourside Near to Shoot", startingPoints, pathPoses, mirrored), 
-            shootToCollect("Shoot to Depot", startingPoints, pathPoses, mirrored),
-            returnToShoot("Depot to Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-        return new AutoPath(name, NearCollectAuto, startingPoints, pathPoses);
-    }
-
-    private AutoPath getHalfFieldOurSideCollectAuto(boolean mirrored) {
-        String name = "Half Field Our Side Collect Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-
-        Command halfFieldCollectAuto = Commands.sequence(
-            startToPlow("Start to Plow Ourside Center", startingPoints, pathPoses, mirrored), 
-            plowToShoot("Ourside Center to Shoot", startingPoints, pathPoses, mirrored),
-            shootToCollect("Shoot to Depot", startingPoints, pathPoses, mirrored),
-            returnToShoot("Depot to Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
-    }
-
     private AutoPath bootlegCheezyAuto(boolean mirrored) {
         String name = "Bootleg Cheezy Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
