@@ -32,16 +32,16 @@
     },
     {
       "anchor": {
-        "x": 6.486766666666667,
-        "y": 3.5323253012048186
+        "x": 6.55,
+        "y": 3.6015549215406564
       },
       "prevControl": {
-        "x": 7.017258388748632,
-        "y": 3.63750027432875
+        "x": 7.080491722081965,
+        "y": 3.706729894664588
       },
       "nextControl": {
-        "x": 6.241539756550206,
-        "y": 3.4837067599398552
+        "x": 6.304773089883539,
+        "y": 3.552936380275693
       },
       "isLocked": false,
       "linkedName": null
@@ -114,7 +114,21 @@
       "rotationDegrees": 180.0
     }
   ],
-  "constraintZones": [],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 1.2288993923024973,
+      "maxWaypointRelativePos": 3.3625928426738696,
+      "constraints": {
+        "maxVelocity": 5.0,
+        "maxAcceleration": 5.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 2800.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
