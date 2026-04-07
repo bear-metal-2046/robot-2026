@@ -189,25 +189,22 @@ public class Autonomous {
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
-            .alongWith(Commands.waitSeconds(1)
-                .andThen(chassis.enableCurrentLimits()))
             .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
                     .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-
-            .andThen(shoot(timeoutSeconds, 1.5));
+            .andThen(shoot(timeoutSeconds, 1.5))
+                .finallyDo((chassis::enableCurrentLimits));
     }
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds, double collectorDeployWait) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
-                .alongWith(Commands.waitSeconds(1)
-                        .andThen(chassis.enableCurrentLimits()))
                 .raceWith(collector.zeroCollectorCommand().andThen(Commands.waitSeconds(collectorDeployWait)).andThen(collector.deploy())
                         .andThen(collector.collect()))
                 .raceWith(shooter.zeroHoodCommand()
                         .andThen(shooter.spinupShooter(chassis::getPose)))
-                .andThen(shoot(timeoutSeconds, 1.5));
+                .andThen(shoot(timeoutSeconds, 1.5))
+                    .finallyDo((chassis::enableCurrentLimits));
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
