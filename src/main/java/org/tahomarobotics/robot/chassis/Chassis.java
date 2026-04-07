@@ -39,6 +39,7 @@ import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import org.tahomarobotics.robot.FieldConstants;
@@ -107,21 +108,26 @@ public class Chassis implements AutoCloseable {
                 .withName("Chassis::TeleopDrive"));
     }
 
-    public Command aimChassis(BooleanSupplier isPassing) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> updateAimingMode(isPassing.getAsBoolean()))
+        () -> {
+            AimingMode mode;
+            if (isBackward.getAsBoolean()) {
+                mode = AimingMode.HUB_BACKWARDS;
+            }
+            else if (isPassing.getAsBoolean()) {
+                mode = getPassingSide(getPose());
+            }
+            else {
+                mode = AimingMode.HUB;
+            }
+            chassis.setAimingMode(mode);
+        })
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
 
-    private void updateAimingMode(boolean isPassing) {
-        if (isPassing) {
-            chassis.setAimingMode(getPassingSide(getPose()));
-        } else {
-            chassis.setAimingMode(AimingMode.HUB);
-        }
-    }
 
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
@@ -136,7 +142,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false, ()-> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
     }
 
     public Command xSwerve() {
@@ -202,6 +208,10 @@ public class Chassis implements AutoCloseable {
         return chassis.getPose();
     }
 
+    public Pose2d getSOTMAdjustedPose() {
+        return chassis.getSOTMAdjustedPose();
+    }
+
     public ChassisSpeeds getSpeeds() {
         return chassis.getSpeeds();
     }
@@ -260,7 +270,6 @@ public class Chassis implements AutoCloseable {
         }
     }
 
-
     public Command resetPoseCommand(PathPlannerPath path) {
         return runOnce(() -> {
             Logger.info("Resetting Starting Point: " + path.name);
@@ -299,6 +308,14 @@ public class Chassis implements AutoCloseable {
 
     public Trigger createTrenchProtectionTrigger() {
         return chassis.createTrenchProtectionTrigger();
+    }
+
+    public Trigger isOnScoringSide() {
+        return new Trigger(() -> FieldConstants.isOnScoringSide(chassis.getPose()));
+    }    
+    
+    public Field2d getElasticFieldVisualizer() {
+        return chassis.getElasticFieldVisualizer();
     }
 
 

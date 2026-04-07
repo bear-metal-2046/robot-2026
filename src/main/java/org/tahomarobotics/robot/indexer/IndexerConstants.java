@@ -48,8 +48,8 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(20);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(20);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
@@ -138,7 +138,7 @@ public class IndexerConstants {
                                         .withKP(0.016216)
                                         .withKS(0.062964)
                                         .withKV(0.25697)
-                                        .withKA(0.0059751)
+                                        .withKA(0.0059751*2)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.Clockwise_Positive))
@@ -150,17 +150,13 @@ public class IndexerConstants {
                         .withFeedback(new FeedbackConfigs()
                                 .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
                 INDEXER_REAR_MOTOR_CONFIG = null;
-
-                NOMINAL_THRESHOLD = 0.25;
-
-                FRONT_CURRENT_AVERAGE = 8.75;
-                BACK_CURRENT_AVERAGE = 8.3;
-
-                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                NOMINAL_THRESHOLD = 0.30;
+                FRONT_CURRENT_AVERAGE =4.6384;
+                BACK_CURRENT_AVERAGE = -0.0887;
                 INDEXER_FRONT_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE + (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
-
-                INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_FRONT_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(FRONT_CURRENT_AVERAGE - (FRONT_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 INDEXER_BACK_MOTOR_MAX_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE + (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
+                INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 break;
         }
     }

@@ -92,7 +92,8 @@ public class Autonomous {
             {if (!RobotState.isEnabled()) {
                 autoChooser.getSelected().resetToStartingPosition(chassis);
                 logSelectedPath(autoChooser.getSelected());
-            }}
+            }
+            }
         );
 
         // In case the auto doesn't get reselected, reset to the starting position before a new one is selected.
@@ -141,6 +142,7 @@ public class Autonomous {
         Pose2d[] poses = auto.pathPoses().stream()
             .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
             .toArray(Pose2d[]::new);
+        chassis.getElasticFieldVisualizer().getObject("autoTrajectory").setPoses(poses);
         org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
     }
     
@@ -185,7 +187,18 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(3, 0.5));
+            .andThen(shoot(3.5, 0.5));
+    }
+
+    private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .raceWith(collector.collect())
+            .raceWith(shooter.spinupShooter(chassis::getPose));
+    }
+
+    private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
+        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
+            .raceWith(collector.collect().alongWith(shootContinuously()));
     }
 
     // Auto path definitions
@@ -227,10 +240,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            Commands.runOnce(() -> Logger.info("finished?")),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,3.5),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
-            collectToShoot("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
+            collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
@@ -245,9 +257,9 @@ public class Autonomous {
 
         Command bootlegCheezyAuto = Commands.sequence(
             startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            Commands.runOnce(() -> Logger.info("finished?")),
-            collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
-            collectToShoot("Cheezy Depot", startingPoints, pathPoses, mirrored))
+            collectWithoutShooting("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
+            shootOnTheMove("Cheezy Depot", startingPoints, pathPoses, mirrored),
+            shoot(5, 0.5))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
@@ -261,8 +273,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 2.5),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored))
+            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
@@ -270,8 +283,23 @@ public class Autonomous {
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
     }
 
+    private Command shootContinuously() {
+        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
+
+        Command aimChassis = chassis.aimChassis(shooter.isPassing(), shooter.isBackward());
+
+        Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
+            .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
+
+        return Commands.parallel(
+                    aimShooter, 
+                    aimChassis, 
+                    Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
+                        .andThen(index));
+    }
+
     private Command shoot(double timeoutSeconds, double tushPushWait) {
-        Command aimShooter = shooter.aimShooter(chassis::getPose);
+        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
         Command aimChassis = chassis.autoAimChassis(shooter.isPassing());
 

@@ -23,7 +23,6 @@
  */
 package org.tahomarobotics.robot;
 
-
 import com.ctre.phoenix6.SignalLogger;
 
 import edu.wpi.first.wpilibj.DriverStation;
@@ -46,9 +45,7 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 
-
 public class OI {
-
     private static final int DRIVER_CONTROLLER_INDEX = 0;
     private static final int MANIP_CONTROLLER_INDEX = 1;
 
@@ -82,7 +79,6 @@ public class OI {
         bindTeleopControls();
     }
 
-
     private void bindTeleopControls() {
         currentBindings = Bindings.TELEOP;
 
@@ -94,10 +90,16 @@ public class OI {
                 driverController::getRightX);
 
         // Hold RB - Aim Shooter
-        driverController.rightBumper().whileTrue(
-                shooter.aimShooter(chassis::getPose)
-                .alongWith(chassis.aimChassis(shooter.isPassing())));
+        driverController.rightBumper().and(driverController.b().negate()).whileTrue(
+                shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose)
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter.isBackward())));
 
+        // Hold RB and b - Shoot and Aim Backwards
+        driverController.rightBumper().and(driverController.b()).whileTrue(
+                shooter.shootBackwards(chassis::getPose)
+                    .alongWith(chassis.aimChassis(shooter.isPassing(),shooter.isBackward())));
+
+        // Hold b - Shoot Backwards
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
 
@@ -138,6 +140,14 @@ public class OI {
         // -- Manip Controller Bindings --
 
         manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
+
+        // Up D-Pad - Increase Distance Fudge
+
+        manipController.povUp().onTrue(shooter.increaseFudgeCommand());
+
+        // Down D-Pad - Decrease Distance Fudge
+
+        manipController.povDown().onTrue(shooter.decreaseFudgeCommand());
 
         // -- Simulation Controller Bindings --
 

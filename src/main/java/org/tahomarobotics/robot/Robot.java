@@ -23,6 +23,8 @@
  */
 package org.tahomarobotics.robot;
 
+import edu.wpi.first.net.WebServer;
+import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -76,6 +78,7 @@ public class Robot extends LoggedRobot {
     @Override
     public void robotInit() {
         robotContainer.chassis.init();
+        WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
     }
 
     @Override

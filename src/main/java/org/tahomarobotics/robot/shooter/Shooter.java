@@ -54,11 +54,11 @@ public class Shooter implements ShooterIF {
     public Shooter(ShooterSubsystem shooter) {
         this.shooter = shooter;
 
-        // SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> {
-        //     isUsingShotTable = !isUsingShotTable;
-        //     SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
-        // }).ignoringDisable(true));
-        // SmartDashboard.putNumber("Shooter Angle", 0);
+        SmartDashboard.putData("Toggle Using Shot Table", Commands.runOnce(() -> {
+            isUsingShotTable = !isUsingShotTable;
+            SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
+        }).ignoringDisable(true));
+        SmartDashboard.putNumber("Shooter Angle", 0);
     }
 
 
@@ -71,14 +71,21 @@ public class Shooter implements ShooterIF {
      * A command that will prepare the shooter to fire when the indexer and hopper feed balls into it
      * @return A command that will aim and spin the shooter until some outside code disables it
      */
-    public Command aimShooter(Supplier<Pose2d> poseSupplier) {
+    public Command aimShooter(Supplier<Pose2d> predictedPoseSupplier, Supplier<Pose2d> poseSupplier) {
         return shooter.run(() -> {
+            Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
-            Distance distance = getDistanceToHub(pose);
-            Distance passingDistance = getPassingDistance(pose);
+            Distance realDistance = getDistanceToHub(predictedPose);
+            Distance distance = realDistance.minus(shooter.getDistanceFudge());
+            Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
-
+            AngularVelocity passingVelocity = RotationsPerSecond.of(Math.min(
+            ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters), 
+                ShooterConstants.MAX_PASSING_VELOCITY.in(RotationsPerSecond)));
+            
+            if (FieldConstants.isOnPoachingSide(pose)) {
+                passingVelocity = ShooterConstants.PASSING_POACHING_SHOOTER_VELOCITY;
+            }
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
                 updateShooterMode(pose);
@@ -105,7 +112,7 @@ public class Shooter implements ShooterIF {
             shooter.setHoodAngle(targetHoodAngle);
             shooter.setAngularVelocity(targetVelocity);
 
-            Logger.recordOutput("Shooter/AimingDistanceFeet", distance.in(Feet));
+            Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
             Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
@@ -131,9 +138,16 @@ public class Shooter implements ShooterIF {
 
     public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
         return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.BACKWARDS))
-            .andThen(aimShooter(poseSupplier))
+            .andThen(aimShooter(poseSupplier, poseSupplier))
             .finallyDo(() -> updateShooterMode(poseSupplier.get()))
             .withName("Shoot Backwards");
+    }
+
+    public Command increaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(6)));
+    }
+    public Command decreaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(6)));
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
