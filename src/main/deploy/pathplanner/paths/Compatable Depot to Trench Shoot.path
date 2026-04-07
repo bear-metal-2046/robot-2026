@@ -3,50 +3,34 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.14775,
-        "y": 1.6055357142857143
-      },
-      "prevControl": null,
-      "nextControl": {
-        "x": 0.28516071428571377,
-        "y": 1.4109285714285704
-      },
-      "isLocked": false,
-      "linkedName": "Compatable Trench Shoot"
-    },
-    {
-      "anchor": {
         "x": 0.35,
         "y": 1.75
       },
-      "prevControl": {
-        "x": 0.34993599590583496,
-        "y": 1.5000000081930482
-      },
+      "prevControl": null,
       "nextControl": {
-        "x": 0.350064004094165,
-        "y": 1.9999999918069518
+        "x": 1.2569464285714285,
+        "y": 2.0428392857142854
       },
       "isLocked": false,
       "linkedName": "end depot"
     },
     {
       "anchor": {
-        "x": 3.1519285714285714,
-        "y": 2.448
+        "x": 2.14775,
+        "y": 1.6055357142857143
       },
       "prevControl": {
-        "x": 2.228732142857143,
-        "y": 2.4318035714285715
+        "x": 2.082964285714285,
+        "y": 0.8926428571428566
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Compatable Bump Shooting "
+      "linkedName": "Compatable Trench Shoot"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1,
+      "waypointRelativePos": 0.1,
       "rotationDegrees": 180.0
     }
   ],
@@ -69,7 +53,7 @@
   "folder": "Compatable",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -135.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }

@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.192160714285714,
-        "y": 2.44775
+        "x": 1.9695892857093105,
+        "y": 2.2695892857189834
       },
       "isLocked": false,
       "linkedName": "Compatable Bump Shooting "
@@ -20,49 +20,17 @@
         "y": 1.75
       },
       "prevControl": {
-        "x": 0.285160714285714,
-        "y": 1.200625
-      },
-      "nextControl": {
-        "x": 0.3882404662010902,
-        "y": 2.0740065939621415
-      },
-      "isLocked": false,
-      "linkedName": "end depot"
-    },
-    {
-      "anchor": {
-        "x": 1.8562142857142856,
-        "y": 2.091428571428571
-      },
-      "prevControl": {
-        "x": 1.2896392462438138,
-        "y": 1.9061516621596162
-      },
-      "nextControl": {
-        "x": 2.5040714285714283,
-        "y": 2.3032857142857144
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 3.1519285714285714,
-        "y": 2.448
-      },
-      "prevControl": {
-        "x": 2.1519285714285714,
-        "y": 2.448
+        "x": 3.929357142863368,
+        "y": 1.7998928571467614
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Compatable Bump Shooting "
+      "linkedName": "end depot"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 1,
+      "waypointRelativePos": 0.1,
       "rotationDegrees": 180.0
     }
   ],
@@ -79,7 +47,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -135.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Compatable",
