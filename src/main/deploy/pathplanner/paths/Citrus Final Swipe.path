@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.256215895610914,
-        "y": 2.017651245551601
+        "x": 3.0429707792207794,
+        "y": 1.4759642857142854
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.8790391459074738,
-        "y": 1.2645077105575329
+        "x": 1.6657940295173392,
+        "y": 0.7228207507202171
       },
       "isLocked": false,
       "linkedName": "Citrus Shoot"
@@ -24,8 +24,8 @@
         "y": 0.7050296559905087
       },
       "nextControl": {
-        "x": 3.8447640233892715,
-        "y": 0.522627566901631
+        "x": 3.844764023389272,
+        "y": 0.5226275669016309
       },
       "isLocked": false,
       "linkedName": null
@@ -108,10 +108,10 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 10.0,
-    "maxAcceleration": 11.0,
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
     "maxAngularVelocity": 540.0,
-    "maxAngularAcceleration": 2800.0,
+    "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
@@ -123,7 +123,7 @@
   "folder": "lemon",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -131.42366562500266
+    "rotation": -117.29437814195053
   },
   "useDefaultConstraints": true
 }
