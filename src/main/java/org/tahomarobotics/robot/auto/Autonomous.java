@@ -73,9 +73,6 @@ public class Autonomous {
         autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
         
         autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
-        
-        autoChooser.addOption("old - Are you faster than the bear? (Outpost Side)", bootlegBearBumpAuto(false));
-        autoChooser.addOption("old - Are you faster than the bear? (Depot Side)", bootlegBearBumpAuto(true));
 
         autoChooser.addOption("Fast & Furious (Outpost Side)", bootlegOpDisruptSprintToMiddle(false));
         autoChooser.addOption("Fast & Furious (Depot Side)", bootlegOpDisruptSprintToMiddle(true));
