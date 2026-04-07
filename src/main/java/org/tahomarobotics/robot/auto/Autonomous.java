@@ -80,6 +80,9 @@ public class Autonomous {
         autoChooser.addOption("Fast & Furious (Outpost Side)", bootlegOpDisruptSprintToMiddle(false));
         autoChooser.addOption("Fast & Furious (Depot Side)", bootlegOpDisruptSprintToMiddle(true));
 
+
+
+
         var selected = autoChooser.getSelected();
 
         if (selected == null) {
@@ -325,6 +328,21 @@ public class Autonomous {
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
         return new AutoPath(name, bootlegOpDisrupt, startingPoints, pathPoses);
+    }
+
+    private AutoPath bearlyAuto(boolean mirrored) {
+        String name = "Bear Metal 2.0";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bearAuto = Commands.sequence(
+                startToShoot("Bear Bump Standard", startingPoints, pathPoses, mirrored, 3.5),
+                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                    .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bearAuto, startingPoints, pathPoses);
     }
 
     private Command shootContinuously() {
