@@ -32,6 +32,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -77,7 +78,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
     private boolean isHoodZeroed = false;
-    private Distance distanceFudge = Inches.of(0);
+    private Distance distanceFudge;
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
@@ -184,6 +185,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             getSystemCheckMotors()
         );
 
+        loadDistanceFudge();
         setupZeroing();
     }
 
@@ -300,14 +302,27 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public void increaseFudge(Distance amount){
         distanceFudge = distanceFudge.plus(amount);
-        Logger.recordOutput("Shooter/Fudge", distanceFudge);
+        saveDistanceFudge();
     }
     public void decreaseFudge(Distance amount){
         distanceFudge = distanceFudge.minus(amount);
-        Logger.recordOutput("Shooter/Fudge", distanceFudge);
+        saveDistanceFudge();
     }
+    
     public Distance getDistanceFudge(){
         return distanceFudge;
+    }
+
+    public void saveDistanceFudge() {
+        Preferences.setDouble("Distance Fudge", distanceFudge.in(Inches));
+    }
+
+    public void loadDistanceFudge() {
+        if (!Preferences.containsKey("Distance Fudge")) {
+            org.tinylog.Logger.error("No distance fudge found, switching to default of 0 inches.");
+        }
+
+        distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", 0));
     }
 
     @Override
@@ -331,6 +346,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
         // Log shooter state
         Logger.recordOutput("Shooter/Mode", shooterMode.name());
+
+        Logger.recordOutput("Shooter/Distance Fudge", distanceFudge);
 
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
