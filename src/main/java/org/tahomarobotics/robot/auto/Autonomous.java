@@ -270,6 +270,8 @@ public class Autonomous {
 
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
     }
+
+    @SuppressWarnings("unused")
     private AutoPath bootlegBearBumpAuto(boolean mirrored) {
         String name = "Bootleg Bear Bump Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
