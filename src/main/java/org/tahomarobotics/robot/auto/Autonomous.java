@@ -83,8 +83,8 @@ public class Autonomous {
         autoChooser.addOption("Are you faster than the bear? (Outpost Side)", bootlegBearBumpAuto(false));
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bootlegBearBumpAuto(true));
 
-        autoChooser.addOption("Anti VR Auto (Outpost Side)", antiVRAuto(false));
-        autoChooser.addOption("Anti VR Auto (Depot Side)", antiVRAuto(true));
+        autoChooser.addOption("You ARE be faster than the bear (Outpost Side)", antiVRAuto(false));
+        autoChooser.addOption("You ARE be faster than the bear (Outpost Side)", antiVRAuto(true));
 
         var selected = autoChooser.getSelected();
 
