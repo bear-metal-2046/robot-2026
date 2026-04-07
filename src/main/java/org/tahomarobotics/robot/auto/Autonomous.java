@@ -194,6 +194,7 @@ public class Autonomous {
                 .finallyDo((chassis::enableCurrentLimits));
     }
 
+    @SuppressWarnings("unused")
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds, double collectorDeployWait) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
                 .raceWith(collector.zeroCollectorCommand().andThen(Commands.waitSeconds(collectorDeployWait)).andThen(collector.deploy())
