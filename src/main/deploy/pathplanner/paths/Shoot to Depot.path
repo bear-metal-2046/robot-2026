@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.737463450292398,
-        "y": 1.6181213450292389
+        "x": 3.0576948051948056,
+        "y": 2.120876623376623
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.3201660735468574,
-        "y": 1.6303202846975093
+        "x": 2.640397428449265,
+        "y": 2.1330755630448937
       },
       "isLocked": false,
       "linkedName": "Shoot"
@@ -38,10 +38,10 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 10.0,
-    "maxAcceleration": 11.0,
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
     "maxAngularVelocity": 540.0,
-    "maxAngularAcceleration": 2800.0,
+    "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
