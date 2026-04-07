@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.3500000000000005,
-        "y": 1.75
+        "x": 1.4889169685147614,
+        "y": 2.0716926079799634
       },
       "isLocked": false,
       "linkedName": "end depot"
@@ -20,8 +20,8 @@
         "y": 2.775
       },
       "prevControl": {
-        "x": 2.2153645833333333,
-        "y": 2.7750000000000004
+        "x": 2.6468490129763396,
+        "y": 2.584342558125549
       },
       "nextControl": null,
       "isLocked": false,

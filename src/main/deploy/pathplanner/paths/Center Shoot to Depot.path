@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.798067206587792,
-        "y": 2.7871989396682704
+        "x": 1.267666887824779,
+        "y": 1.9656404324622494
       },
       "isLocked": false,
       "linkedName": "Center Shoot"
@@ -20,8 +20,8 @@
         "y": 1.75
       },
       "prevControl": {
-        "x": 1.9657411300821628,
-        "y": 1.673351373089594
+        "x": 0.5624988526313927,
+        "y": 1.8816975232505975
       },
       "nextControl": null,
       "isLocked": false,
