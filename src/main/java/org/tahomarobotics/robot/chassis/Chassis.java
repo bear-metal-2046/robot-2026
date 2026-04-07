@@ -129,6 +129,7 @@ public class Chassis implements AutoCloseable {
     }
 
 
+
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
      *
@@ -278,6 +279,10 @@ public class Chassis implements AutoCloseable {
                     : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
         });
+    }
+
+    public Command enableCurrentLimits() {
+        return runOnce(() -> chassis.setSupplyCurrentLimitEnabled(true));
     }
 
     /**
