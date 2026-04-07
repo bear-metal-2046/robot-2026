@@ -89,9 +89,11 @@ public class Autonomous {
         autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchAuto(false));
         autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchAuto(true));
 
-        autoChooser.addOption("Compatible Bump (Outpost Side)", compatibleReturnToBumpAuto(false));
-        autoChooser.addOption("Compatible Bump (Depot Side)", compatibleReturnToBumpAuto(true));
+        autoChooser.addOption("Compatible Return To Bump (Outpost Side)", compatibleReturnToBumpAuto(false));
+        autoChooser.addOption("Compatible Return Bump (Depot Side)", compatibleReturnToBumpAuto(true));
 
+        autoChooser.addOption("Compatible Double Bump (Outpost Side)", compatibleStayAtBumpAuto(false));
+        autoChooser.addOption("Compatible Double Bump (Depot Side)", compatibleStayAtBumpAuto(true));
 
 
         var selected = autoChooser.getSelected();
@@ -372,21 +374,23 @@ public class Autonomous {
         return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
 
     }
-//    private AutoPath compatibleBumpAuto(boolean mirrored) {
-//        String name = "Compatible Bump Auto";
-//        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-//        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-//
-//        Command bootlegBumpAuto = Commands.sequence(
-//                startToPlow("Start to Plow Center over Bump", startingPoints, pathPoses, mirrored),
-//                plowToShoot("Plow Center over Bump to Center Shoot", startingPoints, pathPoses, mirrored),
-//                shootToCollect("Center Shoot to Depot", startingPoints, pathPoses, mirrored),
-//                returnToShoot("Depot to Center Shoot", startingPoints, pathPoses, mirrored))
-//                .withName(name)
-//                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-//
-//        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
-//    }
+
+    private AutoPath compatibleStayAtBumpAuto(boolean mirrored) {
+        String name = "Compatible Stay at Bump Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command bootlegBumpAuto = Commands.sequence(
+                        startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
+                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
+                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bootlegBumpAuto, startingPoints, pathPoses);
+
+    }
+
     
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
