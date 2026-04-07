@@ -26,7 +26,9 @@ package org.tahomarobotics.robot.collector;
 import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
 
+import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.*;
 
 import static edu.wpi.first.units.Units.*;
@@ -44,15 +46,22 @@ public class CollectorConstants {
     static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(1); 
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
-    static final Voltage TUSH_PUSH_VOLTAGE = Volts.of(2.0);
+    static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
+    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
+    static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
 
-
+    // Tush Push Dynamic Motion Magic Voltage Constants
+    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.5);
+    static final AngularAcceleration TUSH_PUSH_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
+    static final Velocity<AngularAccelerationUnit> TUSH_PUSH_JERK = RotationsPerSecondPerSecond.per(Second).of(5000);
   
     static final Angle DEPLOYED_POSITION;
     static final Angle STOWED_POSITION = Degrees.of(107);
+    static final Angle TUSH_PUSH_POSITION = STOWED_POSITION;
+    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
     static final double ZEROING_DELAY = 0.1; //seconds
@@ -72,13 +81,16 @@ public class CollectorConstants {
     static final Current COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT;
     static final Current COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT;
 
-    static final Current COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT;
-    static final Current COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT;
+    static final Current COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT;
+    static final Current COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT;
+    static final Current COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT;
+static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
 
     static final double NOMINAL_RANGE;
     static final double COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE;
     static final double COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE;
-    static final double COLLECTOR_ROLLER_CURRENT_AVERAGE;
+    static final double COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE;
+    static final double COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE;
 
     static {
         switch (Identity.getIdentity()) {
@@ -104,15 +116,20 @@ public class CollectorConstants {
                 NOMINAL_RANGE = 0.2;
                 COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 0.67;
                 COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 6.9;
-                COLLECTOR_ROLLER_CURRENT_AVERAGE = 8.4;
+                COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 8.4;
 
                 COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
                 COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(0.25);
                 COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
                 COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(3.5);
 
-                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.0);
-                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(7.0);
+                COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(3.0);
+                COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(7.0);
+
+                // Bearodactyl doesn't have a left collector roller motor
+                COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 0;
+                COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(0);
+                COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(0);
                 break;
             case HINDENBEARG_MK2:
             case SIMULATION:
@@ -123,10 +140,11 @@ public class CollectorConstants {
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
-                        .withKS(0.12276)
-                        .withKV(0.19782)
-                        .withKA(0.043909)
-                        .withKG(0);
+                        .withKS(0.087585)
+                        .withKV(0.3616)
+                        .withKA(0.11305)
+                        .withKG(0)
+                        .withStaticFeedforwardSign(StaticFeedforwardSignValue.UseVelocitySign);
                 COLLECTOR_PIVOT_GAINS = new Slot0Configs()
                         .withKP(62.077)
                         .withKD(1.906)
@@ -140,32 +158,42 @@ public class CollectorConstants {
                 NOMINAL_RANGE = 0.30;
                 COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 1.0587;
                 COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 1.0587;
-                COLLECTOR_ROLLER_CURRENT_AVERAGE = 7.6614;
+                // TODO: Add left collector roller motor current average from system checks
+                COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 0;
+                COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 7.6614;
 
                 COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of( COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_LEFT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE + (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_RIGHT_PIVOT_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE + (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
 
-                COLLECTOR_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_ROLLER_CURRENT_AVERAGE - (COLLECTOR_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                COLLECTOR_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_ROLLER_CURRENT_AVERAGE + (COLLECTOR_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE - (COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE - (COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE + (COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE + (COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
 
                 break;
         }
     }
 
-    static final TalonFXConfiguration COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
+    static final MotorOutputConfigs COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
+                .withNeutralMode(NeutralModeValue.Coast)
+                .withInverted(InvertedValue.CounterClockwise_Positive);
+
+    static final MotorOutputConfigs COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG = new MotorOutputConfigs()
+                .withNeutralMode(NeutralModeValue.Coast)
+                .withInverted(InvertedValue.Clockwise_Positive);
+
+    static final TalonFXConfiguration BASE_COLLECTOR_ROLLER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withSlot0(COLLECTOR_ROLLER_GAINS)
-                .withMotorOutput(new MotorOutputConfigs()
-                        .withNeutralMode(NeutralModeValue.Coast)
-                        .withInverted(InvertedValue.CounterClockwise_Positive))
                 .withMotionMagic(new MotionMagicConfigs()
                         .withMotionMagicCruiseVelocity(ROLLER_MAX_ANGULAR_VELOCITY)
                         .withMotionMagicAcceleration(ROLLER_MAX_ANGULAR_ACCELERATION)
                         .withMotionMagicJerk(5000))
                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                 .withFeedback(new FeedbackConfigs()
-                        .withSensorToMechanismRatio(ROLLER_GEAR_RATIO));
+                        .withSensorToMechanismRatio(ROLLER_GEAR_RATIO))
+                .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT));
 
     static final MotorOutputConfigs COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG = new MotorOutputConfigs()
                         .withNeutralMode(NeutralModeValue.Coast)
@@ -188,6 +216,8 @@ public class CollectorConstants {
                         .withSensorToMechanismRatio(PIVOT_GEAR_RATIO))
                 .withCurrentLimits(new CurrentLimitsConfigs().withSupplyCurrentLimit(COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT));
 
+    static final TalonFXConfiguration COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG);
     static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG);
     static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG);
 }
