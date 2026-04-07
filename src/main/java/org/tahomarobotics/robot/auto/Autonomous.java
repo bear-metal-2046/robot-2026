@@ -298,6 +298,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command antiVRAuto = Commands.sequence(
+            Commands.waitSeconds(1), // Delay
             startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
             collectToShoot("Anti VR Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
