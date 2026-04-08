@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.350464285714285,
-        "y": 0.4393928571428569
+        "x": 4.6118742586002375,
+        "y": 0.5974377224199281
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.820813496891041,
-        "y": 0.6269315372085698
+        "x": 8.082223469776991,
+        "y": 0.7849764024856409
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "45deg starting"
     },
     {
       "anchor": {
@@ -167,15 +167,28 @@
         "nominalVoltage": 12.0,
         "unlimited": false
       }
+    },
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 2.220472440944875,
+      "constraints": {
+        "maxVelocity": 10.0,
+        "maxAcceleration": 11.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 2800.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
     }
   ],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 10.0,
-    "maxAcceleration": 11.0,
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
     "maxAngularVelocity": 540.0,
-    "maxAngularAcceleration": 2800.0,
+    "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
@@ -187,7 +200,7 @@
   "folder": "cheese ",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 45.0
   },
   "useDefaultConstraints": true
 }
