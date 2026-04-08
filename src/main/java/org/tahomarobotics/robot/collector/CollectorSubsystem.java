@@ -251,7 +251,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             case BEARODACTYL -> {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
-                        "Collector Right Roller",
+                        "Collector Left Roller",
                         leftRollerMotor,
                         COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
@@ -271,12 +271,12 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             default -> {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
-                        "Collector Right Roller",
+                        "Collector Left Roller",
                         leftRollerMotor,
                         COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
-                        "Collector Left Roller",
+                        "Collector Right Roller",
                         rightRollerMotor,
                         COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT),
