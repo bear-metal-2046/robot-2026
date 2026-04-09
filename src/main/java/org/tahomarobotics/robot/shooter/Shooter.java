@@ -76,7 +76,7 @@ public class Shooter implements ShooterIF {
             Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
             Distance realDistance = getDistanceToHub(predictedPose);
-            Distance distance = realDistance.minus(shooter.getDistanceFudge());
+            Distance distance = realDistance.plus(shooter.getDistanceFudge());
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
             AngularVelocity passingVelocity = RotationsPerSecond.of(Math.min(
