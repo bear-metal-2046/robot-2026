@@ -122,21 +122,7 @@
       "rotationDegrees": 180.0
     }
   ],
-  "constraintZones": [
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.8447694038245142,
-      "constraints": {
-        "maxVelocity": 10.0,
-        "maxAcceleration": 11.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 2800.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    }
-  ],
+  "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [
     {
