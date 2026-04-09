@@ -52,12 +52,12 @@
         "y": 3.099533333333334
       },
       "prevControl": {
-        "x": 5.998782731988457,
-        "y": 3.3563631815559867
+        "x": 6.204601586630927,
+        "y": 3.225594263059859
       },
       "nextControl": {
-        "x": 5.911844444444446,
-        "y": 2.1640666666666677
+        "x": 5.424622222222222,
+        "y": 2.7877111111111104
       },
       "isLocked": false,
       "linkedName": null
@@ -65,27 +65,27 @@
     {
       "anchor": {
         "x": 4.5,
-        "y": 2.436911111107637
+        "y": 2.45
       },
       "prevControl": {
         "x": 4.773105010942082,
-        "y": 2.436757695449162
+        "y": 2.449846584341525
       },
       "nextControl": {
         "x": 3.9747343677844102,
-        "y": 2.4372061769966264
+        "y": 2.4502950658889895
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.9008111111097836,
-        "y": 2.8851555555520827
+        "x": 3.043,
+        "y": 1.476
       },
       "prevControl": {
-        "x": 3.7671262832591514,
-        "y": 2.61079560226365
+        "x": 3.318163154041085,
+        "y": 2.342060390574919
       },
       "nextControl": null,
       "isLocked": false,
@@ -107,28 +107,14 @@
     },
     {
       "waypointRelativePos": 3.456431535269693,
-      "rotationDegrees": -160.0
+      "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 4.0,
+      "waypointRelativePos": 4.153526970954329,
       "rotationDegrees": 180.0
     }
   ],
-  "constraintZones": [
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.2288993923024973,
-      "maxWaypointRelativePos": 3.3625928426738696,
-      "constraints": {
-        "maxVelocity": 5.0,
-        "maxAcceleration": 5.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 2800.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    }
-  ],
+  "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
@@ -141,7 +127,7 @@
   },
   "goalEndState": {
     "velocity": 0.0,
-    "rotation": -147.0
+    "rotation": -117.294
   },
   "reversed": false,
   "folder": "anti disrupt",
