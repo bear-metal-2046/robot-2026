@@ -239,9 +239,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     public void disableFasterCollector(boolean enabled) {
-        CurrentLimitsConfigs cfg = new CurrentLimitsConfigs()
-                .withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT)
-                .withSupplyCurrentLimitEnable(enabled);
+        CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
+        leftRollerMotor.getConfigurator().refresh(cfg);
+        cfg.withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT)
+            .withSupplyCurrentLimitEnable(enabled);
         leftRollerMotor.getConfigurator().apply(cfg);
         if (rightRollerMotor != null) {
             rightRollerMotor.getConfigurator().apply(cfg);

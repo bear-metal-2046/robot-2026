@@ -26,6 +26,7 @@ package org.tahomarobotics.robot.chassis;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -713,10 +714,23 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void setSupplyCurrentLimitEnabled(boolean enabled) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
-            var driveMotor = module.getDriveMotor();
-            var steerMotor = module.getSteerMotor();
-            driveMotor.getConfigurator().apply(lowerCurrentLimitsConfig);
-            steerMotor.getConfigurator().apply(lowerCurrentLimitsConfig);
+            CurrentLimitsConfigs lowerCurrentLimitsConfigDrive = new CurrentLimitsConfigs();
+            CurrentLimitsConfigs lowerCurrentLimitsConfigSteer = new CurrentLimitsConfigs();
+            TalonFX driveMotor = module.getDriveMotor();
+            TalonFX steerMotor = module.getSteerMotor();
+
+            // Refresh (get the old configs) and modify the current limit configs
+            driveMotor.getConfigurator().refresh(lowerCurrentLimitsConfigDrive);
+            lowerCurrentLimitsConfigDrive.withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60));
+            lowerCurrentLimitsConfigDrive.withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60));
+
+            steerMotor.getConfigurator().refresh(lowerCurrentLimitsConfigSteer);
+            lowerCurrentLimitsConfigSteer.withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60));
+            lowerCurrentLimitsConfigSteer.withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60));
+
+            // Apply current limit configs
+            driveMotor.getConfigurator().apply(lowerCurrentLimitsConfigDrive);
+            steerMotor.getConfigurator().apply(lowerCurrentLimitsConfigSteer);
         }
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
