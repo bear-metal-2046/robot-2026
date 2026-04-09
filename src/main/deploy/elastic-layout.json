@@ -459,23 +459,6 @@
             }
           },
           {
-            "title": "Indexer Back Motor",
-            "x": 1312.0,
-            "y": 576.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Indexer Back Motor",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Indexer Front Motor",
             "x": 800.0,
             "y": 352.0,
@@ -527,23 +510,6 @@
             }
           },
           {
-            "title": "Right Shooter",
-            "x": 1312.0,
-            "y": 128.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Right Shooter",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Second Left Shooter",
             "x": 384.0,
             "y": 544.0,
@@ -552,23 +518,6 @@
             "type": "Boolean Box",
             "properties": {
               "topic": "/SmartDashboard/Second Left Shooter",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
-            "title": "Second Right Shooter",
-            "x": 1312.0,
-            "y": 224.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Second Right Shooter",
               "period": 0.06,
               "data_type": "boolean",
               "true_color": 4283215696,
