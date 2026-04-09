@@ -191,7 +191,7 @@ public class Autonomous {
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
             .andThen(shoot(timeoutSeconds, 1.5))
-                .finallyDo((chassis::enableCurrentLimits));
+                .finallyDo(chassis::enableCurrentLimits);
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {

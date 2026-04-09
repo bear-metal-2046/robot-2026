@@ -65,6 +65,7 @@ import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
@@ -220,6 +221,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
+
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)));
     }
 
 
@@ -721,19 +724,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
             // Refresh (get the old configs) and modify the current limit configs
             driveMotor.getConfigurator().refresh(lowerCurrentLimitsConfigDrive);
-            lowerCurrentLimitsConfigDrive.withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60));
-            lowerCurrentLimitsConfigDrive.withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60));
 
             steerMotor.getConfigurator().refresh(lowerCurrentLimitsConfigSteer);
-            lowerCurrentLimitsConfigSteer.withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60));
-            lowerCurrentLimitsConfigSteer.withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60));
 
             // Apply current limit configs
-            driveMotor.getConfigurator().apply(lowerCurrentLimitsConfigDrive);
-            steerMotor.getConfigurator().apply(lowerCurrentLimitsConfigSteer);
+            driveMotor.getConfigurator().apply(lowerCurrentLimitsConfigDrive
+                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
+                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
+            steerMotor.getConfigurator().apply(lowerCurrentLimitsConfigSteer
+                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
+                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
         }
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
+        Logger.recordOutput("Chassis/Current Limit Enabled", enabled);
     }
 
     public Trigger createTrenchProtectionTrigger() {

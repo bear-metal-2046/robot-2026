@@ -141,7 +141,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         
         rightPivotMotor.setControl(controlRequest);
         leftPivotMotor.setControl(controlRequest);
-        org.tinylog.Logger.info("Collector set to state: " + pivotState);
     }
 
     private final CollectorSimulation simulation;
@@ -214,7 +213,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         setupZeroing();
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> disableFasterCollector(true)));
-
+        Logger.recordOutput("Collector/Roller Current Limit Enabled", false);
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
@@ -241,12 +240,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     public void disableFasterCollector(boolean enabled) {
         CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
         leftRollerMotor.getConfigurator().refresh(cfg);
-        cfg.withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT)
-            .withSupplyCurrentLimitEnable(enabled);
-        leftRollerMotor.getConfigurator().apply(cfg);
+        leftRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT)
+            .withSupplyCurrentLimitEnable(enabled));
         if (rightRollerMotor != null) {
             rightRollerMotor.getConfigurator().apply(cfg);
         }
+
+        org.tinylog.Logger.info("Set collector roller current limit enabled: " + enabled);
+        Logger.recordOutput("Collector/Roller Current Limit Enabled", enabled);
     }
 
     private SystemCheckMotor[] getSystemCheckMotors() {
