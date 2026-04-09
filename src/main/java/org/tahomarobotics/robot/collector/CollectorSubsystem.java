@@ -141,7 +141,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         
         rightPivotMotor.setControl(controlRequest);
         leftPivotMotor.setControl(controlRequest);
-        org.tinylog.Logger.info("Collector set to state: " + pivotState);
     }
 
     private final CollectorSimulation simulation;
