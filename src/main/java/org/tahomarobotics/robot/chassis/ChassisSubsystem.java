@@ -221,10 +221,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
-
-        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop())
-            .onTrue(Commands.waitSeconds(1)
-                .andThen(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true))).withName("Enable Chassis Supply Current Limits"));
     }
 
 
