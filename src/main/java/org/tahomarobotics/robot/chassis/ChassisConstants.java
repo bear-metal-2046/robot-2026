@@ -139,12 +139,6 @@ public class ChassisConstants {
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
 
-        public static final CurrentLimitsConfigs lowerCurrentLimitsConfig = new CurrentLimitsConfigs()
-            .withSupplyCurrentLimit(Amps.of(40))
-            .withSupplyCurrentLowerTime(Seconds.of(0.1))
-            .withSupplyCurrentLowerLimit(Amps.of(40))
-            .withSupplyCurrentLimitEnable(true);
-
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
                         .withKI(0)
