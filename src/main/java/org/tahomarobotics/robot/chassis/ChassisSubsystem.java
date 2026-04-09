@@ -287,6 +287,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Log trench protection regions
         logTrenchRegions();
+
+        RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
     }
 
     public ChassisSimulation getSimulation() {
@@ -383,8 +385,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         if (aimingMode != AimingMode.NO_AIM) {
             aimChassis(speeds);
         } else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            translationAccelerationLimiter.reset(Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
-            rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
+            resetAccelerationLimiters();
             setControl(brakeSwerve);
         } else {
             ChassisSpeeds limited = limitAcceleration(speeds);
@@ -394,6 +395,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
+    }
+
+    private void resetAccelerationLimiters() {
+        translationAccelerationLimiter.reset(Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
+        rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
     }
 
     private void aimChassisAuto(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
