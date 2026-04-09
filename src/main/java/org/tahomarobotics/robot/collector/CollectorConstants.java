@@ -43,7 +43,7 @@ public class CollectorConstants {
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20);
-    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(1); 
+    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
