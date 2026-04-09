@@ -102,8 +102,8 @@ public class HopperConstants {
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
 
-                    NOMINAL_RANGE = 0.20;
-                    HOPPER_CURRENT_AVERAGE = 8.7;
+                    NOMINAL_RANGE = 0.30;
+                    HOPPER_CURRENT_AVERAGE = 8.9;
 
                     HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
                     HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
