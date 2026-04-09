@@ -692,9 +692,9 @@
           {
             "title": "Tag Height from Ground (Inches)",
             "x": 1024.0,
-            "y": 288.0,
+            "y": 256.0,
             "width": 256.0,
-            "height": 128.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Tag Height from Ground (Inches)",
@@ -705,10 +705,10 @@
           },
           {
             "title": "Actual Chassis Pose Heading compared to Tag (Degrees)",
-            "x": 992.0,
-            "y": 416.0,
-            "width": 288.0,
-            "height": 128.0,
+            "x": 864.0,
+            "y": 544.0,
+            "width": 416.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Actual Chassis Pose Heading compared to Tag (Degrees)",
@@ -719,10 +719,10 @@
           },
           {
             "title": "Actual Chassis Pose Left of Tag (Inches)",
-            "x": 1024.0,
-            "y": 544.0,
-            "width": 256.0,
-            "height": 128.0,
+            "x": 992.0,
+            "y": 448.0,
+            "width": 288.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Actual Chassis Pose Left of Tag (Inches)",
@@ -733,10 +733,10 @@
           },
           {
             "title": "Actual Chassis Pose Out from Tag (Inches)",
-            "x": 768.0,
-            "y": 544.0,
-            "width": 256.0,
-            "height": 128.0,
+            "x": 992.0,
+            "y": 352.0,
+            "width": 288.0,
+            "height": 96.0,
             "type": "Text Display",
             "properties": {
               "topic": "/SmartDashboard/Actual Chassis Pose Out from Tag (Inches)",
