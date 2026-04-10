@@ -223,6 +223,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         );
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)));
+        RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
     }
 
 
@@ -287,8 +288,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         // Log trench protection regions
         logTrenchRegions();
-
-        RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
     }
 
     public ChassisSimulation getSimulation() {
