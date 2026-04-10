@@ -158,7 +158,6 @@ public class CollectorConstants {
                 NOMINAL_RANGE = 0.30;
                 COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 3.368;
                 COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 3;
-                // TODO: Add left collector roller motor current average from system checks
                 COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 4.5;
                 COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 6.9;
 
