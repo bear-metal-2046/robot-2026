@@ -316,7 +316,7 @@ public class Autonomous {
 
         Command greedyBearAuto = Commands.sequence(
                 startToShoot("Bear Bump Greedy", startingPoints, pathPoses, mirrored, 3.0),
-                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
                 collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                     .withName(name)
                         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
