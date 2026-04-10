@@ -79,7 +79,9 @@ public class Autonomous {
 
         autoChooser.addOption("Are you faster than the bear? (Outpost Side)", bearlyAuto(false));
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bearlyAuto(true));
-
+        
+        autoChooser.addOption("Greedy Bear Bump (Outpost Side)", greedyBearlyAuto(false));
+        autoChooser.addOption("Greedy Bear Bump (Depot Side)", greedyBearlyAuto(true));
 
 
 
@@ -306,6 +308,22 @@ public class Autonomous {
 
         return new AutoPath(name, bearAuto, startingPoints, pathPoses);
     }
+
+    private AutoPath greedyBearlyAuto(boolean mirrored) {
+        String name = "Greedy Bear Bump";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command greedyBearAuto = Commands.sequence(
+                startToShoot("Bear Bump Greedy", startingPoints, pathPoses, mirrored, 3.0),
+                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                    .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, greedyBearAuto, startingPoints, pathPoses);
+    }
+
 
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
