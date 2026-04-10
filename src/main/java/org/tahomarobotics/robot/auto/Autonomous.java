@@ -81,7 +81,7 @@ public class Autonomous {
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bearlyAuto(true));
         
         autoChooser.addOption("Are you faster than the bear but like more fuel (Outpost Side)", greedyBearlyAuto(false));
-        autoChooser.addOption("Are you faster than the bear but like more fuel", greedyBearlyAuto(true));
+        autoChooser.addOption("Are you faster than the bear but like more fuel (Depot side)", greedyBearlyAuto(true));
 
 
 
