@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.064760709281259,
-        "y": 0.8423538958575248
+        "x": 3.058859794911005,
+        "y": 1.0141815395828098
       },
       "isLocked": true,
       "linkedName": "Anti VR Swipe End"
@@ -158,8 +158,12 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.5801886792452831,
-      "rotationDegrees": -25.0
+      "waypointRelativePos": 0.26886792452830194,
+      "rotationDegrees": -40.0
+    },
+    {
+      "waypointRelativePos": 0.6084905660377359,
+      "rotationDegrees": -23.5
     },
     {
       "waypointRelativePos": 0.95,
