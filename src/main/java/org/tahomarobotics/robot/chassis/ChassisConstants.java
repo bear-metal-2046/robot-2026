@@ -57,6 +57,7 @@ import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
+
 import org.tahomarobotics.robot.util.Identity;
 
 public class ChassisConstants {
@@ -111,11 +112,15 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
+        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(60);
+
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(60))
+                        .withSupplyCurrentLimit(DRIVE_SUPPLY_CURRENT_LIMIT_AUTO)
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(60)) // default
+                        .withSupplyCurrentLowerLimit(DRIVE_SUPPLY_CURRENT_LIMIT_AUTO) // default
                         .withSupplyCurrentLimitEnable(true)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
@@ -133,8 +138,7 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(60);
-
+        
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
@@ -279,7 +283,7 @@ public class ChassisConstants {
                         WHEEL_COF,
                         DRIVE_MOTOR,
                         DRIVE_GEAR_RATIO,
-                        DRIVE_SUPPLY_CURRENT_LIMIT,
+                        DRIVE_SUPPLY_CURRENT_LIMIT_AUTO,
                         1),
                         MODULE_POSITIONS);
                         

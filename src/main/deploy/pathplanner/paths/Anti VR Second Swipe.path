@@ -1,0 +1,191 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.043,
+        "y": 1.476
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.058859794911005,
+        "y": 1.0141815395828098
+      },
+      "isLocked": true,
+      "linkedName": "Anti VR Swipe End"
+    },
+    {
+      "anchor": {
+        "x": 3.601,
+        "y": 0.576
+      },
+      "prevControl": {
+        "x": 3.2566405306340127,
+        "y": 0.5690122719114334
+      },
+      "nextControl": {
+        "x": 4.4152499999999995,
+        "y": 0.5925227272727271
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.181,
+        "y": 1.061
+      },
+      "prevControl": {
+        "x": 5.682988636363636,
+        "y": 0.3760795454545459
+      },
+      "nextControl": {
+        "x": 6.78319875848539,
+        "y": 1.8892105138662827
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.019,
+        "y": 2.383
+      },
+      "prevControl": {
+        "x": 6.104955898054351,
+        "y": 2.148241435534995
+      },
+      "nextControl": {
+        "x": 5.66692464156938,
+        "y": 3.344571080048662
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.007,
+        "y": 4.52
+      },
+      "prevControl": {
+        "x": 6.228097263007674,
+        "y": 4.727235436896936
+      },
+      "nextControl": {
+        "x": 8.045859109512097,
+        "y": 4.2436003788285275
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.655,
+        "y": 2.577
+      },
+      "prevControl": {
+        "x": 8.187545454545454,
+        "y": 2.7260340909090917
+      },
+      "nextControl": {
+        "x": 6.316789689447224,
+        "y": 2.202498714943245
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.63550983899821,
+        "y": 2.577
+      },
+      "prevControl": {
+        "x": 5.048531216668057,
+        "y": 2.6087278989962934
+      },
+      "nextControl": {
+        "x": 4.367851922848191,
+        "y": 2.556438780198069
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.0429707792207794,
+        "y": 1.4759642857142854
+      },
+      "prevControl": {
+        "x": 2.675182520340309,
+        "y": 2.824717708927614
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Citrus Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.26886792452830194,
+      "rotationDegrees": -40.0
+    },
+    {
+      "waypointRelativePos": 0.6084905660377359,
+      "rotationDegrees": -23.5
+    },
+    {
+      "waypointRelativePos": 0.95,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.4893617021276577,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.43,
+      "rotationDegrees": 118.51600000000002
+    },
+    {
+      "waypointRelativePos": 3.27,
+      "rotationDegrees": 63.75000000000001
+    },
+    {
+      "waypointRelativePos": 4.167938931297708,
+      "rotationDegrees": -40.901
+    },
+    {
+      "waypointRelativePos": 5.3,
+      "rotationDegrees": -177.03200000000004
+    },
+    {
+      "waypointRelativePos": 6.35,
+      "rotationDegrees": -177.754
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 10.0,
+    "maxAcceleration": 11.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 2800.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -117.29437814195053
+  },
+  "reversed": false,
+  "folder": "anti disrupt",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -117.294
+  },
+  "useDefaultConstraints": true
+}

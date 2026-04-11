@@ -83,7 +83,8 @@ public class Autonomous {
         autoChooser.addOption("Fat Metal (Outpost Side)", greedyBearlyAuto(false));
         autoChooser.addOption("Fat Metal (Depot side)", greedyBearlyAuto(true));
 
-
+        autoChooser.addOption("Anti-VRoom (Outpost Side)", antiVRAuto(false));
+        autoChooser.addOption("Anti-VRoom (Depot Side)", antiVRAuto(true));
 
         var selected = autoChooser.getSelected();
 
@@ -278,7 +279,7 @@ public class Autonomous {
         
         return new AutoPath(name, bootlegBearBumpAuto, startingPoints, pathPoses);
     }
-    
+
     private AutoPath bootlegOpDisruptSprintToMiddle(boolean mirrored) {
         String name = "Bootleg OP Disrupt Sprint to Middle";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
@@ -324,6 +325,22 @@ public class Autonomous {
         return new AutoPath(name, greedyBearAuto, startingPoints, pathPoses);
     }
 
+
+    private AutoPath antiVRAuto(boolean mirrored) {
+        String name = "Anti VR Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command antiVRAuto = Commands.sequence(
+            Commands.waitSeconds(2.2), // Delay
+            startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, antiVRAuto, startingPoints, pathPoses);
+    }
 
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
