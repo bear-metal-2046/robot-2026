@@ -133,7 +133,9 @@ public class ChassisConstants {
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(60);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
+        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(60);
 
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
@@ -279,7 +281,7 @@ public class ChassisConstants {
                         WHEEL_COF,
                         DRIVE_MOTOR,
                         DRIVE_GEAR_RATIO,
-                        DRIVE_SUPPLY_CURRENT_LIMIT,
+                        DRIVE_SUPPLY_CURRENT_LIMIT_AUTO,
                         1),
                         MODULE_POSITIONS);
                         

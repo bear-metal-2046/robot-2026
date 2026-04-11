@@ -121,9 +121,9 @@
       "maxWaypointRelativePos": 1.057367829021355,
       "constraints": {
         "maxVelocity": 10.0,
-        "maxAcceleration": 11.0,
+        "maxAcceleration": 11.6,
         "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 2800.0,
+        "maxAngularAcceleration": 2757.0,
         "nominalVoltage": 12.0,
         "unlimited": false
       }
