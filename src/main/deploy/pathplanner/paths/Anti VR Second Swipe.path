@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 3.257188356882774,
-        "y": 0.5966355650006899
+        "y": 0.59663556500069
       },
       "nextControl": {
         "x": 4.281786542923434,
@@ -96,6 +96,22 @@
     },
     {
       "anchor": {
+        "x": 4.63550983899821,
+        "y": 2.577
+      },
+      "prevControl": {
+        "x": 5.048531216668057,
+        "y": 2.6087278989962934
+      },
+      "nextControl": {
+        "x": 4.367851922848191,
+        "y": 2.556438780198069
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
         "x": 3.043,
         "y": 1.47
       },
@@ -122,6 +138,10 @@
       "rotationDegrees": 0.0
     },
     {
+      "waypointRelativePos": 1,
+      "rotationDegrees": 0.0
+    },
+    {
       "waypointRelativePos": 2.43,
       "rotationDegrees": 118.51600000000002
     },
@@ -134,11 +154,11 @@
       "rotationDegrees": -40.901
     },
     {
-      "waypointRelativePos": 5.14,
+      "waypointRelativePos": 5.3,
       "rotationDegrees": -177.03200000000004
     },
     {
-      "waypointRelativePos": 5.679389312977098,
+      "waypointRelativePos": 6.35,
       "rotationDegrees": -177.754
     }
   ],
