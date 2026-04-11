@@ -83,9 +83,8 @@ public class Autonomous {
         autoChooser.addOption("Are you faster than the bear but like more fuel (Outpost Side)", greedyBearlyAuto(false));
         autoChooser.addOption("Are you faster than the bear but like more fuel (Depot side)", greedyBearlyAuto(true));
 
-
-        autoChooser.addOption("You ARE be faster than the bear (Outpost Side)", antiVRAuto(false));
-        autoChooser.addOption("You ARE be faster than the bear (Depot Side)", antiVRAuto(true));
+        autoChooser.addOption("Anti-VRoom (Outpost Side)", antiVRAuto(false));
+        autoChooser.addOption("Anti-VRoom (Depot Side)", antiVRAuto(true));
 
         var selected = autoChooser.getSelected();
 
