@@ -736,11 +736,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
             // Apply current limit configs
             driveMotor.getConfigurator().apply(lowerCurrentLimitsConfigDrive
-                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
-                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
+                    .withSupplyCurrentLimit(enabled ? 
+                        ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT 
+                        : ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT_AUTO)
+                    .withSupplyCurrentLowerLimit(enabled ? 
+                        ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT 
+                        : ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT_AUTO));
+
             steerMotor.getConfigurator().apply(lowerCurrentLimitsConfigSteer
-                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
-                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
+                    .withSupplyCurrentLimit(enabled ? ChassisConstants.STEER_SUPPLY_CURRENT_LIMIT : ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT_AUTO)
+                    .withSupplyCurrentLowerLimit(enabled ? ChassisConstants.STEER_SUPPLY_CURRENT_LIMIT : ChassisConstants.DRIVE_SUPPLY_CURRENT_LIMIT_AUTO));
         }
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
