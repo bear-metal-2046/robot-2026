@@ -1,0 +1,167 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.043,
+        "y": 1.476
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.058859794911005,
+        "y": 1.0141815395828098
+      },
+      "isLocked": true,
+      "linkedName": "Anti VR Swipe End"
+    },
+    {
+      "anchor": {
+        "x": 3.601,
+        "y": 0.576
+      },
+      "prevControl": {
+        "x": 3.257188356882774,
+        "y": 0.5966355650006899
+      },
+      "nextControl": {
+        "x": 4.281786542923434,
+        "y": 0.5351392111368909
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.181,
+        "y": 1.061
+      },
+      "prevControl": {
+        "x": 5.970672853828306,
+        "y": 0.2402668213457082
+      },
+      "nextControl": {
+        "x": 6.435203379264346,
+        "y": 2.0529458866140766
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.019,
+        "y": 2.383
+      },
+      "prevControl": {
+        "x": 6.104955898054351,
+        "y": 2.148241435534995
+      },
+      "nextControl": {
+        "x": 5.66692464156938,
+        "y": 3.344571080048662
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.007,
+        "y": 4.52
+      },
+      "prevControl": {
+        "x": 6.228097263007674,
+        "y": 4.727235436896936
+      },
+      "nextControl": {
+        "x": 8.045859109512097,
+        "y": 4.2436003788285275
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.655,
+        "y": 2.577
+      },
+      "prevControl": {
+        "x": 8.187545454545454,
+        "y": 2.7260340909090917
+      },
+      "nextControl": {
+        "x": 6.316789689447224,
+        "y": 2.202498714943245
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.043,
+        "y": 1.47
+      },
+      "prevControl": {
+        "x": 2.6752117411195298,
+        "y": 2.8187534232133284
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Cheezy Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.26886792452830194,
+      "rotationDegrees": -40.0
+    },
+    {
+      "waypointRelativePos": 0.6084905660377359,
+      "rotationDegrees": -23.5
+    },
+    {
+      "waypointRelativePos": 0.95,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.43,
+      "rotationDegrees": 118.51600000000002
+    },
+    {
+      "waypointRelativePos": 3.27,
+      "rotationDegrees": 63.75000000000001
+    },
+    {
+      "waypointRelativePos": 4.167938931297708,
+      "rotationDegrees": -40.901
+    },
+    {
+      "waypointRelativePos": 5.14,
+      "rotationDegrees": -177.03200000000004
+    },
+    {
+      "waypointRelativePos": 5.679389312977098,
+      "rotationDegrees": -177.754
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 10.0,
+    "maxAcceleration": 11.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 2800.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -119.1974860460644
+  },
+  "reversed": false,
+  "folder": "anti disrupt",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -117.294
+  },
+  "useDefaultConstraints": true
+}
