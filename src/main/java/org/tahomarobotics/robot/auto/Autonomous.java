@@ -335,7 +335,7 @@ public class Autonomous {
             Commands.waitSeconds(2.2), // Delay
             startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
             collectToShoot("Anti VR Second Swipe", startingPoints, pathPoses, mirrored),
-            collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
