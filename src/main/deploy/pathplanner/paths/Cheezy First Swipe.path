@@ -48,32 +48,16 @@
     },
     {
       "anchor": {
-        "x": 8.291518386714117,
-        "y": 2.6524436536180303
-      },
-      "prevControl": {
-        "x": 8.352446796045673,
-        "y": 2.252111129099063
-      },
-      "nextControl": {
-        "x": 8.253902913926094,
-        "y": 2.899597606058475
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
         "x": 7.689003558718861,
-        "y": 3.760640569395018
+        "y": 2.673962040332148
       },
       "prevControl": {
         "x": 8.264966507886204,
-        "y": 3.605456810480307
+        "y": 2.518778281417437
       },
       "nextControl": {
         "x": 6.373152802540056,
-        "y": 4.115174948402899
+        "y": 3.028496419340029
       },
       "isLocked": false,
       "linkedName": null
@@ -134,23 +118,19 @@
       "rotationDegrees": 96.01920065408846
     },
     {
-      "waypointRelativePos": 3.65,
+      "waypointRelativePos": 2.85,
       "rotationDegrees": 135.0066329990202
     },
     {
-      "waypointRelativePos": 4.323529411764706,
-      "rotationDegrees": -122.22242501221956
-    },
-    {
-      "waypointRelativePos": 4.737122557726471,
+      "waypointRelativePos": 3.7371225577264706,
       "rotationDegrees": -53.05425301135096
     },
     {
-      "waypointRelativePos": 4.960923623445843,
+      "waypointRelativePos": 3.9609236234458427,
       "rotationDegrees": -90.0
     },
     {
-      "waypointRelativePos": 5.769094138543524,
+      "waypointRelativePos": 4.769094138543524,
       "rotationDegrees": -90.0
     }
   ],
@@ -158,7 +138,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 1.8110236220472427,
-      "maxWaypointRelativePos": 4.220472440944875,
+      "maxWaypointRelativePos": 3.2204724409448753,
       "constraints": {
         "maxVelocity": 2.0,
         "maxAcceleration": 6.0,
@@ -171,7 +151,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 2.220472440944875,
+      "maxWaypointRelativePos": 2.1,
       "constraints": {
         "maxVelocity": 10.0,
         "maxAcceleration": 11.0,

@@ -79,7 +79,9 @@ public class Autonomous {
 
         autoChooser.addOption("Are you faster than the bear? (Outpost Side)", bearlyAuto(false));
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bearlyAuto(true));
-
+        
+        autoChooser.addOption("Are you faster than the bear but like more fuel (Outpost Side)", greedyBearlyAuto(false));
+        autoChooser.addOption("Are you faster than the bear but like more fuel (Depot side)", greedyBearlyAuto(true));
 
 
         autoChooser.addOption("You ARE be faster than the bear (Outpost Side)", antiVRAuto(false));
@@ -193,7 +195,7 @@ public class Autonomous {
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
             .andThen(shoot(timeoutSeconds, 1.5))
-                .finallyDo((chassis::enableCurrentLimits));
+                .finallyDo(chassis::enableCurrentLimits);
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -308,6 +310,22 @@ public class Autonomous {
 
         return new AutoPath(name, bearAuto, startingPoints, pathPoses);
     }
+
+    private AutoPath greedyBearlyAuto(boolean mirrored) {
+        String name = "Greedy Bear Bump";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command greedyBearAuto = Commands.sequence(
+                startToShoot("Bear Bump Greedy", startingPoints, pathPoses, mirrored, 3.0),
+                collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                    .withName(name)
+                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, greedyBearAuto, startingPoints, pathPoses);
+    }
+
 
     private AutoPath antiVRAuto(boolean mirrored) {
         String name = "Anti VR Auto";

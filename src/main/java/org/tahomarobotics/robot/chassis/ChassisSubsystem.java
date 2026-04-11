@@ -222,9 +222,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
         );
 
-        RobotModeTriggers.autonomous().or(RobotModeTriggers.teleop())
-            .onTrue(Commands.waitSeconds(1)
-                .andThen(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true))).withName("Enable Chassis Supply Current Limits"));
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)));
+        RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
     }
 
 
@@ -385,8 +384,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         if (aimingMode != AimingMode.NO_AIM) {
             aimChassis(speeds);
         } else if (speeds.vxMetersPerSecond == 0 && speeds.vyMetersPerSecond == 0 && speeds.omegaRadiansPerSecond == 0) {
-            translationAccelerationLimiter.reset(Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
-            rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
+            resetAccelerationLimiters();
             setControl(brakeSwerve);
         } else {
             ChassisSpeeds limited = limitAcceleration(speeds);
@@ -396,6 +394,11 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withRotationalRate(limited.omegaRadiansPerSecond));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
+    }
+
+    private void resetAccelerationLimiters() {
+        translationAccelerationLimiter.reset(Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
+        rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
     }
 
     private void aimChassisAuto(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
@@ -719,16 +722,27 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
     public void setSupplyCurrentLimitEnabled(boolean enabled) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
-            var driveMotor = module.getDriveMotor();
-            var steerMotor = module.getSteerMotor();
-            CurrentLimitsConfigs cfg = lowerCurrentLimitsConfig;
-            driveMotor.getConfigurator().refresh(cfg, 0.01);
-            driveMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
-            steerMotor.getConfigurator().refresh(cfg, 0.01);
-            steerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+            CurrentLimitsConfigs lowerCurrentLimitsConfigDrive = new CurrentLimitsConfigs();
+            CurrentLimitsConfigs lowerCurrentLimitsConfigSteer = new CurrentLimitsConfigs();
+            TalonFX driveMotor = module.getDriveMotor();
+            TalonFX steerMotor = module.getSteerMotor();
+
+            // Refresh (get the old configs) and modify the current limit configs
+            driveMotor.getConfigurator().refresh(lowerCurrentLimitsConfigDrive);
+
+            steerMotor.getConfigurator().refresh(lowerCurrentLimitsConfigSteer);
+
+            // Apply current limit configs
+            driveMotor.getConfigurator().apply(lowerCurrentLimitsConfigDrive
+                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
+                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
+            steerMotor.getConfigurator().apply(lowerCurrentLimitsConfigSteer
+                    .withSupplyCurrentLimit(enabled ? Amps.of(40) : Amps.of(60))
+                    .withSupplyCurrentLowerLimit(enabled ? Amps.of(40) : Amps.of(60)));
         }
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
+        Logger.recordOutput("Chassis/Current Limit Enabled", enabled);
     }
 
     public Trigger createTrenchProtectionTrigger() {
