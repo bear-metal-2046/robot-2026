@@ -54,7 +54,7 @@ public class CollectorConstants {
     static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
 
     // Tush Push Dynamic Motion Magic Voltage Constants
-    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.5);
+    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.25);
     static final AngularAcceleration TUSH_PUSH_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
     static final Velocity<AngularAccelerationUnit> TUSH_PUSH_JERK = RotationsPerSecondPerSecond.per(Second).of(5000);
   
