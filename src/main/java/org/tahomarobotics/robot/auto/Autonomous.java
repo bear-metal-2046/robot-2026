@@ -255,7 +255,7 @@ public class Autonomous {
 
         Command bootlegCitrusAuto = Commands.sequence(
             startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -271,7 +271,7 @@ public class Autonomous {
 
         Command bootlegBearBumpAuto = Commands.sequence(
             startToShoot("Bear Bump First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -287,7 +287,7 @@ public class Autonomous {
 
         Command bootlegOpDisrupt = Commands.sequence(
             startToShoot("OP First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -302,7 +302,7 @@ public class Autonomous {
 
         Command bearAuto = Commands.sequence(
                 startToShoot("Bear Bump Standard", startingPoints, pathPoses, mirrored, 3.25),
-                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
                 collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                     .withName(name)
                         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
