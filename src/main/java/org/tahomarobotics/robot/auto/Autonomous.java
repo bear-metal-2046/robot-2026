@@ -334,7 +334,7 @@ public class Autonomous {
         Command antiVRAuto = Commands.sequence(
             Commands.waitSeconds(2.2), // Delay
             startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
-            collectToShoot("Anti VR Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
