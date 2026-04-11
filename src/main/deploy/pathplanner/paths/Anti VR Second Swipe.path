@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 5.682988636363636,
-        "y": 0.376079545454546
+        "y": 0.3760795454545459
       },
       "nextControl": {
         "x": 6.78319875848539,
@@ -112,16 +112,16 @@
     },
     {
       "anchor": {
-        "x": 3.043,
-        "y": 1.47
+        "x": 3.0429707792207794,
+        "y": 1.4759642857142854
       },
       "prevControl": {
-        "x": 2.6752117411195298,
-        "y": 2.8187534232133284
+        "x": 2.675182520340309,
+        "y": 2.824717708927614
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Cheezy Shoot"
+      "linkedName": "Citrus Shoot"
     }
   ],
   "rotationTargets": [
@@ -179,7 +179,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -119.1974860460644
+    "rotation": -117.29437814195053
   },
   "reversed": false,
   "folder": "anti disrupt",
