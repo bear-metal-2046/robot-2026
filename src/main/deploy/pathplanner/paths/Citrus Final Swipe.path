@@ -86,7 +86,11 @@
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 2.35,
+      "waypointRelativePos": 2.166962699822375,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.9129662522202526,
       "rotationDegrees": 96.01920065408846
     }
   ],

@@ -238,6 +238,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         LinearVelocity limitedTranslationXSpeed = MetersPerSecond.of(speeds.vxMetersPerSecond).times(translationScale);
         LinearVelocity limitedTranslationYSpeed = MetersPerSecond.of(speeds.vyMetersPerSecond).times(translationScale);
         AngularVelocity limitedRotationSpeed = RadiansPerSecond.of(rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond));
+        Logger.recordOutput("Chassis/Translation Acceleration Limiter Value", translationAccelerationLimiter.lastValue());
+        Logger.recordOutput("Chassis/Rotation Acceleration Limiter Value", rotationAccelerationLimiter.lastValue());
         return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed, limitedRotationSpeed);
     }
 
