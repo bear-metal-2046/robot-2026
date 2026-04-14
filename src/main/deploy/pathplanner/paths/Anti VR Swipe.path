@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.701144444444445,
-        "y": 0.5952111111111105
+        "x": 6.6098735262096255,
+        "y": 0.5952892597070246
       },
       "isLocked": false,
       "linkedName": "45deg starting"
@@ -20,12 +20,12 @@
         "y": 2.0
       },
       "prevControl": {
-        "x": 6.461397899795559,
-        "y": 0.8038728426528128
+        "x": 6.428838026731593,
+        "y": 0.8108312470390853
       },
       "nextControl": {
-        "x": 6.88628888888889,
-        "y": 2.933877777777777
+        "x": 6.837352272727272,
+        "y": 2.6023522727272734
       },
       "isLocked": false,
       "linkedName": null
@@ -68,12 +68,12 @@
         "y": 2.4
       },
       "prevControl": {
-        "x": 4.972234840418045,
-        "y": 2.4217844485952877
+        "x": 4.973082850915679,
+        "y": 2.396517605162499
       },
       "nextControl": {
-        "x": 4.187077777777779,
-        "y": 2.358955555555555
+        "x": 4.1884999999999994,
+        "y": 2.406522727272727
       },
       "isLocked": false,
       "linkedName": null
@@ -98,19 +98,19 @@
       "rotationDegrees": 96.019
     },
     {
-      "waypointRelativePos": 1.1493775933609953,
+      "waypointRelativePos": 1.1398176291793312,
       "rotationDegrees": 110.0
     },
     {
-      "waypointRelativePos": 1.9294605809128633,
+      "waypointRelativePos": 1.9452887537993924,
       "rotationDegrees": 175.36118801902634
     },
     {
-      "waypointRelativePos": 2.3278008298755197,
+      "waypointRelativePos": 2.36,
       "rotationDegrees": -139.73198247349893
     },
     {
-      "waypointRelativePos": 3.456431535269693,
+      "waypointRelativePos": 3.3738601823708185,
       "rotationDegrees": 180.0
     },
     {
