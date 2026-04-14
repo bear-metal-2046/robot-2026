@@ -8,10 +8,10 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.011174377224199,
-        "y": 0.4145314353499395
+        "x": 6.919806818181818,
+        "y": 0.5512954545454545
       },
-      "isLocked": false,
+      "isLocked": true,
       "linkedName": "45deg starting"
     },
     {
@@ -20,12 +20,12 @@
         "y": 1.651838671411625
       },
       "prevControl": {
-        "x": 8.162377278653668,
-        "y": 0.2742229594949712
+        "x": 8.057085879478882,
+        "y": 0.3878645071447351
       },
       "nextControl": {
-        "x": 8.333810581883503,
-        "y": 2.7184639080465476
+        "x": 8.427668572064679,
+        "y": 2.7076970574586916
       },
       "isLocked": false,
       "linkedName": null
@@ -88,13 +88,13 @@
         "y": 2.356461038961039
       },
       "nextControl": null,
-      "isLocked": false,
+      "isLocked": true,
       "linkedName": "Citrus Shoot"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.8703374777975154,
+      "waypointRelativePos": 0.8738601823708214,
       "rotationDegrees": 90.0
     },
     {
