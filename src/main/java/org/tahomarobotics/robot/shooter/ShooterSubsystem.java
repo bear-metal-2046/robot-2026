@@ -295,7 +295,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         if (!finalAngle.equals(angle)) {
             org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
-        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+        hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
     }
 
     public void increaseFudge(Distance amount){
