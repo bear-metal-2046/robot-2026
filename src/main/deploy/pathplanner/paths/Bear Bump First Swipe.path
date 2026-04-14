@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.612,
-        "y": 0.5974377224199281
+        "x": 4.568837485172005,
+        "y": 0.6189561091340454
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.596571640399931,
-        "y": 0.6446244704287403
+        "x": 6.553409125571936,
+        "y": 0.6661428571428576
       },
       "isLocked": false,
       "linkedName": "45deg starting"
@@ -20,8 +20,8 @@
         "y": 1.4759642857142854
       },
       "prevControl": {
-        "x": 6.841171215056933,
-        "y": 1.221031029904505
+        "x": 6.8407119203915485,
+        "y": 1.2208367907508624
       },
       "nextControl": {
         "x": 8.446688311688312,
@@ -122,34 +122,7 @@
       "rotationDegrees": 180.0
     }
   ],
-  "constraintZones": [
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.35,
-      "maxWaypointRelativePos": 2.2237288135593225,
-      "constraints": {
-        "maxVelocity": 2.5,
-        "maxAcceleration": 6.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    },
-    {
-      "name": "Constraints Zone",
-      "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.15,
-      "constraints": {
-        "maxVelocity": 10.0,
-        "maxAcceleration": 11.0,
-        "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
-        "nominalVoltage": 12.0,
-        "unlimited": false
-      }
-    }
-  ],
+  "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {

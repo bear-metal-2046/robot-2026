@@ -43,7 +43,7 @@ public class CollectorConstants {
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
     static final AngularAcceleration PIVOT_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20);
-    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(1); 
+    static final AngularVelocity PIVOT_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2);
 
     static final Voltage ZEROING_VOLTAGE = Volts.of(1);
     static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
@@ -54,7 +54,7 @@ public class CollectorConstants {
     static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
 
     // Tush Push Dynamic Motion Magic Voltage Constants
-    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.5);
+    static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.25);
     static final AngularAcceleration TUSH_PUSH_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(10);
     static final Velocity<AngularAccelerationUnit> TUSH_PUSH_JERK = RotationsPerSecondPerSecond.per(Second).of(5000);
   
@@ -84,7 +84,7 @@ public class CollectorConstants {
     static final Current COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT;
     static final Current COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT;
     static final Current COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT;
-static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
+    static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
 
     static final double NOMINAL_RANGE;
     static final double COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE;
@@ -156,11 +156,10 @@ static final Current COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT;
 
 
                 NOMINAL_RANGE = 0.30;
-                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 1.0587;
-                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 1.0587;
-                // TODO: Add left collector roller motor current average from system checks
-                COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 0;
-                COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 7.6614;
+                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 3.368;
+                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 3;
+                COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 4.5;
+                COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 6.9;
 
                 COLLECTOR_LEFT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_RIGHT_PIVOT_MIN_NOMINAL_CURRENT = Amps.of( COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE - (COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE * NOMINAL_RANGE));

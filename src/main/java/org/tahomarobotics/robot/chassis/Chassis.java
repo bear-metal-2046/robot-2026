@@ -29,7 +29,6 @@ import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
-import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.ArrayList;
@@ -226,7 +225,7 @@ public class Chassis implements AutoCloseable {
      * starting point on the field
      */
     public Command resetRobotPose(Pose2d pose) {
-        return runOnce(() -> chassis.resetPose(pose))
+        return Commands.runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
     }
@@ -272,7 +271,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command resetPoseCommand(PathPlannerPath path) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Logger.info("Resetting Starting Point: " + path.name);
             Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red)
                     ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
@@ -281,8 +280,8 @@ public class Chassis implements AutoCloseable {
         });
     }
 
-    public Command enableCurrentLimits() {
-        return runOnce(() -> chassis.setSupplyCurrentLimitEnabled(true));
+    public void enableCurrentLimits() {
+        chassis.setSupplyCurrentLimitEnabled(true);
     }
 
     /**

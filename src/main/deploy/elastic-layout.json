@@ -11,8 +11,8 @@
             "title": "Field",
             "x": 0.0,
             "y": 0.0,
-            "width": 864.0,
-            "height": 384.0,
+            "width": 608.0,
+            "height": 288.0,
             "type": "Field",
             "properties": {
               "topic": "/SmartDashboard/Field",
@@ -30,9 +30,9 @@
           },
           {
             "title": "Auto Chooser",
-            "x": 640.0,
-            "y": 384.0,
-            "width": 384.0,
+            "x": 832.0,
+            "y": 288.0,
+            "width": 448.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
@@ -43,23 +43,24 @@
           },
           {
             "title": "Aiming Mode",
-            "x": 832.0,
-            "y": 512.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "Large Text Display",
+            "x": 1152.0,
+            "y": 416.0,
+            "width": 128.0,
+            "height": 96.0,
+            "type": "Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Chassis/Aiming Mode",
               "period": 0.06,
-              "data_type": "string"
+              "data_type": "string",
+              "show_submit_button": false
             }
           },
           {
             "title": "Is At Target Speed",
-            "x": 864.0,
-            "y": 0.0,
-            "width": 160.0,
-            "height": 128.0,
+            "x": 832.0,
+            "y": 416.0,
+            "width": 192.0,
+            "height": 96.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Is At Target Speed",
@@ -73,22 +74,23 @@
           },
           {
             "title": "Mode",
-            "x": 640.0,
-            "y": 512.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "Large Text Display",
+            "x": 1024.0,
+            "y": 416.0,
+            "width": 128.0,
+            "height": 96.0,
+            "type": "Text Display",
             "properties": {
               "topic": "/AdvantageKit/RealOutputs/Shooter/Mode",
               "period": 0.06,
-              "data_type": "string"
+              "data_type": "string",
+              "show_submit_button": false
             }
           },
           {
             "title": "Total Current",
-            "x": 1024.0,
-            "y": 384.0,
-            "width": 512.0,
+            "x": 544.0,
+            "y": 288.0,
+            "width": 288.0,
             "height": 256.0,
             "type": "Graph",
             "properties": {
@@ -103,9 +105,9 @@
           {
             "title": "MatchTime",
             "x": 0.0,
-            "y": 384.0,
-            "width": 640.0,
-            "height": 256.0,
+            "y": 288.0,
+            "width": 544.0,
+            "height": 192.0,
             "type": "Match Time",
             "properties": {
               "topic": "/AdvantageKit/DriverStation/MatchTime",
@@ -118,10 +120,10 @@
           },
           {
             "title": "Connected",
-            "x": 864.0,
-            "y": 128.0,
-            "width": 160.0,
-            "height": 128.0,
+            "x": 608.0,
+            "y": 96.0,
+            "width": 192.0,
+            "height": 96.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/RadioStatus/Connected",
@@ -135,10 +137,10 @@
           },
           {
             "title": "BrownedOut",
-            "x": 864.0,
-            "y": 256.0,
-            "width": 160.0,
-            "height": 128.0,
+            "x": 608.0,
+            "y": 192.0,
+            "width": 192.0,
+            "height": 96.0,
             "type": "Boolean Box",
             "properties": {
               "topic": "/AdvantageKit/SystemStats/BrownedOut",
@@ -152,17 +154,29 @@
           },
           {
             "title": "limelight",
-            "x": 1024.0,
+            "x": 800.0,
             "y": 0.0,
-            "width": 512.0,
-            "height": 384.0,
+            "width": 480.0,
+            "height": 288.0,
             "type": "Camera Stream",
             "properties": {
               "topic": "/CameraPublisher/limelight",
               "period": 0.06,
-              "rotation_turns": 0,
-              "compression": 100,
-              "fps": 1
+              "rotation_turns": 0
+            }
+          },
+          {
+            "title": "Distance Fudge (Inches)",
+            "x": 608.0,
+            "y": 0.0,
+            "width": 192.0,
+            "height": 96.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Distance Fudge (Inches)",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
             }
           }
         ]
@@ -175,9 +189,9 @@
         "containers": [
           {
             "title": "Chassis Drive SystemCheck",
-            "x": 0.0,
+            "x": 64.0,
             "y": 0.0,
-            "width": 384.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Command",
             "properties": {
@@ -189,9 +203,9 @@
           },
           {
             "title": "Chassis Steer SystemCheck",
-            "x": 0.0,
-            "y": 352.0,
-            "width": 384.0,
+            "x": 64.0,
+            "y": 320.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Command",
             "properties": {
@@ -203,9 +217,9 @@
           },
           {
             "title": "Collector SystemCheck",
-            "x": 416.0,
+            "x": 448.0,
             "y": 0.0,
-            "width": 384.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Command",
             "properties": {
@@ -217,9 +231,9 @@
           },
           {
             "title": "Indexer SystemCheck",
-            "x": 1120.0,
-            "y": 448.0,
-            "width": 384.0,
+            "x": 768.0,
+            "y": 224.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Command",
             "properties": {
@@ -231,7 +245,7 @@
           },
           {
             "title": "Hopper SystemCheck",
-            "x": 832.0,
+            "x": 768.0,
             "y": 0.0,
             "width": 256.0,
             "height": 128.0,
@@ -245,9 +259,9 @@
           },
           {
             "title": "Shooter SystemCheck",
-            "x": 1120.0,
-            "y": 0.0,
-            "width": 384.0,
+            "x": 384.0,
+            "y": 320.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Command",
             "properties": {
@@ -328,7 +342,7 @@
           {
             "title": "Chassis Back Left Steer",
             "x": 0.0,
-            "y": 576.0,
+            "y": 544.0,
             "width": 192.0,
             "height": 96.0,
             "type": "Boolean Box",
@@ -345,7 +359,7 @@
           {
             "title": "Chassis Back Right Steer",
             "x": 192.0,
-            "y": 576.0,
+            "y": 544.0,
             "width": 192.0,
             "height": 96.0,
             "type": "Boolean Box",
@@ -362,7 +376,7 @@
           {
             "title": "Chassis Front Left Steer",
             "x": 0.0,
-            "y": 480.0,
+            "y": 448.0,
             "width": 192.0,
             "height": 96.0,
             "type": "Boolean Box",
@@ -379,7 +393,7 @@
           {
             "title": "Chassis Front Right Steer",
             "x": 192.0,
-            "y": 480.0,
+            "y": 448.0,
             "width": 192.0,
             "height": 96.0,
             "type": "Boolean Box",
@@ -395,7 +409,7 @@
           },
           {
             "title": "Collector Left Pivot",
-            "x": 416.0,
+            "x": 384.0,
             "y": 128.0,
             "width": 192.0,
             "height": 96.0,
@@ -412,7 +426,7 @@
           },
           {
             "title": "Collector Right Pivot",
-            "x": 608.0,
+            "x": 576.0,
             "y": 128.0,
             "width": 192.0,
             "height": 96.0,
@@ -428,27 +442,10 @@
             }
           },
           {
-            "title": "Collector Roller",
-            "x": 512.0,
-            "y": 224.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Collector Roller",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Hopper Motor",
             "x": 832.0,
             "y": 128.0,
-            "width": 256.0,
+            "width": 128.0,
             "height": 96.0,
             "type": "Boolean Box",
             "properties": {
@@ -462,26 +459,9 @@
             }
           },
           {
-            "title": "Indexer Back Motor",
-            "x": 1312.0,
-            "y": 576.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Indexer Back Motor",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Indexer Front Motor",
-            "x": 1120.0,
-            "y": 576.0,
+            "x": 800.0,
+            "y": 352.0,
             "width": 192.0,
             "height": 96.0,
             "type": "Boolean Box",
@@ -497,9 +477,9 @@
           },
           {
             "title": "Hood Motor",
-            "x": 1216.0,
-            "y": 320.0,
-            "width": 192.0,
+            "x": 640.0,
+            "y": 480.0,
+            "width": 128.0,
             "height": 96.0,
             "type": "Boolean Box",
             "properties": {
@@ -514,9 +494,9 @@
           },
           {
             "title": "Left Shooter",
-            "x": 1120.0,
-            "y": 128.0,
-            "width": 192.0,
+            "x": 384.0,
+            "y": 448.0,
+            "width": 128.0,
             "height": 96.0,
             "type": "Boolean Box",
             "properties": {
@@ -530,27 +510,10 @@
             }
           },
           {
-            "title": "Right Shooter",
-            "x": 1312.0,
-            "y": 128.0,
-            "width": 192.0,
-            "height": 96.0,
-            "type": "Boolean Box",
-            "properties": {
-              "topic": "/SmartDashboard/Right Shooter",
-              "period": 0.06,
-              "data_type": "boolean",
-              "true_color": 4283215696,
-              "false_color": 4294198070,
-              "true_icon": "None",
-              "false_icon": "None"
-            }
-          },
-          {
             "title": "Second Left Shooter",
-            "x": 1120.0,
-            "y": 224.0,
-            "width": 192.0,
+            "x": 384.0,
+            "y": 544.0,
+            "width": 128.0,
             "height": 96.0,
             "type": "Boolean Box",
             "properties": {
@@ -564,10 +527,57 @@
             }
           },
           {
-            "title": "Second Right Shooter",
-            "x": 1312.0,
+            "title": "SysIdRoutine",
+            "x": 1024.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/SmartDashboard/SysIdRoutine",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Collector Right Roller",
+            "x": 576.0,
             "y": 224.0,
             "width": 192.0,
+            "height": 96.0,
+            "type": "Boolean Box",
+            "properties": {
+              "topic": "/SmartDashboard/Collector Right Roller",
+              "period": 0.06,
+              "data_type": "boolean",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Collector Left Roller",
+            "x": 384.0,
+            "y": 224.0,
+            "width": 192.0,
+            "height": 96.0,
+            "type": "Boolean Box",
+            "properties": {
+              "topic": "/SmartDashboard/Collector Left Roller",
+              "period": 0.06,
+              "data_type": "boolean",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Second Right Shooter",
+            "x": 512.0,
+            "y": 544.0,
+            "width": 128.0,
             "height": 96.0,
             "type": "Boolean Box",
             "properties": {
@@ -581,16 +591,107 @@
             }
           },
           {
-            "title": "SysIdRoutine",
-            "x": 832.0,
-            "y": 224.0,
-            "width": 256.0,
-            "height": 128.0,
-            "type": "ComboBox Chooser",
+            "title": "Right Shooter",
+            "x": 512.0,
+            "y": 448.0,
+            "width": 128.0,
+            "height": 96.0,
+            "type": "Boolean Box",
             "properties": {
-              "topic": "/SmartDashboard/SysIdRoutine",
+              "topic": "/SmartDashboard/Right Shooter",
               "period": 0.06,
-              "sort_options": false
+              "data_type": "boolean",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Indexer Back Motor",
+            "x": 800.0,
+            "y": 448.0,
+            "width": 192.0,
+            "height": 96.0,
+            "type": "Boolean Box",
+            "properties": {
+              "topic": "/SmartDashboard/Indexer Back Motor",
+              "period": 0.06,
+              "data_type": "boolean",
+              "true_color": 4283215696,
+              "false_color": 4294198070,
+              "true_icon": "None",
+              "false_icon": "None"
+            }
+          },
+          {
+            "title": "Shooter Angle",
+            "x": 1152.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Shooter Angle",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Tag Height from Ground (Inches)",
+            "x": 1024.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 96.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Tag Height from Ground (Inches)",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Actual Chassis Pose Heading compared to Tag (Degrees)",
+            "x": 864.0,
+            "y": 544.0,
+            "width": 416.0,
+            "height": 96.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Actual Chassis Pose Heading compared to Tag (Degrees)",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Actual Chassis Pose Left of Tag (Inches)",
+            "x": 992.0,
+            "y": 448.0,
+            "width": 288.0,
+            "height": 96.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Actual Chassis Pose Left of Tag (Inches)",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "Actual Chassis Pose Out from Tag (Inches)",
+            "x": 992.0,
+            "y": 352.0,
+            "width": 288.0,
+            "height": 96.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/SmartDashboard/Actual Chassis Pose Out from Tag (Inches)",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
             }
           }
         ]
