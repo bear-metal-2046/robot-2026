@@ -342,6 +342,20 @@ public class Autonomous {
         return new AutoPath(name, antiVRAuto, startingPoints, pathPoses);
     }
 
+    private AutoPath selfishAuto(boolean mirrored) {
+        String name = "Selfish BM Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command selfishAuto = Commands.sequence(
+            startToShoot("i am spede", startingPoints, pathPoses, mirrored, 3.5),
+            collectToShoot("Hub Second Swipe", startingPoints, pathPoses, mirrored),
+            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        return new AutoPath(name, selfishAuto, startingPoints, pathPoses);
+    }
+
     private Command shootContinuously() {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
 
