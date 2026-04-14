@@ -74,7 +74,9 @@ public class HopperConstants {
                                         .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
-                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                                .withFeedback(new FeedbackConfigs()
+                                        .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
                         NOMINAL_RANGE = 0.20;
                         HOPPER_CURRENT_AVERAGE = 2.1126;
 
@@ -100,7 +102,9 @@ public class HopperConstants {
                                         .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
-                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                                .withFeedback(new FeedbackConfigs()
+                                        .withSensorToMechanismRatio(HOPPER_GEAR_RATIO));
 
                     NOMINAL_RANGE = 0.20;
                     HOPPER_CURRENT_AVERAGE = 4.3592;
