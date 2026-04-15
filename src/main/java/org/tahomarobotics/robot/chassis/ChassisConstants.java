@@ -142,6 +142,8 @@ public class ChassisConstants {
         public static final double HEADING_CONTROL_KP = 12.0;
         public static final double HEADING_CONTROL_KI = 0;
         public static final double HEADING_CONTROL_KD = 0.1;
+        public static final double HEADING_CONTROL_KS = 1;
+        public static final double HEADING_CONTROL_KV = 6;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
