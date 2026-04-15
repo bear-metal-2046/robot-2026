@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.90055753262159,
-        "y": 0.3930130486358243
+        "x": 1.8144839857581965,
+        "y": 0.543641755636852
       },
       "isLocked": false,
       "linkedName": "Citrus Shoot"
@@ -64,32 +64,32 @@
     },
     {
       "anchor": {
-        "x": 5.924495848161329,
-        "y": 3.9543060498220637
+        "x": 6.214994068801899,
+        "y": 3.846714116253697
       },
       "prevControl": {
-        "x": 6.561646684534991,
-        "y": 4.707302492809113
+        "x": 6.426517760179042,
+        "y": 4.5341661132072755
       },
       "nextControl": {
-        "x": 5.763010287794785,
-        "y": 3.7634594784797857
+        "x": 5.999810201653808,
+        "y": 3.1473665480449187
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.924495848161329,
-        "y": 2.37270462633452
+        "x": 5.773867141155588,
+        "y": 2.243594306052037
       },
       "prevControl": {
-        "x": 6.711247839993176,
-        "y": 2.1613384195737253
+        "x": 6.560619132987434,
+        "y": 2.0322280992912423
       },
       "nextControl": {
-        "x": 5.2036298932384355,
-        "y": 2.566370106761566
+        "x": 5.053001186232694,
+        "y": 2.437259786479083
       },
       "isLocked": false,
       "linkedName": null
@@ -134,23 +134,15 @@
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 1.65,
-      "rotationDegrees": 73.36941673312221
+      "waypointRelativePos": 2.573712255772647,
+      "rotationDegrees": 73.36941673312222
     },
     {
-      "waypointRelativePos": 2.6802841918294895,
-      "rotationDegrees": 90.0
-    },
-    {
-      "waypointRelativePos": 3.3907637655417506,
+      "waypointRelativePos": 3.4564831261101254,
       "rotationDegrees": 159.48948986489467
     },
     {
-      "waypointRelativePos": 4.149732620320857,
-      "rotationDegrees": -90.39865287042011
-    },
-    {
-      "waypointRelativePos": 4.55,
+      "waypointRelativePos": 4.3019538188277116,
       "rotationDegrees": -72.96603960530338
     },
     {
