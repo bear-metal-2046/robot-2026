@@ -157,35 +157,7 @@ public class Autonomous {
     }
     
     //Auto path helpers
-    @SuppressWarnings("unused")
-    private Command startToPlow(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
-                .andThen(collector.deploy())
-                .andThen(collector.collect()))
-            .alongWith(shooter.zeroHoodCommand())
-            .alongWith(climber.zeroClimberCommand());
-    }
 
-    @SuppressWarnings("unused")
-    private Command plowToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(5, 1.5));
-    }
-
-    @SuppressWarnings("unused")
-    private Command shootToCollect(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect());
-    }
-
-    @SuppressWarnings("unused")
-    private Command returnToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-                .raceWith(shooter.spinupShooter(chassis::getPose))
-                .andThen(shoot(10, 1.5));
-    }
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
@@ -261,23 +233,6 @@ public class Autonomous {
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
-    }
-
-    @SuppressWarnings("unused")
-    private AutoPath bootlegBearBumpAuto(boolean mirrored) {
-        String name = "Bootleg Bear Bump Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-
-        Command bootlegBearBumpAuto = Commands.sequence(
-            startToShoot("Bear Bump First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
-            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-        
-        
-        return new AutoPath(name, bootlegBearBumpAuto, startingPoints, pathPoses);
     }
 
     private AutoPath bootlegOpDisruptSprintToMiddle(boolean mirrored) {
