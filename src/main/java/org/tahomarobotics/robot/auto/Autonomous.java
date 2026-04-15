@@ -227,7 +227,7 @@ public class Autonomous {
 
         Command bootlegCitrusAuto = Commands.sequence(
             startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -242,7 +242,7 @@ public class Autonomous {
 
         Command bootlegOpDisrupt = Commands.sequence(
             startToShoot("OP First Swipe", startingPoints, pathPoses, mirrored, 3.0),
-            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -257,7 +257,7 @@ public class Autonomous {
 
         Command bearAuto = Commands.sequence(
                 startToShoot("Bear Bump Standard", startingPoints, pathPoses, mirrored, 3.25),
-                collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
                 collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                     .withName(name)
                         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -272,7 +272,7 @@ public class Autonomous {
 
         Command greedyBearAuto = Commands.sequence(
                 startToShoot("Bear Bump Greedy", startingPoints, pathPoses, mirrored, 3.0),
-                collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+                collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
                 collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                     .withName(name)
                         .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
@@ -289,7 +289,7 @@ public class Autonomous {
         Command antiVRAuto = Commands.sequence(
             Commands.waitSeconds(2.2), // Delay
             startToShoot("Anti VR Swipe", startingPoints, pathPoses, mirrored, 3.5),
-            collectToShoot("Greedy Citrus Second Swipe", startingPoints, pathPoses, mirrored),
+            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
