@@ -54,7 +54,6 @@ public class Autonomous {
     private final CollectorIF collector;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
-    private final ClimberIF climber;
 
     private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
@@ -62,7 +61,6 @@ public class Autonomous {
         collector = container.collector;
         shooter = container.shooter;
         indexer = container.indexer;
-        climber = container.climber;
 
         autoChooser.setDefaultOption("nothingburger", new AutoPath());
         // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
