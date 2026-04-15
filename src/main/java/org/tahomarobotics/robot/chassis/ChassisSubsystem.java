@@ -593,7 +593,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private void rotationControl(Voltage rotations) {
         drivetrain.setControl(sysIdRotation.withRotationalRate(rotations.in(Volts)));
         SignalLogger.writeDouble("Rotational Rate", rotations.in(Volts));
-
+        SignalLogger.writeDouble("Pigeon Yaw", drivetrain.getPigeon2().getAccumGyroZ().getValue().in(Rotations));
+        SignalLogger.writeDouble("Pigeon Yaw Velocity", drivetrain.getPigeon2().getAngularVelocityZWorld().getValue().in(RotationsPerSecond));
     }
 
     private SysIdRoutine createRotationSysID() {
