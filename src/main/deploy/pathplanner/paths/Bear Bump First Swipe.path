@@ -11,7 +11,7 @@
         "x": 6.553409125571936,
         "y": 0.6661428571428576
       },
-      "isLocked": true,
+      "isLocked": false,
       "linkedName": "45deg starting"
     },
     {
@@ -36,12 +36,12 @@
         "y": 4.1969642857142855
       },
       "prevControl": {
-        "x": 9.177,
-        "y": 3.6845681818181824
+        "x": 9.18288961038961,
+        "y": 3.2840746753246752
       },
       "nextControl": {
-        "x": 7.635293212942553,
-        "y": 4.490144701181532
+        "x": 7.718881228146759,
+        "y": 4.6388287006837325
       },
       "isLocked": false,
       "linkedName": null
@@ -49,15 +49,15 @@
     {
       "anchor": {
         "x": 6.067285714285714,
-        "y": 3.085
+        "y": 3.079410714285714
       },
       "prevControl": {
         "x": 6.429992642167586,
-        "y": 3.3200919964147655
+        "y": 3.3145027107004794
       },
       "nextControl": {
         "x": 5.443343206717114,
-        "y": 2.6805856409775823
+        "y": 2.6749963552632963
       },
       "isLocked": false,
       "linkedName": null
@@ -88,17 +88,17 @@
         "y": 2.356461038961039
       },
       "nextControl": null,
-      "isLocked": true,
+      "isLocked": false,
       "linkedName": "Citrus Shoot"
     }
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.7750759878419456,
+      "waypointRelativePos": 0.85,
       "rotationDegrees": 31.436507783256673
     },
     {
-      "waypointRelativePos": 1.2006079027355625,
+      "waypointRelativePos": 1.2165775401069514,
       "rotationDegrees": 36.2282870377206
     },
     {
@@ -110,15 +110,15 @@
       "rotationDegrees": -146.88389490390128
     },
     {
-      "waypointRelativePos": 2.83,
+      "waypointRelativePos": 2.8475935828877006,
       "rotationDegrees": -150.0
     },
     {
-      "waypointRelativePos": 3.77,
+      "waypointRelativePos": 3.783422459893049,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 4.45,
+      "waypointRelativePos": 4.4572192513369,
       "rotationDegrees": 180.0
     }
   ],

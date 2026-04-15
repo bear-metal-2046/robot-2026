@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 5.682988636363636,
-        "y": 0.3760795454545458
+        "y": 0.3760795454545459
       },
       "nextControl": {
         "x": 6.78319875848539,
@@ -182,7 +182,7 @@
     "rotation": -117.29437814195053
   },
   "reversed": false,
-  "folder": "vr grr",
+  "folder": "anti disrupt",
   "idealStartingState": {
     "velocity": 0,
     "rotation": -117.294
