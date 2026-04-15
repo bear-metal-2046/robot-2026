@@ -86,6 +86,9 @@ public class Autonomous {
         autoChooser.addOption("Anti-VRoom (Outpost Side)", antiVRAuto(false));
         autoChooser.addOption("Anti-VRoom (Depot Side)", antiVRAuto(true));
 
+        autoChooser.addOption("biggest bear (Outpost Side)", selfishAuto(false));
+        autoChooser.addOption("biggest bear (Depot Side)", selfishAuto(true));
+
         var selected = autoChooser.getSelected();
 
         if (selected == null) {
@@ -348,9 +351,9 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command selfishAuto = Commands.sequence(
-            startToShoot("i am spede", startingPoints, pathPoses, mirrored, 3.5),
+            startToShoot("speedy", startingPoints, pathPoses, mirrored, 3.5),
             collectToShoot("Hub Second Swipe", startingPoints, pathPoses, mirrored),
-            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
+            collectToShoot("Cooler Lemon Second Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                 .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         return new AutoPath(name, selfishAuto, startingPoints, pathPoses);

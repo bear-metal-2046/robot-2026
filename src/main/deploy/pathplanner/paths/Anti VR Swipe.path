@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.6118742586002375,
-        "y": 0.597
+        "x": 4.568837485172005,
+        "y": 0.6189561091340454
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.6098735262096255,
-        "y": 0.5952892597070246
+        "x": 6.566836752781393,
+        "y": 0.6172453688410701
       },
       "isLocked": false,
       "linkedName": "45deg starting"
@@ -134,7 +134,7 @@
     "rotation": -117.294
   },
   "reversed": false,
-  "folder": "anti disrupt",
+  "folder": "vr grr",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 45.0
