@@ -64,16 +64,16 @@
     },
     {
       "anchor": {
-        "x": 2.892785714285714,
-        "y": 2.528732142857143
+        "x": 1.5462326388888887,
+        "y": 2.0509375
       },
       "prevControl": {
-        "x": 7.233428571428572,
-        "y": 2.479892857142857
+        "x": 5.886875496031747,
+        "y": 2.0020982142857138
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Worlds Compatable Bump Shoot"
+      "linkedName": "Worlds Compatible Shoot"
     }
   ],
   "rotationTargets": [
@@ -119,7 +119,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -135.0
+    "rotation": -139.39870535499554
   },
   "reversed": false,
   "folder": "Worlds Compatable",

@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.2773214285714283,
-        "y": 1.2168214285714283
+        "x": 1.5462326388888887,
+        "y": 2.0509375
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.0019821428571425,
-        "y": 1.2330178571428567
+        "x": 0.8061458333333333,
+        "y": 1.8777256944444445
       },
       "isLocked": false,
-      "linkedName": "Worlds Compatable Trench Shoot"
+      "linkedName": "Worlds Compatible Shoot"
     },
     {
       "anchor": {
@@ -20,8 +20,8 @@
         "y": 1.75
       },
       "prevControl": {
-        "x": 1.0625892857142853,
-        "y": 1.5569464285714285
+        "x": 1.0580902777777776,
+        "y": 1.90921875
       },
       "nextControl": null,
       "isLocked": false,
@@ -53,7 +53,7 @@
   "folder": "Worlds Compatable",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -135.0
+    "rotation": -139.39870535499554
   },
   "useDefaultConstraints": true
 }

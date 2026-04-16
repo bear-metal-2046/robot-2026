@@ -322,8 +322,8 @@ public class Autonomous {
                 startToShoot("Worlds Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3),
                 shootToCollect("Worlds Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
                 returnToShoot("Worlds Compatable Depot to Trench Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name).
-                withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         return new AutoPath(name, bootlegCompatibleTrenchAuto, startingPoints, pathPoses);
     }
 

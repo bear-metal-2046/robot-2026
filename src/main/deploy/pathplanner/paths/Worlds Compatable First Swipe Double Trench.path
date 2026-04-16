@@ -20,12 +20,12 @@
         "y": 0.6661428571428576
       },
       "prevControl": {
-        "x": 2.9269509217243073,
-        "y": 0.4929877753789321
+        "x": 2.6957291666666667,
+        "y": 0.8069618055555564
       },
       "nextControl": {
-        "x": 5.853617625634303,
-        "y": 0.7829929550302437
+        "x": 5.856403205232027,
+        "y": 0.5820207018559291
       },
       "isLocked": false,
       "linkedName": null
@@ -96,16 +96,16 @@
     },
     {
       "anchor": {
-        "x": 2.2773214285714283,
-        "y": 1.2168214285714283
+        "x": 1.5462326388888887,
+        "y": 2.0509375
       },
       "prevControl": {
-        "x": 3.3948749999999994,
-        "y": 0.8119107142857149
+        "x": 2.254826388888889,
+        "y": 0.9486805555555569
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Worlds Compatable Trench Shoot"
+      "linkedName": "Worlds Compatible Shoot"
     }
   ],
   "rotationTargets": [
@@ -151,7 +151,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -135.0
+    "rotation": -139.39870535499554
   },
   "reversed": false,
   "folder": "Worlds Compatable",
