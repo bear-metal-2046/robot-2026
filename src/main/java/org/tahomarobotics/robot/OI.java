@@ -44,6 +44,7 @@ import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.MatchDataUtil;
 
 public class OI {
     private static final int DRIVER_CONTROLLER_INDEX = 0;
@@ -107,7 +108,8 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing())));
+                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing()))
+                        .onlyIf(MatchDataUtil::hubIsActive));
 
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());
