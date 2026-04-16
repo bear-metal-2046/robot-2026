@@ -33,14 +33,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
-import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tinylog.Logger;
 import com.pathplanner.lib.util.FlippingUtil;
 
