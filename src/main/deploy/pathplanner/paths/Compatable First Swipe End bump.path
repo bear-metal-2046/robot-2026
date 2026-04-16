@@ -82,16 +82,20 @@
       "rotationDegrees": 20.0
     },
     {
-      "waypointRelativePos": 2.139037433155081,
+      "waypointRelativePos": 1.700534759358288,
       "rotationDegrees": 90.0
     },
     {
+      "waypointRelativePos": 2.139037433155081,
+      "rotationDegrees": 150.0
+    },
+    {
       "waypointRelativePos": 3.080213903743313,
-      "rotationDegrees": 0.0
+      "rotationDegrees": 180.0
     },
     {
       "waypointRelativePos": 3.7967914438502683,
-      "rotationDegrees": 0.0
+      "rotationDegrees": 180.0
     }
   ],
   "constraintZones": [],

@@ -1,0 +1,143 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.232910714285714,
+        "y": 2.448
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 4.4152499999999995,
+        "y": 2.4801428571428574
+      },
+      "isLocked": false,
+      "linkedName": "Worlds Compatable Bump Start"
+    },
+    {
+      "anchor": {
+        "x": 4.609607142857143,
+        "y": 2.448
+      },
+      "prevControl": {
+        "x": 4.301874999999999,
+        "y": 2.382964285714286
+      },
+      "nextControl": {
+        "x": 4.926943598599825,
+        "y": 2.5150654773872714
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.7595535714285715,
+        "y": 2.8850535714285717
+      },
+      "prevControl": {
+        "x": 5.8161769086162405,
+        "y": 2.467456459669517
+      },
+      "nextControl": {
+        "x": 5.629982142857142,
+        "y": 3.840642857142857
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.698946428571428,
+        "y": 3.2899642857142863
+      },
+      "prevControl": {
+        "x": 6.698946428571428,
+        "y": 4.731446428571429
+      },
+      "nextControl": {
+        "x": 6.698946428571428,
+        "y": 1.7841556967266232
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.431446428571428,
+        "y": 0.6499464285714283
+      },
+      "prevControl": {
+        "x": 6.213053571428571,
+        "y": 0.5689642857142849
+      },
+      "nextControl": {
+        "x": 3.1011622695588654,
+        "y": 0.7104138903447267
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.2773214285714283,
+        "y": 1.2168214285714283
+      },
+      "prevControl": {
+        "x": 2.4555094985187096,
+        "y": 0.5202512513972526
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Worlds Compatable Trench Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.8395721925133706,
+      "rotationDegrees": 59.827203672300804
+    },
+    {
+      "waypointRelativePos": 2.2860962566844885,
+      "rotationDegrees": 88.23612339318422
+    },
+    {
+      "waypointRelativePos": 2.7540106951871657,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 3.5695187165775417,
+      "rotationDegrees": -121.01156020550651
+    },
+    {
+      "waypointRelativePos": 3.9572192513369,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 4.625668449197873,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 1379.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -135.0
+  },
+  "reversed": false,
+  "folder": "Worlds Compatable",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}
