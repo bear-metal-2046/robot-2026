@@ -85,8 +85,8 @@ public class Autonomous {
         autoChooser.addOption("Speedy Trench (Outpost Side)", bootlegBearTrenchAuto(false));
         autoChooser.addOption("Speedy Trench (Depot Side)", bootlegBearTrenchAuto(true));
 
-        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleTrenchWithDepotTrenchShootAuto(false));
-        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleTrenchWithDepotTrenchShootAuto(true));
+        autoChooser.addOption("Compatible Trench (Outpost Side)", compatibleWorldsStartBumpAuto(false));
+        autoChooser.addOption("Compatible Trench (Depot Side)", compatibleWorldsStartBumpAuto(true));
 
         autoChooser.addOption("Compatible Return To Bump (Outpost Side)", compatibleReturnToBumpWithDepotBumpShootAuto(false));
         autoChooser.addOption("Compatible Return To Bump (Depot Side)", compatibleReturnToBumpWithDepotBumpShootAuto(true));
@@ -313,19 +313,18 @@ public class Autonomous {
         return new AutoPath(name, bootlegBearTrenchAuto, startingPoints, pathPoses);
     }
 
-    private AutoPath compatibleTrenchWithDepotTrenchShootAuto(boolean mirrored) {
+    private AutoPath compatibleWorldsStartBumpAuto(boolean mirrored){
         String name = "Compatible Trench Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command bootlegTrenchAuto = Commands.sequence(
-                startToShoot("Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3.5),
-                shootToCollect("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
-                returnToShoot("Compatable Depot to Trench Shoot", startingPoints, pathPoses, mirrored))
-                        .withName(name)
-                        .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-                return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
+        Command bootlegCompatibleTrenchAuto = Commands.sequence(
+                startToShoot("Worlds Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3),
+                shootToCollect("Worlds Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
+                returnToShoot("Worlds Compatable Depot to Trench Shoot", startingPoints, pathPoses, mirrored))
+                .withName(name).
+                withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        return new AutoPath(name, bootlegCompatibleTrenchAuto, startingPoints, pathPoses);
     }
 
     private AutoPath compatibleReturnToBumpWithDepotBumpShootAuto(boolean mirrored) {
