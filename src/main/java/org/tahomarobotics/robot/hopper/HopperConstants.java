@@ -85,7 +85,7 @@ public class HopperConstants {
                 case SIMULATION:
                 default:
                         INDEXING_VELOCITY = RotationsPerSecond.of(95);
-                        HOPPER_GEAR_RATIO = (32d / 9d) * (20d / 15d);
+                        HOPPER_GEAR_RATIO = (28d / 14d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
                                         new Slot0Configs()
