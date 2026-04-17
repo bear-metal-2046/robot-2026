@@ -48,10 +48,13 @@ public class HopperConstants {
     static final AngularVelocity BACKWARDS_SHOT_INDEXING_VELOCITY = RotationsPerSecond.of(50);
 
     private static final double NOMINAL_RANGE;
-    private static final double HOPPER_CURRENT_AVERAGE;
+    private static final double FRONT_HOPPER_CURRENT_AVERAGE;
+    private static final double BACK_HOPPER_CURRENT_AVERAGE;
 
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
-    static final Current HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
+    static final Current FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
+    static final Current FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
+    static final Current BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN;
+    static final Current BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX;
 
     static final TalonFXConfiguration HOPPER_MOTOR_CONFIG;
 
@@ -103,11 +106,15 @@ public class HopperConstants {
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
 
                     NOMINAL_RANGE = 0.30;
-                    HOPPER_CURRENT_AVERAGE = 8.9;
-
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                    HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    FRONT_HOPPER_CURRENT_AVERAGE = 8.9;
+                    BACK_HOPPER_CURRENT_AVERAGE = 8.9; // TODO: Update this with real values
                 
+                    FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE - (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE + (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    
+                    BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(BACK_HOPPER_CURRENT_AVERAGE - (BACK_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                    BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(BACK_HOPPER_CURRENT_AVERAGE + (BACK_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
                     break;
         }
     }

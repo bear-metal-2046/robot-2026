@@ -92,11 +92,15 @@ public final class HopperSubsystem extends AbstractSubsystem {
             () -> Commands.runOnce(() -> setState(HopperState.INDEXING), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)),
-            new SystemCheckMotor("Hopper Motor",
+            new SystemCheckMotor("Front Hopper Motor",
             frontHopperMotor,
-            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
-            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
-        
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX,
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN),
+            new SystemCheckMotor("Hopper Motor",
+            backHopperMotor,
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX,
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN));
+
         simulation = new HopperSimulation(
             frontHopperMotor.getSimState()); // TODO: Add back hopper sim state
     }
