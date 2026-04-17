@@ -79,10 +79,14 @@ public class HopperConstants {
                                         .withMotionMagicJerk(5000))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
                         NOMINAL_RANGE = 0.20;
-                        HOPPER_CURRENT_AVERAGE = 2.1126;
+                        FRONT_HOPPER_CURRENT_AVERAGE = 2.1126;
+                        BACK_HOPPER_CURRENT_AVERAGE = 0; // TODO: remove this all from bearodactyl
 
-                        HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(HOPPER_CURRENT_AVERAGE - (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
-                        HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(HOPPER_CURRENT_AVERAGE + (HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                        FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE - (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+                        FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE + (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
+
+                        BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = null;
+                        BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = null;
                         break;
                 case HINDENBEARG_MK2:
                 case SIMULATION:
