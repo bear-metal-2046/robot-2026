@@ -69,7 +69,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     HopperSubsystem() {
         RobustConfigurator.tryConfigureTalonFX("Hopper Motor", frontHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Hopper Motor", backHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
-        backHopperMotor.setControl(new Follower(frontHopperMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+        backHopperMotor.setControl(new Follower(frontHopperMotor.getDeviceID(), MotorAlignmentValue.Aligned)); // TODO if there are any issues, swap to seperate control requests
 
         frontHopperVoltageSignal = frontHopperMotor.getMotorVoltage();
         frontHopperVelocitySignal = frontHopperMotor.getVelocity();
