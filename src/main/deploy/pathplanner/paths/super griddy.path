@@ -118,6 +118,10 @@
       "rotationDegrees": 0.0
     },
     {
+      "waypointRelativePos": 2.14209591474245,
+      "rotationDegrees": 90.0
+    },
+    {
       "waypointRelativePos": 2.6110124333925424,
       "rotationDegrees": 90.0
     },
@@ -136,14 +140,7 @@
   ],
   "constraintZones": [],
   "pointTowardsZones": [],
-  "eventMarkers": [
-    {
-      "name": "",
-      "waypointRelativePos": 0,
-      "endWaypointRelativePos": null,
-      "command": null
-    }
-  ],
+  "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 6.0,
     "maxAcceleration": 5.8,
