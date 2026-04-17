@@ -102,7 +102,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
             HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN));
 
         simulation = new HopperSimulation(
-            frontHopperMotor.getSimState()); // TODO: Add back hopper sim state
+            frontHopperMotor.getSimState(),
+            backHopperMotor.getSimState()); // TODO: Add back hopper sim state
     }
     
     private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
