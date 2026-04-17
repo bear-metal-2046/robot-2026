@@ -3,11 +3,10 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
+    "anti disrupt",
     "bear bump",
-    "bear trench",
-    "devious shenanigans",
     "cheese ",
-    "half field ourside ",
+    "devious shenanigans",
     "lemon"
   ],
   "autoFolders": [],
@@ -23,7 +22,7 @@
   "driveGearing": 7.03125,
   "maxDriveSpeed": 6.0,
   "driveMotorType": "krakenX60",
-  "driveCurrentLimit": 60.0,
+  "driveCurrentLimit": 80.0,
   "wheelCOF": 1.2,
   "flModuleX": 0.273,
   "flModuleY": 0.273,

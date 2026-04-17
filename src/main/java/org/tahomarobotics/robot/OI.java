@@ -109,8 +109,6 @@ public class OI {
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
                 .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing())));
 
-        driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
-
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());
 

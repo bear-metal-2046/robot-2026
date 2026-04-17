@@ -141,7 +141,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         
         rightPivotMotor.setControl(controlRequest);
         leftPivotMotor.setControl(controlRequest);
-        org.tinylog.Logger.info("Collector set to state: " + pivotState);
     }
 
     private final CollectorSimulation simulation;
@@ -214,7 +213,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         setupZeroing();
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> disableFasterCollector(true)));
-
+        Logger.recordOutput("Collector/Roller Current Limit Enabled", false);
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
@@ -239,11 +238,16 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     }
 
     public void disableFasterCollector(boolean enabled) {
-        CurrentLimitsConfigs cfg = new CurrentLimitsConfigs().withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT);
-        leftRollerMotor.getConfigurator().refresh(cfg, 0.01);
-        leftRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
-        rightRollerMotor.getConfigurator().refresh(cfg, 0.01);
-        rightRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimitEnable(enabled));
+        CurrentLimitsConfigs cfg = new CurrentLimitsConfigs();
+        leftRollerMotor.getConfigurator().refresh(cfg);
+        leftRollerMotor.getConfigurator().apply(cfg.withSupplyCurrentLimit(LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT)
+            .withSupplyCurrentLimitEnable(enabled));
+        if (rightRollerMotor != null) {
+            rightRollerMotor.getConfigurator().apply(cfg);
+        }
+
+        org.tinylog.Logger.info("Set collector roller current limit enabled: " + enabled);
+        Logger.recordOutput("Collector/Roller Current Limit Enabled", enabled);
     }
 
     private SystemCheckMotor[] getSystemCheckMotors() {
@@ -251,8 +255,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             case BEARODACTYL -> {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
-                        "Collector Right Roller",
-                        leftRollerMotor,
+                        "Collector Left Roller",
+                        rightRollerMotor,
                         COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
@@ -271,15 +275,15 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             default -> {
                 return new SystemCheckMotor[] {
                     new SystemCheckMotor(
-                        "Collector Right Roller",
-                        leftRollerMotor,
-                        COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
-                        COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
-                    new SystemCheckMotor(
                         "Collector Left Roller",
-                        rightRollerMotor,
+                        leftRollerMotor,
                         COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT,
                         COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT),
+                    new SystemCheckMotor(
+                        "Collector Right Roller",
+                        rightRollerMotor,
+                        COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT,
+                        COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT),
                     new SystemCheckMotor(
                         "Collector Left Pivot",
                         leftPivotMotor,
