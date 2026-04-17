@@ -27,6 +27,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -43,7 +44,6 @@ import org.tinylog.Logger;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
@@ -58,17 +58,18 @@ public class Autonomous {
     private final ShooterIF shooter;
     private final IndexerIF indexer;
 
-    private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
         indexer = container.indexer;
 
+        // Setup path choosers with working paths
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
         firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
         firstPathChooser.addOption("Fast and Furious 1st", "OP First Swipe");
+        firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
@@ -80,67 +81,54 @@ public class Autonomous {
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
 
-        AutoPath selected = getSelectedAuto();
+        // Setup listeners to reset to the starting position whenever a new path is selected.
+        firstPathChooser.onChange(this::resetStartingPosition);
+        secondPathChooser.onChange(this::resetStartingPosition);
+        thirdPathChooser.onChange(this::resetStartingPosition);
+        sideChooser.onChange(this::resetStartingPosition);
 
-        if (selected == null) {
-            Logger.error("Selected AutoPath was null during Autonomous initialization");
-        } else if (selected.startingPoints().isEmpty()) {
-            Logger.warn("Selected AutoPath had no starting position reset command.");
-        } else if(!selected.startingPoints().isEmpty()) {
-            Logger.info("Selected AutoPath has starting position reset command.");
-        } else {
-            Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
+        // Reset auto starting position on alliance change in simulation.
+        if (Robot.isSimulation()) {
+            new Trigger(() -> DriverStation.getAlliance().orElse(Alliance.Blue).equals(Alliance.Blue))
+                .onChange(Commands.runOnce(this::resetStartingPosition).ignoringDisable(true));
         }
-
-        firstPathChooser.onChange(this::resetToStartingPosition);
-        secondPathChooser.onChange(this::resetToStartingPosition);
-        thirdPathChooser.onChange(this::resetToStartingPosition);
-        sideChooser.onChange(this::resetToStartingPosition);
 
         // In case the auto doesn't get reselected, reset to the starting position before a new one is selected.
-        resetToStartingPosition("");
+        resetStartingPosition();
 
-        if (Robot.isSimulation()) {
-            new Trigger(() -> {
-                Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
-                if (!currentAlliance.equals(previousAlliance)) {
-                    previousAlliance = currentAlliance;
-                    return true;
-                }
-                return false;
-            }).onTrue(Commands.runOnce(() -> {
-                AutoPath selectedAuto = getSelectedAuto();
-                if (selectedAuto != null) {
-                    selectedAuto.resetToStartingPosition(chassis);
-                    logSelectedPath(selectedAuto);
-                }
-            }).ignoringDisable(true));
-        }
-
+        // Post choosers
         SmartDashboard.putData("First Path Chooser", firstPathChooser);
         SmartDashboard.putData("Second Path Chooser", secondPathChooser);
         SmartDashboard.putData("Third Path Chooser", thirdPathChooser);
         SmartDashboard.putData("Auto Side Chooser", sideChooser);
         Logger.info("Auto Choosers published to SmartDashboard.");
-        logSelectedPath(getSelectedAuto());
     }
 
-    void resetToStartingPosition() {
+    void resetStartingPosition() {
         if (!RobotState.isEnabled()) {
-            getSelectedAuto().resetToStartingPosition(chassis);
-            logSelectedPath(getSelectedAuto());
+            AutoPath selected = getSelectedAuto();
+            if (selected == null) {
+                Logger.error("Selected AutoPath was null during Autonomous initialization");
+                return;
+            } else if (selected.startingPoints().isEmpty()) {
+                Logger.warn("Selected AutoPath had no starting position reset command.");
+                return;
+            }
+            selected.resetToStartingPosition(chassis);
+            logSelectedPath(selected);
         }
     }
 
-    void resetToStartingPosition(String newPath) {
-        resetToStartingPosition();
+    void resetStartingPosition(String newPath) {
+        resetStartingPosition();
     }
 
-    void resetToStartingPosition(boolean newSide) {
-        resetToStartingPosition();
+    void resetStartingPosition(boolean newSide) {
+        resetStartingPosition();
     }
 
     private AutoPath getSelectedAuto() {
+        // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
         if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
             return bootlegCheezyAuto(sideChooser.getSelected());
         }
