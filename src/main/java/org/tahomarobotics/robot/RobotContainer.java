@@ -33,7 +33,6 @@ import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
-import org.tahomarobotics.robot.util.HubShiftUtil;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.Climber;
