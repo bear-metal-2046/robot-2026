@@ -93,7 +93,9 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
+        // This command won't be able to run any motors while disabled, but if it doesn't run while disabled it doesn't get passed off correctly after autonomous.
+        chassis.setDefaultCommand(chassis.run(
+            () -> chassis.drive(
                         new ChassisSpeeds(
                                 // x velocity
                                 desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
@@ -103,8 +105,8 @@ public class Chassis implements AutoCloseable {
                                         * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
                                 // angular velocity
                                 desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
-                                        * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
-                .withName("Chassis::TeleopDrive"));
+                                        * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)))
+            ).withName("Chassis::TeleopDrive").ignoringDisable(true)); 
     }
 
     public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
