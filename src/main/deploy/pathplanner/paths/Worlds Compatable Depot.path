@@ -3,13 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 0.35,
-        "y": 1.75
+        "x": 1.5462326388888887,
+        "y": 2.0509375
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.199809027777778,
-        "y": 1.893472222222223
+        "x": 1.6746144721233698,
+        "y": 1.4581731909845792
+      },
+      "isLocked": false,
+      "linkedName": "Worlds Compatible Shoot"
+    },
+    {
+      "anchor": {
+        "x": 0.35,
+        "y": 1.75
+      },
+      "prevControl": {
+        "x": 0.10035314616376309,
+        "y": 1.7632833869802693
+      },
+      "nextControl": {
+        "x": 0.5996468538362388,
+        "y": 1.7367166130197305
       },
       "isLocked": false,
       "linkedName": "end depot"
@@ -20,8 +36,8 @@
         "y": 2.0509375
       },
       "prevControl": {
-        "x": 0.6801736111111112,
-        "y": 1.893472222222223
+        "x": 0.6309727164887317,
+        "y": 1.8670225385527872
       },
       "nextControl": null,
       "isLocked": false,
@@ -30,7 +46,11 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.1,
+      "waypointRelativePos": 0.5,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 1.7015985790408457,
       "rotationDegrees": 180.0
     }
   ],
@@ -53,7 +73,7 @@
   "folder": "Worlds Compatable",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": -139.39870535499554
   },
   "useDefaultConstraints": true
 }

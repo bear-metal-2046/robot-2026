@@ -3,7 +3,6 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
-    "Compatable",
     "Worlds Compatable",
     "anti disrupt",
     "bear bump",

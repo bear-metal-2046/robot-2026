@@ -76,6 +76,8 @@ public class Autonomous {
         autoChooser.addOption("Are you faster than the bear? (Outpost Side)", bearlyAuto(false));
         autoChooser.addOption("Are you faster than the bear? (Depot Side)", bearlyAuto(true));
 
+        autoChooser.addOption("Fat Metal (Outpost Side)", greedyBearlyAuto(false));
+        autoChooser.addOption("Fat Metal (Depot Side)", greedyBearlyAuto(true));
 
         autoChooser.addOption("Anti-VRoom (Outpost Side)", antiVRAuto(false));
         autoChooser.addOption("Anti-VRoom (Depot Side)", antiVRAuto(true));
@@ -272,10 +274,9 @@ public class Autonomous {
 
         Command bootlegCompatibleTrenchAuto = Commands.sequence(
                 startToShoot("Worlds Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3),
-                shootToCollect("Worlds Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
-                returnToShoot("Worlds Compatable Depot to Trench Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         return new AutoPath(name, bootlegCompatibleTrenchAuto, startingPoints, pathPoses);
     }
 
@@ -286,10 +287,9 @@ public class Autonomous {
 
         Command bootlegReturnToBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
-                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
-                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                        collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegReturnToBumpAuto, startingPoints, pathPoses);
 
@@ -302,10 +302,9 @@ public class Autonomous {
 
         Command bootlegDoubleBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
-                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
-                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                        collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegDoubleBumpAuto, startingPoints, pathPoses);
 
@@ -318,10 +317,9 @@ public class Autonomous {
 
         Command bootlegTrenchAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3.5),
-                        shootToCollect("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored),
-                        returnToShoot("Compatable Depot to Bump Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                        collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegTrenchAuto, startingPoints, pathPoses);
     }
@@ -333,10 +331,9 @@ public class Autonomous {
 
         Command bootlegReturnToBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
-                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
-                        returnToShoot("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                        collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegReturnToBumpAuto, startingPoints, pathPoses);
 
@@ -349,10 +346,9 @@ public class Autonomous {
 
         Command bootlegDoubleBumpAuto = Commands.sequence(
                         startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
-                        shootToCollect("Compatable Bump shoot to depot", startingPoints, pathPoses, mirrored),
-                        returnToShoot("Compatable trench shoot to depot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+                        collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, bootlegDoubleBumpAuto, startingPoints, pathPoses);
 
