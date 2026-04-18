@@ -106,7 +106,7 @@ public class HubShiftUtil {
         return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
     }
 
-    public static Command ""setAutoWinnerToTrue""() {
+    public static Command setAutoWinnerToTrue() {
        return Commands.runOnce(()-> winOverride =  Optional.of(true));
     }
 
