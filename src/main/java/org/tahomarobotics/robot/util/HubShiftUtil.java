@@ -28,7 +28,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
@@ -233,7 +232,6 @@ public class HubShiftUtil {
     }
 
     public static boolean getIsActive() {
-        Logger.recordOutput("Is hub active?: ", HubShiftUtil.getIsActive());
         return getOfficialShiftInfo().active();
 
     }

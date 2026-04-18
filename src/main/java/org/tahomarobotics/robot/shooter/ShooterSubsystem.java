@@ -42,6 +42,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.HubShiftUtil;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import org.tahomarobotics.robot.util.Identity;
 
@@ -346,6 +347,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
             Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
+
+            Logger.recordOutput("Shooter/Is Hub Active", HubShiftUtil.getIsActive());
         }
 
         // Log shooter state
