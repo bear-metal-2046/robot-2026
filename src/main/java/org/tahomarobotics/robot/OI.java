@@ -110,7 +110,11 @@ public class OI {
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
                 .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed().and(HubShiftUtil.isHubActive()
                         .or(shooter.isPassing()))).andThen(indexer.index(shooter.isPassing())));
-        ;
+
+        manipController.b().onTrue(HubShiftUtil.setAutoWinnerToTrue());
+        manipController.x().onTrue(HubShiftUtil.setAutoWinnerToFalse());
+
+
 
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());

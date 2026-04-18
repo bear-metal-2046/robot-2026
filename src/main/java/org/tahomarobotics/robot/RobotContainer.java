@@ -69,7 +69,6 @@ public final class RobotContainer implements AutoCloseable {
     public ShooterIF shooter;
 
     public RobotContainer() {
-
         chassis = new Chassis();
         indexer = new Indexer();
         collector = new Collector();
@@ -112,7 +111,6 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
         hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
-        HubShiftUtil.getShiftedShiftInfo();
     }
 
     @Override

@@ -27,6 +27,8 @@ package org.tahomarobotics.robot.util;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
@@ -73,6 +75,7 @@ public class HubShiftUtil {
     private static final double timeResetThreshold = 3.0;
     private static double shiftTimerOffset = 0.0;
     private static  Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
+    private static Optional<Boolean> winOverride = getAllianceWinOverride();
 
     public static Optional<Boolean> getAllianceWinOverride() {
         return allianceWinOverride.get();
@@ -82,7 +85,6 @@ public class HubShiftUtil {
         var alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
 
         // Return override value
-        var winOverride = getAllianceWinOverride();
         if (winOverride.isPresent()) {
             return winOverride.get()
                     ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
@@ -102,6 +104,14 @@ public class HubShiftUtil {
 
         // Return default value
         return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
+    }
+
+    public static Command ""setAutoWinnerToTrue""() {
+       return Commands.runOnce(()-> winOverride =  Optional.of(true));
+    }
+
+    public static Command setAutoWinnerToFalse() {
+        return Commands.runOnce(()-> winOverride =  Optional.of(false));
     }
 
     /**
