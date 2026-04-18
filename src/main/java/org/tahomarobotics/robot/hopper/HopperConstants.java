@@ -96,10 +96,10 @@ public class HopperConstants {
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
                                         new Slot0Configs()
-                                                .withKP(0.11648)
-                                                .withKS(0.23188)
-                                                .withKV(0.1256)
-                                                .withKA(0.012045*2)
+                                                .withKP(0.049394)
+                                                .withKS(0.22935)
+                                                .withKV(0.25477)
+                                                .withKA(0.0069193*2)
                                 ).withMotorOutput(new MotorOutputConfigs()
                                         .withNeutralMode(NeutralModeValue.Coast)
                                         .withInverted(InvertedValue.CounterClockwise_Positive))
@@ -107,6 +107,7 @@ public class HopperConstants {
                                         .withMotionMagicCruiseVelocity(MAX_ANGULAR_VELOCITY)
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
+                                .withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(HOPPER_GEAR_RATIO))
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
 
                     NOMINAL_RANGE = 0.30;
