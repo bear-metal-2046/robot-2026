@@ -43,7 +43,6 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.DriveFeedforwards;
 
 import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -83,6 +82,7 @@ import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.FeedForwardProfiledPIDController;
 
 import static edu.wpi.first.units.Units.*;
 
@@ -116,7 +116,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SlewRateLimiter translationAccelerationLimiter;
     private final SlewRateLimiter rotationAccelerationLimiter;
 
-    private final ProfiledPIDController profiledPIDController;
+    private final FeedForwardProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
 
@@ -165,7 +165,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 MAX_ACCELERATION.in(MetersPerSecondPerSecond), MAX_DECELERATION.in(MetersPerSecondPerSecond),Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
         rotationAccelerationLimiter = new SlewRateLimiter(
                 MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond), MAX_ANGULAR_DECELERATION.in(RadiansPerSecondPerSecond),getSpeeds().omegaRadiansPerSecond);
-        profiledPIDController = new ProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, CONSTRAINTS);
+        profiledPIDController = new FeedForwardProfiledPIDController(HEADING_CONTROL_KP, HEADING_CONTROL_KI, HEADING_CONTROL_KD, HEADING_CONTROL_KS, HEADING_CONTROL_KV, CONSTRAINTS);
         profiledPIDController.enableContinuousInput(-Math.PI, Math.PI);
         profiledPIDController.setTolerance(0.1);
 
@@ -379,7 +379,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             drivetrain.setControl(applyRobotSpeeds
                     .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                     .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
+                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+                    .withDriveRequestType(DriveRequestType.Velocity));
         }
     }
 
@@ -394,7 +395,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
-                    .withRotationalRate(limited.omegaRadiansPerSecond));
+                    .withRotationalRate(limited.omegaRadiansPerSecond)
+                    .withDriveRequestType(DriveRequestType.OpenLoopVoltage));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
@@ -594,7 +596,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private void rotationControl(Voltage rotations) {
         drivetrain.setControl(sysIdRotation.withRotationalRate(rotations.in(Volts)));
         SignalLogger.writeDouble("Rotational Rate", rotations.in(Volts));
-
+        SignalLogger.writeDouble("Pigeon Yaw", drivetrain.getPigeon2().getAccumGyroZ().getValue().in(Rotations));
+        SignalLogger.writeDouble("Pigeon Yaw Velocity", drivetrain.getPigeon2().getAngularVelocityZWorld().getValue().in(RotationsPerSecond));
     }
 
     private SysIdRoutine createRotationSysID() {

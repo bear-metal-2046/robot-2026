@@ -103,12 +103,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         DEPLOYED(new MotionMagicVoltage(DEPLOYED_POSITION), DEPLOYED_POSITION),
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
         ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
-        PUSHING(new DynamicMotionMagicVoltage(
-                TUSH_PUSH_POSITION,
-                TUSH_PUSH_ANGULAR_VELOCITY,
-                TUSH_PUSH_ANGULAR_ACCELERATION)
-                .withJerk(TUSH_PUSH_JERK),
-            TUSH_PUSH_POSITION);
+        FIRST_PUSH(new MotionMagicVoltage(FIRST_TUSH_PUSH_POSITION), FIRST_TUSH_PUSH_POSITION),
+        SECOND_PUSH(new MotionMagicVoltage(SECOND_TUSH_PUSH_POSITION), SECOND_TUSH_PUSH_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
