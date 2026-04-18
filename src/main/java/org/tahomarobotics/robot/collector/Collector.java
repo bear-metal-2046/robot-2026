@@ -28,7 +28,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import static org.tahomarobotics.robot.collector.CollectorConstants.TUSH_PUSH_IDLE_ROLLER_POSITION;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
 import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
 
@@ -93,10 +92,11 @@ public class Collector implements CollectorIF {
 
     public Command tushPush() {
         return collector.run(() -> collector.setPivotState(PUSHING))
-            .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING))
-                .until(() -> collector.getPivotAngle().gt(TUSH_PUSH_IDLE_ROLLER_POSITION))
-                .finallyDo(() -> collector.setRollerState(IDLE)))
-            .finallyDo(() -> collector.setPivotState(DEPLOYED));
+            .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING)))
+            .finallyDo(() -> {
+                collector.setPivotState(DEPLOYED);
+                collector.setRollerState(IDLE);
+            });
     }
 
     public Command disableFastCollect() {
