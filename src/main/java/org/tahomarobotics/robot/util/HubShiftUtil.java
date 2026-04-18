@@ -33,7 +33,6 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
-import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Seconds;
 
