@@ -28,7 +28,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
@@ -73,7 +72,7 @@ public class HubShiftUtil {
     private static final boolean[] inactiveSchedule = {true, false, true, false, true, true};
     private static final double timeResetThreshold = 3.0;
     private static double shiftTimerOffset = 0.0;
-    private static Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
+    private static  Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
 
     public static Optional<Boolean> getAllianceWinOverride() {
         return allianceWinOverride.get();
@@ -84,7 +83,7 @@ public class HubShiftUtil {
 
         // Return override value
         var winOverride = getAllianceWinOverride();
-        if (!winOverride.isEmpty()) {
+        if (winOverride.isPresent()) {
             return winOverride.get()
                     ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
                     : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
@@ -187,10 +186,10 @@ public class HubShiftUtil {
         return getShiftInfo(getSchedule(), shiftStartTimes, shiftEndTimes);
     }
 
-    public static void getShiftedShiftInfo() {
+    public static ShiftInfo getShiftedShiftInfo() {
         boolean[] shiftSchedule = getSchedule();
         // Starting active
-        if (shiftSchedule[1] == true) {
+        if (shiftSchedule[1]) {
             double[] shiftedShiftStartTimes = {
                     0.0,
                     10.0,
@@ -207,8 +206,8 @@ public class HubShiftUtil {
                     110.0 + approachingActiveFudge,
                     140.0
             };
-            getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
-            return;
+            return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+
         }
         double[] shiftedShiftStartTimes = {
                 0.0,
@@ -226,14 +225,13 @@ public class HubShiftUtil {
                 110.0,
 
         };
-        getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
-        return;
+        return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+
         // }
 
     }
 
     public static boolean getIsActive() {
-        Logger.recordOutput("Is hub active?: ", HubShiftUtil.getIsActive());
         return getOfficialShiftInfo().active();
 
     }
