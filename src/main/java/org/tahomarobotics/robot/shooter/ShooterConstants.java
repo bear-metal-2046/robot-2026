@@ -63,8 +63,9 @@ public class ShooterConstants {
         case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-9);
     };
 
-    public static final Time SHOOT_TOF = Seconds.of(1.033);
-    public static final Time PASS_TOF = Seconds.of(1.033);
+    public static final Time SHOOT_TOF = Seconds.of(1.25);
+    public static final Time PASS_TOF = Seconds.of(2
+    );
 
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
@@ -216,7 +217,7 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.168754)
+                                        .withKP(0.468754)
                                         .withKI(0)
                                         .withKS(0.09087)
                                         .withKV(0.14048)
