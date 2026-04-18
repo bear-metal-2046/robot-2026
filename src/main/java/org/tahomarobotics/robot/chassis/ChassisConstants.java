@@ -139,11 +139,11 @@ public class ChassisConstants {
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
         
-        public static final double HEADING_CONTROL_KP = 12;
+        public static final double HEADING_CONTROL_KP = 10;
         public static final double HEADING_CONTROL_KI = 0;
-        public static final double HEADING_CONTROL_KD = 0.1;
-        public static final double HEADING_CONTROL_KS = 0.1;
-        public static final double HEADING_CONTROL_KV = 1;
+        public static final double HEADING_CONTROL_KD = 0.3;
+        public static final double HEADING_CONTROL_KS = 0;
+        public static final double HEADING_CONTROL_KV = 1.5;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
