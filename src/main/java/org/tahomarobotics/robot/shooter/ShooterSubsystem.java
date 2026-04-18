@@ -374,7 +374,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
         Logger.recordOutput("Shooter/Is Hub Active", HubShiftUtil.getIsActive());
 
-        Logger.recordOutput("Shooter/Is Alliance Win Overridden", HubShiftUtil.getAllianceWinOverride().orElse(false));
+        Logger.recordOutput("Shooter/Is Alliance Win Overridden", HubShiftUtil.getAllianceWinOverride().get());
     }
 
     // SysID

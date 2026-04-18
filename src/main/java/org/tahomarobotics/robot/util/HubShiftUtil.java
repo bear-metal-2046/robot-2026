@@ -37,7 +37,6 @@ import java.util.Optional;
 import static edu.wpi.first.units.Units.Seconds;
 
 public class HubShiftUtil {
-
     public enum ShiftEnum {
         TRANSITION,
         SHIFT1,
@@ -73,11 +72,9 @@ public class HubShiftUtil {
     private static final boolean[] inactiveSchedule = {true, false, true, false, true, true};
     private static final double timeResetThreshold = 3.0;
     private static double shiftTimerOffset = 0.0;
-    private static Optional<Boolean> winOverride = Optional.empty();
-
+    private static Optional<Boolean> winOverride = Optional.of(false);
 
     public static Optional<Boolean> getAllianceWinOverride() {
-
         return winOverride;
     }
 
@@ -236,19 +233,14 @@ public class HubShiftUtil {
 
         };
         return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
-
-        // }
-
     }
 
     public static boolean getIsActive() {
         return getOfficialShiftInfo().active();
-
     }
 
     public static Trigger isHubActive() {
         Trigger hubDetector = new Trigger(HubShiftUtil::getIsActive);
         return hubDetector;
     }
-
 }
