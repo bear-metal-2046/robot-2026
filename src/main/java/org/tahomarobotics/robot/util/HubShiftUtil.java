@@ -75,7 +75,9 @@ public class HubShiftUtil {
     private static double shiftTimerOffset = 0.0;
     private static Optional<Boolean> winOverride = Optional.empty();
 
+
     public static Optional<Boolean> getAllianceWinOverride() {
+
         return winOverride;
     }
 
