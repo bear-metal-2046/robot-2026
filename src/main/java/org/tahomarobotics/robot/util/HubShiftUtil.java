@@ -164,7 +164,7 @@ public class HubShiftUtil {
         return getShiftInfo(getSchedule(), shiftStartTimes, shiftEndTimes);
     }
 
-    public static ShiftInfo getShiftedShiftInfo() {
+    public static void getShiftedShiftInfo() {
         boolean[] shiftSchedule = getSchedule();
         // Starting active
         if (shiftSchedule[1] == true) {
@@ -184,7 +184,8 @@ public class HubShiftUtil {
                     110.0 + approachingActiveFudge,
                     140.0
             };
-            return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+            getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+            return;
         }
         double[] shiftedShiftStartTimes = {
                 0.0,
@@ -202,7 +203,7 @@ public class HubShiftUtil {
                 110.0,
                 140.0
         };
-        return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+        getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
         // }
     }
 }

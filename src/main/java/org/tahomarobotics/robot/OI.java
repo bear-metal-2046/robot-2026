@@ -45,7 +45,6 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.HubShiftUtil;
-import org.tahomarobotics.robot.util.MatchDataUtil;
 
 public class OI {
     private static final int DRIVER_CONTROLLER_INDEX = 0;
