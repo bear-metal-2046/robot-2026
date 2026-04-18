@@ -378,7 +378,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             drivetrain.setControl(applyRobotSpeeds
                     .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                     .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
-                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons()));
+                    .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
+                    .withDriveRequestType(DriveRequestType.Velocity));
         }
     }
 
@@ -393,7 +394,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
             setControl(driveFieldCentric
                     .withVelocityX(limited.vxMetersPerSecond)
                     .withVelocityY(limited.vyMetersPerSecond)
-                    .withRotationalRate(limited.omegaRadiansPerSecond));
+                    .withRotationalRate(limited.omegaRadiansPerSecond)
+                    .withDriveRequestType(DriveRequestType.OpenLoopVoltage));
         }
         Logger.recordOutput("Chassis", aimingTargetPose.getTranslation().minus(getPose().getTranslation()).getAngle());
     }
