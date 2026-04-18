@@ -223,6 +223,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         );
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)));
+        RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setNeutralMode(NeutralModeValue.Brake)));
         RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
     }
 
@@ -750,6 +751,12 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         org.tinylog.Logger.info("Set chassis supply current limit enabled: " + enabled);
         Logger.recordOutput("Chassis/Current Limit Enabled", enabled);
+    }
+
+    public void setNeutralMode(NeutralModeValue mode) {
+        for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
+            module.getDriveMotor().setNeutralMode(mode);
+        }
     }
 
     public Trigger createTrenchProtectionTrigger() {
