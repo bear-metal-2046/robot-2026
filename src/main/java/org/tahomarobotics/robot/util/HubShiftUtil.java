@@ -32,8 +32,6 @@ import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
 import java.util.function.Supplier;
-
-import static com.jme3.bullet.collision.Activation.active;
 import static edu.wpi.first.units.Units.Seconds;
 
 public class HubShiftUtil {
