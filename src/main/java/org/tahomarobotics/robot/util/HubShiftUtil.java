@@ -27,14 +27,17 @@ package org.tahomarobotics.robot.util;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import static com.jme3.bullet.collision.Activation.active;
 import static edu.wpi.first.units.Units.Seconds;
 
 public class HubShiftUtil {
+
     public enum ShiftEnum {
         TRANSITION,
         SHIFT1,
@@ -47,7 +50,8 @@ public class HubShiftUtil {
     }
 
     public record ShiftInfo(
-            ShiftEnum currentShift, double elapsedTime, double remainingTime, boolean active) {}
+            ShiftEnum currentShift, double elapsedTime, double remainingTime, boolean active) {
+    }
 
     private static Timer shiftTimer = new Timer();
     private static final ShiftEnum[] shiftsEnums = ShiftEnum.values();
@@ -101,7 +105,9 @@ public class HubShiftUtil {
         return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
     }
 
-    /** Starts the timer at the begining of teleop. */
+    /**
+     * Starts the timer at the begining of teleop.
+     */
     public static void initialize() {
         shiftTimerOffset = 0;
         shiftTimer.restart();
@@ -218,9 +224,20 @@ public class HubShiftUtil {
                 60.0 + endingActiveFudge,
                 85.0 + approachingActiveFudge,
                 110.0,
-                140.0
+
         };
         getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+        return;
         // }
+
+    }
+
+    public static boolean getIsActive() {
+        return getOfficialShiftInfo().active();
+    }
+
+    public static Trigger isHubActive() {
+        Trigger hubDetector = new Trigger(HubShiftUtil::getIsActive);
+        return hubDetector;
     }
 }

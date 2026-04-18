@@ -108,8 +108,9 @@ public class OI {
         //driverController.start().toggleOnTrue(chassis.alignSwerves(driverController.back()));
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
-                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing()))
-                        .andThen(HubShiftUtil::getShiftedShiftInfo).onlyIf(shooter.isPassing().negate()));
+                .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed().and(HubShiftUtil.isHubActive()
+                        .or(shooter.isPassing()))).andThen(indexer.index(shooter.isPassing())));
+        ;
 
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());
