@@ -52,7 +52,7 @@ public class ShooterConstants {
     };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(40);
+        case HINDENBEARG_MK2 -> Degrees.of(45);
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
