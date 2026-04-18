@@ -33,6 +33,7 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -52,6 +53,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> voltageSignal;
     private final StatusSignal<AngularVelocity> velocitySignal;
     private final StatusSignal<Current> currentSignal;
+    private final StatusSignal<Temperature> temperatureSignal;
 
     private HopperState currentState = HopperState.IDLE;
 
@@ -63,8 +65,9 @@ public final class HopperSubsystem extends AbstractSubsystem {
         voltageSignal = hopperMotor.getMotorVoltage();
         velocitySignal = hopperMotor.getVelocity();
         currentSignal = hopperMotor.getSupplyCurrent();
+        temperatureSignal = hopperMotor.getDeviceTemp();
 
-        BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal);
+        BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal, temperatureSignal);
 
         hopperMotor.optimizeBusUtilization();
 
@@ -110,10 +113,11 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
+        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal, temperatureSignal);
         Logger.recordOutput("Hopper/Velocity", velocitySignal.getValue());
         Logger.recordOutput("Hopper/Voltage", voltageSignal.getValue());
         Logger.recordOutput("Hopper/Current", currentSignal.getValue());
+        Logger.recordOutput("Hopper/Motor Temperature", temperatureSignal.getValue().in(Fahrenheit));
         Logger.recordOutput("Hopper/State", currentState.name());
     }
 
