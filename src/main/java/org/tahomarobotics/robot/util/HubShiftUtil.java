@@ -52,7 +52,7 @@ public class HubShiftUtil {
     private static final boolean[] inactiveSchedule = {true, false, true, false, true, true};
     private static final double timeResetThreshold = 3.0;
     private static double shiftTimerOffset = 0.0;
-    @Setter private static Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
+    private static Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
 
     public static Optional<Boolean> getAllianceWinOverride() {
         return allianceWinOverride.get();

@@ -44,6 +44,7 @@ import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
+import org.tahomarobotics.robot.util.HubShiftUtil;
 import org.tahomarobotics.robot.util.MatchDataUtil;
 
 public class OI {
@@ -109,7 +110,7 @@ public class OI {
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
                 .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing()))
-                        .onlyIf(MatchDataUtil::hubIsActive));
+                        .andThen(HubShiftUtil::getShiftedShiftInfo).onlyIf(shooter.isPassing().negate()));
 
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());
