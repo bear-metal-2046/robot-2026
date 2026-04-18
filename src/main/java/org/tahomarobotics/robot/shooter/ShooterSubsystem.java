@@ -374,6 +374,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
 
         Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
+        Logger.recordOutput("Shooter/Is hub active?: ", HubShiftUtil.getIsActive());
     }
 
     // SysID
