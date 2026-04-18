@@ -40,10 +40,10 @@ public class HopperConstants {
     static final double HOPPER_GEAR_RATIO;
     static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(45);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
-    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
+    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(40);
 
     static final AngularVelocity INDEXING_VELOCITY;
-    static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(5);
+    static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(1);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
     static final AngularVelocity BACKWARDS_SHOT_INDEXING_VELOCITY = RotationsPerSecond.of(50);
 
@@ -91,7 +91,7 @@ public class HopperConstants {
                 case HINDENBEARG_MK2:
                 case SIMULATION:
                 default:
-                        INDEXING_VELOCITY = RotationsPerSecond.of(95);
+                        INDEXING_VELOCITY = RotationsPerSecond.of(25);
                         HOPPER_GEAR_RATIO = (28d / 14d) * (20d / 15d);
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
