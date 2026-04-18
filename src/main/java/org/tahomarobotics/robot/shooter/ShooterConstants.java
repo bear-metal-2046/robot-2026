@@ -216,7 +216,7 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.168754)
+                                        .withKP(1)
                                         .withKI(0)
                                         .withKS(0.09087)
                                         .withKV(0.14048)
