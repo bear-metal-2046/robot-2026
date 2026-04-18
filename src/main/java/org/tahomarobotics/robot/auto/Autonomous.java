@@ -273,6 +273,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCompatibleTrenchAuto = Commands.sequence(
+                Commands.waitSeconds(2.2),
                 startToShoot("Worlds Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3),
                 collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -286,6 +287,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegReturnToBumpAuto = Commands.sequence(
+                        Commands.waitSeconds(2.2),
                         startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
                         collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -301,6 +303,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegDoubleBumpAuto = Commands.sequence(
+                        Commands.waitSeconds(2.2),
                         startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
                         collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -316,6 +319,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegTrenchAuto = Commands.sequence(
+                        Commands.waitSeconds(2.2),
                         startToShoot("Compatable First Swipe Start Bump", startingPoints, pathPoses, mirrored, 3.5),
                         collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -330,6 +334,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegReturnToBumpAuto = Commands.sequence(
+                        Commands.waitSeconds(2.2),
                         startToShoot("Compatable First Swipe End bump", startingPoints, pathPoses, mirrored, 3.5),
                         collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -345,6 +350,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegDoubleBumpAuto = Commands.sequence(
+                        Commands.waitSeconds(2.2),
                         startToShoot("Compatable First Swipe Two Bump", startingPoints, pathPoses, mirrored, 3.5),
                         collectToShoot("Worlds Compatable Depot", startingPoints, pathPoses, mirrored))
             .withName(name)
