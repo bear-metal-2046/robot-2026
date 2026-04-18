@@ -63,6 +63,7 @@ public class ShooterConstants {
         case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-9);
     };
 
+
     public static final Time SHOOT_TOF = Seconds.of(1.033);
     public static final Time PASS_TOF = Seconds.of(1.033);
 
