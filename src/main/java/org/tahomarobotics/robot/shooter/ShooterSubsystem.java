@@ -347,8 +347,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
             Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
             Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
-
-            Logger.recordOutput("Shooter/Is Hub Active", HubShiftUtil.getIsActive());
         }
 
         // Log shooter state
@@ -374,7 +372,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
 
         Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
-        Logger.recordOutput("Shooter/Is hub active?: ", HubShiftUtil.getIsActive());
+        Logger.recordOutput("Shooter/Is Hub Active", HubShiftUtil.getIsActive());
+
+        Logger.recordOutput("Shooter/Is Alliance Win Overridden", HubShiftUtil.getAllianceWinOverride().get());
     }
 
     // SysID
