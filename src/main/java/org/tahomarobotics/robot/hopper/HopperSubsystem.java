@@ -132,7 +132,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, frontHopperTemperatureSignal);
+        BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, frontHopperTemperatureSignal,
+            backHopperCurrentSignal, backHopperVelocitySignal, backHopperVoltageSignal, backHopperTemperatureSignal);
         Logger.recordOutput("Hopper/Front Velocity", frontHopperVelocitySignal.getValue());
         Logger.recordOutput("Hopper/Front Voltage", frontHopperVoltageSignal.getValue());
         Logger.recordOutput("Hopper/Front Current", frontHopperCurrentSignal.getValue());
