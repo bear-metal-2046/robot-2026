@@ -51,21 +51,18 @@ public class HopperSimulation extends AbstractSimulation {
     private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
     
     private final TalonFXSimState frontHopperMotor;
-    private final TalonFXSimState backHopperMotor;
 
     private final DCMotorSim motorSim;
 
     private Consumer<LinearVelocity> hopperVelocityConsumer;
 
-    public HopperSimulation(TalonFXSimState frontHopperMotor, TalonFXSimState backHopperMotor) {
+    public HopperSimulation(TalonFXSimState frontHopperMotor) {
         super("HopperSimulation");
 
         this.frontHopperMotor = frontHopperMotor;
         frontHopperMotor.Orientation = ChassisReference.Clockwise_Positive;
-        this.backHopperMotor = backHopperMotor;
-        backHopperMotor.Orientation = ChassisReference.Clockwise_Positive; // TODO: Is the orientation clockwise or counterclockwise?
 
-        DCMotor motor = DCMotor.getKrakenX60(1);
+        DCMotor motor = DCMotor.getKrakenX60(2);
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, HopperConstants.HOPPER_GEAR_RATIO),
                 motor);
