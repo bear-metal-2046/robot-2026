@@ -76,7 +76,7 @@ public class ShooterSimulation extends AbstractSimulation{
         this.wheelSimState = wheelSimState;
         this.wheelSimState.Orientation = ChassisReference.CounterClockwise_Positive;
 
-        DCMotor motor = DCMotor.getKrakenX60(3);
+        DCMotor motor = DCMotor.getKrakenX60(4);
         this.wheelMotorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, ShooterConstants.SHOOTER_GEAR_RATIO),
                 motor);
