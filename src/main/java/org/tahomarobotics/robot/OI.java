@@ -163,6 +163,7 @@ public class OI {
         CommandScheduler.getInstance().cancelAll();
 
 
+        SignalLogger.setPath("/home/lvuser/logs");
         driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
         driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
 
