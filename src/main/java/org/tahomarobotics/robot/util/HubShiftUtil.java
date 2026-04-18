@@ -235,11 +235,11 @@ public class HubShiftUtil {
     public static boolean getIsActive() {
         Logger.recordOutput("Is hub active?: ", HubShiftUtil.getIsActive());
         return getOfficialShiftInfo().active();
+
     }
 
     public static Trigger isHubActive() {
         Trigger hubDetector = new Trigger(HubShiftUtil::getIsActive);
-        Logger.recordOutput("Is hub active?: ", HubShiftUtil.getIsActive());
         return hubDetector;
     }
 

@@ -33,6 +33,7 @@ import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
+import org.tahomarobotics.robot.util.HubShiftUtil;
 import org.tahomarobotics.robot.vision.Vision;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.Climber;
@@ -68,6 +69,7 @@ public final class RobotContainer implements AutoCloseable {
     public ShooterIF shooter;
 
     public RobotContainer() {
+
         chassis = new Chassis();
         indexer = new Indexer();
         collector = new Collector();
@@ -110,6 +112,7 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
         hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
+        HubShiftUtil.getShiftedShiftInfo();
     }
 
     @Override
