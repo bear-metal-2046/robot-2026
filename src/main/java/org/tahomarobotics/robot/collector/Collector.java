@@ -91,7 +91,11 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        return collector.run(() -> collector.setPivotState(PUSHING))
+        return collector.runOnce(() -> collector.setPivotState(FIRST_PUSH))
+            .andThen(Commands.waitSeconds(1))
+            .andThen(Commands.runOnce(() -> collector.setPivotState(SECOND_PUSH)))
+            .andThen(Commands.waitSeconds(1))
+            .andThen(Commands.runOnce(() -> collector.setPivotState(STOWED)))
             .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING)))
             .finallyDo(() -> {
                 collector.setPivotState(DEPLOYED);
