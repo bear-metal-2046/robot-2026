@@ -49,7 +49,7 @@ public class HubShiftUtil {
     }
 
     public record ShiftInfo(
-            ShiftEnum currentShift, double elapsedTime, double remainingTime, boolean active) {
+        ShiftEnum currentShift, double elapsedTime, double remainingTime, boolean active) {
     }
 
     private static Timer shiftTimer = new Timer();
@@ -61,10 +61,10 @@ public class HubShiftUtil {
     private static final double minFuelCountDelay = 1.0;
     private static final double maxFuelCountDelay = 2.0;
     private static final double shiftEndFuelCountExtension = 3.0;
-    private static final double TimeOfFlight = ShooterConstants.SHOOT_TOF.in(Seconds);
-    private static final double approachingActiveFudge = -1 * (TimeOfFlight + minFuelCountDelay);
+    private static final double timeOfFlight = ShooterConstants.SHOOT_TOF.in(Seconds);
+    private static final double approachingActiveFudge = -1 * (timeOfFlight + minFuelCountDelay);
     private static final double endingActiveFudge =
-            shiftEndFuelCountExtension + -1 * (TimeOfFlight + maxFuelCountDelay);
+        shiftEndFuelCountExtension + -1 * (timeOfFlight + maxFuelCountDelay);
 
     public static final double autoEndTime = 20.0;
     public static final double teleopDuration = 140.0;
@@ -79,13 +79,13 @@ public class HubShiftUtil {
     }
 
     public static Alliance getFirstActiveAlliance() {
-        var alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
+        Alliance alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
 
         // Return override value
         if (winOverride.isPresent()) {
             return winOverride.get()
-                    ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
-                    : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
+                ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
+                : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
         }
 
         // Return FMS value
@@ -123,14 +123,14 @@ public class HubShiftUtil {
         boolean[] currentSchedule;
         Alliance startAlliance = getFirstActiveAlliance();
         currentSchedule =
-                startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue)
-                        ? activeSchedule
-                        : inactiveSchedule;
+            startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue)
+                ? activeSchedule
+                : inactiveSchedule;
         return currentSchedule;
     }
 
     private static ShiftInfo getShiftInfo(
-            boolean[] currentSchedule, double[] shiftStartTimes, double[] shiftEndTimes) {
+        boolean[] currentSchedule, double[] shiftStartTimes, double[] shiftEndTimes) {
         double timerValue = shiftTimer.get();
         double currentTime = timerValue - shiftTimerOffset;
         double stateTimeElapsed = currentTime;
@@ -214,8 +214,8 @@ public class HubShiftUtil {
                     140.0
             };
             return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
-
         }
+
         double[] shiftedShiftStartTimes = {
                 0.0,
                 10.0 + endingActiveFudge,
@@ -230,8 +230,8 @@ public class HubShiftUtil {
                 60.0 + endingActiveFudge,
                 85.0 + approachingActiveFudge,
                 110.0,
-
         };
+        
         return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
     }
 
