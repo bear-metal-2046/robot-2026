@@ -28,7 +28,6 @@ import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
 import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class FeedForwardProfiledPIDController extends ProfiledPIDController {
     private double kS;
@@ -40,9 +39,6 @@ public class FeedForwardProfiledPIDController extends ProfiledPIDController {
         super(kP, kI, kD, constraints);
         this.kS = kS;
         this.kV = kV;
-
-        SmartDashboard.putNumber("Chassis kS", kS);
-        SmartDashboard.putNumber("Chassis kV", kV);
     }
 
     @Override
@@ -57,8 +53,8 @@ public class FeedForwardProfiledPIDController extends ProfiledPIDController {
         // In order to get target acceleration from the profile, we'd essentially have to re-implement the trapezoid profile
         // class, so the acceleration feedforward has been omitted for now. If we find that we need it, we can add it in later.
         double feedforward = 
-            SmartDashboard.getNumber("Chassis kS", kS) * velSignum // Multiply kS by the sign of the velocity to get the correct direction of the static feedforward
-            + SmartDashboard.getNumber("Chassis kV", kV) * targetVelocity; // Multiply kV by the target velocity to get the velocity feedforward
+            kS * velSignum // Multiply kS by the sign of the velocity to get the correct direction of the static feedforward
+            + kV * targetVelocity; // Multiply kV by the target velocity to get the velocity feedforward
 
         lastFeedforward = feedforward;
 
