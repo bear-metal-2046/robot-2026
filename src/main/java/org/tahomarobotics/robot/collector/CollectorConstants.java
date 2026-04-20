@@ -65,7 +65,7 @@ public class CollectorConstants {
     static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
     static final Angle ZERO_POSITION = Degrees.of(125);
 
-    static final double ZEROING_DELAY = 0.1; //seconds
+    static final double ZEROING_DELAY = 0.05; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
         
     // Identity-Dependent constants //
