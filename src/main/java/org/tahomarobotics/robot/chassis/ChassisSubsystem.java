@@ -379,7 +379,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                     .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
                     .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
                     .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons())
-                    .withDriveRequestType(DriveRequestType.Velocity));
+                    .withDriveRequestType(DriveRequestType.OpenLoopVoltage));
         }
     }
 
