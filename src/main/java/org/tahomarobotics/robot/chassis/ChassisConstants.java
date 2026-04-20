@@ -112,7 +112,7 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(100);
         static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
         static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(60);
 
