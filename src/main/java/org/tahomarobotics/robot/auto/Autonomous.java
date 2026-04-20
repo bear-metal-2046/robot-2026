@@ -74,6 +74,8 @@ public class Autonomous {
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Malnutrition 2nd", "mb brochacho");
+        secondPathChooser.addOption("Big Chungus 2nd", "super griddy");
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
         thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
