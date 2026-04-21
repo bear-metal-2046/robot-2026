@@ -82,7 +82,8 @@ public class ChassisConstants {
         public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
         public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
         public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
-        private static final Distance WHEEL_RADIUS = Inches.of(2d);
+        // Calculated on nearly fresh tread 4/20/26
+        private static final Distance WHEEL_RADIUS = Inches.of(1.9845d);
         private static final double WHEEL_COF = 1.2;
 
         public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2);
@@ -130,8 +131,8 @@ public class ChassisConstants {
                         .withSupplyCurrentLowerLimit(Amps.of(60))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
-        public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(5);
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(10);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)
