@@ -39,6 +39,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 import org.tahomarobotics.robot.FieldConstants;
@@ -90,6 +91,8 @@ public class Chassis implements AutoCloseable {
         isAiming = new Trigger(chassis::isAiming);
         isAtShootingAngle = new Trigger(chassis::isAtShootingAngle);
         isAimingInPassingMode = new Trigger(chassis::isAimingInPassingMode);
+
+        SmartDashboard.putData("Reset Swerve Odometry", resetSwerveOdometryToFullOdometry());
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -193,6 +196,10 @@ public class Chassis implements AutoCloseable {
         chassis.close();
     }
 
+    public Command resetSwerveOdometryToFullOdometry() {
+        return Commands.runOnce(() -> chassis.resetOnlyOdometry(chassis.getPose()))
+                .withName("Chassis Converge Swerve vs. Other Odometry");
+    }
 
     public ChassisSimulation getSimulation() {
         return chassis.getSimulation();
