@@ -433,7 +433,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     enum ShooterMode {
         SHOOTING,
         PASSING,
-        BACKWARDS
+        NO_AIM_BACKWARDS,
+        AIM_BACKWARDS
     }
 
     public boolean isPassing() {

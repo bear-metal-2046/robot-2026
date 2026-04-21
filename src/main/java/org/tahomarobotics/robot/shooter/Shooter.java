@@ -94,15 +94,18 @@ public class Shooter implements ShooterIF {
                 passingVelocity = ShooterConstants.PASSING_POACHING_SHOOTER_VELOCITY;
             }
 
-            if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
+            if (shooter.getShooterMode() != ShooterMode.NO_AIM_BACKWARDS && shooter.getShooterMode() != ShooterMode.AIM_BACKWARDS) {
                 updateShooterMode(pose);
             }
 
-            if (shooter.getShooterMode() == ShooterMode.BACKWARDS) {
+            if (shooter.getShooterMode() == ShooterMode.AIM_BACKWARDS) {
                 solution = new ShooterConstants.ShooterSolution(
-                    isUsingBackwardsShootingVelocity
-                        ? ShooterConstants.BACKWARDS_SHOT_SPEED
-                        : RotationsPerSecond.of(SmartDashboard.getNumber("Backwards Shot Velocity", 0)),
+                        ShooterConstants.getShooterSolution(distance, true).velocity(),
+                        ShooterConstants.HOOD_BACKWARDS_ANGLE
+                );
+            } else if (shooter.getShooterMode() == ShooterMode.NO_AIM_BACKWARDS) {
+                solution = new ShooterConstants.ShooterSolution(
+                        ShooterConstants.BACKWARDS_SHOT_SPEED,
                         ShooterConstants.HOOD_BACKWARDS_ANGLE
                 );
             } else if (shooter.isPassing()) {
@@ -110,7 +113,7 @@ public class Shooter implements ShooterIF {
                         passingVelocity,
                         ShooterConstants.PASSING_HOOD_ANGLE);
             } else {
-                solution = ShooterConstants.getShooterSolution(distance);
+                solution = ShooterConstants.getShooterSolution(distance, false);
             }
 
             Angle targetHoodAngle = isUsingShotTable
@@ -137,7 +140,7 @@ public class Shooter implements ShooterIF {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
+            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance, false).velocity());
         });
     }
 
@@ -145,8 +148,15 @@ public class Shooter implements ShooterIF {
         return new Trigger(() -> FieldConstants.isOnScoringSide(poseSupplier.get()));
     }
 
-    public Command shootBackwards(Supplier<Pose2d> poseSupplier) {
-        return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.BACKWARDS))
+    public Command shootBackwardsNoAim(Supplier<Pose2d> poseSupplier) {
+        return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.NO_AIM_BACKWARDS))
+            .andThen(aimShooter(poseSupplier, poseSupplier))
+            .finallyDo(() -> updateShooterMode(poseSupplier.get()))
+            .withName("Shoot Backwards");
+    }
+
+    public Command shootBackwardsWithAim(Supplier<Pose2d> poseSupplier) {
+        return Commands.runOnce(() -> shooter.setShooterMode(ShooterMode.AIM_BACKWARDS))
             .andThen(aimShooter(poseSupplier, poseSupplier))
             .finallyDo(() -> updateShooterMode(poseSupplier.get()))
             .withName("Shoot Backwards");
@@ -202,7 +212,7 @@ public class Shooter implements ShooterIF {
     }
 
     public Trigger isBackward() {
-        return new Trigger(() -> shooter.getShooterMode() == ShooterMode.BACKWARDS);
+        return new Trigger(() -> shooter.getShooterMode() == ShooterMode.NO_AIM_BACKWARDS);
     }
 
     public void updateShooterMode(Pose2d pose) {

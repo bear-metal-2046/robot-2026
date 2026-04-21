@@ -107,10 +107,15 @@ public class ShooterConstants {
             Angle hoodAngle
     ) {}
 
-   static ShooterSolution getShooterSolution(Distance distance) {
+   static ShooterSolution getShooterSolution(Distance distance, boolean backwards) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.5 * 0.8 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity;
+        if (!backwards) {
+                velocity = RotationsPerSecond.of(1.5 * 0.8 * distance.in(Feet) + 39.705);
+        } else {
+                velocity = RotationsPerSecond.of(3.81679 * distance.in(Feet) + 25.22901);
+        }
 
         return new ShooterSolution(
                 velocity,
@@ -275,14 +280,6 @@ public class ShooterConstants {
 
                 break;
         }
-    }
-
-    static Angle getAngleForDistance(Distance distance) {
-        return getShooterSolution(distance).hoodAngle();
-    }
-
-    static AngularVelocity getVelocityForDistance(Distance distance) {
-        return getShooterSolution(distance).velocity();
     }
 
     // Passing mode configuration (plug in values when determined)

@@ -65,7 +65,11 @@ public interface ShooterIF {
         return new Trigger(() -> false);
     }
 
-    default Command shootBackwards(Supplier<Pose2d> poseSupplier) {
+    default Command shootBackwardsNoAim(Supplier<Pose2d> poseSupplier) {
+        return Commands.none();
+    }
+
+    default Command shootBackwardsWithAim(Supplier<Pose2d> poseSupplier) {
         return Commands.none();
     }
 
