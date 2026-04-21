@@ -46,7 +46,6 @@ public class Shooter implements ShooterIF {
     private final ShooterSubsystem shooter;
 
     private boolean isUsingShotTable = true;
-    private boolean isUsingBackwardsShootingVelocity = true;
 
     public Shooter() {
         this(new ShooterSubsystem());
@@ -60,12 +59,6 @@ public class Shooter implements ShooterIF {
             SmartDashboard.putBoolean("Is Using Shot Table", isUsingShotTable);
         }).ignoringDisable(true));
         SmartDashboard.putNumber("Shooter Angle", 0);
-
-        SmartDashboard.putData("Toggle Backwards Shooting Velocity", Commands.runOnce(() -> {
-            isUsingBackwardsShootingVelocity = !isUsingBackwardsShootingVelocity;
-            SmartDashboard.putBoolean("Is Using Backwards Shooting Velocity", isUsingBackwardsShootingVelocity);
-        }).ignoringDisable(true));
-        SmartDashboard.putNumber("Backwards Shot Velocity", 0);
     }
 
 
