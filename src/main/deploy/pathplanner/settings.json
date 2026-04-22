@@ -3,6 +3,7 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
+    "bumper auto",
     "anti disrupt",
     "bear bump",
     "cheese ",

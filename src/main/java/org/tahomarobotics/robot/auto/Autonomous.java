@@ -71,6 +71,7 @@ public class Autonomous {
         firstPathChooser.addOption("Fast and Furious 1st", "OP First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
+        firstPathChooser.addOption("Bumper auto", "bumper auto");
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -130,7 +131,7 @@ public class Autonomous {
     private AutoPath getSelectedAuto() {
         // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
         if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
-            return bootlegCheezyAuto(sideChooser.getSelected());
+            return bumperAuto(sideChooser.getSelected());
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
@@ -215,6 +216,21 @@ public class Autonomous {
         
         return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
         
+    }
+
+    private AutoPath bumperAuto(boolean mirrored) {
+        String name = "Bumper auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+        Command bumperAuto = Commands.sequence(
+                        startToShoot("Bumper auto", startingPoints, pathPoses, mirrored,3.0),
+                        collectToShoot("Bumper auto", startingPoints, pathPoses, mirrored),
+                        collectWithoutShooting("Bumper auto", startingPoints, pathPoses, mirrored))
+                .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, bumperAuto, startingPoints, pathPoses);
+
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
