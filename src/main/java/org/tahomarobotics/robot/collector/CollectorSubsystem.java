@@ -336,6 +336,14 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                     .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
     }
 
+    public Command getAutoZeroingCommand() {
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing collector pivot motor..."))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
+            .andThen(this.runOnce(this::zeroPivotMotor))
+            .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
+    }
+
     @Override
     public void subsystemPeriodic() {
         if (rightRollerMotor != null) {
