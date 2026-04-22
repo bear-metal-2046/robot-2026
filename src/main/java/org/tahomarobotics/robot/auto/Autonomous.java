@@ -179,7 +179,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(3.25, 0));
+            .andThen(shoot(2.5, 0));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -194,7 +194,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,3.25),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.5),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
