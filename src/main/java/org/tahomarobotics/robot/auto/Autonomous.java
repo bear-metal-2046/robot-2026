@@ -68,7 +68,7 @@ public class Autonomous {
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
         firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
-        firstPathChooser.addOption("Fast and Furious 1st", "OP First Swipe");
+        firstPathChooser.addOption("Fast and Furious 1st", "New OP First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
 
