@@ -73,7 +73,7 @@ public class Autonomous {
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
-        secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Fat Metal 2nd", "New Citrus Second Swipe");
         secondPathChooser.addOption("Malnutrition 2nd", "mb brochacho");
         secondPathChooser.addOption("El Gordito 2nd", "super griddy");
 
@@ -194,7 +194,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,2.5),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.65),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
