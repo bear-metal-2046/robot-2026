@@ -132,7 +132,7 @@ public class ChassisConstants {
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(10);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(10, 0.3);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)
