@@ -136,6 +136,9 @@ public class Autonomous {
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
 
+
+
+
     public Command getAutonomousCommand() {
         Command selected = getSelectedAuto().autoCommand();
         Logger.info("Choosing autonomous command: {}", selected);
