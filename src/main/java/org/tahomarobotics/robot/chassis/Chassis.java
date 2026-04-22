@@ -91,8 +91,6 @@ public class Chassis implements AutoCloseable {
         isAiming = new Trigger(chassis::isAiming);
         isAtShootingAngle = new Trigger(chassis::isAtShootingAngle);
         isAimingInPassingMode = new Trigger(chassis::isAimingInPassingMode);
-
-        SmartDashboard.putData("Reset Swerve Odometry", resetSwerveOdometryToFullOdometry());
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
@@ -194,11 +192,6 @@ public class Chassis implements AutoCloseable {
 
     public void close() {
         chassis.close();
-    }
-
-    public Command resetSwerveOdometryToFullOdometry() {
-        return Commands.runOnce(() -> chassis.resetOnlyOdometry(chassis.getPose()))
-                .withName("Chassis Converge Swerve vs. Other Odometry");
     }
 
     public ChassisSimulation getSimulation() {

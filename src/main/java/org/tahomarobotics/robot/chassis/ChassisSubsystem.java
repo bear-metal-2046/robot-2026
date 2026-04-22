@@ -25,7 +25,6 @@ package org.tahomarobotics.robot.chassis;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
-import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
@@ -50,8 +49,6 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -122,10 +119,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final FeedForwardProfiledPIDController profiledPIDController;
 
     private SwerveDriveState state;
-
-    private final SwerveDriveOdometry odometry;
-
-    private StatusSignal<Angle> gyroAngle;
 
     private boolean isAimingInPassingMode = true;
 
@@ -231,19 +224,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)));
         RobotModeTriggers.disabled().onFalse(Commands.runOnce(this::resetAccelerationLimiters));
-
-        gyroAngle = drivetrain.getPigeon2().getAccumGyroZ();
-
-        odometry = new SwerveDriveOdometry(
-            new SwerveDriveKinematics(drivetrain.getModuleLocations()), new Rotation2d(gyroAngle.getValue()), drivetrain.getStateCopy().ModulePositions);
-    }
-
-    private void updateOdometry() {
-        odometry.update(new Rotation2d(gyroAngle.getValue()), state.ModulePositions);
-    }
-
-    public void resetOnlyOdometry(Pose2d pose) {
-        odometry.resetPose(pose);
     }
 
     public Rotation2d getOperatorPerspectiveForward() {
@@ -306,9 +286,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
 
         double aimingHeadingError = Math.abs(aimingTargetAngle.minus(state.Pose.getRotation()).getDegrees());
         Logger.recordOutput("Chassis/Aiming Heading Error", aimingHeadingError);
-
-        updateOdometry();
-        Logger.recordOutput("Drive/Swerve Odometry", odometry.getPoseMeters());
 
         // Log trench protection regions
         logTrenchRegions();
