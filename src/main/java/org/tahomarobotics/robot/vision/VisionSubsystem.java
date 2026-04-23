@@ -203,6 +203,7 @@ public class VisionSubsystem extends AbstractSubsystem {
                             limelightHeartbeatCounts.put(limelightName, limelightHeartbeatCounts.getOrDefault(limelightName, 0) + 1);
                         }
                     } catch (Exception e) {
+                        org.tinylog.Logger.info("{} vitals not detected <3", limelightName);
                     }
                 }
             }).withTimeout(2.0)//i think this is long enough?
@@ -212,7 +213,6 @@ public class VisionSubsystem extends AbstractSubsystem {
                             org.tinylog.Logger.info("{} vitals detected <3", limelightName);
                             SmartDashboard.putBoolean(limelightName + " vitals detected", true);
                         } else {
-                            org.tinylog.Logger.info("{} vitals not detected <3", limelightName);
                             SmartDashboard.putBoolean(limelightName + " vitals not detected", false);
                          }
                         }
