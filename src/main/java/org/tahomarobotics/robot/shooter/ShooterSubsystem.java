@@ -175,7 +175,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         shooterRegisterSystemCheckRoutine("Shooter", () ->
-            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
@@ -268,10 +268,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
     }       
 
-    void setAngularVelocity(AngularVelocity angularVelocity) {
+    void setAngularVelocity(AngularVelocity angularVelocity, FeedbackMode feedbackMode) {
         targetVelocity = angularVelocity;
         Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
-        rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+        if (feedbackMode == FeedbackMode.OPEN_LOOP) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(1));
+        } else {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(0));
+        }
     }
 
     private AngularVelocity getHoodVelocity() {
@@ -426,14 +430,17 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void setShooterMode(ShooterMode mode) {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
-        }
-
-
+    }
 
     enum ShooterMode {
         SHOOTING,
         PASSING,
         BACKWARDS
+    }
+
+    enum FeedbackMode {
+        OPEN_LOOP,
+        CLOSED_LOOP
     }
 
     public boolean isPassing() {

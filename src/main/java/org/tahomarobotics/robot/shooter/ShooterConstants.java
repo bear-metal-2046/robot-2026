@@ -222,6 +222,12 @@ public class ShooterConstants {
                                         .withKS(0.09087)
                                         .withKV(0.14048)
                                         .withKA(0.012556)
+                        ).withSlot1(
+                                new Slot1Configs()
+                                        .withKS(0.09087)
+                                        .withKV(0.14048)
+                                        .withKA(0.012556)
+
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.CounterClockwise_Positive)
