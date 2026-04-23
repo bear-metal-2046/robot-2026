@@ -209,12 +209,12 @@ public class VisionSubsystem extends AbstractSubsystem {
             }).withTimeout(2.0)//i think this is long enough?
                     .finallyDo(() -> {
                          for (String limelightName : limelightNames) {
-                         if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
-                            org.tinylog.Logger.info("{} vitals detected <3", limelightName);
-                            SmartDashboard.putBoolean(limelightName + " vitals detected", true);
-                        } else {
-                            SmartDashboard.putBoolean(limelightName + " vitals not detected", false);
-                         }
+                            if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
+                               org.tinylog.Logger.info("{} vitals detected <3", limelightName);
+                               SmartDashboard.putBoolean(limelightName + " good", true);
+                            } else {
+                                SmartDashboard.putBoolean(limelightName + " good", false);
+                            }
                         }
                     }),
 
