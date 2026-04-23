@@ -201,13 +201,25 @@ public class VisionSubsystem extends AbstractSubsystem {
                         double heartbeat = LimelightHelpers.getHeartbeat(limelightName);
                         if (heartbeat > 0) {
                             limelightHeartbeatCounts.put(limelightName, limelightHeartbeatCounts.getOrDefault(limelightName, 0) + 1);
-                            org.tinylog.Logger.info("{} vitals detected <3", limelightName, heartbeat);
                         }
                     } catch (Exception e) {
-                        org.tinylog.Logger.error("Error reading heartbeat for {} </3", limelightName, e.getMessage());
                     }
                 }
-            }).withTimeout(2.0), //i think this is long enough?
+            }).withTimeout(2.0)//i think this is long enough?
+                    .finallyDo(() -> {
+                         for (String limelightName : limelightNames) {
+                         if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
+                            org.tinylog.Logger.info("{} vitals detected <3", limelightName);
+                            SmartDashboard.putBoolean(limelightName + " vitals detected", true);
+                        } else {
+                            org.tinylog.Logger.info("{} vitals not detected <3", limelightName);
+                            SmartDashboard.putBoolean(limelightName + " vitals not detected", false);
+                         }
+                        }
+                    }),
+
+
+
 
             Commands.runOnce(() -> {
                 boolean allLimelightsGood = true;
@@ -221,8 +233,7 @@ public class VisionSubsystem extends AbstractSubsystem {
                     }
                 }
                 SmartDashboard.putBoolean("Limelight SystemCheck Good", allLimelightsGood);
-            })
-        ).withName("Limelight SystemCheck");
+            }).withName("Limelight SystemCheck"));
     }
     
     public void applyEstimatedCameraOffsets() {
