@@ -123,7 +123,7 @@
   "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 3.38,
-    "maxAcceleration": 5.0,
+    "maxAcceleration": 5.25,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
