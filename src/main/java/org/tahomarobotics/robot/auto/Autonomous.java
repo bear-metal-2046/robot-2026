@@ -194,7 +194,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,2.65),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.8),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
