@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 2.755530303034455,
-        "y": 0.5303219696969701
+        "y": 0.5303219696969697
       },
       "isLocked": false,
       "linkedName": "Citrus Shoot"
@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 5.461774961288209,
-        "y": 0.6874709257778236
+        "y": 0.6874709257778235
       },
       "nextControl": {
         "x": 7.6997627520759195,
@@ -143,7 +143,7 @@
   "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 3.38,
-    "maxAcceleration": 5.25,
+    "maxAcceleration": 4.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,

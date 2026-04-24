@@ -125,10 +125,10 @@
   "constraintZones": [
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.35,
-      "maxWaypointRelativePos": 2.2237288135593225,
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 5.0,
       "constraints": {
-        "maxVelocity": 2.5,
+        "maxVelocity": 4.0,
         "maxAcceleration": 6.0,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 720.0,

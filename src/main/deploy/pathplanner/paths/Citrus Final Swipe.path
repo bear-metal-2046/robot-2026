@@ -8,11 +8,11 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.372628271787525,
-        "y": 1.7846762836807326
+        "x": 2.8688849347568213,
+        "y": 1.6625978647686828
       },
       "isLocked": false,
-      "linkedName": "Citrus Shoot"
+      "linkedName": null
     },
     {
       "anchor": {
@@ -20,12 +20,12 @@
         "y": 0.5759193357058121
       },
       "prevControl": {
-        "x": 3.360129096126568,
-        "y": 0.6445996176801574
+        "x": 2.59939214875108,
+        "y": 0.7219157011224758
       },
       "nextControl": {
-        "x": 3.8408910699469794,
-        "y": 0.5072390537314668
+        "x": 4.116951364175564,
+        "y": 0.5006049822064051
       },
       "isLocked": false,
       "linkedName": null
@@ -48,15 +48,15 @@
     },
     {
       "anchor": {
-        "x": 8.21620403321471,
+        "x": 8.0,
         "y": 1.8024673784104381
       },
       "prevControl": {
-        "x": 8.259240806642943,
+        "x": 8.043036773428232,
         "y": 0.6404744958481607
       },
       "nextControl": {
-        "x": 8.179946725899297,
+        "x": 7.963742692684587,
         "y": 2.781414675926586
       },
       "isLocked": false,
@@ -64,11 +64,11 @@
     },
     {
       "anchor": {
-        "x": 8.216,
+        "x": 8.0,
         "y": 4.0
       },
       "prevControl": {
-        "x": 8.183722419928825,
+        "x": 7.967722419928826,
         "y": 3.5373546856464992
       },
       "nextControl": null,
@@ -113,7 +113,7 @@
   "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 3.38,
-    "maxAcceleration": 5.25,
+    "maxAcceleration": 4.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
