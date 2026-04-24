@@ -76,7 +76,6 @@ public class Autonomous {
         secondPathChooser.addOption("Fat Metal 2nd", "New New Citrus Second Swipe");
         secondPathChooser.addOption("Malnutrition 2nd", "optimized malnutrition");
         secondPathChooser.addOption("El Gordito 2nd", "optimized griddy");
-        secondPathChooser.addOption("cheesy hub bump", "optimized cheesy but bump");
         secondPathChooser.addOption("the superhub", "super hub");
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
