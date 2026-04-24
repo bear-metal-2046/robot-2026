@@ -245,10 +245,10 @@ public class Autonomous {
 
         void resetToStartingPosition(Chassis chassis) {
             if (startingPoints == null) {
-                Logger.warn("AutoPath has no starting points to reset NULL", name);
+                Logger.warn("AutoPath '{}' has no starting points to reset (null)", name);
                 return;
             } else if (startingPoints.isEmpty()) {
-                Logger.warn("AutoPath has no starting points to reset EMPTY", name);
+                Logger.warn("AutoPath '{}' has no starting points to reset (empty)", name);
                 return;
             }
 

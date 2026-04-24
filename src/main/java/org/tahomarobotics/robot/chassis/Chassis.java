@@ -267,7 +267,7 @@ public class Chassis implements AutoCloseable {
 
             return AutoBuilder.followPath(path);
         } catch (Exception e) {
-            Logger.error("Failed to load path: " + pathName + " with error {}", e);
+            Logger.error("Failed to load path {} with error {}", pathName, e);
             return Commands.waitSeconds(0.1);
         }
     }
