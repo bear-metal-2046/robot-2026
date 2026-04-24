@@ -193,7 +193,6 @@ public class Chassis implements AutoCloseable {
         chassis.close();
     }
 
-
     public ChassisSimulation getSimulation() {
         return chassis.getSimulation();
     }
