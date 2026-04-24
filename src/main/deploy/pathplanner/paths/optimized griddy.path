@@ -37,7 +37,7 @@
       },
       "prevControl": {
         "x": 5.693429214678307,
-        "y": 0.336762287886308
+        "y": 0.33676228788630813
       },
       "nextControl": {
         "x": 6.408659549228946,
@@ -143,7 +143,7 @@
   "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 3.38,
-    "maxAcceleration": 5.25,
+    "maxAcceleration": 4.75,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
