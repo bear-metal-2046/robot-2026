@@ -11,7 +11,7 @@
   ],
   "autoFolders": [],
   "defaultMaxVel": 3.38,
-  "defaultMaxAccel": 4.75,
+  "defaultMaxAccel": 4.0,
   "defaultMaxAngVel": 540.0,
   "defaultMaxAngAccel": 1379.0,
   "defaultNominalVoltage": 12.0,
