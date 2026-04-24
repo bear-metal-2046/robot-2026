@@ -67,13 +67,17 @@ public class Autonomous {
         // Setup path choosers with working paths
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
-        firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
-        firstPathChooser.addOption("Fast and Furious 1st", "OP First Swipe");
+        firstPathChooser.addOption("Standard 1st", "FAST Bear Bump Standard");
+        firstPathChooser.addOption("Fast and Furious 1st", "FAST New OP First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
-        secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Fat Metal 2nd", "New New Citrus Second Swipe");
+        secondPathChooser.addOption("Malnutrition 2nd", "optimized malnutrition");
+        secondPathChooser.addOption("El Gordito 2nd", "optimized griddy");
+        secondPathChooser.addOption("cheesy hub bump", "optimized cheesy but bump");
+        secondPathChooser.addOption("the superhub", "super hub");
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
         thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
@@ -177,7 +181,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(3.25, 0));
+            .andThen(shoot(2.5, 0));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -192,7 +196,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,3.25),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.8),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
