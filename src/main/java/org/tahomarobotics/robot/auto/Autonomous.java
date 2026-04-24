@@ -67,15 +67,15 @@ public class Autonomous {
         // Setup path choosers with working paths
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
-        firstPathChooser.addOption("Standard 1st", "FAST Bear Bump Standard");
-        firstPathChooser.addOption("Fast and Furious 1st", "FAST New OP First Swipe");
+        firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
+        firstPathChooser.addOption("Fast and Furious 1st", "Playoff First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
-        secondPathChooser.addOption("Fat Metal 2nd", "New New Citrus Second Swipe");
-        secondPathChooser.addOption("Malnutrition 2nd", "optimized malnutrition");
-        secondPathChooser.addOption("El Gordito 2nd", "optimized griddy");
+        secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Malnutrition 2nd", "malnutrition");
+        secondPathChooser.addOption("El Gordito 2nd", "griddy");
         secondPathChooser.addOption("the superhub", "super hub");
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
