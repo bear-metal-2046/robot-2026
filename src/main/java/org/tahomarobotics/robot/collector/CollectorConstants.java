@@ -53,7 +53,7 @@ public class CollectorConstants {
     static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
-    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
+    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
     static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(30);
 
