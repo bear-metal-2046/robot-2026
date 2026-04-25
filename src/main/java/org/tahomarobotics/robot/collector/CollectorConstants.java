@@ -64,7 +64,7 @@ public class CollectorConstants {
     static final Angle SECOND_TUSH_PUSH_POSITION = Degrees.of(80);
     static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
     static final Angle ZERO_POSITION = Degrees.of(125);
-    static final Angle DEPLOYED_TOLERANCE = Degrees.of(2);
+    static final Angle DEPLOYED_TOLERANCE = Degrees.of(10);
 
     static final double ZEROING_DELAY = 0.05; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
@@ -138,7 +138,7 @@ public class CollectorConstants {
             default:
                 PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = 36d / 12d;
-                DEPLOYED_POSITION = Degrees.of(-10.0);
+                DEPLOYED_POSITION = Degrees.of(-5.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
