@@ -134,6 +134,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         Logger.recordOutput("Collector/Pivot/Requested Position", currentPivotState.angle.in(Degrees));
         Logger.recordOutput("Collector/Pivot/State", currentPivotState);
+        Logger.recordOutput("Collector/Idling Pivot", false);
         
         rightPivotMotor.setControl(controlRequest);
         leftPivotMotor.setControl(controlRequest);
@@ -210,6 +211,20 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> disableFasterCollector(true)));
         Logger.recordOutput("Collector/Roller Current Limit Enabled", false);
+
+        new Trigger(this::shouldIdlePivot).onTrue(Commands.runOnce(this::idlePivot));
+    }
+
+    private void idlePivot() {
+        leftPivotMotor.setControl(new NeutralOut());
+        rightPivotMotor.setControl(new NeutralOut());
+        Logger.recordOutput("Collector/Idling Pivot", true);
+    }
+
+    private boolean shouldIdlePivot() {
+        return currentPivotState == PivotState.DEPLOYED 
+            && leftPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE)
+            && rightPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE);
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
