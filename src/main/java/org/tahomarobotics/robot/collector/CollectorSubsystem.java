@@ -189,6 +189,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotPositionSignal = leftPivotMotor.getPosition();
 
         leftRollerMotor.optimizeBusUtilization();
+        rightRollerMotor.optimizeBusUtilization();
         rightPivotMotor.optimizeBusUtilization();
         leftPivotMotor.optimizeBusUtilization();
 
