@@ -32,11 +32,7 @@ import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
-import org.tahomarobotics.robot.util.AbstractSubsystem;
-import org.tahomarobotics.robot.util.CommandLogger;
-import org.tahomarobotics.robot.util.PerformanceMonitor;
-import org.tahomarobotics.robot.util.Identity;
-import org.tahomarobotics.robot.util.WatchDog;
+import org.tahomarobotics.robot.util.*;
 
 
 public class Robot extends LoggedRobot {
@@ -124,6 +120,13 @@ public class Robot extends LoggedRobot {
     public void teleopPeriodic() {
         // no need for this other than removing console printouts
     }
+
+
+    @Override
+    public void teleopInit() {
+        HubShiftUtil.initialize();
+    }
+
 
     @Override
     public void disabledPeriodic() {

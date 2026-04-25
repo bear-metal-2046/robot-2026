@@ -99,6 +99,8 @@ public class HubShiftUtil {
             }
         }
 
+
+
         // Return default value
         return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
     }
