@@ -33,6 +33,8 @@ import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.
 
 import java.util.function.Supplier;
 
+import org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState;
+
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
 
@@ -91,16 +93,11 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        return collector.runOnce(() -> collector.setPivotState(FIRST_PUSH))
-            .andThen(Commands.waitSeconds(1))
-            .andThen(Commands.runOnce(() -> collector.setPivotState(SECOND_PUSH)))
-            .andThen(Commands.waitSeconds(1))
-            .andThen(Commands.runOnce(() -> collector.setPivotState(STOWED)))
-            .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING)))
-            .finallyDo(() -> {
-                collector.setPivotState(DEPLOYED);
-                collector.setRollerState(IDLE);
-            });
+        return collector.run(() -> collector.setPivotState(SECOND_PUSH))
+            .alongWith(Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
+            .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
+            .finallyDo(() -> collector.setRollerState(IDLE)))
+            .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 
     public Command disableFastCollect() {

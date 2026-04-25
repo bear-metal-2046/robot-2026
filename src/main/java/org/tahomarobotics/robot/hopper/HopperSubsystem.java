@@ -32,7 +32,6 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -55,12 +54,10 @@ public final class HopperSubsystem extends AbstractSubsystem {
     private final StatusSignal<Voltage> frontHopperVoltageSignal;
     private final StatusSignal<AngularVelocity> frontHopperVelocitySignal;
     private final StatusSignal<Current> frontHopperCurrentSignal;
-    private final StatusSignal<Temperature> frontHopperTemperatureSignal;
 
     private final StatusSignal<Voltage> backHopperVoltageSignal;
     private final StatusSignal<AngularVelocity> backHopperVelocitySignal;
     private final StatusSignal<Current> backHopperCurrentSignal;
-    private final StatusSignal<Temperature> backHopperTemperatureSignal;
 
     private HopperState currentState = HopperState.IDLE;
 
@@ -74,14 +71,12 @@ public final class HopperSubsystem extends AbstractSubsystem {
         frontHopperVoltageSignal = frontHopperMotor.getMotorVoltage();
         frontHopperVelocitySignal = frontHopperMotor.getVelocity();
         frontHopperCurrentSignal = frontHopperMotor.getSupplyCurrent();
-        frontHopperTemperatureSignal = frontHopperMotor.getDeviceTemp();
 
         backHopperVoltageSignal = backHopperMotor.getMotorVoltage();
         backHopperVelocitySignal = backHopperMotor.getVelocity();
         backHopperCurrentSignal = backHopperMotor.getSupplyCurrent();
-        backHopperTemperatureSignal = backHopperMotor.getDeviceTemp();
 
-        BaseStatusSignal.setUpdateFrequencyForAll(50, frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, frontHopperTemperatureSignal, backHopperVoltageSignal, backHopperVelocitySignal, backHopperCurrentSignal, backHopperTemperatureSignal);
+        BaseStatusSignal.setUpdateFrequencyForAll(50, frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, backHopperVoltageSignal, backHopperVelocitySignal, backHopperCurrentSignal);
 
         frontHopperMotor.optimizeBusUtilization();
         backHopperMotor.optimizeBusUtilization();
@@ -132,17 +127,15 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, frontHopperTemperatureSignal,
-            backHopperCurrentSignal, backHopperVelocitySignal, backHopperVoltageSignal, backHopperTemperatureSignal);
+        BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal,
+            backHopperCurrentSignal, backHopperVelocitySignal, backHopperVoltageSignal);
         Logger.recordOutput("Hopper/Front Velocity", frontHopperVelocitySignal.getValue());
         Logger.recordOutput("Hopper/Front Voltage", frontHopperVoltageSignal.getValue());
         Logger.recordOutput("Hopper/Front Current", frontHopperCurrentSignal.getValue());
-        Logger.recordOutput("Hopper/Front Motor Temperature", frontHopperTemperatureSignal.getValue().in(Fahrenheit));
 
         Logger.recordOutput("Hopper/Back Velocity", backHopperVelocitySignal.getValue());
         Logger.recordOutput("Hopper/Back Voltage", backHopperVoltageSignal.getValue());
         Logger.recordOutput("Hopper/Back Current", backHopperCurrentSignal.getValue());
-        Logger.recordOutput("Hopper/Back Motor Temperature", backHopperTemperatureSignal.getValue().in(Fahrenheit));
 
         Logger.recordOutput("Hopper/State", currentState.name());
     }
