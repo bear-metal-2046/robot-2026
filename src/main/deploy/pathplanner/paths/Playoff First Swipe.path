@@ -8,56 +8,56 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.0483736222014155,
-        "y": 0.7637588862238053
+        "x": 5.110039456798079,
+        "y": 0.7394983336842956
       },
       "isLocked": false,
       "linkedName": "trench start"
     },
     {
       "anchor": {
-        "x": 7.086488730723607,
-        "y": 0.9094543297746145
+        "x": 6.580806642941875,
+        "y": 0.6619928825622776
       },
       "prevControl": {
-        "x": 6.232465140071257,
-        "y": 0.5085861137541252
+        "x": 5.765196021746908,
+        "y": 0.4907860930258955
       },
       "nextControl": {
-        "x": 7.613689205219455,
-        "y": 1.1569157769869503
+        "x": 6.877287141604397,
+        "y": 0.7242278179800965
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 8.657330960854093,
+        "x": 8.6,
         "y": 2.6201660735468555
       },
       "prevControl": {
-        "x": 8.689608540925267,
-        "y": 0.9094543297746143
+        "x": 8.504505779699755,
+        "y": 1.5292240726674429
       },
       "nextControl": {
-        "x": 8.650765504269325,
-        "y": 2.9681352725395707
+        "x": 8.664449969065918,
+        "y": 3.3564533377218377
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 8.183926453143537,
-        "y": 3.5777342823250295
+        "x": 7.9,
+        "y": 3.9327876631079484
       },
       "prevControl": {
-        "x": 8.743404507710556,
-        "y": 3.6100118623962043
+        "x": 8.149951321354322,
+        "y": 3.9278544133443765
       },
       "nextControl": {
-        "x": 6.53419625427187,
-        "y": 3.4825575400824316
+        "x": 6.264602609727163,
+        "y": 3.9650652431791222
       },
       "isLocked": false,
       "linkedName": null
@@ -68,24 +68,24 @@
         "y": 2.415741399762752
       },
       "prevControl": {
-        "x": 5.961768120147978,
-        "y": 2.6948234600763055
+        "x": 8.323795966785292,
+        "y": 2.297390272835112
       },
       "nextControl": {
-        "x": 4.204562468268622,
-        "y": 2.334404930199544
+        "x": 4.351241310224905,
+        "y": 2.4236853630725816
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 3.0429707792207794,
-        "y": 1.4759642857142854
+        "x": 3.1271055753262162,
+        "y": 2.5448517200474496
       },
       "prevControl": {
-        "x": 3.9730197934264897,
-        "y": 1.9573940003183283
+        "x": 3.9555634638196917,
+        "y": 2.4587781731909844
       },
       "nextControl": null,
       "isLocked": false,
@@ -93,10 +93,6 @@
     }
   ],
   "rotationTargets": [
-    {
-      "waypointRelativePos": 0.5595026642984016,
-      "rotationDegrees": 29.999999999999996
-    },
     {
       "waypointRelativePos": 1.6074600355239745,
       "rotationDegrees": 67.90701009003017
@@ -106,19 +102,15 @@
       "rotationDegrees": 90.0
     },
     {
-      "waypointRelativePos": 2.9484902309058727,
-      "rotationDegrees": -178.8705473649405
+      "waypointRelativePos": 3.179396092362346,
+      "rotationDegrees": -170.0
     },
     {
-      "waypointRelativePos": 3.3214920071047955,
-      "rotationDegrees": -160.0
-    },
-    {
-      "waypointRelativePos": 3.8809946714031995,
+      "waypointRelativePos": 3.747779751332149,
       "rotationDegrees": 180.0
     },
     {
-      "waypointRelativePos": 4.094138543516871,
+      "waypointRelativePos": 4.342806394316164,
       "rotationDegrees": 180.0
     }
   ],
@@ -126,12 +118,12 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.8447694038245142,
+      "maxWaypointRelativePos": 5.0,
       "constraints": {
-        "maxVelocity": 10.0,
-        "maxAcceleration": 11.6,
+        "maxVelocity": 3.38,
+        "maxAcceleration": 4.5,
         "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 2757.0,
+        "maxAngularAcceleration": 1379.0,
         "nominalVoltage": 12.0,
         "unlimited": false
       }
@@ -147,8 +139,8 @@
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 6.0,
-    "maxAcceleration": 5.8,
+    "maxVelocity": 3.38,
+    "maxAcceleration": 4.0,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
@@ -156,7 +148,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -117.29437814195053
+    "rotation": -136.50743575877496
   },
   "reversed": false,
   "folder": "devious shenanigans",

@@ -48,8 +48,8 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(20);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(20);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
@@ -65,7 +65,7 @@ public class IndexerConstants {
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
-    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(80);
+    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(40);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
     // System Check Currents
