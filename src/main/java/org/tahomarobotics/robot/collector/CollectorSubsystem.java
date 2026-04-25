@@ -158,7 +158,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                 rightRollerVelocitySignal = rightRollerMotor.getVelocity();
                 rightRollerCurrentSignal = rightRollerMotor.getSupplyCurrent();
                 rightRollerMotor.optimizeBusUtilization();
-
             }
             default -> {
                 rightRollerMotor = null;
@@ -190,7 +189,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotPositionSignal = leftPivotMotor.getPosition();
 
         leftRollerMotor.optimizeBusUtilization();
-        rightRollerMotor.optimizeBusUtilization();
         rightPivotMotor.optimizeBusUtilization();
         leftPivotMotor.optimizeBusUtilization();
 
