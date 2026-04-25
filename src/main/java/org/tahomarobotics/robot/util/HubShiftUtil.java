@@ -197,42 +197,28 @@ public class HubShiftUtil {
 
     public static ShiftInfo getShiftedShiftInfo() {
         boolean[] shiftSchedule = getSchedule();
-        // Starting active
-        if (shiftSchedule[1]) {
-            double[] shiftedShiftStartTimes = {
-                    0.0,
-                    10.0,
-                    35.0 + endingActiveFudge,
-                    60.0 + approachingActiveFudge,
-                    85.0 + endingActiveFudge,
-                    110.0 + approachingActiveFudge
-            };
-            double[] shiftedShiftEndTimes = {
-                    10.0,
-                    35.0 + endingActiveFudge,
-                    60.0 + approachingActiveFudge,
-                    85.0 + endingActiveFudge,
-                    110.0 + approachingActiveFudge,
-                    140.0
-            };
-            return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
-        }
 
         double[] shiftedShiftStartTimes = {
-                0.0,
-                10.0 + endingActiveFudge,
-                35.0 + approachingActiveFudge,
-                60.0 + endingActiveFudge,
-                85.0 + approachingActiveFudge,
-                110.0
+            0.0, // Start of transition
+            10.0 + endingActiveFudge, // Start of shift 1
+            35.0 + approachingActiveFudge, // Start of shift 2
+            60.0 + endingActiveFudge, // Start of shift 3
+            85.0 + approachingActiveFudge, // Start of shift 4
+            110.0 // Start of end game
         };
         double[] shiftedShiftEndTimes = {
-                10.0 + endingActiveFudge,
-                35.0 + approachingActiveFudge,
-                60.0 + endingActiveFudge,
-                85.0 + approachingActiveFudge,
-                110.0,
+            10.0 + endingActiveFudge, // End of transition
+            35.0 + approachingActiveFudge, // End of shift 1
+            60.0 + endingActiveFudge, // End of shift 2
+            85.0 + approachingActiveFudge, // End of shift 3
+            110.0, // End of shift 4
+            140.0 // End of end game
         };
+
+        // Starting active
+        if (shiftSchedule[1]) {
+            return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
+        }
         
         return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
     }
