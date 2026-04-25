@@ -190,7 +190,7 @@ public class HubShiftUtil {
     }
 
     public static ShiftInfo getOfficialShiftInfo() {
-        return getShiftInfo(getSchedule(), shiftStartTimes, shiftEndTimes);
+        return getShiftedShiftInfo();
     }
 
     public static ShiftInfo getShiftedShiftInfo() {
