@@ -30,6 +30,8 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
+import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
@@ -88,7 +90,7 @@ public class HubShiftUtil {
                 : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
         }
 
-        // Return FMS value (the alliance whose hub will go inactive first)
+        // Return FMS value (the alliance whose hub will go active first)
         String message = DriverStation.getGameSpecificMessage();
         if (message.length() > 0) {
             char character = message.charAt(0);
@@ -98,8 +100,6 @@ public class HubShiftUtil {
                 return Alliance.Red;
             }
         }
-
-
 
         // Return default value
         return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
@@ -126,8 +126,8 @@ public class HubShiftUtil {
         Alliance startAlliance = getFirstActiveAlliance();
         currentSchedule =
             startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue) // TODO: Log error if overriding
-                ? inactiveSchedule
-                : activeSchedule;
+                ? activeSchedule
+                : inactiveSchedule;
         return currentSchedule;
     }
 
