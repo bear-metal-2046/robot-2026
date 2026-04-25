@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.334267857142857,
-        "y": 0.6661428571428576
+        "x": 3.657709452209848,
+        "y": 0.5787743826933539
       },
       "isLocked": false,
       "linkedName": "Worlds Compatable Trench Start"
@@ -20,12 +20,12 @@
         "y": 0.63375
       },
       "prevControl": {
-        "x": 3.4272678571428568,
-        "y": 0.5689642857142859
+        "x": 3.9550436817775534,
+        "y": 0.6207538398845522
       },
       "nextControl": {
-        "x": 6.139746199860451,
-        "y": 0.6966103253715841
+        "x": 5.946014234875446,
+        "y": 0.6512336892052202
       },
       "isLocked": false,
       "linkedName": null
@@ -36,28 +36,44 @@
         "y": 1.6865178571428565
       },
       "prevControl": {
-        "x": 6.805444317684779,
-        "y": 0.8095474384714682
+        "x": 6.735475736035203,
+        "y": 1.2906840025159951
       },
       "nextControl": {
-        "x": 7.994660714285713,
-        "y": 5.606053571428573
+        "x": 8.79864417837713,
+        "y": 4.132277630872456
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.921517857142857,
-        "y": 4.666660714285715
+        "x": 5.655516014234877,
+        "y": 4.104934756820878
       },
       "prevControl": {
-        "x": 6.044494026515527,
-        "y": 5.361476071241302
+        "x": 5.83649007997497,
+        "y": 5.572290385516808
       },
       "nextControl": {
-        "x": 5.597589285714285,
-        "y": 2.836464285714286
+        "x": 5.619684590397258,
+        "y": 3.8144100275603394
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.803964285714285,
+        "y": 2.415741399762752
+      },
+      "prevControl": {
+        "x": 8.011779359430605,
+        "y": 2.275871886120997
+      },
+      "nextControl": {
+        "x": 3.966484533191073,
+        "y": 2.452257808277078
       },
       "isLocked": false,
       "linkedName": null
@@ -68,8 +84,8 @@
         "y": 2.0509375
       },
       "prevControl": {
-        "x": 7.48267361111111,
-        "y": 2.1769097222222227
+        "x": 3.865745014041008,
+        "y": 2.5254303518366368
       },
       "nextControl": null,
       "isLocked": false,
@@ -90,19 +106,19 @@
       "rotationDegrees": 92.0
     },
     {
-      "waypointRelativePos": 2.459893048128341,
-      "rotationDegrees": 147.35914129343192
-    },
-    {
-      "waypointRelativePos": 3.05,
+      "waypointRelativePos": 2.921847246891651,
       "rotationDegrees": -89.79312925263392
     },
     {
-      "waypointRelativePos": 3.6,
-      "rotationDegrees": -152.36348963256913
+      "waypointRelativePos": 3.179396092362346,
+      "rotationDegrees": -90.0
     },
     {
-      "waypointRelativePos": 3.8,
+      "waypointRelativePos": 3.658969804618113,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 4.591474245115455,
       "rotationDegrees": 180.0
     }
   ],
@@ -122,7 +138,7 @@
     "rotation": -139.39870535499554
   },
   "reversed": false,
-  "folder": "Worlds Compatable",
+  "folder": "Compatible",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

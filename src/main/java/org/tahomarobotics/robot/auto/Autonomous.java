@@ -47,6 +47,7 @@ import java.util.ArrayList;
 
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
+    private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
 
     final SendableChooser<String> firstPathChooser = new SendableChooser<>();
     final SendableChooser<String> secondPathChooser = new SendableChooser<>();
@@ -71,6 +72,7 @@ public class Autonomous {
         firstPathChooser.addOption("Fast and Furious 1st", "Playoff First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
+        firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -83,7 +85,7 @@ public class Autonomous {
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
-
+        
         // Setup listeners to reset to the starting position whenever a new path is selected.
         firstPathChooser.onChange(this::resetStartingPosition);
         secondPathChooser.onChange(this::resetStartingPosition);
@@ -104,6 +106,7 @@ public class Autonomous {
         SmartDashboard.putData("Second Path Chooser", secondPathChooser);
         SmartDashboard.putData("Third Path Chooser", thirdPathChooser);
         SmartDashboard.putData("Auto Side Chooser", sideChooser);
+        SmartDashboard.putNumber("Compatible Delay Chooser", 0.0);
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
@@ -134,6 +137,9 @@ public class Autonomous {
         // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
         if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
             return bootlegCheezyAuto(sideChooser.getSelected());
+        }
+        else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
+            return compatibleAuto(SmartDashboard.getNumber("Compatible Delay Chooser", 0.0));
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
@@ -217,7 +223,22 @@ public class Autonomous {
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
         return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
-        
+    }
+
+    private AutoPath compatibleAuto(double waitSeconds) {
+        String name = "Compatible Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command compatibleAuto = Commands.sequence(
+            Commands.waitSeconds(waitSeconds),
+            startToShoot("Compatible First Swipe", startingPoints, pathPoses, true, 3.0),
+            collectToShoot("Compatible Depot", startingPoints, pathPoses, true),
+            collectWithoutShooting("Compatible Final Swipe", startingPoints, pathPoses, true))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, compatibleAuto, startingPoints, pathPoses);
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
