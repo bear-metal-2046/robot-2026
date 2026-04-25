@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 2.3309252669039155,
-        "y": 1.1784341637010676
+        "y": 1.1784341637010671
       },
       "isLocked": false,
       "linkedName": "Worlds Compatible Shoot"
@@ -74,7 +74,21 @@
       "rotationDegrees": 90.0
     }
   ],
-  "constraintZones": [],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.7289088863892016,
+      "maxWaypointRelativePos": 1.9842519685039273,
+      "constraints": {
+        "maxVelocity": 2.5,
+        "maxAcceleration": 3.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 1379.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
   "pointTowardsZones": [
     {
       "fieldPosition": {
