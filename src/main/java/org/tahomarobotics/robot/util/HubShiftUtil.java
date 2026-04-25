@@ -129,7 +129,7 @@ public class HubShiftUtil {
         return currentSchedule;
     }
 
-    private static ShiftInfo getShiftInfo(
+    public static ShiftInfo getShiftInfo(
         boolean[] currentSchedule, double[] shiftStartTimes, double[] shiftEndTimes) {
         double timerValue = shiftTimer.get();
         double currentTime = timerValue - shiftTimerOffset;
