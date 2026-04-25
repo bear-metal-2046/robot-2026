@@ -214,7 +214,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> disableFasterCollector(true)));
         Logger.recordOutput("Collector/Roller Current Limit Enabled", false);
 
-        new Trigger(this::shouldIdlePivot).onTrue(Commands.runOnce(this::idlePivot));
+        new Trigger(this::shouldIdlePivot).and(RobotModeTriggers.teleop()).onTrue(Commands.runOnce(this::idlePivot));
     }
 
     private void idlePivot() {

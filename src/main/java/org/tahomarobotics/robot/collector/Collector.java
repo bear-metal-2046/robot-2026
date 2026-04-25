@@ -91,17 +91,11 @@ public class Collector implements CollectorIF {
     }
 
     public Command tushPush() {
-        return Commands.sequence(
-                collector.runOnce(() -> collector.setPivotState(FIRST_PUSH)),
-                Commands.waitSeconds(1),
-                Commands.runOnce(() -> collector.setPivotState(SECOND_PUSH)),
-                Commands.waitSeconds(1),
-                Commands.runOnce(() -> collector.setPivotState(STOWED)))
-            .alongWith(Commands.run(() -> collector.setRollerState(TUSH_PUSH)))
-            .finallyDo(() -> {
-                collector.setPivotState(DEPLOYED);
-                collector.setRollerState(IDLE);
-            }).withName("Tush Push");
+        return collector.run(() -> collector.setPivotState(SECOND_PUSH))
+            .alongWith(Commands.run(() -> collector.setRollerState(COLLECTING))
+            .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
+            .finallyDo(() -> collector.setRollerState(IDLE)))
+            .finallyDo(() -> collector.setPivotState(DEPLOYED));
     }
 
     public Command disableFastCollect() {
