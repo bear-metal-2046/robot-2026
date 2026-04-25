@@ -62,7 +62,7 @@ public class Hopper implements HopperIF {
     }
 
     public Command eject() {
-        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).
+        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).withName("Hopper State Ejecting").
                 finallyDo(this::idleBase);
     }
 
@@ -71,7 +71,7 @@ public class Hopper implements HopperIF {
     }
 
     public Command idle() {
-        return hopper.runOnce(this::idleBase);
+        return hopper.runOnce(this::idleBase).withName("Hopper State Idle");
     }
 
     public Trigger isIndexing() {

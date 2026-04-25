@@ -144,7 +144,8 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false, ()-> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false, ()-> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())).withName("Auto Aim Chassis Hold Still"))
+                .withName("Auto Aim Chassis");
     }
 
     public Command xSwerve() {
@@ -159,11 +160,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command disableAimingInPassingMode() {
-        return Commands.runOnce(chassis::disableAimingInPassingMode);
+        return Commands.runOnce(chassis::disableAimingInPassingMode).withName("Disable Aiming In Passing Mode");
     }
 
     public Command enableAimingInPassingMode() {
-        return Commands.runOnce(chassis::enableAimingInPassingMode);
+        return Commands.runOnce(chassis::enableAimingInPassingMode).withName("Enable Aiming In Passing Mode");
     }
 
     public Trigger isAiming() {
@@ -186,7 +187,7 @@ public class Chassis implements AutoCloseable {
                 chassis.finishAlign(),
                 complete,
                 chassis)
-                .ignoringDisable(true);
+                .ignoringDisable(true).withName("Align Swerves");
     }
 
     public void close() {
@@ -241,7 +242,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
-        return pathCommand(pathName, startingPoints, pathPoses, false);
+        return pathCommand(pathName, startingPoints, pathPoses, false).withName("Path Command" + pathName);
     }
 
     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -264,7 +265,7 @@ public class Chassis implements AutoCloseable {
                 traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
-            return AutoBuilder.followPath(path);
+            return AutoBuilder.followPath(path).withName("Follow Path" + pathName);
         } catch (Exception e) {
             Logger.error("Failed to load path {} with error {}", pathName, e);
             return Commands.waitSeconds(0.1);
@@ -278,7 +279,7 @@ public class Chassis implements AutoCloseable {
                     ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
                     : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
-        });
+        }).withName("Reset Starting Points" + path.name);
     }
 
     public void enableCurrentLimits() {

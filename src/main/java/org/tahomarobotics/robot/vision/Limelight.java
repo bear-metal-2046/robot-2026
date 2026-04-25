@@ -67,7 +67,7 @@ public final class Limelight {
         this.chassisHeadingSupplier = chassisHeadingSupplier;
         LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode);
         RobotModeTriggers.disabled()
-            .onTrue(Commands.runOnce(() -> LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode)));
+            .onTrue(Commands.runOnce(() -> LimelightHelpers.SetIMUMode(name, IMUMode.EXTERNAL_SEED.mode)).withName("Disable Vision"));
         // RobotModeTriggers.teleop().or(RobotModeTriggers.autonomous())
         //     .onTrue(Commands.runOnce(() -> LimelightHelpers.SetIMUMode(name, IMUMode.INTERNAL_EXTERNAL_ASSIST.mode)));
         LimelightHelpers.SetIMUAssistAlpha(name, 0.01);

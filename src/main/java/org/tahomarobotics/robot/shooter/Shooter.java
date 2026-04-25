@@ -129,7 +129,7 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
             shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
-        });
+        }).withName("Spin Up Shooter");
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
@@ -144,10 +144,10 @@ public class Shooter implements ShooterIF {
     }
 
     public Command increaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(3)));
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(3))).withName("Fudged by 3 inches forward");
     }
     public Command decreaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(3)));
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(3))).withName("Fudged by 3 inches backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {

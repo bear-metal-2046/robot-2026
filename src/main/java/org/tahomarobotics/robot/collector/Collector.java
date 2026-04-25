@@ -63,11 +63,11 @@ public class Collector implements CollectorIF {
      * @return A command that will keep the collector deployed until some outside code disables it
      */
     public Command collect() {
-        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
+        return collector.run(() -> collector.setRollerState(COLLECTING)).withName("Roller State Collecting").finallyDo(this::idleBase);
     }
 
     public Command eject() {
-        return collector.run(() -> collector.setRollerState(EJECTING)).finallyDo
+        return collector.run(() -> collector.setRollerState(EJECTING)).withName("Roller State Ejecting").finallyDo
                 (this::idleBase);
     }
 
@@ -76,18 +76,18 @@ public class Collector implements CollectorIF {
     }
 
     public Command idle() {
-        return collector.runOnce(this::idleBase);
+        return collector.runOnce(this::idleBase).withName("Roller State Idle");
     }
 
     public Command deploy() {
-        return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+        return collector.runOnce(() -> collector.setPivotState(DEPLOYED)).withName("Pivot State Deployed");
     }
 
     public Command stow() {
         return collector.runOnce(() -> {
             collector.setPivotState(STOWED);
             collector.setRollerState(IDLE);
-        });
+        }).withName("Pivot State Stowed");
     }
 
     public Command tushPush() {
@@ -100,11 +100,11 @@ public class Collector implements CollectorIF {
             .finallyDo(() -> {
                 collector.setPivotState(DEPLOYED);
                 collector.setRollerState(IDLE);
-            });
+            }).withName("Tush Push");
     }
 
     public Command disableFastCollect() {
-        return Commands.runOnce(() -> collector.disableFasterCollector(true));
+        return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }
 
 
