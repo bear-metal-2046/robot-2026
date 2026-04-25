@@ -87,7 +87,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
         IDLE(new NeutralOut(), RotationsPerSecond.of(0)),
-        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED), COLLECTING_SPEED);
+        COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED), COLLECTING_SPEED),
+        TUSH_PUSH(new MotionMagicVelocityVoltage(TUSH_PUSH_SPEED), TUSH_PUSH_SPEED);
 
         final ControlRequest controlRequest;
         final AngularVelocity angularVelocity;
