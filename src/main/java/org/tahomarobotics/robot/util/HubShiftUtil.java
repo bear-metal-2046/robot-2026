@@ -88,7 +88,7 @@ public class HubShiftUtil {
                 : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
         }
 
-        // Return FMS value
+        // Return FMS value (the alliance whose hub will go inactive first)
         String message = DriverStation.getGameSpecificMessage();
         if (message.length() > 0) {
             char character = message.charAt(0);
@@ -125,9 +125,9 @@ public class HubShiftUtil {
         boolean[] currentSchedule;
         Alliance startAlliance = getFirstActiveAlliance();
         currentSchedule =
-            startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue)
-                ? activeSchedule
-                : inactiveSchedule;
+            startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue) // TODO: Log error if overriding
+                ? inactiveSchedule
+                : activeSchedule;
         return currentSchedule;
     }
 
