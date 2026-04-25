@@ -106,7 +106,7 @@ public class Autonomous {
         SmartDashboard.putData("Second Path Chooser", secondPathChooser);
         SmartDashboard.putData("Third Path Chooser", thirdPathChooser);
         SmartDashboard.putData("Auto Side Chooser", sideChooser);
-        SmartDashboard.putNumber("Compatible Delay Chooser", 0.0);
+        SmartDashboard.putNumber("Compatible Delay", 0.0);
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
@@ -139,7 +139,7 @@ public class Autonomous {
             return bootlegCheezyAuto(sideChooser.getSelected());
         }
         else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
-            return compatibleAuto(SmartDashboard.getNumber("Compatible Delay Chooser", 0.0));
+            return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
