@@ -38,7 +38,7 @@ import org.tahomarobotics.robot.util.Identity;
 public class CollectorConstants {
     // NOTE: placeholder speeds; update when finalized.
 
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(25);
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
 
