@@ -47,6 +47,8 @@ public class HopperConstants {
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-30);
     static final AngularVelocity BACKWARDS_SHOT_INDEXING_VELOCITY = RotationsPerSecond.of(50);
 
+    private static final Current HOPPER_CURRENT_LIMIT = Amps.of(20);
+
     private static final double NOMINAL_RANGE;
     private static final double FRONT_HOPPER_CURRENT_AVERAGE;
     private static final double BACK_HOPPER_CURRENT_AVERAGE;
@@ -108,7 +110,9 @@ public class HopperConstants {
                                         .withMotionMagicAcceleration(MAX_ANGULAR_ACCELERATION)
                                         .withMotionMagicJerk(5000))
                                 .withFeedback(new FeedbackConfigs().withSensorToMechanismRatio(HOPPER_GEAR_RATIO))
-                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
+                                .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
+                                .withCurrentLimits(new CurrentLimitsConfigs()
+                                        .withSupplyCurrentLimit(HOPPER_CURRENT_LIMIT));
 
                     NOMINAL_RANGE = 0.30;
                     FRONT_HOPPER_CURRENT_AVERAGE = 8.9;
