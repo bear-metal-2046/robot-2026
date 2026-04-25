@@ -176,7 +176,7 @@ public class Autonomous {
                     .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(timeoutSeconds, 0))
+            .andThen(shoot(timeoutSeconds, 1))
                 .finallyDo(chassis::enableCurrentLimits);
     }
 
@@ -184,7 +184,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(2.5, 0));
+            .andThen(shoot(2.5, 1));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -236,7 +236,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
-                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
