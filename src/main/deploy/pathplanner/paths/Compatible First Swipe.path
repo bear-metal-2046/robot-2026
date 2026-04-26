@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.216714285714285,
-        "y": 0.63375
+        "x": 3.55,
+        "y": 0.45
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.551327746537879,
-        "y": 0.570310008980049
+        "x": 3.884613460823594,
+        "y": 0.386560008980049
       },
       "isLocked": false,
       "linkedName": "Worlds Compatable Trench Start"
