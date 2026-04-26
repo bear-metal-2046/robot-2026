@@ -80,6 +80,10 @@ public class Autonomous {
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
         thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
+        thirdPathChooser.addOption("Citrus Anti-Disrupt Final Far Swipe", "Citrus Anti-Disrupt Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Far Swipe", "Citrus Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Shallow Swipe", "Citrus Final Shallow Swipe");
+        thirdPathChooser.addOption("Final Swipe Trench", "Final Swipe Trench");
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
