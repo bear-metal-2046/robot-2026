@@ -38,7 +38,7 @@ import org.tahomarobotics.robot.util.Identity;
 public class CollectorConstants {
     // NOTE: placeholder speeds; update when finalized.
 
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
 
@@ -55,7 +55,7 @@ public class CollectorConstants {
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
     static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
-    static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(30);
+    static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
     // Tush Push Dynamic Motion Magic Voltage Constants
     static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.25);
