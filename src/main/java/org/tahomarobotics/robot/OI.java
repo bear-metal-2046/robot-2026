@@ -111,8 +111,8 @@ public class OI {
                 .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed().and(HubShiftUtil.isHubActive()
                         .or(shooter.isPassing()))).andThen(indexer.index(shooter.isPassing())));
 
-        manipController.b().onTrue(HubShiftUtil.setAutoWinnerToTrue());
-        manipController.x().onTrue(HubShiftUtil.setAutoWinnerToFalse());
+        manipController.b().onTrue(HubShiftUtil.setAllianceWinOverride(true));
+        manipController.x().onTrue(HubShiftUtil.setAllianceWinOverride(false));
 
 
 

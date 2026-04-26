@@ -31,10 +31,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.shooter.ShooterConstants;
 
 import java.util.Optional;
+import java.util.function.Supplier;
 
 import static edu.wpi.first.units.Units.Seconds;
 
@@ -74,43 +74,49 @@ public class HubShiftUtil {
     private static final boolean[] inactiveSchedule = {true, false, true, false, true, true};
     private static final double timeResetThreshold = 3.0;
     private static double shiftTimerOffset = 0.0;
-    private static Optional<Boolean> winOverride = Optional.of(false);
+    // private static Optional<Boolean> allianceWinOverride = Optional.empty();
+    private static Supplier<Optional<Boolean>> allianceWinOverride = () -> Optional.empty();
 
     public static Optional<Boolean> getAllianceWinOverride() {
-        return winOverride;
+        return allianceWinOverride.get();
     }
 
-    public static Alliance getFirstActiveAlliance() {
-        Alliance alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
+  public static Alliance getFirstActiveAlliance() {
+    var alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
 
-        // Return override value
-        if (winOverride.isPresent()) {
-            return winOverride.get()
-                ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
-                : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
-        }
-
-        // Return FMS value (the alliance whose hub will go active first)
-        String message = DriverStation.getGameSpecificMessage();
-        if (message.length() > 0) {
-            char character = message.charAt(0);
-            if (character == 'R') {
-                return Alliance.Blue;
-            } else if (character == 'B') {
-                return Alliance.Red;
-            }
-        }
-
-        // Return default value
-        return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
+    // Return override value
+    var winOverride = getAllianceWinOverride();
+    if (!winOverride.isEmpty()) {
+      return winOverride.get()
+          ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
+          : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
     }
 
-    public static Command setAutoWinnerToTrue() {
-       return Commands.runOnce(()-> winOverride =  Optional.of(true));
+    // Return FMS value
+    String message = DriverStation.getGameSpecificMessage();
+    if (message.length() > 0) {
+      char character = message.charAt(0);
+      if (character == 'R') {
+        return Alliance.Blue;
+      } else if (character == 'B') {
+        return Alliance.Red;
+      }
+    }
+
+    // Return default value
+    return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
+  }
+
+/*     public static Command setAutoWinnerToTrue() {
+       return Commands.runOnce(()-> allianceWinOverride =  Optional.of(true));
     }
 
     public static Command setAutoWinnerToFalse() {
-        return Commands.runOnce(()-> winOverride =  Optional.of(false));
+        return Commands.runOnce(()-> allianceWinOverride =  Optional.of(false));
+    } */
+
+    public static Command setAllianceWinOverride(boolean isWinOverriden) {
+        return Commands.runOnce(() -> allianceWinOverride = () -> Optional.of(isWinOverriden));
     }
 
     /**
