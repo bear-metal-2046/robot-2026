@@ -372,12 +372,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
 
         Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
-        Logger.recordOutput("Shooter/Is Hub Active", HubShiftUtil.getIsActive());
 
-        // Logger.recordOutput("Shooter/Is Alliance Win Overridden", HubShiftUtil.getAllianceWinOverride().get());
-        Logger.recordOutput("Shooter/Match time", HubShiftUtil.getOfficialShiftInfo());
-        Logger.recordOutput("Shooter/Shift info", HubShiftUtil.getShiftedShiftInfo());
-        // Logger.recordOutput("Shooter/Get first active alliance", HubShiftUtil.getFirstActiveAlliance());
+        if (!HubShiftUtil.getAllianceWinOverride().isEmpty()) {
+            Logger.recordOutput("Shooter/Hub Shift/Alliance Win Override", HubShiftUtil.getAllianceWinOverride().get());
+        }
+        Logger.recordOutput("Shooter/Hub Shift/Shift Info", HubShiftUtil.getOfficialShiftInfo());
+        Logger.recordOutput("Shooter/Hub Shift/First Active Alliance", HubShiftUtil.getFirstActiveAlliance());
     }
 
     // SysID

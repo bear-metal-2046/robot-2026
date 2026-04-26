@@ -81,42 +81,34 @@ public class HubShiftUtil {
         return allianceWinOverride.get();
     }
 
-  public static Alliance getFirstActiveAlliance() {
-    var alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
+    public static Alliance getFirstActiveAlliance() {
+        var alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
 
-    // Return override value
-    var winOverride = getAllianceWinOverride();
-    if (!winOverride.isEmpty()) {
-      return winOverride.get()
-          ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
-          : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
+        // Return override value
+        var winOverride = getAllianceWinOverride();
+        if (!winOverride.isEmpty()) {
+        return winOverride.get()
+            ? (alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue)
+            : (alliance == Alliance.Blue ? Alliance.Blue : Alliance.Red);
+        }
+
+        // Return FMS value
+        String message = DriverStation.getGameSpecificMessage();
+        if (message.length() > 0) {
+        char character = message.charAt(0);
+        if (character == 'R') {
+            return Alliance.Blue;
+        } else if (character == 'B') {
+            return Alliance.Red;
+        }
+        }
+
+        // Return default value
+        return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
     }
 
-    // Return FMS value
-    String message = DriverStation.getGameSpecificMessage();
-    if (message.length() > 0) {
-      char character = message.charAt(0);
-      if (character == 'R') {
-        return Alliance.Blue;
-      } else if (character == 'B') {
-        return Alliance.Red;
-      }
-    }
-
-    // Return default value
-    return alliance == Alliance.Blue ? Alliance.Red : Alliance.Blue;
-  }
-
-/*     public static Command setAutoWinnerToTrue() {
-       return Commands.runOnce(()-> allianceWinOverride =  Optional.of(true));
-    }
-
-    public static Command setAutoWinnerToFalse() {
-        return Commands.runOnce(()-> allianceWinOverride =  Optional.of(false));
-    } */
-
-    public static Command setAllianceWinOverride(boolean isWinOverriden) {
-        return Commands.runOnce(() -> allianceWinOverride = () -> Optional.of(isWinOverriden));
+    public static Command setAllianceWinOverride(boolean winOverride) {
+        return Commands.runOnce(() -> allianceWinOverride = () -> Optional.of(winOverride));
     }
 
     /**
@@ -131,7 +123,7 @@ public class HubShiftUtil {
         boolean[] currentSchedule;
         Alliance startAlliance = getFirstActiveAlliance();
         currentSchedule =
-            startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue) // TODO: Log error if overriding
+            startAlliance == DriverStation.getAlliance().orElse(Alliance.Blue)
                 ? activeSchedule
                 : inactiveSchedule;
         return currentSchedule;
