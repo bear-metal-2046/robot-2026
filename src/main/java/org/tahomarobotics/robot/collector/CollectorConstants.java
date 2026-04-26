@@ -37,8 +37,12 @@ import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
     // NOTE: placeholder speeds; update when finalized.
-    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(25);
+
+    static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(30);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
+    static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
+
+
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
@@ -49,7 +53,7 @@ public class CollectorConstants {
     static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
-    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(35);
+    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
 
     static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(30);
 
@@ -60,10 +64,11 @@ public class CollectorConstants {
   
     static final Angle DEPLOYED_POSITION;
     static final Angle STOWED_POSITION = Degrees.of(107);
-    static final Angle FIRST_TUSH_PUSH_POSITION = Degrees.of(45);
+    static final Angle FIRST_TUSH_PUSH_POSITION = Degrees.of(85);
     static final Angle SECOND_TUSH_PUSH_POSITION = Degrees.of(80);
     static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
     static final Angle ZERO_POSITION = Degrees.of(125);
+    static final Angle DEPLOYED_TOLERANCE = Degrees.of(10);
 
     static final double ZEROING_DELAY = 0.05; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
@@ -137,7 +142,7 @@ public class CollectorConstants {
             default:
                 PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);
                 ROLLER_GEAR_RATIO = 36d / 12d;
-                DEPLOYED_POSITION = Degrees.of(-10.0);
+                DEPLOYED_POSITION = Degrees.of(-5.0);
                 COLLECTOR_ROLLER_GAINS = new Slot0Configs()
                         .withKP(0)
                         .withKI(0)
