@@ -232,7 +232,7 @@ public class Autonomous {
 
         Command compatibleAuto = Commands.sequence(
             Commands.waitSeconds(waitSeconds),
-            startToShoot("Compatible First Swipe", startingPoints, pathPoses, true, 3.0),
+            startToShoot("Compatible First Swipe", startingPoints, pathPoses, true, 4.0),
             collectToShoot("Compatible Depot", startingPoints, pathPoses, true),
             collectWithoutShooting("Compatible Final Swipe", startingPoints, pathPoses, true))
                 .withName(name)
