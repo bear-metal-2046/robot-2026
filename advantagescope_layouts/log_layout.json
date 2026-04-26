@@ -3,13 +3,12 @@
     {
       "x": -8,
       "y": -8,
-      "width": 1520,
-      "height": 970,
+      "width": 1936,
+      "height": 1168,
       "state": {
         "sidebar": {
           "width": 298,
           "expanded": [
-            "/AdvantageKit/RealOutputs",
             "/AdvantageKit/RealOutputs/Vision/ limelight",
             "/RealOutputs",
             "/RealOutputs/Indexer",
@@ -19,73 +18,34 @@
             "/AdvantageKit/RealOutputs/Vision/limelight/Position/rotation",
             "/AdvantageKit/RealOutputs/hopper",
             "/AdvantageKit/RealOutputs/collector",
-            "/AdvantageKit/SystemStats/3v3Rail",
-            "/AdvantageKit/SystemStats/5vRail",
-            "/AdvantageKit/SystemStats/6vRail",
             "/RealOutputs/Shooter/Hood Motor",
             "/AdvantageKit/RealOutputs/Drive/TargetStates/0",
             "/AdvantageKit/RealOutputs/Vision/Flat Camera",
             "/Phoenix6/TalonFX-6",
             "/RealOutputs/Chassis",
             "/RealOutputs/Drive",
-            "/AdvantageKit/RealOutputs/Drive/OdometryPose/rotation",
             "/AdvantageKit/RealOutputs/Vision/limelight/Avg Tag Ambiguity",
             "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag2/Position/rotation",
             "/AdvantageKit",
             "/AdvantageKit/RealOutputs/Sim/RobotPosition",
-            "/AdvantageKit/RealOutputs/RobotVisualization",
-            "/AdvantageKit/RealOutputs/RobotVisualization/Zeroed",
             "/AdvantageKit/RealOutputs/Sim",
-            "/AdvantageKit/RealOutputs/Vision",
             "/AdvantageKit/RealOutputs/Vision/limelight-left",
             "/AdvantageKit/RealOutputs/Vision/limelight-left/MegaTag1",
             "/AdvantageKit/RealOutputs/Vision/limelight-left/MegaTag2",
             "/AdvantageKit/RealOutputs/Vision/limelight-right",
             "/AdvantageKit/RealOutputs/Vision/limelight-right/MegaTag1",
             "/AdvantageKit/RealOutputs/Vision/limelight-right/MegaTag2",
-            "/AdvantageKit/RealOutputs/Collector/Roller",
-            "/AdvantageKit/RealOutputs/Vision/limelight",
-            "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag1",
-            "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag2",
-            "/AdvantageKit/RealOutputs/Chassis",
-            "/AdvantageKit/RealOutputs/Chassis/Aiming Target Heading",
-            "/PathPlanner",
-            "/AdvantageKit/RealOutputs/Chassis/Regions",
-            "/AdvantageKit/RealOutputs/Logger",
-            "/AdvantageKit/RealOutputs/Hopper",
-            "/AdvantageKit/DriverStation",
-            "/AdvantageKit/RealOutputs/Indexer",
-            "/AdvantageKit/RealOutputs/Shooter",
-            "/AdvantageKit/RealOutputs/Shooter/Hood Motor",
-            "/AdvantageKit/RealOutputs/Drive",
-            "/AdvantageKit/RealOutputs/Shooter/Right Motor",
-            "/AdvantageKit/RealOutputs/Shooter/Second Left Motor",
-            "/AdvantageKit/RealOutputs/Shooter/Second Right Motor",
-            "/AdvantageKit/RealOutputs/Collector",
-            "/AdvantageKit/RealOutputs/Collector/Pivot",
-            "/AdvantageKit/RealOutputs/Total Currents",
-            "/AdvantageKit/SystemStats",
-            "/AdvantageKit/RealOutputs/Drive/OdometryPose",
-            "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag2/Position",
             "/photonvision",
-            "/limelight",
-            "/AdvantageKit/RealOutputs/Vision/limelight/IDs Seen",
             "/AdvantageKit/RealOutputs/Vision/limelight/targets",
             "/AdvantageKit/RealOutputs/Vision/limelight/cameraPose",
-            "/FMSInfo",
-            "/AdvantageKit/RadioStatus",
-            "/AdvantageKit/RealOutputs/PerfMon",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Total",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Vision Simulation",
-            "/AdvantageKit/RealOutputs/PerfMon/Subsystem",
-            "/AdvantageKit/RealOutputs/PerfMon/Subsystem/VisionSubsystem",
-            "/AdvantageKit/RealOutputs/PerfMon/Subsystem/ChassisSubsystem",
-            "/AdvantageKit/RealOutputs/PerfMon/Subsystem/RobotVisualization"
+            "/AdvantageKit/RealOutputs"
           ]
         },
         "tabs": {
-          "selected": 14,
+          "selected": 13,
           "tabs": [
             {
               "type": 0,
@@ -138,7 +98,7 @@
                   },
                   {
                     "type": "trajectory",
-                    "logKey": "NT:/PathPlanner/activePath",
+                    "logKey": "/PathPlanner/activePath",
                     "logType": "Pose2d[]",
                     "visible": true,
                     "options": {
@@ -236,8 +196,8 @@
                 "orbitFov": 50,
                 "cameraPosition": [
                   9.294820418854654,
-                  0.9724345041742593,
-                  1.2802802895401613
+                  0.972434504174259,
+                  1.280280289540161
                 ],
                 "cameraTarget": [
                   8.415317735822084,
@@ -635,26 +595,6 @@
                     "visible": true,
                     "options": {
                       "color": "#d993aa",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Second Left Motor/Velocity",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#5f4528",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Second Right Motor/Velocity",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#2b66a2",
                       "size": "normal"
                     }
                   },
@@ -1156,16 +1096,6 @@
               "title": "Performance Monitoring",
               "controller": {
                 "leftSources": [
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/PerfMon/Simulation/Total/utilPct",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#80588e",
-                      "size": "normal"
-                    }
-                  },
                   {
                     "type": "stepped",
                     "logKey": "/RealOutputs/PerfMon/Subsystem/VisionSubsystem/utilPct",
