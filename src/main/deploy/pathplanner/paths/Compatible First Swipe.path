@@ -1,0 +1,159 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.55,
+        "y": 0.45
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.884613460823594,
+        "y": 0.386560008980049
+      },
+      "isLocked": false,
+      "linkedName": "Worlds Compatable Trench Start"
+    },
+    {
+      "anchor": {
+        "x": 4.934650059311982,
+        "y": 0.5221233689205222
+      },
+      "prevControl": {
+        "x": 4.539632197089508,
+        "y": 0.5117370936307638
+      },
+      "nextControl": {
+        "x": 5.878181818181818,
+        "y": 0.5469318181818188
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.9993465909090915,
+        "y": 1.5518276515151523
+      },
+      "prevControl": {
+        "x": 6.540208885577107,
+        "y": 1.236262268296227
+      },
+      "nextControl": {
+        "x": 8.06735780635717,
+        "y": 2.2858718490861016
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.178645833333333,
+        "y": 3.843986742424242
+      },
+      "prevControl": {
+        "x": 8.45011851986544,
+        "y": 3.005050213114087
+      },
+      "nextControl": {
+        "x": 7.693559565761071,
+        "y": 5.343056851213833
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.655516014234877,
+        "y": 4.104934756820878
+      },
+      "prevControl": {
+        "x": 5.451091340450772,
+        "y": 6.321328588374851
+      },
+      "nextControl": {
+        "x": 5.6877352075236915,
+        "y": 3.7556108716895182
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.803964285714285,
+        "y": 2.415741399762752
+      },
+      "prevControl": {
+        "x": 7.87966856060606,
+        "y": 2.2992708333333347
+      },
+      "nextControl": {
+        "x": 3.8544365874189763,
+        "y": 2.4516980519557743
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.5462326388888887,
+        "y": 2.0509375
+      },
+      "prevControl": {
+        "x": 3.68890441942599,
+        "y": 2.378544275824342
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Worlds Compatible Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 2.0255319148936217,
+      "rotationDegrees": 58.034956869394186
+    },
+    {
+      "waypointRelativePos": 2.868085106382983,
+      "rotationDegrees": 91.65208861312786
+    },
+    {
+      "waypointRelativePos": 3.75,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 4.179396092362346,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 4.75744680851064,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 5.591474245115455,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 1379.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -139.39870535499554
+  },
+  "reversed": false,
+  "folder": "Compatible",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}

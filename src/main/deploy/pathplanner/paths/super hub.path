@@ -1,0 +1,163 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.1271055753262162,
+        "y": 2.5448517200474496
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.7555303030344547,
+        "y": 0.5303219696969692
+      },
+      "isLocked": false,
+      "linkedName": "Citrus Shoot"
+    },
+    {
+      "anchor": {
+        "x": 4.020118623962041,
+        "y": 0.4468090154211143
+      },
+      "prevControl": {
+        "x": 3.3121774956454635,
+        "y": 0.39035786927627186
+      },
+      "nextControl": {
+        "x": 5.379886363636364,
+        "y": 0.5552367424242437
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.069195075757576,
+        "y": 0.8791287878787886
+      },
+      "prevControl": {
+        "x": 5.461774961288209,
+        "y": 0.6874709257778235
+      },
+      "nextControl": {
+        "x": 7.6997627520759195,
+        "y": 1.3936180308422308
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.333950177935943,
+        "y": 3.5239383155397386
+      },
+      "prevControl": {
+        "x": 8.117892852694848,
+        "y": 2.9537981884423505
+      },
+      "nextControl": {
+        "x": 7.097247924080665,
+        "y": 3.696085409252669
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.9,
+        "y": 3.566975088967972
+      },
+      "prevControl": {
+        "x": 5.665694537235608,
+        "y": 3.654158516973327
+      },
+      "nextControl": {
+        "x": 7.287935943060498,
+        "y": 3.050533807829181
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 4.615833333333333,
+        "y": 2.5448517200474496
+      },
+      "prevControl": {
+        "x": 6.451221590909091,
+        "y": 2.481979166666666
+      },
+      "nextControl": {
+        "x": 4.274243069422962,
+        "y": 2.556553141811163
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.1271055753262162,
+        "y": 2.5448517200474496
+      },
+      "prevControl": {
+        "x": 3.880249110320285,
+        "y": 2.4480189798339267
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Citrus Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.6607460035523985,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.257548845470699,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.4831261101243416,
+      "rotationDegrees": 70.0
+    },
+    {
+      "waypointRelativePos": 2.8348134991119034,
+      "rotationDegrees": 121.55897633745147
+    },
+    {
+      "waypointRelativePos": 3.5595026642984036,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 4.663829787234044,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 5.4564831261101245,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.38,
+    "maxAcceleration": 4.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 1379.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -136.50743575877496
+  },
+  "reversed": false,
+  "folder": "devious shenanigans",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -136.50743575877496
+  },
+  "useDefaultConstraints": true
+}
