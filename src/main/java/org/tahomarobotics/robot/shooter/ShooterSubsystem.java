@@ -57,15 +57,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> rightCurrent;
     private final StatusSignal<Voltage> rightVoltage;
 
-    private final StatusSignal<AngularVelocity> secondRightVelocity;
     private final StatusSignal<Current> secondRightCurrent;
     private final StatusSignal<Voltage> secondRightVoltage;
 
-    private final StatusSignal<AngularVelocity> leftVelocity;
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
 
-    private final StatusSignal<AngularVelocity> secondLeftVelocity;
     private final StatusSignal<Current> secondLeftCurrent;
     private final StatusSignal<Voltage> secondLeftVoltage;
 
@@ -101,13 +98,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
                 // -- Second Right Motor --
 
-                secondRightVelocity = secondRightShooterMotor.getVelocity();
                 secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
                 secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
             }
             default -> {
                 secondRightShooterMotor = null;
-                secondRightVelocity = null;
                 secondRightCurrent = null;
                 secondRightVoltage = null;
             }
@@ -129,12 +124,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
 
         // left motor status signals
-        leftVelocity = leftShooterMotor.getVelocity();
         leftCurrent = leftShooterMotor.getSupplyCurrent();
         leftVoltage = leftShooterMotor.getMotorVoltage();
 
         // second left motor status signals
-        secondLeftVelocity = secondLeftShooterMotor.getVelocity();
         secondLeftCurrent = secondLeftShooterMotor.getSupplyCurrent();
         secondLeftVoltage = secondLeftShooterMotor.getMotorVoltage();
 
@@ -157,11 +150,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 hoodVoltage,
                 hoodCurrent,
                 hoodPosition,
-                rightVelocity,
                 rightVoltage,
-                leftVelocity,
                 leftVoltage,
-                secondLeftVelocity,
                 secondLeftVoltage
         );
 
@@ -176,7 +166,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         shooterRegisterSystemCheckRoutine("Shooter", () ->
-            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this)
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
@@ -269,10 +259,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
     }       
 
-    void setAngularVelocity(AngularVelocity angularVelocity) {
+    void setAngularVelocity(AngularVelocity angularVelocity, FeedbackMode feedbackMode) {
         targetVelocity = angularVelocity;
         Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
-        rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+        if (feedbackMode == FeedbackMode.OPEN_LOOP) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(1));
+        } else {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(0));
+        }
     }
 
     private AngularVelocity getHoodVelocity() {
@@ -334,17 +328,16 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(
                 rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity,
-                secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
+                leftCurrent, leftVoltage,
+                secondLeftCurrent, secondLeftVoltage,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
 
         if (secondRightShooterMotor != null) {
             BaseStatusSignal.refreshAll(
-                    secondRightCurrent, secondRightVoltage, secondRightVelocity
+                    secondRightCurrent, secondRightVoltage
             );
 
-            Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
             Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
         }
@@ -358,11 +351,9 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Second Left Motor/Velocity", secondLeftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Second Left Motor/Current", secondLeftCurrent.getValue());
         Logger.recordOutput("Shooter/Second Left Motor/Voltage", secondLeftVoltage.getValue());
 
@@ -433,14 +424,17 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void setShooterMode(ShooterMode mode) {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
-        }
-
-
+    }
 
     enum ShooterMode {
         SHOOTING,
         PASSING,
         BACKWARDS
+    }
+
+    enum FeedbackMode {
+        OPEN_LOOP,
+        CLOSED_LOOP
     }
 
     public boolean isPassing() {

@@ -80,6 +80,10 @@ public class Autonomous {
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
         thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
+        thirdPathChooser.addOption("Citrus Anti-Disrupt Final Far Swipe", "Citrus Anti-Disrupt Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Far Swipe", "Citrus Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Shallow Swipe", "Citrus Final Shallow Swipe");
+        thirdPathChooser.addOption("Final Swipe Trench", "Final Swipe Trench");
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
@@ -172,7 +176,7 @@ public class Autonomous {
                     .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(timeoutSeconds, 0))
+            .andThen(shoot(timeoutSeconds, 1))
                 .finallyDo(chassis::enableCurrentLimits);
     }
 
@@ -180,7 +184,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(2.5, 0));
+            .andThen(shoot(2.5, 1));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -232,7 +236,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
-                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
