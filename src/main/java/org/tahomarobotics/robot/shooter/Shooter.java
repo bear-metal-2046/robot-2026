@@ -38,6 +38,7 @@ import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
+import org.tahomarobotics.robot.shooter.ShooterSubsystem.FeedbackMode;
 import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
 
 import static edu.wpi.first.units.Units.*;
@@ -63,7 +64,7 @@ public class Shooter implements ShooterIF {
 
 
     private void idleBase() {
-        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY, FeedbackMode.OPEN_LOOP);
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
@@ -110,7 +111,7 @@ public class Shooter implements ShooterIF {
             AngularVelocity targetVelocity = solution.velocity();
 
             shooter.setHoodAngle(targetHoodAngle);
-            shooter.setAngularVelocity(targetVelocity);
+            shooter.setAngularVelocity(targetVelocity, FeedbackMode.CLOSED_LOOP);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
@@ -127,7 +128,7 @@ public class Shooter implements ShooterIF {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
+            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity(), FeedbackMode.OPEN_LOOP);
         }).withName("Spin Up Shooter");
     }
 

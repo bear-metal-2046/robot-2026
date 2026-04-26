@@ -47,6 +47,7 @@ import java.util.ArrayList;
 
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
+    private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
 
     final SendableChooser<String> firstPathChooser = new SendableChooser<>();
     final SendableChooser<String> secondPathChooser = new SendableChooser<>();
@@ -67,24 +68,28 @@ public class Autonomous {
         // Setup path choosers with working paths
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
-        firstPathChooser.addOption("Standard 1st", "FAST Bear Bump Standard");
-        firstPathChooser.addOption("Fast and Furious 1st", "FAST New OP First Swipe");
+        firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
+        firstPathChooser.addOption("Fast and Furious 1st", "Playoff First Swipe");
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
+        firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
-        secondPathChooser.addOption("Fat Metal 2nd", "New New Citrus Second Swipe");
-        secondPathChooser.addOption("Malnutrition 2nd", "optimized malnutrition");
-        secondPathChooser.addOption("El Gordito 2nd", "optimized griddy");
-        secondPathChooser.addOption("cheesy hub bump", "optimized cheesy but bump");
+        secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Malnutrition 2nd", "malnutrition");
+        secondPathChooser.addOption("El Gordito 2nd", "griddy");
         secondPathChooser.addOption("the superhub", "super hub");
 
         thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
         thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
+        thirdPathChooser.addOption("Citrus Anti-Disrupt Final Far Swipe", "Citrus Anti-Disrupt Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Far Swipe", "Citrus Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Shallow Swipe", "Citrus Final Shallow Swipe");
+        thirdPathChooser.addOption("Final Swipe Trench", "Final Swipe Trench");
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
-
+        
         // Setup listeners to reset to the starting position whenever a new path is selected.
         firstPathChooser.onChange(this::resetStartingPosition);
         secondPathChooser.onChange(this::resetStartingPosition);
@@ -105,6 +110,7 @@ public class Autonomous {
         SmartDashboard.putData("Second Path Chooser", secondPathChooser);
         SmartDashboard.putData("Third Path Chooser", thirdPathChooser);
         SmartDashboard.putData("Auto Side Chooser", sideChooser);
+        SmartDashboard.putNumber("Compatible Delay", 0.0);
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
@@ -135,6 +141,9 @@ public class Autonomous {
         // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
         if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
             return bootlegCheezyAuto(sideChooser.getSelected());
+        }
+        else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
+            return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
@@ -173,7 +182,7 @@ public class Autonomous {
                     .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(timeoutSeconds, 0))
+            .andThen(shoot(timeoutSeconds, 1))
                 .finallyDo(chassis::enableCurrentLimits);
     }
 
@@ -181,7 +190,7 @@ public class Autonomous {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(2.5, 0));
+            .andThen(shoot(2.5, 1));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -218,7 +227,22 @@ public class Autonomous {
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
         return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
-        
+    }
+
+    private AutoPath compatibleAuto(double waitSeconds) {
+        String name = "Compatible Auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command compatibleAuto = Commands.sequence(
+            Commands.waitSeconds(waitSeconds),
+            startToShoot("Compatible First Swipe", startingPoints, pathPoses, true, 4.0),
+            collectToShoot("Compatible Depot", startingPoints, pathPoses, true),
+            collectWithoutShooting("Compatible Final Swipe", startingPoints, pathPoses, true))
+                .withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, compatibleAuto, startingPoints, pathPoses);
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
@@ -233,7 +257,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
-                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
