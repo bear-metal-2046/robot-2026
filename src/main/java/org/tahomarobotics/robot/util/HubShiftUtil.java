@@ -238,6 +238,7 @@ public class HubShiftUtil {
                 60.0 + endingActiveFudge,
                 85.0 + approachingActiveFudge,
                 110.0,
+                140.0
         };
         
         return getShiftInfo(shiftSchedule, shiftedShiftStartTimes, shiftedShiftEndTimes);
