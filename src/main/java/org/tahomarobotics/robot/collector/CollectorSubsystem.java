@@ -348,7 +348,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                     && this.getRightPivotVelocity().isNear(RotationsPerSecond.of(0), PIVOT_ZERO_VELOCITY_THRESHOLD)))
             .andThen(this.runOnce(this::zeroPivotMotor))
             .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
-                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))).withName("Zero Collector Pivot Motor"));
     }
 
     public Command getAutoZeroingCommand() {
@@ -356,7 +356,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             .andThen(this.runOnce(() -> setPivotState(PivotState.ZEROING)))
             .andThen(this.runOnce(this::zeroPivotMotor))
             .andThen(this.runOnce(() -> setPivotState(PivotState.STOWED))
-                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))));
+                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed collector pivot motor"))).withName("Zero Collector Pivot Motor"));
     }
 
     @Override

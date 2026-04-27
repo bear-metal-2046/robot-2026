@@ -131,10 +131,12 @@ public class CameraMountEstimation {
                     r.getY(),
                     r.getZ()}
             );
-            Logger.info(cameraToRobotTransform);
-            Logger.info(cameraToRobotTransform.getRotation().getX());
-            Logger.info(cameraToRobotTransform.getRotation().getY());
-            Logger.info(cameraToRobotTransform.getRotation().getZ());
+            Logger.info(
+                "Estimated camera-to-robot transform for {}: translation=({}, {}, {}), rotation(rad)=({}, {}, {})",
+                estimatedRobotPose.camera().getName(),
+                t.getX(), t.getY(), t.getZ(),
+                r.getX(), r.getY(), r.getZ()
+            );
             estimate.put(estimatedRobotPose.camera().getName(), false);
         }
     }

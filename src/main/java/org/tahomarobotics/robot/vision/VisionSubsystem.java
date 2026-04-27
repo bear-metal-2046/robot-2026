@@ -89,7 +89,7 @@ public class VisionSubsystem extends AbstractSubsystem {
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
 
         for (Limelight limelight : limelights) {
-            org.tinylog.Logger.info(limelight.getName());
+            org.tinylog.Logger.info("Registered Limelight camera: {}", limelight.getName());
             failedUpdates.put(limelight.getName(), 0);
         }
 

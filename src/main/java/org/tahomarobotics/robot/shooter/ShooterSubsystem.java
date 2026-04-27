@@ -165,14 +165,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         shooterRegisterSystemCheckRoutine("Shooter", () ->
-            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this)
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this).withName("Spin Up Shooter System Check")
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)),
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)).withName("Shooter System Check Finish"),
             getSystemCheckMotors()
         );
 
@@ -250,7 +250,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public Command getZeroingCommand() {
-        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor...")).withName("Zero Hood Motor")
                         .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
                         .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))

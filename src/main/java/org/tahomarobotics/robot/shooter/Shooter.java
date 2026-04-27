@@ -115,7 +115,6 @@ public class Shooter implements ShooterIF {
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
-            Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
             Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
@@ -130,7 +129,7 @@ public class Shooter implements ShooterIF {
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
             shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity(), FeedbackMode.OPEN_LOOP);
-        });
+        }).withName("Spin Up Shooter");
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
@@ -145,10 +144,10 @@ public class Shooter implements ShooterIF {
     }
 
     public Command increaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(3)));
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(3))).withName("Fudged by 3 inches forward");
     }
     public Command decreaseFudgeCommand(){
-        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(3)));
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(3))).withName("Fudged by 3 inches backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {
