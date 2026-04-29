@@ -82,7 +82,7 @@ public class HopperConstants {
                                 .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true));
                         NOMINAL_RANGE = 0.20;
                         FRONT_HOPPER_CURRENT_AVERAGE = 2.1126;
-                        BACK_HOPPER_CURRENT_AVERAGE = 0; // TODO: remove this all from bearodactyl
+                        BACK_HOPPER_CURRENT_AVERAGE = 0;
 
                         FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE - (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
                         FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE + (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
@@ -115,8 +115,8 @@ public class HopperConstants {
                                         .withSupplyCurrentLimit(HOPPER_CURRENT_LIMIT));
 
                     NOMINAL_RANGE = 0.30;
-                    FRONT_HOPPER_CURRENT_AVERAGE = 8.9;
-                    BACK_HOPPER_CURRENT_AVERAGE = 8.9; // TODO: Update this with real values
+                    FRONT_HOPPER_CURRENT_AVERAGE = 8.8;
+                    BACK_HOPPER_CURRENT_AVERAGE = 8.8;
                 
                     FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE - (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));
                     FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = Amps.of(FRONT_HOPPER_CURRENT_AVERAGE + (FRONT_HOPPER_CURRENT_AVERAGE * NOMINAL_RANGE));

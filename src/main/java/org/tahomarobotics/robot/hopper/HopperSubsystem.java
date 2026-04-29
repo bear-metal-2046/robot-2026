@@ -66,7 +66,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     HopperSubsystem() {
         RobustConfigurator.tryConfigureTalonFX("Front Hopper Motor", frontHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
         RobustConfigurator.tryConfigureTalonFX("Back Hopper Motor", backHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
-        backHopperMotor.setControl(new Follower(frontHopperMotor.getDeviceID(), MotorAlignmentValue.Aligned)); // TODO if there are any issues, swap to seperate control requests
+        backHopperMotor.setControl(new Follower(frontHopperMotor.getDeviceID(), MotorAlignmentValue.Aligned)); // if there are any issues, swap to seperate control requests
 
         frontHopperVoltageSignal = frontHopperMotor.getMotorVoltage();
         frontHopperVelocitySignal = frontHopperMotor.getVelocity();
@@ -89,12 +89,12 @@ public final class HopperSubsystem extends AbstractSubsystem {
                 .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)).withName("Hopper System Check Finish"),
             new SystemCheckMotor("Front Hopper Motor",
             frontHopperMotor,
-            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX,
-            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN),
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX),
             new SystemCheckMotor("Hopper Motor",
             backHopperMotor,
-            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX,
-            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN));
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
 
         simulation = new HopperSimulation(frontHopperMotor.getSimState());
     }
