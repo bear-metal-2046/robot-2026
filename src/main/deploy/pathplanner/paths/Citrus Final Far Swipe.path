@@ -64,12 +64,12 @@
     },
     {
       "anchor": {
-        "x": 8.8,
-        "y": 7.0
+        "x": 8.366832740213523,
+        "y": 7.052953736654803
       },
       "prevControl": {
-        "x": 8.767722419928827,
-        "y": 6.537354685646499
+        "x": 8.334555160142349,
+        "y": 6.590308422301303
       },
       "nextControl": null,
       "isLocked": false,
@@ -92,6 +92,10 @@
     {
       "waypointRelativePos": 2.9129662522202526,
       "rotationDegrees": 96.01920065408846
+    },
+    {
+      "waypointRelativePos": 3.6305506216696215,
+      "rotationDegrees": 90.0
     }
   ],
   "constraintZones": [
