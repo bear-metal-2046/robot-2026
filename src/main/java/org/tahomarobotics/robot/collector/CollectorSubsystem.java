@@ -141,6 +141,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotMotor.setControl(controlRequest);
     }
 
+    void reapplyPivotControlRequest() {
+        rightPivotMotor.setControl(currentPivotState.controlRequest);
+        leftPivotMotor.setControl(currentPivotState.controlRequest);
+    }
+
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
@@ -213,7 +218,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Roller Current Limit Enabled", false);
 
         new Trigger(this::shouldIdlePivot).and(RobotModeTriggers.teleop()).onTrue(Commands.runOnce(this::idlePivot));
-        new Trigger(this::shouldStopIdlePivot).and(RobotModeTriggers.teleop()).onTrue(Commands.runOnce(() -> setPivotState(currentPivotState)));
     }
 
     private void idlePivot() {
@@ -397,6 +401,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Left  Voltage", leftPivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Current", leftPivotCurrentSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Position", leftPivotPositionSignal.getValue().in(Degrees));
+
+        if (shouldStopIdlePivot()) {
+            reapplyPivotControlRequest();
+        }
     }
 
     public CollectorSimulation getSimulation() {
