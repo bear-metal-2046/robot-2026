@@ -41,7 +41,12 @@
             "/AdvantageKit/RealOutputs/PerfMon/Simulation",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Total",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Vision Simulation",
-            "/AdvantageKit/RealOutputs"
+            "/AdvantageKit/RealOutputs",
+            "/RealOutputs/Total Currents",
+            "/SystemStats",
+            "/RadioStatus",
+            "/RadioStatus/Status",
+            "/RadioStatus/Status/networkStatus6"
           ]
         },
         "tabs": {
@@ -1057,20 +1062,29 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
+                    "logKey": "/RadioStatus/Connected",
+                    "logType": "Boolean",
+                    "visible": true,
+                    "options": {
+                      "color": "#2b66a2"
+                    }
+                  },
+                  {
+                    "type": "stripes",
                     "logKey": "/RadioStatus/Status",
                     "logType": "String",
-                    "visible": true,
+                    "visible": false,
                     "options": {
                       "color": "#e48b32"
                     }
                   },
                   {
                     "type": "stripes",
-                    "logKey": "/RadioStatus/Connected",
-                    "logType": "Boolean",
+                    "logKey": "/RadioStatus/Status/networkStatus6/connectionQuality",
+                    "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2"
+                      "color": "#e48b32"
                     }
                   }
                 ],
