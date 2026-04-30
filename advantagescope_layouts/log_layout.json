@@ -214,7 +214,7 @@
                 "sources": [
                   {
                     "type": "states",
-                    "logKey": "/RealOutputs/Drive/TargetStates",
+                    "logKey": "/RealOutputs/Chassis/TargetStates",
                     "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
@@ -224,7 +224,7 @@
                   },
                   {
                     "type": "chassisSpeeds",
-                    "logKey": "/RealOutputs/Drive/MeasuredSpeeds",
+                    "logKey": "/RealOutputs/Chassis/MeasuredSpeeds",
                     "logType": "ChassisSpeeds",
                     "visible": true,
                     "options": {
@@ -233,7 +233,7 @@
                   },
                   {
                     "type": "states",
-                    "logKey": "/RealOutputs/Drive/MeasuredStates",
+                    "logKey": "/RealOutputs/Chassis/MeasuredStates",
                     "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
