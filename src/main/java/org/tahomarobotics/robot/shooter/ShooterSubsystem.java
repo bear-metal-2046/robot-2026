@@ -316,10 +316,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     public void loadDistanceFudge() {
         if (!Preferences.containsKey("Distance Fudge")) {
-            org.tinylog.Logger.error("No distance fudge found, switching to default of 0 inches.");
+            org.tinylog.Logger.error("No distance fudge found, switching to default of -6 inches.");
         }
 
-        distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", 0));
+        distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", -6));
         SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
     }
 
