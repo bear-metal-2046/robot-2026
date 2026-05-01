@@ -396,6 +396,6 @@ public class ChassisConstants {
             }
         }
 
-        static final LinearVelocity MOVING_VELOCITY_THRESHOLD = MetersPerSecond.of(0.001);
+        static final LinearVelocity MOVING_VELOCITY_THRESHOLD = MetersPerSecond.of(0.01);
         static final AngularVelocity MOVING_ANGULAR_VELOCITY_THRESHOLD = RadiansPerSecond.of(0.01);
 }
