@@ -96,6 +96,7 @@ public class Collector implements CollectorIF {
         return collector.run(() -> collector.setPivotState(SECOND_PUSH))
             .alongWith(
                 Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
+                .raceWith(Commands.waitSeconds(0.25))
                 .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
                 .finallyDo(() -> collector.setRollerState(IDLE)))
             .finallyDo(() -> collector.setRollerState(IDLE))
