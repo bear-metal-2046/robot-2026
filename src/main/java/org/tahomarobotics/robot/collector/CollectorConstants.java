@@ -66,7 +66,7 @@ public class CollectorConstants {
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle FIRST_TUSH_PUSH_POSITION = Degrees.of(85);
     static final Angle SECOND_TUSH_PUSH_POSITION = Degrees.of(80);
-    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
+    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(45);
     static final Angle ZERO_POSITION = Degrees.of(125);
     static final Angle DEPLOYED_TOLERANCE = Degrees.of(7);
 

@@ -94,9 +94,11 @@ public class Collector implements CollectorIF {
 
     public Command tushPush() {
         return collector.run(() -> collector.setPivotState(SECOND_PUSH))
-            .alongWith(Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
-            .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
-            .finallyDo(() -> collector.setRollerState(IDLE)))
+            .alongWith(
+                Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
+                .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
+                .finallyDo(() -> collector.setRollerState(IDLE)))
+            .finallyDo(() -> collector.setRollerState(IDLE))
             .finallyDo(() -> collector.setPivotState(DEPLOYED))
             .withName("Tush Push");
     }
