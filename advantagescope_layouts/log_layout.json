@@ -4,7 +4,7 @@
       "x": -8,
       "y": -8,
       "width": 1936,
-      "height": 1168,
+      "height": 1048,
       "state": {
         "sidebar": {
           "width": 298,
@@ -46,11 +46,13 @@
             "/SystemStats",
             "/RadioStatus",
             "/RadioStatus/Status",
-            "/RadioStatus/Status/networkStatus6"
+            "/RadioStatus/Status/networkStatus6",
+            "/RealOutputs/Auto",
+            "/RealOutputs/Chassis/OdometryPose"
           ]
         },
         "tabs": {
-          "selected": 13,
+          "selected": 14,
           "tabs": [
             {
               "type": 0,
@@ -103,7 +105,7 @@
                   },
                   {
                     "type": "trajectory",
-                    "logKey": "/PathPlanner/activePath",
+                    "logKey": "/RealOutputs/Auto/SelectedPath",
                     "logType": "Pose2d[]",
                     "visible": true,
                     "options": {
@@ -984,7 +986,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Drive/OdometryPose/rotation/value",
+                    "logKey": "/RealOutputs/Chassis/OdometryPose/rotation/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
