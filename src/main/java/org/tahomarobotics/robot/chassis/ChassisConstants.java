@@ -54,10 +54,8 @@ import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotMap.ModuleId;
 import org.tinylog.Logger;
-
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
-
 import org.tahomarobotics.robot.util.Identity;
 
 public class ChassisConstants {
@@ -236,9 +234,8 @@ public class ChassisConstants {
                 return getModuleConfig(moduleId, offset);
         }
 
-        // ---------------------------------------------------------------------------------------
         // simulation defined constants and configuration
-        // ---------------------------------------------------------------------------------------
+
         // Robot physical constants
         private static final Mass BATTERY_MASS = Pounds.of(13.6);
         private static final Mass BUMPER_MASS = Pounds.of(16.0);
@@ -268,9 +265,6 @@ public class ChassisConstants {
                                 .withBumperSize(BUMPER_SIZE, BUMPER_SIZE);
         }
 
-        // ---------------------------------------------------------------------------------------
-        // PathPlanner configuration
-        // ---------------------------------------------------------------------------------------
         private static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
         private static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
         private static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
@@ -298,7 +292,7 @@ public class ChassisConstants {
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI * 2, // radians per second
-                Math.PI * 3); // meters per second per second
+                Math.PI * 3); // meters per second
 
         private static final double NOMINAL_THRESHOLD;
         private static final double CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE;

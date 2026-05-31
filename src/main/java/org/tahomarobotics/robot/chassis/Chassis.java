@@ -60,7 +60,6 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-
 public class Chassis implements AutoCloseable {
 
     final ChassisSubsystem chassis;
@@ -128,8 +127,6 @@ public class Chassis implements AutoCloseable {
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
-
-
 
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
@@ -323,6 +320,4 @@ public class Chassis implements AutoCloseable {
     public Field2d getElasticFieldVisualizer() {
         return chassis.getElasticFieldVisualizer();
     }
-
-
 }

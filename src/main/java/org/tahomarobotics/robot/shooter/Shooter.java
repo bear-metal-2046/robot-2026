@@ -62,7 +62,6 @@ public class Shooter implements ShooterIF {
         SmartDashboard.putNumber("Shooter Angle", 0);
     }
 
-
     private void idleBase() {
         shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY, FeedbackMode.OPEN_LOOP);
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
@@ -116,7 +115,7 @@ public class Shooter implements ShooterIF {
             Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
-            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
+            Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees));
             Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
 
         }).finallyDo(this::idleBase)

@@ -36,8 +36,6 @@ import static edu.wpi.first.units.Units.*;
 import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
-    // NOTE: placeholder speeds; update when finalized.
-
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
@@ -72,8 +70,6 @@ public class CollectorConstants {
 
     static final double ZEROING_DELAY = 0.05; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
-        
-    // Identity-Dependent constants //
 
     static final double PIVOT_GEAR_RATIO;
     // Average of the bottom roller and the top roller gear ratios, mainly done for sim
@@ -159,8 +155,6 @@ public class CollectorConstants {
                         //     .withKA(1.0943)
                         .withKG(0.3457);
 
-
-
                 NOMINAL_RANGE = 0.30;
                 COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 4.8;
                 COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 4.5;
@@ -176,7 +170,6 @@ public class CollectorConstants {
                 COLLECTOR_RIGHT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE - (COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE + (COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
                 COLLECTOR_RIGHT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE + (COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE * NOMINAL_RANGE));
-
                 break;
         }
     }
