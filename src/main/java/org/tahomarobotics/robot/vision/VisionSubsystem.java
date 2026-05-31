@@ -70,8 +70,6 @@ public class VisionSubsystem extends AbstractSubsystem {
             };
             case HINDENBEARG_MK2 -> new Limelight[] {
                 new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier)
-//                new Limelight(VisionConstants.LEFT_HINDENBEARG_CAMERA, chassisHeadingSupplier),
-//                new Limelight(VisionConstants.RIGHT_HINDENBEARG_CAMERA, chassisHeadingSupplier)
             };
         };
     }
@@ -105,11 +103,8 @@ public class VisionSubsystem extends AbstractSubsystem {
             limelight.getEstimatedRobotPoseMegaTag1()
                 .ifPresent(headingMeasurement -> {
                     limelight.getEstimatedRobotPoseMegaTag2()
-                        .ifPresent(positionMeasurement ->
-                            processVisionMeasurement(headingMeasurement, positionMeasurement)
-                        );
-                }
-            );
+                        .ifPresent(positionMeasurement -> processVisionMeasurement(headingMeasurement, positionMeasurement));
+                });
 
             if (Robot.isSimulation()) {
                 limelight.publishCameraPose();
@@ -134,11 +129,19 @@ public class VisionSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Vision/" + cameraName + "/MegaTag2/Position", mt2Pose.poseEstimate().pose);
 
         // Get all tag IDs used in the estimation and log
-        int[] tagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials).stream().mapToInt(fiducial -> fiducial.id).toArray();
+        int[] tagIDs = Arrays.asList(mt2Pose.poseEstimate().rawFiducials)
+            .stream()
+            .mapToInt(fiducial -> fiducial.id)
+            .toArray();
         Logger.recordOutput("Vision/" + cameraName + "/IDs Seen", tagIDs);
 
-        double avgAmbiguity = Arrays.stream(mt1Pose.poseEstimate().rawFiducials).mapToDouble(fiducial -> fiducial.ambiguity).average().orElse(0.0);
-        Logger.recordOutput("Vision/" + cameraName + "/Tag Ambiguities", Arrays.stream(mt1Pose.poseEstimate().rawFiducials).mapToDouble(fiducial -> fiducial.ambiguity).toArray());
+        double avgAmbiguity = Arrays.stream(mt1Pose.poseEstimate().rawFiducials)
+            .mapToDouble(fiducial -> fiducial.ambiguity)
+            .average()
+            .orElse(0.0);
+        Logger.recordOutput("Vision/" + cameraName + "/Tag Ambiguities", Arrays.stream(mt1Pose.poseEstimate().rawFiducials)
+            .mapToDouble(fiducial -> fiducial.ambiguity)
+            .toArray());
         Logger.recordOutput("Vision/" + cameraName + "/Avg Tag Ambiguity", avgAmbiguity);
 
         Logger.recordOutput("Vision/" + cameraName + "/Timestamp", mt2Pose.poseEstimate().timestampSeconds);
@@ -179,7 +182,7 @@ public class VisionSubsystem extends AbstractSubsystem {
             standardDeviations);
         CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
     }
-    
+
     private Command limelightSystemCheckCommand(List<String> limelightNames) {
         final HashMap<String, Integer> limelightHeartbeatCounts = new HashMap<>();
         for (String names : limelightNames) {
@@ -206,20 +209,17 @@ public class VisionSubsystem extends AbstractSubsystem {
                         org.tinylog.Logger.info("{} vitals not detected </3", limelightName);
                     }
                 }
-            }).withTimeout(2.0)//i think this is long enough?
-                    .finallyDo(() -> {
-                         for (String limelightName : limelightNames) {
-                            if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
-                               org.tinylog.Logger.info("{} vitals detected <3", limelightName);
-                               SmartDashboard.putBoolean(limelightName + " good", true);
-                            } else {
-                                SmartDashboard.putBoolean(limelightName + " good", false);
-                            }
+            }).withTimeout(2.0)
+                .finallyDo(() -> {
+                    for (String limelightName : limelightNames) {
+                        if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
+                            org.tinylog.Logger.info("{} vitals detected <3", limelightName);
+                            SmartDashboard.putBoolean(limelightName + " good", true);
+                        } else {
+                            SmartDashboard.putBoolean(limelightName + " good", false);
                         }
-                    }),
-
-
-
+                    }
+                }),
 
             Commands.runOnce(() -> {
                 boolean allLimelightsGood = true;
@@ -235,7 +235,7 @@ public class VisionSubsystem extends AbstractSubsystem {
                 SmartDashboard.putBoolean("Limelight SystemCheck Good", allLimelightsGood);
             }).withName("Limelight SystemCheck"));
     }
-    
+
     public void applyEstimatedCameraOffsets() {
         for (Limelight limelight : limelights) {
             limelight.applyEstimatedCameraOffset();
