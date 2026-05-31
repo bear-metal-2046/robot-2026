@@ -57,6 +57,7 @@ import org.tinylog.Logger;
 
 import static edu.wpi.first.units.Units.*;
 import static org.tahomarobotics.robot.RobotMap.*;
+
 import org.tahomarobotics.robot.util.Identity;
 
 public class ChassisConstants {
@@ -81,7 +82,8 @@ public class ChassisConstants {
         public static final double DRIVE_GEAR_RATIO = DriveGearRatio.L1.driveRatio;
         public static final double STEER_GEAR_RATIO = DriveGearRatio.L1.steeringRatio;
         public static final double COUPLING_GEAR_RATIO = DriveGearRatio.L1.couplingRatio;
-        private static final Distance WHEEL_RADIUS = Inches.of(2d);
+        // Calculated on nearly fresh tread 4/20/26
+        private static final Distance WHEEL_RADIUS = Inches.of(1.9845d);
         private static final double WHEEL_COF = 1.2;
 
         public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2);
@@ -111,33 +113,38 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(39);
+        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(60);
+
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLimit(DRIVE_SUPPLY_CURRENT_LIMIT_AUTO)
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(40)) // default
+                        .withSupplyCurrentLowerLimit(DRIVE_SUPPLY_CURRENT_LIMIT_AUTO) // default
                         .withSupplyCurrentLimitEnable(true)) // disable drive current limit by default so we don't use it in auto
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(40))
+                        .withSupplyCurrentLimit(Amps.of(60))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(40))); // default
+                        .withSupplyCurrentLowerLimit(Amps.of(60))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
-        public static final PIDConstants TRANSLATION_PID = new PIDConstants(5);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(5);
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(10, 0.3);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS = new SwerveDrivetrainConstants()
                         .withCANBusName(CANBUS_NAME)
                         .withPigeon2Id(PIGEON);
 
         private static final Current DRIVE_SLIP_CURRENT = Amps.of(120.0);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(40);
-
-        public static final double HEADING_CONTROL_KP = 12.0;
+        
+        public static final double HEADING_CONTROL_KP = 10;
         public static final double HEADING_CONTROL_KI = 0;
-        public static final double HEADING_CONTROL_KD = 0.1;
+        public static final double HEADING_CONTROL_KD = 0.3;
+        public static final double HEADING_CONTROL_KS = 0;
+        public static final double HEADING_CONTROL_KV = 1.5;
 
         private static final Slot0Configs STEER_GAINS = new Slot0Configs()
                         .withKP(120)
@@ -279,7 +286,7 @@ public class ChassisConstants {
                         WHEEL_COF,
                         DRIVE_MOTOR,
                         DRIVE_GEAR_RATIO,
-                        DRIVE_SUPPLY_CURRENT_LIMIT,
+                        DRIVE_SUPPLY_CURRENT_LIMIT_AUTO,
                         1),
                         MODULE_POSITIONS);
                         
@@ -325,8 +332,6 @@ public class ChassisConstants {
         static {
             switch (Identity.getIdentity()) {
                 case BEARODACTYL:
-                    // TODO: Add chassis nominal current averages for Hindenbearg
-                
                     NOMINAL_THRESHOLD = 0.30;
                     CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 2.033;
                     CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.3364;
@@ -360,29 +365,29 @@ public class ChassisConstants {
                 case SIMULATION:
                 default:
                     NOMINAL_THRESHOLD = 0.40;
-                    CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 3.0809;
-                    CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.3046;
+                    CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE = 2.54;
+                    CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE = 0.32;
                     CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
-                    CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE = 3.1392;
-                    CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE = 0.3234;
+                    CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE = 2.9;
+                    CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE = 0.32;
                     CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_FRONT_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
-                    CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE = 2.8852;
-                    CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE = 0.3525;
+                    CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE = 2.53;
+                    CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE = 0.32;
                     CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_LEFT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
-                    CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE = 2.8689;
-                    CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE = 0.3823;
+                    CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE = 2.34;
+                    CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE = 0.34;
                     CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_DRIVE_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
@@ -391,6 +396,6 @@ public class ChassisConstants {
             }
         }
 
-        static final LinearVelocity MOVING_VELOCITY_THRESHOLD = MetersPerSecond.of(0.001);
+        static final LinearVelocity MOVING_VELOCITY_THRESHOLD = MetersPerSecond.of(0.01);
         static final AngularVelocity MOVING_ANGULAR_VELOCITY_THRESHOLD = RadiansPerSecond.of(0.01);
 }

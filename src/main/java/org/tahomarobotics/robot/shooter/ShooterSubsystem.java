@@ -32,6 +32,8 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
+import edu.wpi.first.wpilibj.Preferences;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -55,15 +57,12 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> rightCurrent;
     private final StatusSignal<Voltage> rightVoltage;
 
-    private final StatusSignal<AngularVelocity> secondRightVelocity;
     private final StatusSignal<Current> secondRightCurrent;
     private final StatusSignal<Voltage> secondRightVoltage;
 
-    private final StatusSignal<AngularVelocity> leftVelocity;
     private final StatusSignal<Current> leftCurrent;
     private final StatusSignal<Voltage> leftVoltage;
 
-    private final StatusSignal<AngularVelocity> secondLeftVelocity;
     private final StatusSignal<Current> secondLeftCurrent;
     private final StatusSignal<Voltage> secondLeftVoltage;
 
@@ -78,7 +77,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
     private boolean isHoodZeroed = false;
-
+    private Distance distanceFudge;
     private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
     private final TalonFX secondRightShooterMotor;
     private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
@@ -99,13 +98,11 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
                 // -- Second Right Motor --
 
-                secondRightVelocity = secondRightShooterMotor.getVelocity();
                 secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
                 secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
             }
             default -> {
                 secondRightShooterMotor = null;
-                secondRightVelocity = null;
                 secondRightCurrent = null;
                 secondRightVoltage = null;
             }
@@ -127,12 +124,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
 
         // left motor status signals
-        leftVelocity = leftShooterMotor.getVelocity();
         leftCurrent = leftShooterMotor.getSupplyCurrent();
         leftVoltage = leftShooterMotor.getMotorVoltage();
 
         // second left motor status signals
-        secondLeftVelocity = secondLeftShooterMotor.getVelocity();
         secondLeftCurrent = secondLeftShooterMotor.getSupplyCurrent();
         secondLeftVoltage = secondLeftShooterMotor.getMotorVoltage();
 
@@ -155,11 +150,8 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                 hoodVoltage,
                 hoodCurrent,
                 hoodPosition,
-                rightVelocity,
                 rightVoltage,
-                leftVelocity,
                 leftVoltage,
-                secondLeftVelocity,
                 secondLeftVoltage
         );
 
@@ -174,17 +166,19 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         registerSysIdRoutine("Hood Motor", createHoodSysid());
 
         shooterRegisterSystemCheckRoutine("Shooter", () ->
-            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY), this)
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this).withName("Spin Up Shooter System Check")
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)),
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)).withName("Shooter System Check Finish"),
             getSystemCheckMotors()
         );
 
+        loadDistanceFudge();
+        
         setupZeroing();
     }
 
@@ -257,7 +251,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     }
 
     public Command getZeroingCommand() {
-        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor...")).withName("Zero Hood Motor")
                         .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
                         .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
                         .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
@@ -265,10 +259,14 @@ public final class ShooterSubsystem extends AbstractSubsystem {
                         .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
     }       
 
-    void setAngularVelocity(AngularVelocity angularVelocity) {
+    void setAngularVelocity(AngularVelocity angularVelocity, FeedbackMode feedbackMode) {
         targetVelocity = angularVelocity;
         Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
-        rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity));
+        if (feedbackMode == FeedbackMode.OPEN_LOOP) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(1));
+        } else {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(0));
+        }
     }
 
     private AngularVelocity getHoodVelocity() {
@@ -296,24 +294,50 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         if (!finalAngle.equals(angle)) {
             org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
         }
-        hoodMotor.setControl(hoodPositionRequest.withPosition(angle));
+        hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
+    }
+
+    public void increaseFudge(Distance amount){
+        distanceFudge = distanceFudge.plus(amount);
+        updateDistanceFudge();
+    }
+    public void decreaseFudge(Distance amount){
+        distanceFudge = distanceFudge.minus(amount);
+        updateDistanceFudge();
+    }
+    
+    public Distance getDistanceFudge(){
+        return distanceFudge;
+    }
+
+    public void updateDistanceFudge() {
+        SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
+        Preferences.setDouble("Distance Fudge", distanceFudge.in(Inches));
+    }
+
+    public void loadDistanceFudge() {
+        if (!Preferences.containsKey("Distance Fudge")) {
+            org.tinylog.Logger.error("No distance fudge found, switching to default of -6 inches.");
+        }
+
+        distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", -6));
+        SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
     }
 
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(
                 rightCurrent, rightVoltage, rightVelocity,
-                leftCurrent, leftVoltage, leftVelocity,
-                secondLeftCurrent, secondLeftVoltage, secondLeftVelocity,
+                leftCurrent, leftVoltage,
+                secondLeftCurrent, secondLeftVoltage,
                 hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
         );
 
         if (secondRightShooterMotor != null) {
             BaseStatusSignal.refreshAll(
-                    secondRightCurrent, secondRightVoltage, secondRightVelocity
+                    secondRightCurrent, secondRightVoltage
             );
 
-            Logger.recordOutput("Shooter/Second Right Motor/Velocity", secondRightVelocity.getValue().in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
             Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
         }
@@ -321,15 +345,15 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         // Log shooter state
         Logger.recordOutput("Shooter/Mode", shooterMode.name());
 
+        Logger.recordOutput("Shooter/Distance Fudge (Inches)", distanceFudge);
+
         Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
         Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Left Motor/Velocity", leftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
         Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
 
-        Logger.recordOutput("Shooter/Second Left Motor/Velocity", secondLeftVelocity.getValue().in(RotationsPerSecond));
         Logger.recordOutput("Shooter/Second Left Motor/Current", secondLeftCurrent.getValue());
         Logger.recordOutput("Shooter/Second Left Motor/Voltage", secondLeftVoltage.getValue());
 
@@ -394,14 +418,17 @@ public final class ShooterSubsystem extends AbstractSubsystem {
     void setShooterMode(ShooterMode mode) {
         shooterMode = mode;
         Logger.recordOutput("Shooter/Mode", mode.name());
-        }
-
-
+    }
 
     enum ShooterMode {
         SHOOTING,
         PASSING,
         BACKWARDS
+    }
+
+    enum FeedbackMode {
+        OPEN_LOOP,
+        CLOSED_LOOP
     }
 
     public boolean isPassing() {

@@ -4,13 +4,11 @@
       "x": -8,
       "y": -8,
       "width": 1936,
-      "height": 1168,
+      "height": 1048,
       "state": {
         "sidebar": {
           "width": 298,
           "expanded": [
-            "/AdvantageKit",
-            "/AdvantageKit/RealOutputs",
             "/AdvantageKit/RealOutputs/Vision/ limelight",
             "/RealOutputs",
             "/RealOutputs/Indexer",
@@ -20,22 +18,41 @@
             "/AdvantageKit/RealOutputs/Vision/limelight/Position/rotation",
             "/AdvantageKit/RealOutputs/hopper",
             "/AdvantageKit/RealOutputs/collector",
-            "/AdvantageKit/SystemStats/3v3Rail",
-            "/AdvantageKit/SystemStats/5vRail",
-            "/AdvantageKit/SystemStats/6vRail",
             "/RealOutputs/Shooter/Hood Motor",
             "/AdvantageKit/RealOutputs/Drive/TargetStates/0",
             "/AdvantageKit/RealOutputs/Vision/Flat Camera",
             "/Phoenix6/TalonFX-6",
             "/RealOutputs/Chassis",
             "/RealOutputs/Drive",
-            "/AdvantageKit/RealOutputs/Drive/OdometryPose/rotation",
             "/AdvantageKit/RealOutputs/Vision/limelight/Avg Tag Ambiguity",
-            "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag2/Position/rotation"
+            "/AdvantageKit/RealOutputs/Vision/limelight/MegaTag2/Position/rotation",
+            "/AdvantageKit",
+            "/AdvantageKit/RealOutputs/Sim/RobotPosition",
+            "/AdvantageKit/RealOutputs/Sim",
+            "/AdvantageKit/RealOutputs/Vision/limelight-left",
+            "/AdvantageKit/RealOutputs/Vision/limelight-left/MegaTag1",
+            "/AdvantageKit/RealOutputs/Vision/limelight-left/MegaTag2",
+            "/AdvantageKit/RealOutputs/Vision/limelight-right",
+            "/AdvantageKit/RealOutputs/Vision/limelight-right/MegaTag1",
+            "/AdvantageKit/RealOutputs/Vision/limelight-right/MegaTag2",
+            "/photonvision",
+            "/AdvantageKit/RealOutputs/Vision/limelight/targets",
+            "/AdvantageKit/RealOutputs/Vision/limelight/cameraPose",
+            "/AdvantageKit/RealOutputs/PerfMon/Simulation",
+            "/AdvantageKit/RealOutputs/PerfMon/Simulation/Total",
+            "/AdvantageKit/RealOutputs/PerfMon/Simulation/Vision Simulation",
+            "/AdvantageKit/RealOutputs",
+            "/RealOutputs/Total Currents",
+            "/SystemStats",
+            "/RadioStatus",
+            "/RadioStatus/Status",
+            "/RadioStatus/Status/networkStatus6",
+            "/RealOutputs/Auto",
+            "/RealOutputs/Chassis/OdometryPose"
           ]
         },
         "tabs": {
-          "selected": 13,
+          "selected": 14,
           "tabs": [
             {
               "type": 0,
@@ -54,9 +71,55 @@
                     "type": "robot",
                     "logKey": "/RealOutputs/Sim/RobotPosition",
                     "logType": "Pose2d",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "bumpers": ""
+                    }
+                  },
+                  {
+                    "type": "ghost",
+                    "logKey": "/RealOutputs/Vision/limelight/MegaTag1/Position",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "color": "#00ffff"
+                    }
+                  },
+                  {
+                    "type": "ghost",
+                    "logKey": "/RealOutputs/Vision/limelight/MegaTag2/Position",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "color": "#00ff00"
+                    }
+                  },
+                  {
+                    "type": "robot",
+                    "logKey": "/RealOutputs/Chassis/OdometryPose",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "bumpers": "#ff8c00"
+                    }
+                  },
+                  {
+                    "type": "trajectory",
+                    "logKey": "/RealOutputs/Auto/SelectedPath",
+                    "logType": "Pose2d[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#00ff00",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "ghost",
+                    "logKey": "/RealOutputs/Chassis/Aiming Target Pose",
+                    "logType": "Pose2d",
+                    "visible": true,
+                    "options": {
+                      "color": "#ff00ff"
                     }
                   },
                   {
@@ -97,61 +160,6 @@
                     "options": {
                       "color": "#00ff00",
                       "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "ghost",
-                    "logKey": "/RealOutputs/Vision/limelight/MegaTag1/Position",
-                    "logType": "Pose2d",
-                    "visible": true,
-                    "options": {
-                      "color": "#00ff00"
-                    }
-                  },
-                  {
-                    "type": "ghost",
-                    "logKey": "/RealOutputs/Vision/limelight/MegaTag2/Position",
-                    "logType": "Pose2d",
-                    "visible": true,
-                    "options": {
-                      "color": "#ff8c00"
-                    }
-                  },
-                  {
-                    "type": "trajectory",
-                    "logKey": "/RealOutputs/Auto/SelectedPath",
-                    "logType": "Pose2d[]",
-                    "visible": true,
-                    "options": {
-                      "color": "#00ff00",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "ghost",
-                    "logKey": "/RealOutputs/Chassis/Aiming Target Pose",
-                    "logType": "Pose2d",
-                    "visible": true,
-                    "options": {
-                      "color": "#ffff00"
-                    }
-                  },
-                  {
-                    "type": "robot",
-                    "logKey": "/RealOutputs/Chassis/OdometryPose",
-                    "logType": "Pose2d",
-                    "visible": true,
-                    "options": {
-                      "bumpers": ""
-                    }
-                  },
-                  {
-                    "type": "robot",
-                    "logKey": "/RealOutputs/Drive/OdometryPose",
-                    "logType": "Pose2d",
-                    "visible": true,
-                    "options": {
-                      "bumpers": ""
                     }
                   }
                 ],
@@ -194,14 +202,14 @@
                 "cameraIndex": -1,
                 "orbitFov": 50,
                 "cameraPosition": [
-                  -2.294131975668273,
-                  6.024227322851907,
-                  -11.760907207235395
+                  9.294820418854654,
+                  0.972434504174259,
+                  1.280280289540161
                 ],
                 "cameraTarget": [
-                  0.7054999998211856,
-                  0.8345000010728834,
-                  8.58948782966376e-17
+                  8.415317735822084,
+                  1.4462228703097921,
+                  1.324997340573663
                 ]
               },
               "controlsHeight": 200
@@ -213,17 +221,7 @@
                 "sources": [
                   {
                     "type": "states",
-                    "logKey": "/RealOutputs/Drive/MeasuredStates",
-                    "logType": "SwerveModuleState[]",
-                    "visible": true,
-                    "options": {
-                      "color": "#ff0000",
-                      "arrangement": "0,1,2,3"
-                    }
-                  },
-                  {
-                    "type": "states",
-                    "logKey": "/RealOutputs/Drive/TargetStates",
+                    "logKey": "/RealOutputs/Chassis/TargetStates",
                     "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
@@ -233,11 +231,21 @@
                   },
                   {
                     "type": "chassisSpeeds",
-                    "logKey": "/RealOutputs/Drive/MeasuredSpeeds",
+                    "logKey": "/RealOutputs/Chassis/MeasuredSpeeds",
                     "logType": "ChassisSpeeds",
                     "visible": true,
                     "options": {
                       "color": "#0000ff"
+                    }
+                  },
+                  {
+                    "type": "states",
+                    "logKey": "/RealOutputs/Chassis/MeasuredStates",
+                    "logType": "SwerveModuleState[]",
+                    "visible": true,
+                    "options": {
+                      "color": "#ff0000",
+                      "arrangement": "0,1,2,3"
                     }
                   }
                 ],
@@ -271,17 +279,27 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#858584",
                       "size": "normal"
                     }
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Hopper/Velocity",
+                    "logKey": "/RealOutputs/Hopper/Back Velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#3b875a",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Hopper/Front Velocity",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#d993aa",
                       "size": "normal"
                     }
                   }
@@ -289,21 +307,41 @@
                 "rightSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Hopper/Voltage",
+                    "logKey": "/RealOutputs/Hopper/Front Voltage",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2",
+                      "color": "#80588e",
                       "size": "normal"
                     }
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Hopper/Current",
+                    "logKey": "/RealOutputs/Hopper/Back Voltage",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
-                      "color": "#e48b32",
+                      "color": "#c0b487",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Hopper/Front Current",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#5f4528",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Hopper/Back Current",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#2b66a2",
                       "size": "normal"
                     }
                   }
@@ -315,7 +353,7 @@
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#80588e"
+                      "color": "#e5b31b"
                     }
                   },
                   {
@@ -324,7 +362,7 @@
                     "logType": "Boolean",
                     "visible": true,
                     "options": {
-                      "color": "#c0b487"
+                      "color": "#af2437"
                     }
                   }
                 ],
@@ -355,6 +393,16 @@
                 "leftSources": [
                   {
                     "type": "stepped",
+                    "logKey": "/RealOutputs/Indexer/Requested Velocity",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#5f4528",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
                     "logKey": "/RealOutputs/Indexer/Velocity",
                     "logType": "Number",
                     "visible": true,
@@ -365,21 +413,11 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Indexer/Requested Velocity",
+                    "logKey": "/RealOutputs/Indexer/Back Motor Velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {
                       "color": "#e5b31b",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Indexer/Back Motor Velocity",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#c0b487",
                       "size": "normal"
                     }
                   }
@@ -389,7 +427,7 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Indexer/Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#80588e",
                       "size": "normal"
@@ -399,17 +437,7 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Indexer/Voltage",
                     "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#d993aa",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Indexer/Back Motor Current",
-                    "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#e48b32",
                       "size": "normal"
@@ -417,11 +445,21 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Indexer/Back Motor Voltage",
+                    "logKey": "/RealOutputs/Indexer/Back Motor Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#858584",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Indexer/Back Motor Voltage",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#3b875a",
                       "size": "normal"
                     }
                   }
@@ -429,11 +467,11 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
-                    "logKey": "/RealOutputs/Shooter/Is At Target Speed?",
+                    "logKey": "/RealOutputs/Shooter/Is At Target Speed",
                     "logType": "Boolean",
                     "visible": true,
                     "options": {
-                      "color": "#af2437"
+                      "color": "#c0b487"
                     }
                   },
                   {
@@ -442,7 +480,7 @@
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#3b875a"
+                      "color": "#af2437"
                     }
                   }
                 ],
@@ -474,7 +512,7 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2",
+                      "color": "#d993aa",
                       "size": "normal"
                     }
                   },
@@ -484,29 +522,7 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
-                      "size": "normal"
-                    }
-                  }
-                ],
-                "rightSources": [
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Hood Motor/Voltage",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#80588e",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Hood Motor/Current",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#e48b32",
+                      "color": "#2b66a2",
                       "size": "normal"
                     }
                   },
@@ -516,7 +532,29 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#3b875a",
+                      "color": "#5f4528",
+                      "size": "normal"
+                    }
+                  }
+                ],
+                "rightSources": [
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Shooter/Hood Motor/Voltage",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#af2437",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Shooter/Hood Motor/Current",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#80588e",
                       "size": "normal"
                     }
                   }
@@ -524,29 +562,11 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
-                    "logKey": "/RealOutputs/Drive/Aiming Mode",
-                    "logType": "String",
-                    "visible": true,
-                    "options": {
-                      "color": "#af2437"
-                    }
-                  },
-                  {
-                    "type": "stripes",
                     "logKey": "/RealOutputs/Shooter/Mode",
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#858584"
-                    }
-                  },
-                  {
-                    "type": "stripes",
-                    "logKey": "/RealOutputs/Chassis/shooter is backward",
-                    "logType": "Boolean",
-                    "visible": true,
-                    "options": {
-                      "color": "#c0b487"
+                      "color": "#e5b31b"
                     }
                   }
                 ],
@@ -577,21 +597,21 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Requested Velocity",
+                    "logKey": "/RealOutputs/Shooter/Right Motor/Velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#d993aa",
                       "size": "normal"
                     }
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Left Motor/Velocity",
+                    "logKey": "/RealOutputs/Shooter/TargetVelocityRPS",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#e5b31b",
                       "size": "normal"
                     }
                   }
@@ -601,7 +621,7 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Shooter/Right Motor/Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#80588e",
                       "size": "normal"
@@ -609,9 +629,9 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Left Motor/Current",
+                    "logKey": "/RealOutputs/Shooter/Right Motor/Voltage",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#e48b32",
                       "size": "normal"
@@ -619,9 +639,9 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Second Right Motor/Current",
+                    "logKey": "/RealOutputs/Shooter/Second Left Motor/Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#c0b487",
                       "size": "normal"
@@ -629,9 +649,9 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Second Left Motor/Current",
+                    "logKey": "/RealOutputs/Shooter/Second Left Motor/Voltage",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#858584",
                       "size": "normal"
@@ -639,11 +659,21 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Shooter/Left Motor/Voltage",
+                    "logKey": "/RealOutputs/Shooter/Second Right Motor/Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#3b875a",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Shooter/Second Right Motor/Voltage",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#2b66a2",
                       "size": "normal"
                     }
                   }
@@ -655,7 +685,7 @@
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2"
+                      "color": "#af2437"
                     }
                   }
                 ],
@@ -683,69 +713,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Roller/Velocity",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#e48b32",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
                     "logKey": "/RealOutputs/Collector/Roller/Requested Velocity",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#e5b31b",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Pivot/Requested Position",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#5f4528",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Pivot/Left Position",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#e5b31b",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Pivot/Right Position",
-                    "logType": "Number",
-                    "visible": false,
-                    "options": {
-                      "color": "#af2437",
-                      "size": "normal"
-                    }
-                  }
-                ],
-                "rightSources": [
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Roller/Current",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#80588e",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Roller/Voltage",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -755,9 +723,29 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Pivot/Left  Voltage",
+                    "logKey": "/RealOutputs/Collector/Roller/Left Velocity",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
+                    "options": {
+                      "color": "#e5b31b",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Roller/Right Velocity",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#80588e",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Pivot/Right Velocity",
+                    "logType": "Number",
+                    "visible": true,
                     "options": {
                       "color": "#858584",
                       "size": "normal"
@@ -765,9 +753,41 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Collector/Pivot/Right Voltage",
+                    "logKey": "/RealOutputs/Collector/Pivot/Left Velocity",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
+                    "options": {
+                      "color": "#3b875a",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Pivot/Left Position",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#d993aa",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Pivot/Requested Position",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#5f4528",
+                      "size": "normal"
+                    }
+                  }
+                ],
+                "rightSources": [
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Pivot/Left  Voltage",
+                    "logType": "Number",
+                    "visible": true,
                     "options": {
                       "color": "#2b66a2",
                       "size": "normal"
@@ -777,9 +797,9 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Collector/Pivot/Left Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
-                      "color": "#d993aa",
+                      "color": "#af2437",
                       "size": "normal"
                     }
                   },
@@ -787,9 +807,19 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Collector/Pivot/Right Current",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#2b66a2",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Collector/Pivot/Right Voltage",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#e5b31b",
                       "size": "normal"
                     }
                   }
@@ -797,20 +827,20 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
-                    "logKey": "/RealOutputs/Collector/Pivot/State",
-                    "logType": "String",
-                    "visible": true,
-                    "options": {
-                      "color": "#2b66a2"
-                    }
-                  },
-                  {
-                    "type": "stripes",
                     "logKey": "/RealOutputs/Collector/Roller/State",
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#3b875a"
+                      "color": "#e48b32"
+                    }
+                  },
+                  {
+                    "type": "stripes",
+                    "logKey": "/RealOutputs/Collector/Pivot/State",
+                    "logType": "String",
+                    "visible": true,
+                    "options": {
+                      "color": "#c0b487"
                     }
                   }
                 ],
@@ -851,11 +881,11 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Total Currents/HopperSubsystem",
+                    "logKey": "/RealOutputs/Total Currents/ClimberSubsystem",
                     "logType": "Number",
-                    "visible": true,
+                    "visible": false,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#e5b31b",
                       "size": "normal"
                     }
                   },
@@ -865,13 +895,13 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#af2437",
                       "size": "normal"
                     }
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Total Currents/IndexerSubsystem",
+                    "logKey": "/RealOutputs/Total Currents/HopperSubsystem",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -881,7 +911,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Total Currents/ShooterSubsystem",
+                    "logKey": "/RealOutputs/Total Currents/IndexerSubsystem",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -891,11 +921,41 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Total Currents/Total Current",
+                    "logKey": "/RealOutputs/Total Currents/ShooterSubsystem",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
                       "color": "#c0b487",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Total Currents/Total Current",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#858584",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Total Currents/VisionSubsystem",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#3b875a",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Total Currents/RobotVisualization",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#d993aa",
                       "size": "normal"
                     }
                   }
@@ -926,11 +986,11 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Drive/OdometryPose/rotation/value",
+                    "logKey": "/RealOutputs/Chassis/OdometryPose/rotation/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#e48b32",
                       "size": "normal"
                     }
                   },
@@ -940,7 +1000,7 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#af2437",
                       "size": "normal"
                     }
                   }
@@ -950,19 +1010,29 @@
                     "type": "stepped",
                     "logKey": "/RealOutputs/Vision/limelight/Avg Tag Ambiguity",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
-                      "color": "#2b66a2",
+                      "color": "#e5b31b",
                       "size": "normal"
                     }
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Vision/limelight/Failed Updates",
+                    "logKey": "/RealOutputs/Vision/limelight/IDs Seen/0",
                     "logType": "Number",
-                    "visible": true,
+                    "visible": false,
                     "options": {
-                      "color": "#80588e",
+                      "color": "#c0b487",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
+                    "logKey": "/RealOutputs/Vision/limelight/IDs Seen/1",
+                    "logType": "Number",
+                    "visible": false,
+                    "options": {
+                      "color": "#858584",
                       "size": "normal"
                     }
                   }
@@ -994,8 +1064,8 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
-                    "logKey": "/RadioStatus/Status/status",
-                    "logType": "String",
+                    "logKey": "/RadioStatus/Connected",
+                    "logType": "Boolean",
                     "visible": true,
                     "options": {
                       "color": "#2b66a2"
@@ -1003,11 +1073,11 @@
                   },
                   {
                     "type": "stripes",
-                    "logKey": "/RadioStatus/Status/networkStatus24/connectionQuality",
+                    "logKey": "/RadioStatus/Status",
                     "logType": "String",
-                    "visible": true,
+                    "visible": false,
                     "options": {
-                      "color": "#e5b31b"
+                      "color": "#e48b32"
                     }
                   },
                   {
@@ -1016,16 +1086,7 @@
                     "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#af2437"
-                    }
-                  },
-                  {
-                    "type": "stripes",
-                    "logKey": "/RadioStatus/Connected",
-                    "logType": "Boolean",
-                    "visible": true,
-                    "options": {
-                      "color": "#80588e"
+                      "color": "#e48b32"
                     }
                   }
                 ],
@@ -1053,7 +1114,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/PerfMon/Subsystem/Total/utilPct",
+                    "logKey": "/RealOutputs/PerfMon/Subsystem/VisionSubsystem/utilPct",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -1063,11 +1124,11 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/PerfMon/Subsystem/VisionSubsystem/utilPct",
+                    "logKey": "/RealOutputs/PerfMon/Subsystem/ChassisSubsystem/utilPct",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#c0b487",
                       "size": "normal"
                     }
                   },
@@ -1077,17 +1138,7 @@
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#af2437",
-                      "size": "normal"
-                    }
-                  },
-                  {
-                    "type": "stepped",
-                    "logKey": "/RealOutputs/PerfMon/Subsystem/ChassisSubsystem/utilPct",
-                    "logType": "Number",
-                    "visible": true,
-                    "options": {
-                      "color": "#e48b32",
+                      "color": "#858584",
                       "size": "normal"
                     }
                   }
@@ -1118,11 +1169,21 @@
                 "leftSources": [
                   {
                     "type": "stepped",
+                    "logKey": "/SystemStats/BrownoutVoltage",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#80588e",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
                     "logKey": "/SystemStats/BatteryVoltage",
                     "logType": "Number",
-                    "visible": false,
+                    "visible": true,
                     "options": {
-                      "color": "#e5b31b",
+                      "color": "#e48b32",
                       "size": "normal"
                     }
                   }
@@ -1130,11 +1191,21 @@
                 "rightSources": [
                   {
                     "type": "stepped",
+                    "logKey": "/SystemStats/BatteryCurrent",
+                    "logType": "Number",
+                    "visible": true,
+                    "options": {
+                      "color": "#c0b487",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "type": "stepped",
                     "logKey": "/RealOutputs/Total Currents/Total Current",
                     "logType": "Number",
                     "visible": true,
                     "options": {
-                      "color": "#af2437",
+                      "color": "#858584",
                       "size": "normal"
                     }
                   }
@@ -1146,7 +1217,7 @@
                     "logType": "Boolean",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2"
+                      "color": "#e5b31b"
                     }
                   }
                 ],
@@ -1166,16 +1237,6 @@
               "controllerUUID": "cmy5duq5lb5wg6ly85keaz66l21m54zb",
               "renderer": null,
               "controlsHeight": 200
-            },
-            {
-              "type": 5,
-              "title": "Console",
-              "controller": "/RealOutputs/Console",
-              "controllerUUID": "3vvl5n952acczy2bazgc0lm9hbjtwbvs",
-              "renderer": {
-                "highlight": true
-              },
-              "controlsHeight": 0
             }
           ]
         }

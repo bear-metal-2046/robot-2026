@@ -55,7 +55,7 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-    default Command zeroCollectorCommand() {
+    default Command autoZeroCollectorCommand() {
         return Commands.none();
     }
 

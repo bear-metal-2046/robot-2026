@@ -1,0 +1,124 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.5462326388888887,
+        "y": 2.0509375
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.3309252669039155,
+        "y": 1.1784341637010671
+      },
+      "isLocked": false,
+      "linkedName": "Worlds Compatible Shoot"
+    },
+    {
+      "anchor": {
+        "x": 0.44,
+        "y": 1.006
+      },
+      "prevControl": {
+        "x": 0.6041132083954006,
+        "y": 0.40425156921686545
+      },
+      "nextControl": {
+        "x": 0.3742206485519726,
+        "y": 1.247190955309433
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.5482,
+        "y": 3.25
+      },
+      "prevControl": {
+        "x": 0.298815470638206,
+        "y": 3.2324684137912016
+      },
+      "nextControl": {
+        "x": 0.9487288302134836,
+        "y": 3.2781569419481102
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.5462326388888887,
+        "y": 2.0509375
+      },
+      "prevControl": {
+        "x": 1.3518386714116257,
+        "y": 2.5233333333333325
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Worlds Compatible Shoot"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.75,
+      "rotationDegrees": 114.10047435469673
+    },
+    {
+      "waypointRelativePos": 1.1,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 1.8,
+      "rotationDegrees": 90.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.5061867266591691,
+      "maxWaypointRelativePos": 2.233970753655799,
+      "constraints": {
+        "maxVelocity": 2.5,
+        "maxAcceleration": 3.0,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 1379.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [
+    {
+      "fieldPosition": {
+        "x": 4.625,
+        "y": 4.05
+      },
+      "rotationOffset": 0.0,
+      "minWaypointRelativePos": 2.975,
+      "maxWaypointRelativePos": 3.0,
+      "name": "Point Towards Zone"
+    }
+  ],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.38,
+    "maxAcceleration": 4.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 1379.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -139.39870535499554
+  },
+  "reversed": false,
+  "folder": "Compatible",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -139.39870535499554
+  },
+  "useDefaultConstraints": true
+}

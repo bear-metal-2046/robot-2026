@@ -42,6 +42,9 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 
 public class VisionSubsystem extends AbstractSubsystem {
 
@@ -66,9 +69,9 @@ public class VisionSubsystem extends AbstractSubsystem {
                 new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
             };
             case HINDENBEARG_MK2 -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier),
-                new Limelight(VisionConstants.LEFT_HINDENBEARG_CAMERA, chassisHeadingSupplier),
-                new Limelight(VisionConstants.RIGHT_HINDENBEARG_CAMERA, chassisHeadingSupplier)
+                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier)
+//                new Limelight(VisionConstants.LEFT_HINDENBEARG_CAMERA, chassisHeadingSupplier),
+//                new Limelight(VisionConstants.RIGHT_HINDENBEARG_CAMERA, chassisHeadingSupplier)
             };
         };
     }
@@ -86,9 +89,12 @@ public class VisionSubsystem extends AbstractSubsystem {
         this.simulation = Robot.isSimulation() ? new VisionSimulation(this.limelights) : null;
 
         for (Limelight limelight : limelights) {
-            org.tinylog.Logger.info(limelight.getName());
+            org.tinylog.Logger.info("Registered Limelight camera: {}", limelight.getName());
             failedUpdates.put(limelight.getName(), 0);
         }
+
+        List<String> limelightNames = this.limelights.stream().map(Limelight::getName).toList();
+        registerSystemCheckRoutine("Limelight System Check", () -> limelightSystemCheckCommand(limelightNames));
     }
 
     @Override
@@ -173,7 +179,63 @@ public class VisionSubsystem extends AbstractSubsystem {
             standardDeviations);
         CameraMountEstimation.estimateMountPositions(integratedEstimatedRobotPose);
     }
+    
+    private Command limelightSystemCheckCommand(List<String> limelightNames) {
+        final HashMap<String, Integer> limelightHeartbeatCounts = new HashMap<>();
+        for (String names : limelightNames) {
+            limelightHeartbeatCounts.put(names, 0);
+        }
 
+        return Commands.sequence(
+            Commands.runOnce(() -> {
+                for (String names : limelightNames) {
+                    limelightHeartbeatCounts.put(names, 0);
+                    SmartDashboard.putBoolean("Limelight/" + names + " heartbeat good", false);
+                }
+                SmartDashboard.putBoolean("Limelight SystemCheck Good", false);
+            }),
+
+            Commands.run(() -> {
+                for (String limelightName : limelightNames) {
+                    try {
+                        double heartbeat = LimelightHelpers.getHeartbeat(limelightName);
+                        if (heartbeat > 0) {
+                            limelightHeartbeatCounts.put(limelightName, limelightHeartbeatCounts.getOrDefault(limelightName, 0) + 1);
+                        }
+                    } catch (Exception e) {
+                        org.tinylog.Logger.info("{} vitals not detected </3", limelightName);
+                    }
+                }
+            }).withTimeout(2.0)//i think this is long enough?
+                    .finallyDo(() -> {
+                         for (String limelightName : limelightNames) {
+                            if (limelightHeartbeatCounts.getOrDefault(limelightName, 0) > 0) {
+                               org.tinylog.Logger.info("{} vitals detected <3", limelightName);
+                               SmartDashboard.putBoolean(limelightName + " good", true);
+                            } else {
+                                SmartDashboard.putBoolean(limelightName + " good", false);
+                            }
+                        }
+                    }),
+
+
+
+
+            Commands.runOnce(() -> {
+                boolean allLimelightsGood = true;
+                for (String limelightName : limelightNames) {
+                    int count = limelightHeartbeatCounts.getOrDefault(limelightName, 0);
+                    boolean heartbeatsGood = count > 0;
+                    SmartDashboard.putBoolean("Limelight/" + limelightName + " heartbeat good", heartbeatsGood);
+                    if (!heartbeatsGood) {
+                        org.tinylog.Logger.error("{} failed heartbeat check </3", limelightName);
+                        allLimelightsGood = false;
+                    }
+                }
+                SmartDashboard.putBoolean("Limelight SystemCheck Good", allLimelightsGood);
+            }).withName("Limelight SystemCheck"));
+    }
+    
     public void applyEstimatedCameraOffsets() {
         for (Limelight limelight : limelights) {
             limelight.applyEstimatedCameraOffset();

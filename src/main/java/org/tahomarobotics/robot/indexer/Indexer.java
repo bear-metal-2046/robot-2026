@@ -47,8 +47,6 @@ public class Indexer implements IndexerIF {
         isMovingTrigger = new Trigger(indexer::isMoving);
     }
 
-    //distance supplier isnt used currently but we will when Malte figures out the projectile motion equation
-    // we need to implement
     public Command index(BooleanSupplier isPassing) {
         return indexer.run(() -> {
             if (isPassing.getAsBoolean()) {
@@ -66,12 +64,12 @@ public class Indexer implements IndexerIF {
     }
 
     public Command turnOff(){
-        return indexer.runOnce(this::turnOffBase);
+        return indexer.runOnce(this::turnOffBase).withName("Indexer Turn Off");
     }
 
     public Command eject() {
         return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
-            .finallyDo((this::turnOffBase));
+            .finallyDo((this::turnOffBase)).withName("Eject Indexer");
     }
 
     public Trigger isIndexing() {

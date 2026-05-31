@@ -29,7 +29,6 @@ import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.wpilibj.DriverStation.*;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Blue;
 import static edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
-import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 import static org.tahomarobotics.robot.chassis.ChassisConstants.*;
 
 import java.util.ArrayList;
@@ -95,7 +94,9 @@ public class Chassis implements AutoCloseable {
     }
 
     public void bindTeleopDrive(DoubleSupplier forward, DoubleSupplier strafe, DoubleSupplier rotate) {
-        chassis.setDefaultCommand(chassis.run(() -> chassis.drive(
+        // This command won't be able to run any motors while disabled, but if it doesn't run while disabled it doesn't get passed off correctly after autonomous.
+        chassis.setDefaultCommand(chassis.run(
+            () -> chassis.drive(
                         new ChassisSpeeds(
                                 // x velocity
                                 desensitizePowerBased(-forward.getAsDouble(), CONTROLLER_TRANSLATIONAL_SENSITIVITY)
@@ -105,25 +106,31 @@ public class Chassis implements AutoCloseable {
                                         * ChassisConstants.MAX_LINEAR_VELOCITY.in(MetersPerSecond),
                                 // angular velocity
                                 desensitizePowerBased(-rotate.getAsDouble(), CONTROLLER_ROTATIONAL_SENSITIVITY)
-                                        * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond))))
-                .withName("Chassis::TeleopDrive"));
+                                        * ChassisConstants.MAX_ANGULAR_VELOCITY.in(RadiansPerSecond)))
+            ).withName("Chassis::TeleopDrive").ignoringDisable(true)); 
     }
 
-    public Command aimChassis(BooleanSupplier isPassing) {
+    public Command aimChassis(BooleanSupplier isPassing, BooleanSupplier isBackward) {
         return Commands.startRun(
                         () -> chassis.resetProfiledPIDController(),
-                        () -> updateAimingMode(isPassing.getAsBoolean()))
+        () -> {
+            AimingMode mode;
+            if (isBackward.getAsBoolean()) {
+                mode = AimingMode.HUB_BACKWARDS;
+            }
+            else if (isPassing.getAsBoolean()) {
+                mode = getPassingSide(getPose());
+            }
+            else {
+                mode = AimingMode.HUB;
+            }
+            chassis.setAimingMode(mode);
+        })
                 .finallyDo(() -> chassis.setAimingMode(AimingMode.NO_AIM))
                 .withName("Aim Chassis");
     }
 
-    private void updateAimingMode(boolean isPassing) {
-        if (isPassing) {
-            chassis.setAimingMode(getPassingSide(getPose()));
-        } else {
-            chassis.setAimingMode(AimingMode.HUB);
-        }
-    }
+
 
     /**
      * Gets whether to aim chassis at depot or outpost side in passing mode
@@ -138,7 +145,8 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command autoAimChassis(BooleanSupplier isPassing) {
-        return aimChassis(() -> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())));
+        return aimChassis(() -> false, ()-> false).raceWith(Commands.run(() -> chassis.drive(new ChassisSpeeds())).withName("Auto Aim Chassis Hold Still"))
+                .withName("Auto Aim Chassis");
     }
 
     public Command xSwerve() {
@@ -153,11 +161,11 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command disableAimingInPassingMode() {
-        return Commands.runOnce(chassis::disableAimingInPassingMode);
+        return Commands.runOnce(chassis::disableAimingInPassingMode).withName("Disable Aiming In Passing Mode");
     }
 
     public Command enableAimingInPassingMode() {
-        return Commands.runOnce(chassis::enableAimingInPassingMode);
+        return Commands.runOnce(chassis::enableAimingInPassingMode).withName("Enable Aiming In Passing Mode");
     }
 
     public Trigger isAiming() {
@@ -180,7 +188,7 @@ public class Chassis implements AutoCloseable {
                 chassis.finishAlign(),
                 complete,
                 chassis)
-                .ignoringDisable(true);
+                .ignoringDisable(true).withName("Align Swerves");
     }
 
     public void close() {
@@ -225,7 +233,7 @@ public class Chassis implements AutoCloseable {
      * starting point on the field
      */
     public Command resetRobotPose(Pose2d pose) {
-        return runOnce(() -> chassis.resetPose(pose))
+        return Commands.runOnce(() -> chassis.resetPose(pose))
                 .ignoringDisable(true)
                 .withName("chassis::resetRobotPose");
     }
@@ -240,7 +248,7 @@ public class Chassis implements AutoCloseable {
     }
 
     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
-        return pathCommand(pathName, startingPoints, pathPoses, false);
+        return pathCommand(pathName, startingPoints, pathPoses, false).withName("Path Command" + pathName);
     }
 
     public Command pathCommand(String pathName, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -263,22 +271,25 @@ public class Chassis implements AutoCloseable {
                 traj.getStates().forEach(s -> pathPoses.add(s.pose));
             }
 
-            return AutoBuilder.followPath(path);
+            return AutoBuilder.followPath(path).withName("Follow Path" + pathName);
         } catch (Exception e) {
-            Logger.error("Failed to load path: " + pathName + " with error {}", e);
+            Logger.error("Failed to load path {} with error {}", pathName, e);
             return Commands.waitSeconds(0.1);
         }
     }
 
-
     public Command resetPoseCommand(PathPlannerPath path) {
-        return runOnce(() -> {
+        return Commands.runOnce(() -> {
             Logger.info("Resetting Starting Point: " + path.name);
             Pose2d finalStartingPose = (getAlliance().orElse(Blue) == Red)
                     ? FlippingUtil.flipFieldPose(path.getStartingHolonomicPose().get())
                     : path.getStartingHolonomicPose().get();
             chassis.resetPose(finalStartingPose);
-        });
+        }).withName("Reset Starting Points" + path.name);
+    }
+
+    public void enableCurrentLimits() {
+        chassis.setSupplyCurrentLimitEnabled(true);
     }
 
     /**

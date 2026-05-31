@@ -27,102 +27,129 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
-
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
-import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tinylog.Logger;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 public class Autonomous {
-    final SendableChooser<AutoPath> autoChooser = new SendableChooser<>();
+    private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
+    private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
+
+    final SendableChooser<String> firstPathChooser = new SendableChooser<>();
+    final SendableChooser<String> secondPathChooser = new SendableChooser<>();
+    final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
+    final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
 
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
     private final IndexerIF indexer;
-    private final ClimberIF climber;
 
-    private Optional<DriverStation.Alliance> previousAlliance = DriverStation.getAlliance();
     public Autonomous(RobotContainer container) {
         chassis = container.chassis;
         collector = container.collector;
         shooter = container.shooter;
         indexer = container.indexer;
-        climber = container.climber;
 
-        autoChooser.setDefaultOption("nothingburger", new AutoPath());
-        // autoChooser.addOption("Move to shooting pos auto", getShootingPositionAuto(true));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Depot Side)", getHalfFieldOurSideCollectAuto(true));
-        autoChooser.addOption("Half Field Our Side Collect Auto (Outpost Side)", getHalfFieldOurSideCollectAuto(false));
-        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Depot Side)", getOurSideNearCollectAuto(true));
-        autoChooser.addOption("ANTI-DISRUPT - Our Side Near Collect Auto (Outpost Side)", getOurSideNearCollectAuto(false));
-        autoChooser.addOption("Bootleg Citrus Auto (Depot Side)", bootlegCitrusAuto(true));
-        autoChooser.addOption("Bootleg Citrus Auto (Outpost Side)", bootlegCitrusAuto(false));
-        autoChooser.addOption("Bootleg Cheezy Auto (Depot Side)", bootlegCheezyAuto(true));
-        autoChooser.addOption("Bootleg Cheezy Auto (Outpost Side)", bootlegCheezyAuto(false));
-        autoChooser.addOption("Bootleg Bear Metal Auto (Depot Side)", bootlegCheezyDepotAuto(true));
+        // Setup path choosers with working paths
+        firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
+        firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
+        firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
+        firstPathChooser.addOption("Fast and Furious 1st", "Playoff First Swipe");
+        firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
+        firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
+        firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
 
-        var selected = autoChooser.getSelected();
+        secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
+        secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
+        secondPathChooser.addOption("Malnutrition 2nd", "malnutrition");
+        secondPathChooser.addOption("El Gordito 2nd", "griddy");
+        secondPathChooser.addOption("the superhub", "super hub");
 
-        if (selected == null) {
-            Logger.error("Selected AutoPath was null during Autonomous initialization");
-        } else if (selected.startingPoints().isEmpty()) {
-            Logger.warn("Selected AutoPath had no starting position reset command.");
-        } else if(!selected.startingPoints().isEmpty()) {
-            Logger.info("Selected AutoPath has starting position reset command.");
-        } else {
-            Logger.warn("Selected AutoPath had an unexpected startingPoints state: {}", selected.startingPoints());
+        thirdPathChooser.setDefaultOption("nothingburger", "nothingburger");
+        thirdPathChooser.addOption("Center 3rd", "Citrus Final Swipe");
+        thirdPathChooser.addOption("Citrus Anti-Disrupt Final Far Swipe", "Citrus Anti-Disrupt Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Far Swipe", "Citrus Final Far Swipe");
+        thirdPathChooser.addOption("Citrus Final Shallow Swipe", "Citrus Final Shallow Swipe");
+        thirdPathChooser.addOption("Final Swipe Trench", "Final Swipe Trench");
+
+        sideChooser.setDefaultOption("Depot Side", true);
+        sideChooser.setDefaultOption("Outpost Side", false);
+        
+        // Setup listeners to reset to the starting position whenever a new path is selected.
+        firstPathChooser.onChange(this::resetStartingPosition);
+        secondPathChooser.onChange(this::resetStartingPosition);
+        thirdPathChooser.onChange(this::resetStartingPosition);
+        sideChooser.onChange(this::resetStartingPosition);
+
+        // Reset auto starting position on alliance change in simulation.
+        if (Robot.isSimulation()) {
+            new Trigger(() -> DriverStation.getAlliance().orElse(Alliance.Blue).equals(Alliance.Blue))
+                .onChange(Commands.runOnce(this::resetStartingPosition).ignoringDisable(true));
         }
-
-        autoChooser.onChange((auto) ->
-            {if (!RobotState.isEnabled()) {
-                autoChooser.getSelected().resetToStartingPosition(chassis);
-                logSelectedPath(autoChooser.getSelected());
-            }
-            }
-        );
 
         // In case the auto doesn't get reselected, reset to the starting position before a new one is selected.
-        autoChooser.getSelected().resetToStartingPosition(chassis);
-        logSelectedPath(autoChooser.getSelected());
+        resetStartingPosition();
 
-        if (Robot.isSimulation()) {
-            new Trigger(() -> {
-                Optional<DriverStation.Alliance> currentAlliance = DriverStation.getAlliance();
-                if (!currentAlliance.equals(previousAlliance)) {
-                    previousAlliance = currentAlliance;
-                    return true;
-                }
-                return false;
-            }).onTrue(Commands.runOnce(() -> {
-                var s = autoChooser.getSelected();
-                if (s != null) {
-                    s.resetToStartingPosition(chassis);
-                }
-            }).ignoringDisable(true));
+        // Post choosers
+        SmartDashboard.putData("First Path Chooser", firstPathChooser);
+        SmartDashboard.putData("Second Path Chooser", secondPathChooser);
+        SmartDashboard.putData("Third Path Chooser", thirdPathChooser);
+        SmartDashboard.putData("Auto Side Chooser", sideChooser);
+        SmartDashboard.putNumber("Compatible Delay", 0.0);
+        Logger.info("Auto Choosers published to SmartDashboard.");
+    }
+
+    void resetStartingPosition() {
+        if (!RobotState.isEnabled()) {
+            AutoPath selected = getSelectedAuto();
+            if (selected == null) {
+                Logger.error("Selected AutoPath was null during Autonomous initialization");
+                return;
+            } else if (selected.startingPoints().isEmpty()) {
+                Logger.warn("Selected AutoPath had no starting position reset command.");
+                return;
+            }
+            selected.resetToStartingPosition(chassis);
+            logSelectedPath(selected);
         }
+    }
 
-        SmartDashboard.putData("Auto Chooser", autoChooser);
-        Logger.info("Auto Chooser published to SmartDashboard.");
-        logSelectedPath(autoChooser.getSelected());
+    void resetStartingPosition(String newPath) {
+        resetStartingPosition();
+    }
+
+    void resetStartingPosition(boolean newSide) {
+        resetStartingPosition();
+    }
+
+    private AutoPath getSelectedAuto() {
+        // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
+        if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
+            return bootlegCheezyAuto(sideChooser.getSelected());
+        }
+        else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
+            return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
+        }
+        return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
 
     public Command getAutonomousCommand() {
-        Command selected = autoChooser.getSelected().autoCommand();
+        Command selected = getSelectedAuto().autoCommand();
         Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
@@ -147,47 +174,23 @@ public class Autonomous {
     }
     
     //Auto path helpers
-    private Command startToPlow(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
-                .andThen(collector.deploy())
-                .andThen(collector.collect()))
-            .alongWith(shooter.zeroHoodCommand())
-            .alongWith(climber.zeroClimberCommand());
-    }
 
-    private Command plowToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(5, 1.5));
-    }
-
-    private Command shootToCollect(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect());
-    }
-
-    private Command returnToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-                .raceWith(shooter.spinupShooter(chassis::getPose))
-                .andThen(shoot(10, 1.5));
-    }
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
-            .raceWith(collector.zeroCollectorCommand().andThen(collector.deploy())
-                .andThen(collector.deploy())
-                .andThen(collector.collect()))
+            .raceWith(collector.autoZeroCollectorCommand().andThen(collector.deploy())
+                    .andThen(collector.collect()))
             .raceWith(shooter.zeroHoodCommand()
                 .andThen(shooter.spinupShooter(chassis::getPose)))
-            .andThen(shoot(timeoutSeconds, 0.5));
+            .andThen(shoot(timeoutSeconds, 1))
+                .finallyDo(chassis::enableCurrentLimits);
     }
 
     private Command collectToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
             .raceWith(collector.collect())
             .raceWith(shooter.spinupShooter(chassis::getPose))
-            .andThen(shoot(3.5, 0.5));
+            .andThen(shoot(2.5, 1));
     }
 
     private Command collectWithoutShooting(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
@@ -196,42 +199,19 @@ public class Autonomous {
             .raceWith(shooter.spinupShooter(chassis::getPose));
     }
 
-    private Command shootOnTheMove(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored) {
-        return chassis.pathCommand(name, startingPoints, pathPoses, mirrored)
-            .raceWith(collector.collect().alongWith(shootContinuously()));
-    }
-
-    // Auto path definitions
-    private AutoPath getOurSideNearCollectAuto(boolean mirrored) {
-        String name = "ANTI DISRUPT - Our Side Near Collect Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();      
-
-        Command NearCollectAuto = Commands.sequence(
-            Commands.waitSeconds(0.5), 
-            startToPlow("Start to Plow Ourside Near", startingPoints, pathPoses, mirrored), 
-            plowToShoot("Ourside Near to Shoot", startingPoints, pathPoses, mirrored), 
-            shootToCollect("Shoot to Depot", startingPoints, pathPoses, mirrored),
-            returnToShoot("Depot to Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name).withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-        return new AutoPath(name, NearCollectAuto, startingPoints, pathPoses);
-    }
-
-    private AutoPath getHalfFieldOurSideCollectAuto(boolean mirrored) {
-        String name = "Half Field Our Side Collect Auto";
+    private AutoPath getAutoFromPaths(String path1, String path2, String path3, boolean mirrored) {
+        String name = String.format("Auto: %s, %s, %s", path1, path2, path3);
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command halfFieldCollectAuto = Commands.sequence(
-            startToPlow("Start to Plow Ourside Center", startingPoints, pathPoses, mirrored), 
-            plowToShoot("Ourside Center to Shoot", startingPoints, pathPoses, mirrored),
-            shootToCollect("Shoot to Depot", startingPoints, pathPoses, mirrored),
-            returnToShoot("Depot to Shoot", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-
-        return new AutoPath(name, halfFieldCollectAuto, startingPoints, pathPoses);
+        Command autoCommand = Commands.sequence(
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.8),
+        collectToShoot(path2, startingPoints, pathPoses, mirrored),
+        collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
+            .withName(name)
+                .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+        
+        return new AutoPath(name, autoCommand, startingPoints, pathPoses);
     }
 
     private AutoPath bootlegCheezyAuto(boolean mirrored) {
@@ -240,62 +220,29 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,3.5),
+            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored,3.0),
             collectToShoot("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
             collectWithoutShooting("Cheezy Final Swipe", startingPoints, pathPoses, mirrored))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
         
         return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
-        
     }
 
-    private AutoPath bootlegCheezyDepotAuto(boolean mirrored) {
-        String name = "Bootleg Bear Metal Auto";
+    private AutoPath compatibleAuto(double waitSeconds) {
+        String name = "Compatible Auto";
         ArrayList<Pose2d> startingPoints = new ArrayList<>();
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
-        Command bootlegCheezyAuto = Commands.sequence(
-            startToShoot("Cheezy First Swipe", startingPoints, pathPoses, mirrored, 3),
-            collectWithoutShooting("Cheezy Second Swipe", startingPoints, pathPoses, mirrored),
-            shootOnTheMove("Cheezy Depot", startingPoints, pathPoses, mirrored),
-            shoot(5, 0.5))
+        Command compatibleAuto = Commands.sequence(
+            Commands.waitSeconds(waitSeconds),
+            startToShoot("Compatible First Swipe", startingPoints, pathPoses, true, 4.0),
+            collectToShoot("Compatible Depot", startingPoints, pathPoses, true),
+            collectWithoutShooting("Compatible Final Swipe", startingPoints, pathPoses, true))
                 .withName(name)
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-        
-        return new AutoPath(name, bootlegCheezyAuto, startingPoints, pathPoses);
-        
-    }
 
-    private AutoPath bootlegCitrusAuto(boolean mirrored) {
-        String name = "Bootleg Citrus Auto";
-        ArrayList<Pose2d> startingPoints = new ArrayList<>();
-        ArrayList<Pose2d> pathPoses = new ArrayList<>();
-
-        Command bootlegCitrusAuto = Commands.sequence(
-            startToShoot("Citrus First Swipe", startingPoints, pathPoses, mirrored, 3.5),
-            collectToShoot("Citrus Second Swipe", startingPoints, pathPoses, mirrored),
-            collectWithoutShooting("Citrus Final Swipe", startingPoints, pathPoses, mirrored))
-                .withName(name)
-                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
-        
-        
-        return new AutoPath(name, bootlegCitrusAuto, startingPoints, pathPoses);
-    }
-
-    private Command shootContinuously() {
-        Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
-
-        Command aimChassis = chassis.aimChassis(shooter.isPassing());
-
-        Command index = indexer.index(shooter.isPassing()).raceWith(Commands.waitSeconds(0.5).andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
-            .andThen(indexer.eject().withTimeout(0.5)).repeatedly();
-
-        return Commands.parallel(
-                    aimShooter, 
-                    aimChassis, 
-                    Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
-                        .andThen(index));
+        return new AutoPath(name, compatibleAuto, startingPoints, pathPoses);
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
@@ -310,7 +257,7 @@ public class Autonomous {
                     aimShooter, 
                     aimChassis, 
                     Commands.waitUntil(shooter.isAtTargetSpeed().and(chassis.isAtShootingAngle()))
-                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush()))))
+                        .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
 
@@ -326,10 +273,10 @@ public class Autonomous {
 
         void resetToStartingPosition(Chassis chassis) {
             if (startingPoints == null) {
-                Logger.warn("AutoPath has no starting points to reset NULL", name);
+                Logger.warn("AutoPath '{}' has no starting points to reset (null)", name);
                 return;
             } else if (startingPoints.isEmpty()) {
-                Logger.warn("AutoPath has no starting points to reset EMPTY", name);
+                Logger.warn("AutoPath '{}' has no starting points to reset (empty)", name);
                 return;
             }
 

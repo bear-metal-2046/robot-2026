@@ -38,6 +38,7 @@ import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.FieldConstants;
+import org.tahomarobotics.robot.shooter.ShooterSubsystem.FeedbackMode;
 import org.tahomarobotics.robot.shooter.ShooterSubsystem.ShooterMode;
 import org.tahomarobotics.robot.util.RobotOrchestra;
 
@@ -64,7 +65,7 @@ public class Shooter implements ShooterIF {
 
 
     private void idleBase() {
-        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY);
+        shooter.setAngularVelocity(ShooterConstants.IDLE_VELOCITY, FeedbackMode.OPEN_LOOP);
         shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
     }
 
@@ -77,11 +78,16 @@ public class Shooter implements ShooterIF {
             Pose2d predictedPose = predictedPoseSupplier.get();
             Pose2d pose = poseSupplier.get();
             Distance realDistance = getDistanceToHub(predictedPose);
-            Distance distance = realDistance.minus(ShooterConstants.DISTANCE_FUDGE);
+            Distance distance = realDistance.plus(shooter.getDistanceFudge());
             Distance passingDistance = getPassingDistance(predictedPose);
             ShooterConstants.ShooterSolution solution;
-            AngularVelocity passingVelocity = RotationsPerSecond.of(ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters));
-
+            AngularVelocity passingVelocity = RotationsPerSecond.of(Math.min(
+            ShooterConstants.PASSING_DEFAULT_SHOOTER_VELOCITY.in(RotationsPerSecond) + ShooterConstants.PASSING_VELOCITY_SCALE * passingDistance.in(Meters), 
+                ShooterConstants.MAX_PASSING_VELOCITY.in(RotationsPerSecond)));
+            
+            if (FieldConstants.isOnPoachingSide(pose)) {
+                passingVelocity = ShooterConstants.PASSING_POACHING_SHOOTER_VELOCITY;
+            }
 
             if (shooter.getShooterMode() != ShooterMode.BACKWARDS) {
                 updateShooterMode(pose);
@@ -106,11 +112,10 @@ public class Shooter implements ShooterIF {
             AngularVelocity targetVelocity = solution.velocity();
 
             shooter.setHoodAngle(targetHoodAngle);
-            shooter.setAngularVelocity(targetVelocity);
+            shooter.setAngularVelocity(targetVelocity, FeedbackMode.CLOSED_LOOP);
 
             Logger.recordOutput("Shooter/AimingDistanceFeet", realDistance.in(Feet));
             Logger.recordOutput("Shooter/PassingDistance", passingDistance);
-            Logger.recordOutput("Shooter/TargetHoodAngle", targetHoodAngle.in(Degrees));
             Logger.recordOutput("Shooter/TargetVelocityRPS", targetVelocity.in(RotationsPerSecond));
             Logger.recordOutput("Shooter/Predicted Hood Angle", solution.hoodAngle().in(Degrees)); // For tuning shot table
             Logger.recordOutput("Shooter/Is Using Shot Table", isUsingShotTable);
@@ -124,8 +129,8 @@ public class Shooter implements ShooterIF {
             Pose2d pose = poseSupplier.get();
             Distance distance = getDistanceToHub(pose);
             shooter.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE);
-            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity());
-        });
+            shooter.setAngularVelocity(ShooterConstants.getShooterSolution(distance).velocity(), FeedbackMode.OPEN_LOOP);
+        }).withName("Spin Up Shooter");
     }
 
     public Trigger scoringSideTrigger(Supplier<Pose2d> poseSupplier) {
@@ -137,6 +142,13 @@ public class Shooter implements ShooterIF {
             .andThen(aimShooter(poseSupplier, poseSupplier))
             .finallyDo(() -> updateShooterMode(poseSupplier.get()))
             .withName("Shoot Backwards");
+    }
+
+    public Command increaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.increaseFudge(Inches.of(3))).withName("Fudged by 3 inches forward");
+    }
+    public Command decreaseFudgeCommand(){
+        return Commands.runOnce(()-> shooter.decreaseFudge(Inches.of(3))).withName("Fudged by 3 inches backwards");
     }
 
     public BooleanSupplier scoringSideSupplier(Pose2d pose) {

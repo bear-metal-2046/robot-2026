@@ -50,19 +50,19 @@ public class HopperSimulation extends AbstractSimulation {
     private static final double ROLLER_MOI = 0.001;
     private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
     
-    private final TalonFXSimState simState;
+    private final TalonFXSimState frontHopperMotor;
 
     private final DCMotorSim motorSim;
 
     private Consumer<LinearVelocity> hopperVelocityConsumer;
 
-    public HopperSimulation(TalonFXSimState simState) {
+    public HopperSimulation(TalonFXSimState frontHopperMotor) {
         super("HopperSimulation");
 
-        this.simState = simState;
-        simState.Orientation = ChassisReference.Clockwise_Positive;
+        this.frontHopperMotor = frontHopperMotor;
+        frontHopperMotor.Orientation = ChassisReference.Clockwise_Positive;
 
-        DCMotor motor = DCMotor.getKrakenX60(1);
+        DCMotor motor = DCMotor.getKrakenX60(2);
         this.motorSim = new DCMotorSim(
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, HopperConstants.HOPPER_GEAR_RATIO),
                 motor);
@@ -80,9 +80,9 @@ public class HopperSimulation extends AbstractSimulation {
             return;
         }
 
-        simState.setSupplyVoltage(RobotController.getBatteryVoltage());
+        frontHopperMotor.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        double motorVoltage = simState.getMotorVoltageMeasure().in(Volts);
+        double motorVoltage = frontHopperMotor.getMotorVoltageMeasure().in(Volts);
 
         motorSim.setInputVoltage(motorVoltage);
         motorSim.update(SIM_PERIOD_SECONDS);
@@ -91,8 +91,8 @@ public class HopperSimulation extends AbstractSimulation {
 
         double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        simState.setRawRotorPosition(Radians.of(angularPositionRad * HopperConstants.HOPPER_GEAR_RATIO));
-        simState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * HopperConstants.HOPPER_GEAR_RATIO));
+        frontHopperMotor.setRawRotorPosition(Radians.of(angularPositionRad * HopperConstants.HOPPER_GEAR_RATIO));
+        frontHopperMotor.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * HopperConstants.HOPPER_GEAR_RATIO));
         
         if (hopperVelocityConsumer != null) {
             double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);

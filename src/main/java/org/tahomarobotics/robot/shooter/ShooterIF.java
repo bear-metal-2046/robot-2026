@@ -71,6 +71,10 @@ public interface ShooterIF {
         return Commands.none();
     }
 
+    default Command increaseFudgeCommand(){return Commands.none();}
+
+    default Command decreaseFudgeCommand(){return Commands.none();}
+
     default Command zeroHoodCommand() {
         return Commands.none();
     }

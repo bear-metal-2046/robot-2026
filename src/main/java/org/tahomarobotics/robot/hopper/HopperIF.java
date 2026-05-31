@@ -54,7 +54,9 @@ public interface HopperIF {
         return new Trigger(() -> false);
     }
 
+    default void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {}
     default void bindToIndexingTriggers(Trigger... indexTriggers) {}
+    default void bindToCollectingTriggers(Trigger... indexTriggers) {}
 
     default void removeDefaultCommand() {}
 

@@ -33,6 +33,8 @@ import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.
 
 import java.util.function.Supplier;
 
+import org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState;
+
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
 
@@ -55,19 +57,19 @@ public class Collector implements CollectorIF {
         isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
     }
 
-    public Command zeroCollectorCommand() {
-        return collector.getZeroingCommand();
+    public Command autoZeroCollectorCommand() {
+        return collector.getAutoZeroingCommand();
     }
 
     /**
      * @return A command that will keep the collector deployed until some outside code disables it
      */
     public Command collect() {
-        return collector.run(() -> collector.setRollerState(COLLECTING)).finallyDo(this::idleBase);
+        return collector.run(() -> collector.setRollerState(COLLECTING)).withName("Roller State Collecting").finallyDo(this::idleBase);
     }
 
     public Command eject() {
-        return collector.run(() -> collector.setRollerState(EJECTING)).finallyDo
+        return collector.run(() -> collector.setRollerState(EJECTING)).withName("Roller State Ejecting").finallyDo
                 (this::idleBase);
     }
 
@@ -76,30 +78,34 @@ public class Collector implements CollectorIF {
     }
 
     public Command idle() {
-        return collector.runOnce(this::idleBase);
+        return collector.runOnce(this::idleBase).withName("Roller State Idle");
     }
 
     public Command deploy() {
-        return collector.runOnce(() -> collector.setPivotState(DEPLOYED));
+        return collector.runOnce(() -> collector.setPivotState(DEPLOYED)).withName("Pivot State Deployed");
     }
 
     public Command stow() {
         return collector.runOnce(() -> {
             collector.setPivotState(STOWED);
             collector.setRollerState(IDLE);
-        });
+        }).withName("Pivot State Stowed");
     }
 
     public Command tushPush() {
-        return stow().alongWith(Commands.runOnce(() -> collector.setRollerState(COLLECTING)))
-                .andThen(Commands.waitSeconds(0.15))
-                .andThen(deploy().alongWith(Commands.runOnce(() -> collector.setRollerState(IDLE))))
-                .andThen(Commands.waitSeconds(0.45))
-                .repeatedly()
-                .finallyDo(() -> {
-                    collector.setPivotState(DEPLOYED);
-                    collector.setRollerState(IDLE);
-                });
+        return collector.run(() -> collector.setPivotState(SECOND_PUSH))
+            .alongWith(
+                Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
+                .raceWith(Commands.waitSeconds(0.25))
+                .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
+                .finallyDo(() -> collector.setRollerState(IDLE)))
+            .finallyDo(() -> collector.setRollerState(IDLE))
+            .finallyDo(() -> collector.setPivotState(DEPLOYED))
+            .withName("Tush Push");
+    }
+
+    public Command disableFastCollect() {
+        return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }
 
 

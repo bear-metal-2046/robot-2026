@@ -90,10 +90,16 @@ public class OI {
                 driverController::getRightX);
 
         // Hold RB - Aim Shooter
-        driverController.rightBumper().whileTrue(
+        driverController.rightBumper().and(driverController.b().negate()).whileTrue(
                 shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose)
-                .alongWith(chassis.aimChassis(shooter.isPassing())));
+                        .alongWith(chassis.aimChassis(shooter.isPassing(), shooter.isBackward())));
 
+        // Hold RB and b - Shoot and Aim Backwards
+        driverController.rightBumper().and(driverController.b()).whileTrue(
+                shooter.shootBackwards(chassis::getPose)
+                    .alongWith(chassis.aimChassis(shooter.isPassing(),shooter.isBackward())));
+
+        // Hold b - Shoot Backwards
         driverController.b().whileTrue(
                 shooter.shootBackwards(chassis::getPose));
 
@@ -102,8 +108,6 @@ public class OI {
         // Hold RB and RT - shoots, by turning on the hopper and the indexer motors to feed into the shooter
         driverController.rightTrigger().and(driverController.rightBumper().or(driverController.b()))
                 .whileTrue(Commands.waitUntil(shooter.isAtTargetSpeed()).andThen(indexer.index(shooter.isPassing())));
-
-        driverController.povLeft().whileTrue(hopper.eject().alongWith(indexer.eject()));
 
         // Collector tush push
         driverController.a().whileTrue(collector.tushPush());
@@ -125,6 +129,10 @@ public class OI {
         // Down D-Pad - Eject Collector
         driverController.povDown().whileTrue(collector.eject());
 
+        // Bottom Left D-Pad - Eject Collector + Hopper + Indexer
+        driverController.pov(235).whileTrue(collector.eject().alongWith(hopper.eject()).alongWith(indexer.eject()));
+
+
         // X key - to X the wheels
         driverController.x().whileTrue(chassis.xSwerve());
 
@@ -134,6 +142,14 @@ public class OI {
         // -- Manip Controller Bindings --
 
         manipController.y().onTrue(Commands.either(chassis.disableAimingInPassingMode(), chassis.enableAimingInPassingMode(), chassis.isAimingInPassingMode()));
+
+        // Up D-Pad - Increase Distance Fudge
+
+        manipController.povUp().onTrue(shooter.increaseFudgeCommand());
+
+        // Down D-Pad - Decrease Distance Fudge
+
+        manipController.povDown().onTrue(shooter.decreaseFudgeCommand());
 
         // -- Simulation Controller Bindings --
 
@@ -151,6 +167,7 @@ public class OI {
         CommandScheduler.getInstance().cancelAll();
 
 
+        SignalLogger.setPath("/home/lvuser/logs");
         driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
         driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::stop));
 

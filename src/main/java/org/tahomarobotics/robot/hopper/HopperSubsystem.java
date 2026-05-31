@@ -26,11 +26,10 @@ package org.tahomarobotics.robot.hopper;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.controls.ControlRequest;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
-import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
+
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
@@ -42,45 +41,63 @@ import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobotOrchestra;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.RobotMap.HOPPER_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.FRONT_HOPPER_MOTOR_ID;
+import static org.tahomarobotics.robot.RobotMap.BACK_HOPPER_MOTOR_ID;
 
 import java.util.function.Supplier;
 
 public final class HopperSubsystem extends AbstractSubsystem {
-    private final TalonFX hopperMotor = new TalonFX(HOPPER_MOTOR_ID);
+    private final TalonFX frontHopperMotor = new TalonFX(FRONT_HOPPER_MOTOR_ID);
+    private final TalonFX backHopperMotor = new TalonFX(BACK_HOPPER_MOTOR_ID);
+
     private final VoltageOut voltageOut = new VoltageOut(0.0);
 
-    private final StatusSignal<Voltage> voltageSignal;
-    private final StatusSignal<AngularVelocity> velocitySignal;
-    private final StatusSignal<Current> currentSignal;
+    private final StatusSignal<Voltage> frontHopperVoltageSignal;
+    private final StatusSignal<AngularVelocity> frontHopperVelocitySignal;
+    private final StatusSignal<Current> frontHopperCurrentSignal;
+
+    private final StatusSignal<Voltage> backHopperVoltageSignal;
+    private final StatusSignal<AngularVelocity> backHopperVelocitySignal;
+    private final StatusSignal<Current> backHopperCurrentSignal;
 
     private HopperState currentState = HopperState.IDLE;
 
     final HopperSimulation simulation;
 
     HopperSubsystem() {
-        RobustConfigurator.tryConfigureTalonFX("Hopper Motor", hopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Front Hopper Motor", frontHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Back Hopper Motor", backHopperMotor, HopperConstants.HOPPER_MOTOR_CONFIG);
+        backHopperMotor.setControl(new Follower(frontHopperMotor.getDeviceID(), MotorAlignmentValue.Aligned)); // if there are any issues, swap to seperate control requests
 
-        voltageSignal = hopperMotor.getMotorVoltage();
-        velocitySignal = hopperMotor.getVelocity();
-        currentSignal = hopperMotor.getSupplyCurrent();
+        frontHopperVoltageSignal = frontHopperMotor.getMotorVoltage();
+        frontHopperVelocitySignal = frontHopperMotor.getVelocity();
+        frontHopperCurrentSignal = frontHopperMotor.getSupplyCurrent();
 
-        BaseStatusSignal.setUpdateFrequencyForAll(50, voltageSignal, velocitySignal, currentSignal);
+        backHopperVoltageSignal = backHopperMotor.getMotorVoltage();
+        backHopperVelocitySignal = backHopperMotor.getVelocity();
+        backHopperCurrentSignal = backHopperMotor.getSupplyCurrent();
 
-        hopperMotor.optimizeBusUtilization();
+        BaseStatusSignal.setUpdateFrequencyForAll(50, frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal, backHopperVoltageSignal, backHopperVelocitySignal, backHopperCurrentSignal);
+
+        frontHopperMotor.optimizeBusUtilization();
+        backHopperMotor.optimizeBusUtilization();
 
         registerSysIdRoutine("Hopper Rollers", createHopperSysid());
 
         hopperRegisterSystemCheckRoutines("Hopper",
-            () -> Commands.runOnce(() -> setState(HopperState.INDEXING), this)
+            () -> Commands.runOnce(() -> setState(HopperState.INDEXING), this).withName("Hopper Indexing System Check")
                 .andThen(Commands.waitSeconds(5))
-                .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)),
+                .andThen(Commands.runOnce(() -> setState(HopperState.IDLE), this)).withName("Hopper System Check Finish"),
+            new SystemCheckMotor("Front Hopper Motor",
+            frontHopperMotor,
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.FRONT_HOPPER_MOTOR_NOMINAL_CURRENT_MAX),
             new SystemCheckMotor("Hopper Motor",
-            hopperMotor,
-            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
-            HopperConstants.HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
-        
-        simulation = new HopperSimulation(hopperMotor.getSimState());
+            backHopperMotor,
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN,
+            HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
+
+        simulation = new HopperSimulation(frontHopperMotor.getSimState());
     }
     
     private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
@@ -89,7 +106,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     void setState(HopperState state) {
         currentState = state;
-        hopperMotor.setControl(state.getControlRequest());
+        frontHopperMotor.setControl(state.getControlRequest());
 
         // Log the requested velocity
         if (state.getControlRequest() instanceof MotionMagicVelocityVoltage) {
@@ -102,7 +119,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
     }
 
     Voltage getAppliedVoltage() {
-        return voltageSignal.getValue();
+        return frontHopperVoltageSignal.getValue().plus(backHopperVoltageSignal.getValue());
     }
 
     public HopperState getCurrentState() {
@@ -111,10 +128,16 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Hopper/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("Hopper/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("Hopper/Current", currentSignal.getValue());
+        BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal,
+            backHopperCurrentSignal, backHopperVelocitySignal, backHopperVoltageSignal);
+        Logger.recordOutput("Hopper/Front Velocity", frontHopperVelocitySignal.getValue());
+        Logger.recordOutput("Hopper/Front Voltage", frontHopperVoltageSignal.getValue());
+        Logger.recordOutput("Hopper/Front Current", frontHopperCurrentSignal.getValue());
+
+        Logger.recordOutput("Hopper/Back Velocity", backHopperVelocitySignal.getValue());
+        Logger.recordOutput("Hopper/Back Voltage", backHopperVoltageSignal.getValue());
+        Logger.recordOutput("Hopper/Back Current", backHopperCurrentSignal.getValue());
+
         Logger.recordOutput("Hopper/State", currentState.name());
     }
 
@@ -127,7 +150,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
                 (state) -> SignalLogger.writeString("State", state.toString())
             ),
             new SysIdRoutine.Mechanism(
-                (volts) -> hopperMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
+                (volts) -> frontHopperMotor.setControl(voltageOut.withOutput(volts.in(Volts))),
                 null,
                 this
             )
@@ -136,6 +159,8 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     enum HopperState {
         INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
+        INDEXING_FOR_BACKWARDS_SHOT(new MotionMagicVelocityVoltage(HopperConstants.BACKWARDS_SHOT_INDEXING_VELOCITY)),
+        COLLECTING(new MotionMagicVelocityVoltage(HopperConstants.COLLECTING_VELOCITY)),
         EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),
         IDLE(new NeutralOut());
 
@@ -152,10 +177,10 @@ public final class HopperSubsystem extends AbstractSubsystem {
 
     @Override
     public Current getTotalCurrent() {
-        return currentSignal.getValue();
+        return frontHopperCurrentSignal.getValue().plus(backHopperCurrentSignal.getValue());
     }
 
     public void registerOrchestra(RobotOrchestra orchestra) {
-        orchestra.addMotors(hopperMotor);
+        orchestra.addMotors(frontHopperMotor, backHopperMotor);
     }
 }

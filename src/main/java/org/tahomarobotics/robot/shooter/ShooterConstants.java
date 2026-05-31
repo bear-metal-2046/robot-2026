@@ -47,26 +47,26 @@ public class ShooterConstants {
     };
 
     public static final Angle MIN_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(-7);
+        case HINDENBEARG_MK2 -> Degrees.of(-9);
         case BEARODACTYL, SIMULATION -> Degrees.of(-8);
     };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(40);
+        case HINDENBEARG_MK2 -> Degrees.of(45);
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
-    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(45);
+    public static final AngularVelocity BACKWARDS_SHOT_SPEED = RotationsPerSecond.of(42.5);
 
     public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
         case BEARODACTYL -> MIN_HOOD_ANGLE;
-        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-8);
+        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-9);
     };
 
-    public static final Time SHOOT_TOF = Seconds.of(1.033);
-    public static final Time PASS_TOF = Seconds.of(1.033);
+    public static final Time SHOOT_TOF = Seconds.of(1.25);
+    public static final Time PASS_TOF = Seconds.of(2
+    );
 
-    public static final Distance DISTANCE_FUDGE = Inches.of(6);
 
     public static final Distance SHOOTER_WHEEL_RADIUS = Inches.of(2);
     static final AngularVelocity MAX_WHEEL_VELOCITY = RotationsPerSecond.of(100);
@@ -96,8 +96,8 @@ public class ShooterConstants {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
                 }
                 case HINDENBEARG_MK2, SIMULATION -> {
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 6.9141403923);
-                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 27.7689968643);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 4.21319796954);
+                        SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 30.6091370558);
                 }
         }
     }
@@ -110,7 +110,7 @@ public class ShooterConstants {
    static ShooterSolution getShooterSolution(Distance distance) {
         double value = SHOOTER_TREE_MAP_FEET_TO_DEGREES.get(distance.in(Feet));
         Angle angle = Degrees.of(value);
-        AngularVelocity velocity = RotationsPerSecond.of(1.5 * distance.in(Feet) + 39.705);
+        AngularVelocity velocity = RotationsPerSecond.of(1.5 * 0.8 * distance.in(Feet) + 39.705);
 
         return new ShooterSolution(
                 velocity,
@@ -217,11 +217,17 @@ public class ShooterConstants {
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.168754)
+                                        .withKP(0.468754)
                                         .withKI(0)
                                         .withKS(0.09087)
                                         .withKV(0.14048)
                                         .withKA(0.012556)
+                        ).withSlot1(
+                                new Slot1Configs()
+                                        .withKS(0.09087)
+                                        .withKV(0.14048)
+                                        .withKA(0.012556)
+
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.CounterClockwise_Positive)
@@ -257,11 +263,11 @@ public class ShooterConstants {
                         );
                 
                 NOMINAL_THRESHOLD = 0.12;
-                HOOD_CURRENT_AVERAGE = 0.7065;
-                RIGHT_CURRENT_AVERAGE = 7.488;
-                LEFT_CURRENT_AVERAGE = 5.8032;
-                SECOND_RIGHT_CURRENT_AVERAGE = 5.789;
-                SECOND_LEFT_CURRENT_AVERAGE = 3.6529;
+                HOOD_CURRENT_AVERAGE = 0.55;
+                RIGHT_CURRENT_AVERAGE = 7.2;
+                LEFT_CURRENT_AVERAGE = 6.7;
+                SECOND_RIGHT_CURRENT_AVERAGE = 6.6;
+                SECOND_LEFT_CURRENT_AVERAGE = 4.61;
 
                 HOOD_MIN_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE - (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                 HOOD_MAX_NOMINAL_CURRENT = Amps.of(HOOD_CURRENT_AVERAGE + (HOOD_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
@@ -287,10 +293,13 @@ public class ShooterConstants {
     }
 
     // Passing mode configuration (plug in values when determined)
-    public static final Angle PASSING_HOOD_ANGLE = Degrees.of(40);
+    public static final Angle PASSING_HOOD_ANGLE = Degrees.of(45);
     public static final Angle PROTECTED_HOOD_ANGLE = Degrees.of(0.0);
     public static final AngularVelocity PASSING_DEFAULT_SHOOTER_VELOCITY = RotationsPerSecond.of(40.0);
     public static final AngularVelocity PROTECTED_SHOOTER_VELOCITY = RotationsPerSecond.of(0);
 
     public static final double PASSING_VELOCITY_SCALE = 5;
+
+    public static final AngularVelocity MAX_PASSING_VELOCITY = RotationsPerSecond.of(60);
+    public static final AngularVelocity PASSING_POACHING_SHOOTER_VELOCITY = RotationsPerSecond.of(45);
 }

@@ -114,7 +114,9 @@ public final class RobotContainer implements AutoCloseable {
         // Create autonomous
         auto = new Autonomous(this);
 
-        hopper.bindToIndexingTriggers(indexer.isIndexing());
+        hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
+        hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
+        hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
     }
 
     public void setupOrchestra() {

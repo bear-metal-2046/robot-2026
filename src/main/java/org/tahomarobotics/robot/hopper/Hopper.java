@@ -47,13 +47,23 @@ public class Hopper implements HopperIF {
         idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
 
+    public Command indexForBackwardsShot() {
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING_FOR_BACKWARDS_SHOT)).finallyDo(this::idleBase)
+            .withName("Hopper index for backwards shot");
+    }
+
     public Command index() {
         return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase)
                 .withName("Hopper index");
     }
 
+    public Command collect() {
+        return hopper.run(() -> hopper.setState(HopperState.COLLECTING)).finallyDo(this::idleBase)
+                .withName("Hopper collect");
+    }
+
     public Command eject() {
-        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).
+        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).withName("Hopper State Ejecting").
                 finallyDo(this::idleBase);
     }
 
@@ -62,7 +72,7 @@ public class Hopper implements HopperIF {
     }
 
     public Command idle() {
-        return hopper.runOnce(this::idleBase);
+        return hopper.runOnce(this::idleBase).withName("Hopper State Idle");
     }
 
     public Trigger isIndexing() {
@@ -77,12 +87,28 @@ public class Hopper implements HopperIF {
         return idleTrigger;
     }
 
+    public void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(indexForBackwardsShot());
+    }
+
     public void bindToIndexingTriggers(Trigger... indexTriggers) {
         Trigger combinedIndexTrigger = new Trigger(() -> false);
         for (Trigger t : indexTriggers) {
             combinedIndexTrigger = combinedIndexTrigger.or(t);
         }
         combinedIndexTrigger.whileTrue(index());
+    }
+
+    public void bindToCollectingTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(collect());
     }
 
     public void removeDefaultCommand() {

@@ -3,57 +3,57 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.367,
-        "y": 0.425
+        "x": 2.6752194543297754,
+        "y": 2.3296678529062866
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.949430960324453,
-        "y": 0.696734326387291
+        "x": 1.2980427046263352,
+        "y": 1.5765243179122184
       },
       "isLocked": false,
-      "linkedName": "Trench - Starting Pose"
+      "linkedName": "Citrus Shoot"
     },
     {
       "anchor": {
-        "x": 7.2,
-        "y": 0.877
+        "x": 3.600510083036774,
+        "y": 0.5759193357058121
       },
       "prevControl": {
-        "x": 3.319384962720417,
-        "y": -0.05010097719329243
+        "x": 3.008754448398578,
+        "y": 0.7050296559905087
       },
       "nextControl": {
-        "x": 7.498449255128228,
-        "y": 0.9483012224644576
+        "x": 3.844764023389272,
+        "y": 0.5226275669016309
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.2,
-        "y": 1.4368229166666675
+        "x": 6.215,
+        "y": 0.705
       },
       "prevControl": {
-        "x": 7.184960304321412,
-        "y": 1.1872757116053896
+        "x": 5.447857318502524,
+        "y": 0.7241772784068888
       },
       "nextControl": {
-        "x": 7.242140942533082,
-        "y": 2.136049460375915
+        "x": 7.936471009374012,
+        "y": 0.6619661164573565
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.2,
-        "y": 3.45
+        "x": 8.65,
+        "y": 0.8680555555555554
       },
       "prevControl": {
-        "x": 7.192553526585962,
-        "y": 2.085878202839999
+        "x": 8.030061027542276,
+        "y": 0.8835529885062228
       },
       "nextControl": null,
       "isLocked": false,
@@ -62,24 +62,28 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.9202898550724622,
+      "waypointRelativePos": 0.8952042628774457,
       "rotationDegrees": 0.0
     },
     {
-      "waypointRelativePos": 1.5289855072463756,
-      "rotationDegrees": 90.0
+      "waypointRelativePos": 1.4635879218472485,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.019087136929456,
+      "rotationDegrees": 0.0
     }
   ],
   "constraintZones": [
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.5313432835820897,
-      "maxWaypointRelativePos": 3.0,
+      "minWaypointRelativePos": 3,
+      "maxWaypointRelativePos": 3.5,
       "constraints": {
-        "maxVelocity": 1.73,
+        "maxVelocity": 2.0,
         "maxAcceleration": 3.0,
         "maxAngularVelocity": 540.0,
-        "maxAngularAcceleration": 720.0,
+        "maxAngularAcceleration": 2800.0,
         "nominalVoltage": 12.0,
         "unlimited": false
       }
@@ -88,10 +92,10 @@
   "pointTowardsZones": [],
   "eventMarkers": [],
   "globalConstraints": {
-    "maxVelocity": 10.0,
-    "maxAcceleration": 11.0,
+    "maxVelocity": 6.0,
+    "maxAcceleration": 5.8,
     "maxAngularVelocity": 540.0,
-    "maxAngularAcceleration": 2800.0,
+    "maxAngularAcceleration": 1379.0,
     "nominalVoltage": 12.0,
     "unlimited": false
   },
@@ -100,10 +104,10 @@
     "rotation": 90.0
   },
   "reversed": false,
-  "folder": "half field ourside ",
+  "folder": "devious shenanigans",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": -133.21008939175394
   },
   "useDefaultConstraints": true
 }
