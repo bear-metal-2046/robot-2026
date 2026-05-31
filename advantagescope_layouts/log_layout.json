@@ -4,7 +4,7 @@
       "x": -8,
       "y": -8,
       "width": 1936,
-      "height": 1168,
+      "height": 1048,
       "state": {
         "sidebar": {
           "width": 298,
@@ -41,11 +41,18 @@
             "/AdvantageKit/RealOutputs/PerfMon/Simulation",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Total",
             "/AdvantageKit/RealOutputs/PerfMon/Simulation/Vision Simulation",
-            "/AdvantageKit/RealOutputs"
+            "/AdvantageKit/RealOutputs",
+            "/RealOutputs/Total Currents",
+            "/SystemStats",
+            "/RadioStatus",
+            "/RadioStatus/Status",
+            "/RadioStatus/Status/networkStatus6",
+            "/RealOutputs/Auto",
+            "/RealOutputs/Chassis/OdometryPose"
           ]
         },
         "tabs": {
-          "selected": 13,
+          "selected": 14,
           "tabs": [
             {
               "type": 0,
@@ -98,7 +105,7 @@
                   },
                   {
                     "type": "trajectory",
-                    "logKey": "/PathPlanner/activePath",
+                    "logKey": "/RealOutputs/Auto/SelectedPath",
                     "logType": "Pose2d[]",
                     "visible": true,
                     "options": {
@@ -214,7 +221,7 @@
                 "sources": [
                   {
                     "type": "states",
-                    "logKey": "/RealOutputs/Drive/TargetStates",
+                    "logKey": "/RealOutputs/Chassis/TargetStates",
                     "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
@@ -224,7 +231,7 @@
                   },
                   {
                     "type": "chassisSpeeds",
-                    "logKey": "/RealOutputs/Drive/MeasuredSpeeds",
+                    "logKey": "/RealOutputs/Chassis/MeasuredSpeeds",
                     "logType": "ChassisSpeeds",
                     "visible": true,
                     "options": {
@@ -233,7 +240,7 @@
                   },
                   {
                     "type": "states",
-                    "logKey": "/RealOutputs/Drive/MeasuredStates",
+                    "logKey": "/RealOutputs/Chassis/MeasuredStates",
                     "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
@@ -979,7 +986,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/Drive/OdometryPose/rotation/value",
+                    "logKey": "/RealOutputs/Chassis/OdometryPose/rotation/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -1057,20 +1064,29 @@
                 "discreteSources": [
                   {
                     "type": "stripes",
+                    "logKey": "/RadioStatus/Connected",
+                    "logType": "Boolean",
+                    "visible": true,
+                    "options": {
+                      "color": "#2b66a2"
+                    }
+                  },
+                  {
+                    "type": "stripes",
                     "logKey": "/RadioStatus/Status",
                     "logType": "String",
-                    "visible": true,
+                    "visible": false,
                     "options": {
                       "color": "#e48b32"
                     }
                   },
                   {
                     "type": "stripes",
-                    "logKey": "/RadioStatus/Connected",
-                    "logType": "Boolean",
+                    "logKey": "/RadioStatus/Status/networkStatus6/connectionQuality",
+                    "logType": "String",
                     "visible": true,
                     "options": {
-                      "color": "#2b66a2"
+                      "color": "#e48b32"
                     }
                   }
                 ],

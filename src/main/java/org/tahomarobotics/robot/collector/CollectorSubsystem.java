@@ -141,6 +141,11 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         leftPivotMotor.setControl(controlRequest);
     }
 
+    void reapplyPivotControlRequest() {
+        rightPivotMotor.setControl(currentPivotState.controlRequest);
+        leftPivotMotor.setControl(currentPivotState.controlRequest);
+    }
+
     private final CollectorSimulation simulation;
 
     CollectorSubsystem() {
@@ -225,6 +230,12 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         return currentPivotState == PivotState.DEPLOYED 
             && leftPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE)
             && rightPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE);
+    }
+
+    private boolean shouldStopIdlePivot() {
+        return currentPivotState == PivotState.DEPLOYED 
+            && !(leftPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE)
+                && rightPivotPositionSignal.isNear(DEPLOYED_POSITION, DEPLOYED_TOLERANCE));
     }
 
     private void collectorRegisterSystemCheckRoutine (String routineName, Supplier<Command> command, SystemCheckMotor... motors) {
@@ -390,6 +401,10 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         Logger.recordOutput("Collector/Pivot/Left  Voltage", leftPivotVoltageSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Current", leftPivotCurrentSignal.getValue());
         Logger.recordOutput("Collector/Pivot/Left Position", leftPivotPositionSignal.getValue().in(Degrees));
+
+        if (shouldStopIdlePivot()) {
+            reapplyPivotControlRequest();
+        }
     }
 
     public CollectorSimulation getSimulation() {

@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.1271055753262162,
-        "y": 2.5448517200474496
+        "x": 2.6752194543297754,
+        "y": 2.3296678529062866
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.749928825622776,
-        "y": 1.7917081850533814
+        "x": 1.2980427046263352,
+        "y": 1.5765243179122184
       },
       "isLocked": false,
       "linkedName": "Citrus Shoot"
@@ -48,15 +48,15 @@
     },
     {
       "anchor": {
-        "x": 8.21620403321471,
+        "x": 8.0,
         "y": 1.8024673784104381
       },
       "prevControl": {
-        "x": 8.259240806642943,
+        "x": 8.043036773428232,
         "y": 0.6404744958481607
       },
       "nextControl": {
-        "x": 8.179946725899297,
+        "x": 7.963742692684587,
         "y": 2.781414675926586
       },
       "isLocked": false,
@@ -64,12 +64,12 @@
     },
     {
       "anchor": {
-        "x": 8.8,
-        "y": 7.0
+        "x": 8.0,
+        "y": 7.052953736654803
       },
       "prevControl": {
-        "x": 8.767722419928827,
-        "y": 6.537354685646499
+        "x": 7.967722419928826,
+        "y": 6.590308422301303
       },
       "nextControl": null,
       "isLocked": false,
@@ -92,6 +92,10 @@
     {
       "waypointRelativePos": 2.9129662522202526,
       "rotationDegrees": 96.01920065408846
+    },
+    {
+      "waypointRelativePos": 3.6305506216696215,
+      "rotationDegrees": 90.0
     }
   ],
   "constraintZones": [
@@ -127,7 +131,7 @@
   "folder": "lemon",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -136.50743575877496
+    "rotation": -133.21008939175394
   },
   "useDefaultConstraints": true
 }

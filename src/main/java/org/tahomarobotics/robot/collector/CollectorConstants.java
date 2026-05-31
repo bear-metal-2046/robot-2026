@@ -66,9 +66,9 @@ public class CollectorConstants {
     static final Angle STOWED_POSITION = Degrees.of(107);
     static final Angle FIRST_TUSH_PUSH_POSITION = Degrees.of(85);
     static final Angle SECOND_TUSH_PUSH_POSITION = Degrees.of(80);
-    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(30);
+    static final Angle TUSH_PUSH_IDLE_ROLLER_POSITION = Degrees.of(45);
     static final Angle ZERO_POSITION = Degrees.of(125);
-    static final Angle DEPLOYED_TOLERANCE = Degrees.of(10);
+    static final Angle DEPLOYED_TOLERANCE = Degrees.of(7);
 
     static final double ZEROING_DELAY = 0.05; //seconds
     public static final AngularVelocity PIVOT_ZERO_VELOCITY_THRESHOLD = DegreesPerSecond.of(1); // less than a degree/second counts as stopped
@@ -162,8 +162,8 @@ public class CollectorConstants {
 
 
                 NOMINAL_RANGE = 0.30;
-                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 3.368;
-                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 3;
+                COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 4.8;
+                COLLECTOR_RIGHT_PIVOT_CURRENT_AVERAGE = 4.5;
                 COLLECTOR_RIGHT_ROLLER_CURRENT_AVERAGE = 4.5;
                 COLLECTOR_LEFT_ROLLER_CURRENT_AVERAGE = 6.9;
 
