@@ -292,7 +292,7 @@ public class ChassisConstants {
 
         public static final TrapezoidProfile.Constraints CONSTRAINTS = new TrapezoidProfile.Constraints(
                 Math.PI * 2, // radians per second
-                Math.PI * 3); // meters per second
+                Math.PI * 3); // meters per second per second
 
         private static final double NOMINAL_THRESHOLD;
         private static final double CHASSIS_FRONT_LEFT_DRIVE_CURRENT_AVERAGE;
