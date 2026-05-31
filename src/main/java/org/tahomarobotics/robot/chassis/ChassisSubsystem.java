@@ -180,23 +180,23 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         .withName("drive motor system check idle"),
                 new SystemCheckMotor("Chassis Front Left Drive",
                         drivetrain.getModule(0).getDriveMotor(),
-                        CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMIAL_CURRENT,
-                        CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMIAL_CURRENT),
+                        CHASSIS_FRONT_LEFT_DRIVE_MIN_NOMINAL_CURRENT,
+                        CHASSIS_FRONT_LEFT_DRIVE_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Front Right Drive",
                         drivetrain.getModule(1).getDriveMotor(),
-                        CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMIAL_CURRENT,
-                        CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMIAL_CURRENT),
+                        CHASSIS_FRONT_RIGHT_DRIVE_MIN_NOMINAL_CURRENT,
+                        CHASSIS_FRONT_RIGHT_DRIVE_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Back Left Drive",
                         drivetrain.getModule(2).getDriveMotor(),
-                        CHASSIS_BACK_LEFT_DRIVE_MIN_NOMIAL_CURRENT,
-                        CHASSIS_BACK_LEFT_DRIVE_MAX_NOMIAL_CURRENT),
+                        CHASSIS_BACK_LEFT_DRIVE_MIN_NOMINAL_CURRENT,
+                        CHASSIS_BACK_LEFT_DRIVE_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Back Right Drive",
                         drivetrain.getModule(3).getDriveMotor(),
-                        CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMIAL_CURRENT,
-                        CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMIAL_CURRENT)
+                        CHASSIS_BACK_RIGHT_DRIVE_MIN_NOMINAL_CURRENT,
+                        CHASSIS_BACK_RIGHT_DRIVE_MAX_NOMINAL_CURRENT)
         );
 
         registerSystemCheckRoutine("Chassis Steer",
@@ -207,23 +207,23 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                         .withName("steer motor systemcheck idle"),
                 new SystemCheckMotor("Chassis Front Left Steer",
                         drivetrain.getModule(0).getSteerMotor(),
-                        CHASSIS_FRONT_LEFT_STEER_MIN_NOMIAL_CURRENT,
-                        CHASSIS_FRONT_LEFT_STEER_MAX_NOMIAL_CURRENT),
+                        CHASSIS_FRONT_LEFT_STEER_MIN_NOMINAL_CURRENT,
+                        CHASSIS_FRONT_LEFT_STEER_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Front Right Steer",
                         drivetrain.getModule(1).getSteerMotor(),
-                        CHASSIS_FRONT_RIGHT_STEER_MIN_NOMIAL_CURRENT,
-                        CHASSIS_FRONT_RIGHT_STEER_MAX_NOMIAL_CURRENT),
+                        CHASSIS_FRONT_RIGHT_STEER_MIN_NOMINAL_CURRENT,
+                        CHASSIS_FRONT_RIGHT_STEER_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Back Left Steer",
                         drivetrain.getModule(2).getSteerMotor(),
-                        CHASSIS_BACK_LEFT_STEER_MIN_NOMIAL_CURRENT,
-                        CHASSIS_BACK_LEFT_STEER_MAX_NOMIAL_CURRENT),
+                        CHASSIS_BACK_LEFT_STEER_MIN_NOMINAL_CURRENT,
+                        CHASSIS_BACK_LEFT_STEER_MAX_NOMINAL_CURRENT),
 
                 new SystemCheckMotor("Chassis Back Right Steer",
                         drivetrain.getModule(3).getSteerMotor(),
-                        CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT,
-                        CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT)
+                        CHASSIS_BACK_RIGHT_STEER_MIN_NOMINAL_CURRENT,
+                        CHASSIS_BACK_RIGHT_STEER_MAX_NOMINAL_CURRENT)
         );
 
         RobotModeTriggers.teleop().onTrue(Commands.runOnce(() -> setSupplyCurrentLimitEnabled(true)).withName("Enable Chassis Current Limits on Teleop"));
