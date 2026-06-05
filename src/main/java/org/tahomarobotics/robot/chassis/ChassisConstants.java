@@ -86,9 +86,7 @@ public class ChassisConstants {
         private static final Distance WHEEL_RADIUS = Inches.of(1.9845d);
         private static final double WHEEL_COF = 1.2;
 
-        public static final double SLOW_FACTOR = 4;
-
-        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2.0/SLOW_FACTOR);
+        public static final LinearVelocity MAX_AIMING_VELOCITY = MetersPerSecond.of(2.0);
 
         private static final MomentOfInertia ROBOT_MOI = KilogramSquareMeters.of(6.518555);
 
@@ -108,8 +106,8 @@ public class ChassisConstants {
                         Units.rotationsPerMinuteToRadiansPerSecond(7530), 1);
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
-                        .of((DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)))/SLOW_FACTOR);
-        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2.0/SLOW_FACTOR);
+                        .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
+        public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2.0);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
