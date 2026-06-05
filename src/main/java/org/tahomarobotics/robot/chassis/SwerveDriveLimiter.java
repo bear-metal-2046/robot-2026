@@ -81,9 +81,17 @@ public class SwerveDriveLimiter {
         averageAcceleration /= states.length;
         //divide the total Acceleration by how many modules were contributing to it (take the average)
 
-        double scale = MathUtil.clamp(accelerationLimit / averageAcceleration, 0d, 1d);
-        // Set the scale to to the max / average
-        // Clamp the scale between 0 and 1 to prevent sudden acceleration when decelerating
+        // Only apply limiting if the magnitude of acceleration exceeds the limit
+        double scale = 1.0;
+        if (Math.abs(averageAcceleration) > accelerationLimit) {
+            // Set the scale to the max / average, only when acceleration is too high
+            scale = accelerationLimit / Math.abs(averageAcceleration);
+            // Preserve the sign of acceleration (positive for accel, negative for decel)
+            if (averageAcceleration < 0) {
+                scale = -scale;
+            }
+            scale = MathUtil.clamp(scale, 0d, 1d);
+        }
 
         for (int i = 0; i < states.length; i++) {
             //for every swerve module:
