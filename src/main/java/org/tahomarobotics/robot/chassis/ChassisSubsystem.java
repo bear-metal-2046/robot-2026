@@ -131,8 +131,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
                 ChassisConstants.getModuleConfig(FRONT_RIGHT_MODULE),
                 ChassisConstants.getModuleConfig(BACK_LEFT_MODULE),
                 ChassisConstants.getModuleConfig(BACK_RIGHT_MODULE));
-
-
     }
 
     ChassisSubsystem(DeviceConstructor<TalonFX> driveMotorConstructor,
@@ -560,7 +558,7 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         ChassisSpeeds speeds = state.Speeds;
 
         // Calculate total velocity using the Pythagorean theorem
-        LinearVelocity totalVelocity = MetersPerSecond.of(Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond))   ;
+        LinearVelocity totalVelocity = MetersPerSecond.of(Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond));
 
         return totalVelocity;
     }
@@ -597,7 +595,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     private final SwerveRequest.SysIdSwerveTranslation sysIdTranslation = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains sysIdSteer = new SwerveRequest.SysIdSwerveSteerGains();
     private final SwerveRequest.SysIdSwerveRotation sysIdRotation = new SwerveRequest.SysIdSwerveRotation();
-
 
     private void driveVoltageControl(Voltage volts) {
         drivetrain.setControl(sysIdTranslation.withVolts(volts));
@@ -739,7 +736,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         return totalCurrent;
     }
 
-
     public void setSupplyCurrentLimitEnabled(boolean enabled) {
         for (SwerveModule<TalonFX, TalonFX, CANcoder> module : drivetrain.getModules()) {
             CurrentLimitsConfigs lowerCurrentLimitsConfigDrive = new CurrentLimitsConfigs();
@@ -788,7 +784,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         });
         return protectedTrigger;
     }
-
 
     public void logTrenchRegions() {
         double speedMagnitude = Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond);

@@ -91,7 +91,6 @@ public class SwerveDriveLimiter {
             //set the speed of this module to what the previous speed was plus the change in speed (scaled)
         }
 
-
         prevStates = limited;
         SwerveDriveKinematics.desaturateWheelSpeeds(prevStates,ChassisConstants.MAX_LINEAR_VELOCITY);
         //Set the "previous" states to what they are now. Those states will get desaturated by default in

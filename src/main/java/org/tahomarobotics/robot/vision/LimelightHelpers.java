@@ -630,8 +630,6 @@ public class LimelightHelpers {
             pythonOutput = new double[0];
             pipelineType = "";
         }
-
-
     }
 
     /**
@@ -645,7 +643,6 @@ public class LimelightHelpers {
         public double distToCamera = 0;
         public double distToRobot = 0;
         public double ambiguity = 0;
-
 
         public RawFiducial(int id, double txnc, double tync, double ta, double distToCamera, double distToRobot, double ambiguity) {
             this.id = id;
@@ -723,7 +720,6 @@ public class LimelightHelpers {
         public double corner2_Y = 0;
         public double corner3_X = 0;
         public double corner3_Y = 0;
-
 
         public RawDetection(int classId, double txnc, double tync, double ta, 
             double corner0_X, double corner0_Y, 
@@ -844,7 +840,6 @@ public class LimelightHelpers {
             }
         }
     }
-
 
     private static ObjectMapper mapper;
 
@@ -1183,7 +1178,6 @@ public class LimelightHelpers {
         return getLimelightNTTableEntry(tableName, entryName).getDoubleArray(new double[0]);
     }
 
-
     public static String getLimelightNTString(String tableName, String entryName) {
         return getLimelightNTTableEntry(tableName, entryName).getString("");
     }
@@ -1191,9 +1185,6 @@ public class LimelightHelpers {
     public static String[] getLimelightNTStringArray(String tableName, String entryName) {
         return getLimelightNTTableEntry(tableName, entryName).getStringArray(new String[0]);
     }
-
-
-    /////
 
     /**
      * Does the Limelight have a valid target?
@@ -1686,7 +1677,6 @@ public class LimelightHelpers {
     public static void setStreamMode_PiPSecondary(String limelightName) {
         setLimelightNTDouble(limelightName, "stream", 2);
     }
-
 
     /**
      * Sets the crop window for the camera. The crop window in the UI must be completely open.

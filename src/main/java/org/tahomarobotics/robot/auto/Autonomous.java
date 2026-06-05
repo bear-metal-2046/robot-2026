@@ -175,7 +175,6 @@ public class Autonomous {
     
     //Auto path helpers
 
-
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)
             .raceWith(collector.autoZeroCollectorCommand().andThen(collector.deploy())

@@ -142,7 +142,6 @@ public class CollectorSimulation extends AbstractSimulation {
             return;
         }
 
-
         // update collector roller simulation
         leftRollerMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
         rollerSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
@@ -166,7 +165,6 @@ public class CollectorSimulation extends AbstractSimulation {
             double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
             collectorVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
         }
-
 
         // update collector pivot simulation
         leftPivotMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());

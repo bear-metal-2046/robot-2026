@@ -132,7 +132,6 @@ public class OI {
         // Bottom Left D-Pad - Eject Collector + Hopper + Indexer
         driverController.pov(235).whileTrue(collector.eject().alongWith(hopper.eject()).alongWith(indexer.eject()));
 
-
         // X key - to X the wheels
         driverController.x().whileTrue(chassis.xSwerve());
 
@@ -165,7 +164,6 @@ public class OI {
         AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::clearDefaultCommand);
         CommandScheduler.getInstance().getActiveButtonLoop().clear();
         CommandScheduler.getInstance().cancelAll();
-
 
         SignalLogger.setPath("/home/lvuser/logs");
         driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));

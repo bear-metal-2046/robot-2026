@@ -43,7 +43,6 @@ public class Collector implements CollectorIF {
     private final Trigger isIdle;
     private final Trigger isDeployed;
 
-
     public Collector() {
         this(new CollectorSubsystem());
     }
@@ -107,7 +106,6 @@ public class Collector implements CollectorIF {
     public Command disableFastCollect() {
         return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }
-
 
     public Trigger isCollecting() {
         return isCollecting;

@@ -121,7 +121,6 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         rightCurrent = rightShooterMotor.getSupplyCurrent();
         rightVoltage = rightShooterMotor.getMotorVoltage();
 
-
         // left motor status signals
         leftCurrent = leftShooterMotor.getSupplyCurrent();
         leftVoltage = leftShooterMotor.getMotorVoltage();
