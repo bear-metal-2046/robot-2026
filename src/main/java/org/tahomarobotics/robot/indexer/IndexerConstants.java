@@ -65,7 +65,7 @@ public class IndexerConstants {
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
-    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(40);
+    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(35);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
     // System Check Currents

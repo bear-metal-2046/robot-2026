@@ -114,8 +114,8 @@ public class ChassisConstants {
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
         static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(39);
-        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(60);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(37.5);
+        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(50);
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
@@ -126,9 +126,9 @@ public class ChassisConstants {
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(60))
+                        .withSupplyCurrentLimit(Amps.of(50))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(60))); // default
+                        .withSupplyCurrentLowerLimit(Amps.of(50))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
