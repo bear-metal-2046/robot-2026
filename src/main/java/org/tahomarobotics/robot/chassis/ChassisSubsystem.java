@@ -239,27 +239,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         double limitedTranslationSpeed = translationAccelerationLimiter.calculate(totalVel);
         double translationScale = Math.abs(totalVel) > 0 ? limitedTranslationSpeed / totalVel : 1;
         
-        double limitedRotationSpeed = rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond);
-        double rotationScale = Math.abs(speeds.omegaRadiansPerSecond) > 0 ? limitedRotationSpeed / speeds.omegaRadiansPerSecond : 1;
-        
-        // Power budget: when both axes are being limited, scale rotation down by ~20-30%
-        // This prevents power thrashing while keeping rotation responsive
-        boolean isTranslationLimited = translationScale < 0.99;
-        boolean isRotationLimited = rotationScale < 0.99;
-        
-        double rotationScaleFactor = 1.0;
-        if (isTranslationLimited && isRotationLimited) {
-            // Both hitting limits - reduce rotation to manage power draw
-            rotationScaleFactor = 0.75;  // Allow 75% of limited rotation when power is tight
-        }
+        // No acceleration limiting on rotation - steer motors have much lower power requirements
+        // and the current limits (60A) will prevent any dangerous current spikes
+        double rotationSpeed = speeds.omegaRadiansPerSecond;
         
         LinearVelocity limitedTranslationXSpeed = MetersPerSecond.of(speeds.vxMetersPerSecond * translationScale);
         LinearVelocity limitedTranslationYSpeed = MetersPerSecond.of(speeds.vyMetersPerSecond * translationScale);
-        AngularVelocity limitedRotationSpeedFinal = RadiansPerSecond.of(limitedRotationSpeed * rotationScaleFactor);
+        AngularVelocity limitedRotationSpeedFinal = RadiansPerSecond.of(rotationSpeed);
         
         Logger.recordOutput("Chassis/Translation Acceleration Limiter Value", translationAccelerationLimiter.lastValue());
         Logger.recordOutput("Chassis/Rotation Acceleration Limiter Value", rotationAccelerationLimiter.lastValue());
-        Logger.recordOutput("Chassis/Rotation Scale Factor", rotationScaleFactor);
         return new ChassisSpeeds(limitedTranslationXSpeed, limitedTranslationYSpeed, limitedRotationSpeedFinal);
     }
 
