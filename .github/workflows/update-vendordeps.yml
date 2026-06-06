@@ -113,7 +113,7 @@ jobs:
 
           if [ ${#STALE[@]} -gt 0 ]; then
             echo "stale=true" >> $GITHUB_OUTPUT
-            STALE_LIST=$(IFS=", "; echo "${STALE[*]}")
+            STALE_LIST=$(IFS=$', '; echo "${STALE[*]}")
             echo "stale_list=$STALE_LIST" >> $GITHUB_OUTPUT
             printf "%s\n" "${STALE_URLS[@]}" > /tmp/stale_urls.txt
           else
@@ -223,10 +223,6 @@ jobs:
             **LimelightHelpers:** ${{ steps.check-limelight.outputs.limelight_status == 'stale' && format('v{0} → v{1}', steps.check-limelight.outputs.limelight_local, steps.check-limelight.outputs.limelight_upstream) || 'up to date' }}
 
             Please review the changes, verify the robot code still builds, and check changelogs for breaking API changes before merging.
-
-            > ⚠️ This PR was opened automatically. Always review updates manually.
-
-            *Opened automatically by the vendordep check workflow.*
           branch: bot/vendordep-updates
           labels: vendordep-update
           delete-branch: true
