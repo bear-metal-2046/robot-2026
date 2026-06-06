@@ -6,45 +6,48 @@ on:
     branches:
       - 411-story-add-github-workflow-to-update-vendordeps-and-limelighthelpers-versions
   schedule:
-    # Runs every Monday at 9:00 AM UTC
     - cron: "0 9 * * 1"
-  workflow_dispatch: # Allow manual runs
+  workflow_dispatch:
+
+# Required permissions for creating PRs and Issues
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
 
 jobs:
   check-vendordeps:
     name: Check vendordep versions
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
- 
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      - name: Set Today's Date Env
+        run: echo "TODAY=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
+
       - name: Check vendordep versions
         id: check
         run: |
           set -euo pipefail
- 
           STALE=()
           STALE_URLS=()
           ERRORS=()
           REPORT=""
 
-          # Mirrors the VS Code extension's isNewerVersion() — semver-aware comparison
           is_newer_version() {
             local upstream="$1"
             local local_ver="$2"
-            # Returns 0 (true) if upstream > local
-            printf '%s\n%s\n' "$local_ver" "$upstream" \
-              | sort -V \
-              | tail -n1 \
-              | grep -qx "$upstream"
-            # Guard against equal versions matching
+            printf '%s\n%s\n' "$local_ver" "$upstream" | sort -V | tail -n1 | grep -qx "$upstream"
             [ "$upstream" != "$local_ver" ]
           }
 
@@ -54,7 +57,6 @@ jobs:
             name=$(jq -r '.name' "$file" 2>/dev/null || echo "UNKNOWN")
             local local_version
             local_version=$(jq -r '.version' "$file" 2>/dev/null || echo "PARSE_ERROR")
-            # Read the self-referential URL the extension uses — no hardcoded list needed
             local json_url
             json_url=$(jq -r '.jsonUrl // ""' "$file" 2>/dev/null || echo "")
 
@@ -64,7 +66,7 @@ jobs:
             fi
 
             if [ -z "$json_url" ] || [ "$json_url" = "null" ]; then
-              REPORT+="⏭️ **$name** — no \`jsonUrl\` field, skipping (update manually)\n"
+              REPORT="${REPORT}⏭️ **$name** — no \`jsonUrl\` field, skipping\n"
               return
             fi
 
@@ -85,19 +87,17 @@ jobs:
             if is_newer_version "$upstream_version" "$local_version"; then
               STALE+=("$name")
               STALE_URLS+=("$json_url")
-              REPORT+="⚠️ **$name** — local: \`$local_version\` → upstream: \`$upstream_version\`\n"
+              REPORT="${REPORT}⚠️ **$name** — local: \`$local_version\` → upstream: \`$upstream_version\`\n"
             else
-              REPORT+="✅ **$name** — \`$local_version\` is up to date\n"
+              REPORT="${REPORT}✅ **$name** — \`$local_version\` is up to date\n"
             fi
           }
 
-          # Scan all vendordep JSON files automatically — no hardcoded list
           for file in vendordeps/*.json; do
             [ -f "$file" ] || continue
             check_vendordep "$file"
           done
 
-          # --- Build summary ---
           echo -e "$REPORT" >> $GITHUB_STEP_SUMMARY
 
           if [ ${#ERRORS[@]} -gt 0 ]; then
@@ -106,9 +106,11 @@ jobs:
             for err in "${ERRORS[@]}"; do
               echo "- $err" >> $GITHUB_STEP_SUMMARY
             done
+            echo "has_errors=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_errors=false" >> $GITHUB_OUTPUT
           fi
 
-          # Save stale URLs as newline-delimited for the update step
           if [ ${#STALE[@]} -gt 0 ]; then
             echo "stale=true" >> $GITHUB_OUTPUT
             STALE_LIST=$(IFS=", "; echo "${STALE[*]}")
@@ -122,11 +124,8 @@ jobs:
         id: check-limelight
         run: |
           set -euo pipefail
-
-          # Find LimelightHelpers.java — check common locations
           LOCAL_FILE=""
-          for candidate in \
-            "src/main/java/org/tahomarobotics/robot/vision/LimelightHelpers.java"; do
+          for candidate in "src/main/java/org/tahomarobotics/robot/vision/LimelightHelpers.java"; do
             if [ -f "$candidate" ]; then
               LOCAL_FILE="$candidate"
               break
@@ -139,27 +138,17 @@ jobs:
             exit 0
           fi
 
-          # Extract local version from the comment header: //LimelightHelpers v1.14 (...)
-          LOCAL_VERSION=$(grep -m1 '//LimelightHelpers v' "$LOCAL_FILE" \
-            | sed 's|.*//LimelightHelpers v\([0-9][0-9.]*\).*|\1|' || echo "")
- 
+          LOCAL_VERSION=$(grep -m1 '//LimelightHelpers v' "$LOCAL_FILE" | sed 's|.*//LimelightHelpers v\([0-9][0-9.]*\).*|\1|' || echo "")
           if [ -z "$LOCAL_VERSION" ]; then
             echo "limelight_status=parse_error" >> $GITHUB_OUTPUT
             echo "⚠️ **LimelightHelpers** — could not parse version from local file" >> $GITHUB_STEP_SUMMARY
             exit 0
           fi
 
-          # Use GitHub API to get latest release tag and download URL for LimelightHelpers.java
-          RELEASE_JSON=$(curl -fsSL --max-time 10 \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/LimelightVision/limelightlib-wpijava/releases/latest")
-
+          RELEASE_JSON=$(curl -fsSL --max-time 10 -H "Accept: application/vnd.github+json" "https://api.github.com/repos/LimelightVision/limelightlib-wpijava/releases/latest")
           UPSTREAM_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
-          # Tags are like "v1.14" or "V1.14" — strip the leading v/V
           UPSTREAM_VERSION=$(echo "$UPSTREAM_TAG" | sed 's/^[vV]//')
-
-          DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r \
-            '.assets[] | select(.name == "LimelightHelpers.java") | .browser_download_url')
+          DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name == "LimelightHelpers.java") | .browser_download_url')
 
           if [ -z "$UPSTREAM_VERSION" ] || [ "$UPSTREAM_VERSION" = "null" ]; then
             echo "limelight_status=fetch_error" >> $GITHUB_OUTPUT
@@ -167,13 +156,7 @@ jobs:
             exit 0
           fi
 
-          echo "Local version:    $LOCAL_VERSION"
-          echo "Upstream version: $UPSTREAM_VERSION"
-
-          # Semver-aware comparison (same approach as vendordep check)
-          NEWER=$(printf '%s\n%s\n' "$LOCAL_VERSION" "$UPSTREAM_VERSION" \
-            | sort -V | tail -n1)
-
+          NEWER=$(printf '%s\n%s\n' "$LOCAL_VERSION" "$UPSTREAM_VERSION" | sort -V | tail -n1)
           if [ "$NEWER" = "$UPSTREAM_VERSION" ] && [ "$UPSTREAM_VERSION" != "$LOCAL_VERSION" ]; then
             echo "limelight_status=stale" >> $GITHUB_OUTPUT
             echo "limelight_local=$LOCAL_VERSION" >> $GITHUB_OUTPUT
@@ -197,9 +180,7 @@ jobs:
       - name: Update LimelightHelpers.java if stale
         if: steps.check-limelight.outputs.limelight_status == 'stale'
         run: |
-          curl -fsSL \
-            "${{ steps.check-limelight.outputs.limelight_download }}" \
-            -o "${{ steps.check-limelight.outputs.limelight_file }}"
+          curl -fsSL "${{ steps.check-limelight.outputs.limelight_download }}" -o "${{ steps.check-limelight.outputs.limelight_file }}"
           echo "Updated LimelightHelpers.java to v${{ steps.check-limelight.outputs.limelight_upstream }}"
 
       - name: Open PR with updated dependencies
@@ -210,14 +191,12 @@ jobs:
           title: "Dependency updates — ${{ env.TODAY }}"
           body: |
             ## Dependency updates available
-
             The weekly check found updates for the following:
 
             **Vendordeps:** ${{ steps.check.outputs.stale_list || 'none' }}
             **LimelightHelpers:** ${{ steps.check-limelight.outputs.limelight_status == 'stale' && format('v{0} → v{1}', steps.check-limelight.outputs.limelight_local, steps.check-limelight.outputs.limelight_upstream) || 'up to date' }}
 
-            Please review the changes, verify the robot code still builds, and check
-            changelogs for breaking API changes before merging.
+            Please review the changes, verify the robot code still builds, and check changelogs for breaking API changes before merging.
 
             > ⚠️ This PR was opened automatically. Always review updates manually.
 
@@ -227,19 +206,18 @@ jobs:
           delete-branch: true
 
       - name: Open issue on fetch/parse errors
-        if: steps.check.outputs.stale == 'false'
+        if: always() && steps.check.outputs.has_errors == 'true'
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs');
             const summaryContent = fs.readFileSync(process.env.GITHUB_STEP_SUMMARY, 'utf8');
             if (!summaryContent.includes('Errors')) return;
- 
             const today = new Date().toISOString().split('T')[0];
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `[Vendordeps] Check errors — ${today}`,
-              body: `The weekly vendordep check encountered errors fetching or parsing one or more upstream URLs.\n\nSee the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details.\n\n*Opened automatically by the vendordep check workflow.*`,
+              body: `The weekly vendordep check encountered errors fetching or parsing one or more upstream URLs.\n\nSee the [workflow run](${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}) for details.\n\n*Opened automatically by the vendordep check workflow.*`,
               labels: ['vendordep-update'],
             });
