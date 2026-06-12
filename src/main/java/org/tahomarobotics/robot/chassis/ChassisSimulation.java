@@ -42,8 +42,13 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.ctre.phoenix6.swerve.SwerveModule;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class ChassisSimulation extends AbstractSimulation {
 
@@ -55,6 +60,8 @@ public class ChassisSimulation extends AbstractSimulation {
     private final SwerveDriveSimulation driveSimulation;
     private final GyroSimulation gyroSimulation;
     private final Consumer<Pose2d> poseResetter;
+
+    private final Translation2d[] moduleOffsets;
 
     public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules, Consumer<Pose2d> poseResetter) {
         super("Chassis Simulation", Rate.FAST);
@@ -72,8 +79,30 @@ public class ChassisSimulation extends AbstractSimulation {
                     modules[i].getEncoder().getSimState()));
         }
 
+        moduleOffsets = Arrays.stream(modules)
+            .map(module -> {
+                SwerveModulePosition modulePosition = module.getPosition(false);
+                return new Translation2d(modulePosition.distanceMeters, modulePosition.angle);
+            }).toArray(Translation2d[]::new);
+
         gyroSimState = pigeon2.getSimState();
         gyroSimulation = driveSimulation.getGyroSimulation();
+    }
+
+    public Supplier<Translation2d[]> getModuleOffsetsSupplier() {
+        return () -> moduleOffsets;
+    }
+
+    public Supplier<Pose2d> getSimulatedDriveTrainPose() {
+        return () -> driveSimulation.getSimulatedDriveTrainPose();
+    }
+
+    public Supplier<ChassisSpeeds> getDriveTrainSimulatedChassisSpeedsFieldRelative() {
+        return () -> driveSimulation.getDriveTrainSimulatedChassisSpeedsFieldRelative();
+    }
+
+    public void setSimulationWorldPose(Pose2d robotPose) {
+        driveSimulation.setSimulationWorldPose(robotPose);
     }
 
     /**

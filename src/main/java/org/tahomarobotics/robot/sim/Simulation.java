@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.sim;
 
 import org.ironmaple.simulation.SimulatedArena;
+import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
@@ -40,7 +41,9 @@ import static edu.wpi.first.units.Units.*;
 import java.util.Optional;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.units.measure.Time;
@@ -71,6 +74,8 @@ public class Simulation {
     private final FuelIntakeSimulation fuelIntakeSimulation;
     private final ShooterGamePieceSimulation shooterGamePieceSimulation;
     private final HopperGamePieceSimulation hopperGamePieceSimulation;
+
+    private final RobotBumpSim robotBumpSim;
 
     // Alliance change detection
     private Optional<Alliance> lastAlliance = Optional.empty();
@@ -138,6 +143,9 @@ public class Simulation {
                 )
             ).ignoringDisable(true)
         );
+
+        // Set up realistic bump simulation
+        robotBumpSim = new RobotBumpSim(chassisSimulation.getModuleOffsetsSupplier().get());
     }
 
     public void resetFieldForAuto() {
@@ -167,6 +175,17 @@ public class Simulation {
         hopperGamePieceSimulation.periodic(subFrame);
         shooterGamePieceSimulation.periodic(subFrame);
         gamePieceSimulation.periodic(subFrame);
+
+        Pose2d simPose = chassisSimulation.getSimulatedDriveTrainPose().get();
+        ChassisSpeeds fieldRelativeSpeeds = chassisSimulation.getDriveTrainSimulatedChassisSpeedsFieldRelative().get();
+
+        Pose3d simPose3d = robotBumpSim.update(simPose, fieldRelativeSpeeds, 10);
+        Logger.recordOutput("Chassis/Robot Pose with Bump Sim", simPose3d);
+
+        // When on the ramp, override MapleSim's pose so the robot physically slides back instead of the correction being purely visual
+        if (robotBumpSim.isOnRamp()) {
+            chassisSimulation.setSimulationWorldPose(robotBumpSim.getSimWorldPose(simPose));
+        }
     }
 
 
