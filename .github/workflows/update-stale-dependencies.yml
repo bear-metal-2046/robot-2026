@@ -1,4 +1,4 @@
-name: Check vendordeps for updates
+name: Update Stale Dependencies
 
 on:
   # Temporary trigger for testing
@@ -6,7 +6,7 @@ on:
     branches:
       - 411-story-add-github-workflow-to-update-vendordeps-and-limelighthelpers-versions
   schedule:
-    - cron: "0 9 * * 1"
+    - cron: "0 8 * * *"
   workflow_dispatch:
 
 # Required permissions for creating PRs and Issues
@@ -217,7 +217,7 @@ jobs:
             ## Dependency updates available
             ${{ steps.build.outcome == 'failure' && '> ❌ **Build failed after updating dependencies.** Manual intervention required before merging.' || '' }}
 
-            The weekly check found updates for the following:
+            The daily check found updates for the following:
 
             **Vendordeps:** ${{ steps.check.outputs.stale_list || 'none' }}
             **LimelightHelpers:** ${{ steps.check-limelight.outputs.limelight_status == 'stale' && format('v{0} → v{1}', steps.check-limelight.outputs.limelight_local, steps.check-limelight.outputs.limelight_upstream) || 'up to date' }}
