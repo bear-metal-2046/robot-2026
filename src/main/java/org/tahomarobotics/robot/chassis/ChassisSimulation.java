@@ -31,6 +31,7 @@ import org.ironmaple.simulation.motorsims.SimulatedMotorController;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
+import org.tahomarobotics.robot.sim.RobotBumpSim;
 
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -42,7 +43,12 @@ import com.ctre.phoenix6.sim.TalonFXSimState;
 import com.ctre.phoenix6.swerve.SwerveModule;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 
 public class ChassisSimulation extends AbstractSimulation {
@@ -55,6 +61,9 @@ public class ChassisSimulation extends AbstractSimulation {
     private final SwerveDriveSimulation driveSimulation;
     private final GyroSimulation gyroSimulation;
     private final Consumer<Pose2d> poseResetter;
+
+    private final RobotBumpSim robotBumpSim;
+    private final Translation2d[] moduleOffsets;
 
     public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules, Consumer<Pose2d> poseResetter) {
         super("Chassis Simulation", Rate.FAST);
@@ -74,6 +83,16 @@ public class ChassisSimulation extends AbstractSimulation {
 
         gyroSimState = pigeon2.getSimState();
         gyroSimulation = driveSimulation.getGyroSimulation();
+
+        moduleOffsets = Arrays.stream(modules)
+            .map(module -> {
+                SwerveModulePosition modulePosition = module.getPosition(false);
+                return new Translation2d(modulePosition.distanceMeters, modulePosition.angle);
+            }).toArray(Translation2d[]::new);
+        
+        // Set up realistic bump simulation
+        robotBumpSim = new RobotBumpSim(moduleOffsets);
+
     }
 
     /**
@@ -113,9 +132,17 @@ public class ChassisSimulation extends AbstractSimulation {
         gyroSimState.setRawYaw(gyroSimulation.getGyroReading().getDegrees());
         gyroSimState.setAngularVelocityZ(gyroSimulation.getMeasuredAngularVelocity());
 
-        if (subFrame == 0) {
-            Logger.recordOutput("Sim/RobotPosition", driveSimulation.getSimulatedDriveTrainPose());
+        Pose2d simPose = driveSimulation.getSimulatedDriveTrainPose();
+        ChassisSpeeds fieldRelativeSpeeds = driveSimulation.getDriveTrainSimulatedChassisSpeedsFieldRelative();
+
+        Pose3d simPose3d = robotBumpSim.update(simPose, fieldRelativeSpeeds, 10);
+
+        // When on the ramp, override MapleSim's pose so the robot physically slides back instead of the correction being purely visual
+        if (robotBumpSim.isOnRamp()) {
+            driveSimulation.setSimulationWorldPose(robotBumpSim.getSimWorldPose(simPose));
         }
+
+        Logger.recordOutput("Sim/RobotPosition", simPose3d);
     }
 
     public void resetPose(Pose2d pose) {

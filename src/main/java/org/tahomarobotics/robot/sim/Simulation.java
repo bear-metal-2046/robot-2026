@@ -169,7 +169,6 @@ public class Simulation {
         gamePieceSimulation.periodic(subFrame);
     }
 
-
     public void bindControls(CommandXboxController driverController) {
         driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));
     }
