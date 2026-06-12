@@ -1,10 +1,6 @@
 name: Update Stale Dependencies
 
 on:
-  # Temporary trigger for testing
-  push:
-    branches:
-      - 411-story-add-github-workflow-to-update-vendordeps-and-limelighthelpers-versions
   schedule:
     - cron: "0 8 * * *"
   workflow_dispatch:
