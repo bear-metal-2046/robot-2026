@@ -24,7 +24,6 @@ This project contains robot code for 2046's 2026 competition robots, Bearodactyl
 
 ## Getting Started
 After cloning, follow the steps below to set up the project for the first time:
-- [ ] Download and install Eclipse Temurin JDK 17
 - [ ] Open the repository in 2026 WPILib VS Code
 - [ ] Unzip the latest AdvantageScope assets from [the releases page](https://github.com/bear-metal-2046/robot-2026/releases) to the user assets folder
 
