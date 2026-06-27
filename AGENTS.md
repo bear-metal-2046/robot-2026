@@ -45,8 +45,8 @@ This is a FRC (FIRST Robotics Competition) 2025 robot codebase for team "Bear Me
 - **Autonomous.java** - Autonomous mode routines and path following
 - **Subsystem Pattern** - Each major robot mechanism is a separate subsystem:
   - `chassis/` - Drivetrain with swerve drive
-  - `windmill/` - Arm and elevator system
-  - `endeffector/` - unknown mechanism with one motor
+  - `vision/` - Vision system
+  - `shooter/` - Drum shooter with hood
 
 ### Key Patterns
 - **Command-based Framework** - Uses WPILib's command system for robot actions
