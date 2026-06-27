@@ -325,9 +325,7 @@ public void setTrajectory(Trajectory trajectory) {
 ## Documentation Standards
 
 ### JavaDoc Requirements
-- **All public classes** must have class-level JavaDoc
-- **All public methods** must have method-level JavaDoc
-- **Complex private methods** should have JavaDoc
+- Complex methods should have JavaDoc
 
 ```java
 /**
