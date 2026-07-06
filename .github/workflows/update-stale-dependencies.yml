@@ -1,6 +1,9 @@
 name: Update Stale Dependencies
 
 on:
+  push:
+    branches:
+      411-story-add-github-workflow-to-update-vendordeps-and-limelighthelpers-versions
   schedule:
     - cron: "0 8 * * *"
   workflow_dispatch:
@@ -12,8 +15,8 @@ permissions:
   issues: write
 
 jobs:
-  check-vendordeps:
-    name: Check vendordep versions
+  check-dependencies:
+    name: Check dependency versions
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -31,7 +34,7 @@ jobs:
       - name: Set Today's Date Env
         run: echo "TODAY=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
 
-      - name: Check vendordep versions
+      - name: Check dependency versions
         id: check
         run: |
           set -euo pipefail
@@ -47,7 +50,7 @@ jobs:
             [ "$upstream" != "$local_ver" ]
           }
 
-          check_vendordep() {
+          check_dependencies() {
             local file="$1"
             local name
             name=$(jq -r '.name' "$file" 2>/dev/null || echo "UNKNOWN")
@@ -91,7 +94,7 @@ jobs:
 
           for file in vendordeps/*.json; do
             [ -f "$file" ] || continue
-            check_vendordep "$file"
+            check_dependencies "$file"
           done
 
           echo -e "$REPORT" >> $GITHUB_STEP_SUMMARY
@@ -165,11 +168,11 @@ jobs:
             echo "✅ **LimelightHelpers** — \`$LOCAL_VERSION\` is up to date" >> $GITHUB_STEP_SUMMARY
           fi
 
-      - name: Update stale vendordeps via Gradle
+      - name: Update stale dependencies via Gradle
         if: steps.check.outputs.stale == 'true'
         run: |
           while IFS= read -r url; do
-            echo "Updating vendordep from: $url"
+            echo "Updating dependency from: $url"
             ./gradlew vendordep --url="$url"
           done < /tmp/stale_urls.txt
 
@@ -215,11 +218,11 @@ jobs:
 
             The daily check found updates for the following:
 
-            **Vendordeps:** ${{ steps.check.outputs.stale_list || 'none' }}
+            **Dependencies:** ${{ steps.check.outputs.stale_list || 'none' }}
             **LimelightHelpers:** ${{ steps.check-limelight.outputs.limelight_status == 'stale' && format('v{0} → v{1}', steps.check-limelight.outputs.limelight_local, steps.check-limelight.outputs.limelight_upstream) || 'up to date' }}
 
             Please review the changes, verify the robot code still builds, and check changelogs for breaking API changes before merging.
-          branch: bot/vendordep-updates
+          branch: bot/dependency-updates
           base: main
-          labels: vendordep-update
+          labels: dependency-update
           delete-branch: true
