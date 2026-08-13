@@ -23,27 +23,29 @@
  */
 package org.tahomarobotics.robot.auto;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotState;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import java.util.ArrayList;
+
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
+import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
-import org.tahomarobotics.robot.chassis.Chassis;
 import org.tinylog.Logger;
+
 import com.pathplanner.lib.util.FlippingUtil;
 
-import java.util.ArrayList;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
@@ -73,7 +75,7 @@ public class Autonomous {
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
         firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
-        firstPathChooser.addOption("MT 1st", "NEW First Swipe MT");
+        firstPathChooser.addOption("MT 1st", "New First Swipe MT");
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
