@@ -106,16 +106,16 @@ public class ChassisConstants {
                         Units.rotationsPerMinuteToRadiansPerSecond(7530), 1);
 
         public static final LinearVelocity MAX_LINEAR_VELOCITY = MetersPerSecond
-                        .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * (WHEEL_RADIUS.in(Meters)));
+                        .of(DRIVE_MOTOR.withReduction(DRIVE_GEAR_RATIO).getSpeed(0, 12.0) * 0.5 * (WHEEL_RADIUS.in(Meters)));
         public static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(2.0);
 
         private static final SwerveModuleConstants.DriveMotorArrangement DRIVE_MOTOR_TYPE = SwerveModuleConstants.DriveMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerMotorArrangement STEER_MOTOR_TYPE = SwerveModuleConstants.SteerMotorArrangement.TalonFX_Integrated;
         private static final SwerveModuleConstants.SteerFeedbackType STEER_FEEDBACK_TYPE = SwerveModuleConstants.SteerFeedbackType.FusedCANcoder;
 
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(80);
-        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(37.5);
-        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(50);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT_AUTO = Amps.of(30);
+        static final Current DRIVE_SUPPLY_CURRENT_LIMIT = Amps.of(20.5);
+        static final Current STEER_SUPPLY_CURRENT_LIMIT = Amps.of(20);
 
         private static final TalonFXConfiguration DRIVE_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
@@ -126,9 +126,9 @@ public class ChassisConstants {
                 .withMotorOutput(new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake));
         private static final TalonFXConfiguration STEER_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withCurrentLimits(new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(Amps.of(50))
+                        .withSupplyCurrentLimit(Amps.of(20))
                         .withSupplyCurrentLowerTime(Seconds.of(0.1))
-                        .withSupplyCurrentLowerLimit(Amps.of(50))); // default
+                        .withSupplyCurrentLowerLimit(Amps.of(20))); // default
         private static final CANcoderConfiguration CANCODER_CONFIG = new CANcoderConfiguration();
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(10);
