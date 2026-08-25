@@ -65,13 +65,13 @@ public class VisionSubsystem extends AbstractSubsystem {
 
     private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
         return switch (Identity.getIdentity()) {
-            case BEARODACTYL, SIMULATION -> new Limelight[] {
+            case BEARODACTYL -> new Limelight[] {
                 new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
             };
-            case HINDENBEARG_MK2 -> new Limelight[] {
-                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier)
-//                new Limelight(VisionConstants.LEFT_HINDENBEARG_CAMERA, chassisHeadingSupplier),
-//                new Limelight(VisionConstants.RIGHT_HINDENBEARG_CAMERA, chassisHeadingSupplier)
+            case HINDENBEARG_MK2, SIMULATION -> new Limelight[] {
+                new Limelight(VisionConstants.ANGLED_HINDENBEARG_CAMERA, chassisHeadingSupplier),
+                new Limelight(VisionConstants.LEFT_HINDENBEARG_CAMERA, chassisHeadingSupplier),
+                new Limelight(VisionConstants.RIGHT_HINDENBEARG_CAMERA, chassisHeadingSupplier)
             };
         };
     }
