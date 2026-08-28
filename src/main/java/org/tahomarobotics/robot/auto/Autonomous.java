@@ -48,6 +48,7 @@ import java.util.ArrayList;
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
+    private static final String ENGIN_NERDS_AUTO_NAME = "2337 auto";
 
     final SendableChooser<String> firstPathChooser = new SendableChooser<>();
     final SendableChooser<String> secondPathChooser = new SendableChooser<>();
@@ -73,6 +74,7 @@ public class Autonomous {
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
         firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
+        firstPathChooser.addOption("2337 auto", ENGIN_NERDS_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -144,6 +146,9 @@ public class Autonomous {
         }
         else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
             return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
+        }
+        else if (firstPathChooser.getSelected() == ENGIN_NERDS_AUTO_NAME) {
+             return bootlegEnginerdsAuto(sideChooser.getSelected());
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
@@ -244,6 +249,19 @@ public class Autonomous {
 
         return new AutoPath(name, compatibleAuto, startingPoints, pathPoses);
     }
+
+    private AutoPath bootlegEnginerdsAuto(boolean mirrored) {
+        String name = "Enginerds auto";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        Command enginNerdsAuto = Commands.sequence(
+            startToShoot("Enginerds auto", startingPoints, pathPoses, true,3.0)).withName(name)
+                    .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+            
+        return new AutoPath(name, enginNerdsAuto, startingPoints, pathPoses);
+    }
+
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
         Command aimShooter = shooter.aimShooter(chassis::getSOTMAdjustedPose, chassis::getPose);
