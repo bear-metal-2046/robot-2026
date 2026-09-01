@@ -48,7 +48,7 @@ import java.util.ArrayList;
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
-    private static final String ENGIN_NERDS_AUTO_NAME = "2337 auto";
+    private static final String ENGIN_NERDS_AUTO_NAME = "Enginerds auto";
 
     final SendableChooser<String> firstPathChooser = new SendableChooser<>();
     final SendableChooser<String> secondPathChooser = new SendableChooser<>();
@@ -74,7 +74,7 @@ public class Autonomous {
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
         firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
-        firstPathChooser.addOption("2337 auto", ENGIN_NERDS_AUTO_NAME);
+        firstPathChooser.addOption("Enginerds Auto", ENGIN_NERDS_AUTO_NAME);
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -170,7 +170,7 @@ public class Autonomous {
         }
 
         boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
-
+        
         Pose2d[] poses = auto.pathPoses().stream()
             .map(p -> isRed ? FlippingUtil.flipFieldPose(p) : p)
             .toArray(Pose2d[]::new);
