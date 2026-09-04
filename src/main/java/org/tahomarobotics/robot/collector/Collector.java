@@ -104,18 +104,6 @@ public class Collector implements CollectorIF {
             .withName("Tush Push");
     }
 
-        public Command tushPushCurrentControl() {
-        return collector.run(() -> collector.setPivotState(SECOND_PUSH_CURRENT))
-            .alongWith(
-                Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH_CURRENT))
-                .raceWith(Commands.waitSeconds(0.25))
-                .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
-                .finallyDo(() -> collector.setRollerState(IDLE)))
-            .finallyDo(() -> collector.setRollerState(IDLE))
-            .finallyDo(() -> collector.setPivotState(DEPLOYED))
-            .withName("Tush Push");
-    }
-
     public Command disableFastCollect() {
         return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }
