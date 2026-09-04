@@ -29,6 +29,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -88,7 +89,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
         IDLE(new NeutralOut(), RotationsPerSecond.of(0)),
         COLLECTING(new MotionMagicVelocityVoltage(COLLECTING_SPEED), COLLECTING_SPEED),
-        TUSH_PUSH(new MotionMagicVelocityVoltage(TUSH_PUSH_SPEED), TUSH_PUSH_SPEED);
+        TUSH_PUSH(new MotionMagicVelocityVoltage(TUSH_PUSH_SPEED), TUSH_PUSH_SPEED),
+        //Replace with constant later
+        TUSH_PUSH_CURRENT(new TorqueCurrentFOC(60.0), TUSH_PUSH_SPEED);
 
         final ControlRequest controlRequest;
         final AngularVelocity angularVelocity;
@@ -105,7 +108,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         STOWED(new MotionMagicVoltage(STOWED_POSITION), STOWED_POSITION),
         ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
         FIRST_PUSH(new MotionMagicVoltage(FIRST_TUSH_PUSH_POSITION), FIRST_TUSH_PUSH_POSITION),
-        SECOND_PUSH(new MotionMagicVoltage(SECOND_TUSH_PUSH_POSITION), SECOND_TUSH_PUSH_POSITION);
+        SECOND_PUSH(new MotionMagicVoltage(SECOND_TUSH_PUSH_POSITION), SECOND_TUSH_PUSH_POSITION),
+        SECOND_PUSH_CURRENT(new TorqueCurrentFOC(60.0), SECOND_TUSH_PUSH_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;
