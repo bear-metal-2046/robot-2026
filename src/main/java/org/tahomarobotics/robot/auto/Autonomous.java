@@ -41,6 +41,8 @@ import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tinylog.Logger;
+
+import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import java.util.ArrayList;
@@ -159,6 +161,9 @@ public class Autonomous {
         return selected;
     }
 
+    public Command autonInitCommand = new PathPlannerAuto("warmup path").ignoringDisable(true); 
+
+    
     private void logSelectedPath(AutoPath auto) {
         if (auto == null) {
             return;

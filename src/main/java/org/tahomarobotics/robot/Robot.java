@@ -38,6 +38,9 @@ import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
+import com.pathplanner.lib.commands.FollowPathCommand;
+import com.pathplanner.lib.commands.PathfindingCommand;
+
 
 public class Robot extends LoggedRobot {
 
@@ -47,7 +50,7 @@ public class Robot extends LoggedRobot {
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
 
-    boolean scuffedcheck = false;
+    boolean isAutoCreated = false;
 
     Robot() {
         super(Robot.isSimulation() ? 0.002 : 0.02);
@@ -81,14 +84,16 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
+        autoCommand = robotContainer.auto.getAutonomousCommand();
     }
 
     @Override
     public void robotPeriodic() {
 
-        if (!scuffedcheck) {
+        if (!isAutoCreated) {
             autoCommand = robotContainer.auto.getAutonomousCommand();
         }
+
         // downsample high-frequency simulation updates
         if (Robot.isSimulation()) {
             subFrame = ++subFrame % SUB_FRAMES_PER_FRAME;
@@ -103,7 +108,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        scuffedcheck = true;
+        isAutoCreated = true;
         if (autoCommand != null) {
             CommandScheduler.getInstance().schedule(autoCommand);
         }
@@ -121,8 +126,8 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
+        CommandScheduler.getInstance().schedule(robotContainer.auto.autonInitCommand);
         robotContainer.oi.exitTestMode();
-
     }
 
     @Override
