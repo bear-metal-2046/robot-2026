@@ -82,19 +82,12 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
-         robotContainer.auto.firstPathChooser.onChange(path -> {
-             autoCommand = robotContainer.auto.getAutonomousCommand();
-        });
-        robotContainer.auto.secondPathChooser.onChange(path -> {
-            autoCommand = robotContainer.auto.getAutonomousCommand();
-        });
-        robotContainer.auto.thirdPathChooser.onChange(path -> {
-            autoCommand = robotContainer.auto.getAutonomousCommand();
-        });
-        robotContainer.auto.sideChooser.onChange(side -> {
-            autoCommand = robotContainer.auto.getAutonomousCommand();
-        });
-    }
+        autoCommand = robotContainer.auto.getAutonomousCommand();
+
+        robotContainer.auto.firstPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.sideChooser.onChange(side -> refreshAutoCommand());}
 
     @Override
     public void robotPeriodic() {
@@ -113,6 +106,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
+        if (autoCommand == null) autoCommand = robotContainer.auto.getAutonomousCommand();
         if (autoCommand != null) {
             CommandScheduler.getInstance().schedule(autoCommand);
         }
@@ -182,6 +176,10 @@ public class Robot extends LoggedRobot {
         super.close();
         robotContainer.close();
     }
+
+    private void refreshAutoCommand() {
+         autoCommand = robotContainer.auto.getAutonomousCommand();
+         }
 
     public static void main(String... args) {
         // Determine which robot this code is running on before any configs are built.

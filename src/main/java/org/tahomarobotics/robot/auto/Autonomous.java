@@ -162,7 +162,6 @@ public class Autonomous {
     }
 
     public Command autonInitCommand = new PathPlannerAuto("warmup path").ignoringDisable(true); 
-
     
     private void logSelectedPath(AutoPath auto) {
         if (auto == null) {
