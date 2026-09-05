@@ -38,9 +38,6 @@ import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
-import com.pathplanner.lib.commands.FollowPathCommand;
-import com.pathplanner.lib.commands.PathfindingCommand;
-
 
 public class Robot extends LoggedRobot {
 
