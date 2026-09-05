@@ -47,8 +47,6 @@ public class Robot extends LoggedRobot {
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
 
-    boolean isAutoCreated = false;
-
     Robot() {
         super(Robot.isSimulation() ? 0.002 : 0.02);
 
@@ -81,7 +79,6 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
-        autoCommand = robotContainer.auto.getAutonomousCommand();
          robotContainer.auto.firstPathChooser.onChange(path -> {
              autoCommand = robotContainer.auto.getAutonomousCommand();
         });
@@ -113,7 +110,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        isAutoCreated = true;
         if (autoCommand != null) {
             CommandScheduler.getInstance().schedule(autoCommand);
         }
