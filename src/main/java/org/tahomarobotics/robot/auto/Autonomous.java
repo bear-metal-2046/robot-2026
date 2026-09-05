@@ -51,10 +51,10 @@ public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
 
-    final SendableChooser<String> firstPathChooser = new SendableChooser<>();
-    final SendableChooser<String> secondPathChooser = new SendableChooser<>();
-    final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
-    final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
+    public final SendableChooser<String> firstPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> secondPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
+    public final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
 
     private final Chassis chassis;
     private final CollectorIF collector;

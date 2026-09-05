@@ -82,14 +82,22 @@ public class Robot extends LoggedRobot {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
         autoCommand = robotContainer.auto.getAutonomousCommand();
+         robotContainer.auto.firstPathChooser.onChange(path -> {
+             autoCommand = robotContainer.auto.getAutonomousCommand();
+        });
+        robotContainer.auto.secondPathChooser.onChange(path -> {
+            autoCommand = robotContainer.auto.getAutonomousCommand();
+        });
+        robotContainer.auto.thirdPathChooser.onChange(path -> {
+            autoCommand = robotContainer.auto.getAutonomousCommand();
+        });
+        robotContainer.auto.sideChooser.onChange(side -> {
+            autoCommand = robotContainer.auto.getAutonomousCommand();
+        });
     }
 
     @Override
     public void robotPeriodic() {
-
-        if (!isAutoCreated) {
-            autoCommand = robotContainer.auto.getAutonomousCommand();
-        }
 
         // downsample high-frequency simulation updates
         if (Robot.isSimulation()) {
