@@ -47,6 +47,9 @@ public class Robot extends LoggedRobot {
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
 
+    private boolean autoExecutionWarmed = false;
+
+
     Robot() {
         super(Robot.isSimulation() ? 0.002 : 0.02);
 
@@ -127,8 +130,19 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
-        CommandScheduler.getInstance().schedule(robotContainer.auto.autonInitCommand);
         robotContainer.oi.exitTestMode();
+        
+        CommandScheduler.getInstance().schedule(robotContainer.auto.autonInitCommand);
+
+        if (!autoExecutionWarmed) {
+            Command warmup = robotContainer.auto.getAutonomousCommand();
+            if (warmup != null) {
+                // Warm up command graph/pathplanner internals
+                CommandScheduler.getInstance().schedule(warmup);
+                CommandScheduler.getInstance().cancel(warmup);
+            }
+            autoExecutionWarmed = true;
+        }
     }
 
     @Override
