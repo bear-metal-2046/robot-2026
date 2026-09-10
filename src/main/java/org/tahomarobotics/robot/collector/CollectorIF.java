@@ -71,6 +71,8 @@ public interface CollectorIF {
 
     default Trigger isDeployed() {return new Trigger(()-> false);}
 
+    default void bindToShootingTriggers(Trigger... triggers) {}
+
     default CollectorSimulation getSimulation() {
         return null;
     }

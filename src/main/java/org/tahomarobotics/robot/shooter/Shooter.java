@@ -184,6 +184,10 @@ public class Shooter implements ShooterIF {
         return shooter.getHoodAngleSupplier();
     }
 
+    public Trigger isShooting() {
+        return new Trigger(shooter::isShooting);
+    }
+
     public Trigger isPassing() {
         return new Trigger(shooter::isPassing);
     }

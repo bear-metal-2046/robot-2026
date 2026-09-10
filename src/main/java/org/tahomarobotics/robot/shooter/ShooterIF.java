@@ -85,6 +85,10 @@ public interface ShooterIF {
         return () -> Degrees.zero();
     }
 
+    default Trigger isShooting() {
+        return new Trigger(() -> false);
+    }
+
     default Trigger isPassing() {
         return new Trigger(() -> false);
     }

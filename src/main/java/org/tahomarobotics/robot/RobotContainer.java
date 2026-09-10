@@ -110,6 +110,7 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
         hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
+        collector.bindToShootingTriggers(shooter.isShooting().or(shooter.isPassing()));
     }
 
     @Override

@@ -104,6 +104,14 @@ public class Collector implements CollectorIF {
             .withName("Tush Push");
     }
 
+    public void bindToShootingTriggers(Trigger... indexTriggers) {
+        Trigger combinedShootingTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedShootingTrigger = combinedShootingTrigger.or(t);
+        }
+        combinedShootingTrigger.whileTrue(tushPush());
+    }
+
     public Command disableFastCollect() {
         return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }

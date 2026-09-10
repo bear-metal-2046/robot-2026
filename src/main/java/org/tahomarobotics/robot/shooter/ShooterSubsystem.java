@@ -430,6 +430,10 @@ public final class ShooterSubsystem extends AbstractSubsystem {
         CLOSED_LOOP
     }
 
+    public boolean isShooting() {
+        return shooterMode == ShooterMode.SHOOTING;
+    }
+
     public boolean isPassing() {
         return shooterMode == ShooterMode.PASSING;
     }
