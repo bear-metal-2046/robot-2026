@@ -28,6 +28,8 @@ import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+import static edu.wpi.first.units.Units.Seconds;
+
 public class Hopper implements HopperIF {
     private final HopperSubsystem hopper;
     private final Trigger indexingTrigger;
@@ -59,6 +61,13 @@ public class Hopper implements HopperIF {
     public Command collect() {
         return hopper.run(() -> hopper.setState(HopperState.COLLECTING)).finallyDo(this::idleBase)
                 .withName("Hopper collect");
+    }
+
+    public Command halfRotation() {
+        return hopper.run(() -> hopper.setState(HopperState.HALF_ROTATION))
+                .withTimeout(HopperConstants.HOPPER_HALF_ROTATION_TIME.in(Seconds))
+                .finallyDo(this::idleBase)
+                .withName("Hopper half rotation to superstructure");
     }
 
     public Command eject() {

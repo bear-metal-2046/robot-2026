@@ -40,6 +40,10 @@ public interface HopperIF {
         return Commands.none();
     }
 
+    default Command halfRotation() {
+        return Commands.none();
+    }
+
     default Trigger isIndexing() {
         return new Trigger(() -> false);
     }

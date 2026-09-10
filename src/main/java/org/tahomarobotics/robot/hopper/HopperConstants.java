@@ -29,10 +29,12 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Time;
 
 import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.RotationsPerSecond;
 import static edu.wpi.first.units.Units.RotationsPerSecondPerSecond;
+import static edu.wpi.first.units.Units.Seconds;
 
 import org.tahomarobotics.robot.util.Identity;
 
@@ -46,6 +48,9 @@ public class HopperConstants {
     static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(1);
     static final AngularVelocity EJECTING_VELOCITY = RotationsPerSecond.of(-65); // Previous: -30 RPS
     static final AngularVelocity BACKWARDS_SHOT_INDEXING_VELOCITY = RotationsPerSecond.of(15);
+
+    // Time to spin the hopper half a rotation (at COLLECTING_VELOCITY) to push balls partly into the superstructure
+    static final Time HOPPER_HALF_ROTATION_TIME = Seconds.of(0.5);
 
     private static final Current HOPPER_CURRENT_LIMIT = Amps.of(20);
 

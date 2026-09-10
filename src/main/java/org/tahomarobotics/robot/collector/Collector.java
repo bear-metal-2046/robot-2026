@@ -108,6 +108,18 @@ public class Collector implements CollectorIF {
         return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
     }
 
+    /**
+     * @return A trigger that becomes true once the collector has been collecting for the threshold
+     * amount of time, requesting the hopper spin half a rotation to push balls into the superstructure
+     */
+    public Trigger isHopperPushRequested() {
+        return new Trigger(collector::isHopperHalfRotationRequested);
+    }
+
+    public Command clearHopperPulseRequest() {
+        return Commands.runOnce(collector::clearHopperHalfRotationRequest).withName("Clear Hopper Pulse Request");
+    }
+
 
     public Trigger isCollecting() {
         return isCollecting;

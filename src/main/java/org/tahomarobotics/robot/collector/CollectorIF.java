@@ -71,6 +71,12 @@ public interface CollectorIF {
 
     default Trigger isDeployed() {return new Trigger(()-> false);}
 
+    default Trigger isHopperPushRequested() {return new Trigger(()-> false);}
+
+    default Command clearHopperPulseRequest() {
+        return Commands.none();
+    }
+
     default CollectorSimulation getSimulation() {
         return null;
     }
