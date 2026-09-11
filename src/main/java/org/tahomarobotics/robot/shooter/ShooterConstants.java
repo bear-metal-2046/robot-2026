@@ -212,7 +212,7 @@ public class ShooterConstants {
             case SIMULATION:
             case HINDENBEARG_MK2:
             default:
-                SHOOTER_GEAR_RATIO = (26d / 18d) * (24d / 18d); // 36.0 / 30.0
+                SHOOTER_GEAR_RATIO = 36.0 / 30.0;
                 HOOD_GEAR_RATIO = (144.0 / 10.0) * (40.0 / 10.0) * (18.0 / 24.0);
                 SHOOTER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
