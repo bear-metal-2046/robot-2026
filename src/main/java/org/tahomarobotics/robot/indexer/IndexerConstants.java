@@ -40,16 +40,16 @@ import static edu.wpi.first.units.Units.*;
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO;
 
-    // First roller in the indexer to touch the fuel on Bearodactyl
-    static final double INDEXER_FRONT_GEAR_RATIO = (26d / 18d) * (24d / 18d); // Previous: (28d / 14d) * (20d / 18d)
+    // First roller in the indexer to touch the fuel on Hindebearg
+    static final double INDEXER_FRONT_GEAR_RATIO = (15d / 12d) * (20d / 20d); // Previous: (28d / 14d) * (20d / 18d)
 
-    // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Bearodactyl
-    static final double INDEXER_BACK_GEAR_RATIO = (15d / 12d) * (20d / 20d); // Previous: (36d / 18d) * (20d / 18d)
+    // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Hindebearg
+    static final double INDEXER_BACK_GEAR_RATIO = (26d / 18d) * (24d / 18d); // Previous: (36d / 18d) * (20d / 18d)
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(25); // Desired: ~40-45 RPS, Previous: 30 RPS
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(25); // Desired: ~40-45 RPS, Previous: 30 RPS
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40); // Desired: ~40-45 RPS, Previous: 30 RPS
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40); // Desired: ~40-45 RPS, Previous: 30 RPS
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-30); // Previous: -20 RPS
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
