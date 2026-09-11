@@ -98,7 +98,7 @@ public class HopperConstants {
                 case HINDENBEARG_MK2:
                 case SIMULATION:
                 default:
-                        INDEXING_VELOCITY = RotationsPerSecond.of(70); // Desired: ~70-80 RPS, Previous: 35 RPS
+                        INDEXING_VELOCITY = RotationsPerSecond.of(75); // Desired: ~70-80 RPS, Previous: 35 RPS
                         HOPPER_GEAR_RATIO = (28d / 12) * (15d / 20d) * Math.pow((20d / 21d), 5); // Previous: (28d / 14d) * (20d / 15d)
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
