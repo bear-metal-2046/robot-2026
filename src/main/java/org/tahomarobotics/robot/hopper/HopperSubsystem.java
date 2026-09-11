@@ -125,6 +125,14 @@ public final class HopperSubsystem extends AbstractSubsystem {
         return currentState;
     }
 
+    public TalonFX getFrontHopperMotor() {
+        return frontHopperMotor;
+    }
+
+    public TalonFX getBackHopperMotor() {
+        return backHopperMotor;
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal,

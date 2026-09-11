@@ -190,6 +190,14 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         return true;
     }
 
+    public TalonFX getFrontMotor() {
+        return frontMotor;
+    }
+
+    public TalonFX getBackMotor() {
+        return backMotor;
+    }
+
     @Override
     public Current getTotalCurrent() {
         return switch (Identity.getIdentity()) {

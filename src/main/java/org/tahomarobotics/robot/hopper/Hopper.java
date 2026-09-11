@@ -25,6 +25,8 @@ package org.tahomarobotics.robot.hopper;
 
 import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -127,4 +129,11 @@ public class Hopper implements HopperIF {
         return hopper.simulation;
     }
 
+    public TalonFX getFrontHopperMotor() {
+        return hopper.getFrontHopperMotor();
+    }
+
+    public TalonFX getBackHopperMotor() {
+        return hopper.getBackHopperMotor();
+    }
 }

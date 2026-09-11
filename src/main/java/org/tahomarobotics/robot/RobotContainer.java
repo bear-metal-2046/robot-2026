@@ -28,19 +28,29 @@ import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.hopper.HopperIF;
 
+import static edu.wpi.first.units.Units.Second;
+import static edu.wpi.first.units.Units.Volts;
+
 import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
+
+import com.ctre.phoenix6.SignalLogger;
+import com.ctre.phoenix6.controls.VoltageOut;
+
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.Climber;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
-
 
 /**
  * The RobotContainer declares the robot's structure: subsystems, commands and simulations.
@@ -66,6 +76,8 @@ public final class RobotContainer implements AutoCloseable {
     final Simulation simulation;
     final Autonomous auto;
     public ShooterIF shooter;
+
+    VoltageOut voltageOut = new VoltageOut(0);
 
     public RobotContainer() {
         chassis = new Chassis();
@@ -112,6 +124,32 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
         collector.isHopperPushRequested().and(indexer.isIndexing().negate())
                 .onTrue(hopper.halfRotation().beforeStarting(collector.clearHopperPulseRequest()));
+        hopper.getFrontHopperMotor();
+
+SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
+sendableChooser.addOption("Hopper Indexer", createHopperIndexerSysIdRoutine());
+SmartDashboard.putData("HopperIndexerSysIdRoutine", sendableChooser);
+    }
+
+    public SysIdRoutine createHopperIndexerSysIdRoutine() {
+        return new SysIdRoutine(
+            new SysIdRoutine.Config(
+            Volts.of(1).per(Second),
+            Volts.of(4),
+            null,
+            (state) -> SignalLogger.writeString("State", state.toString())
+            ),
+            
+            new SysIdRoutine.Mechanism(
+                (volts) -> {
+                    hopper.getFrontHopperMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
+                    hopper.getBackHopperMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
+                    indexer.getFrontIndexerMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
+                    indexer.getBackIndexerMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
+                },
+                null,
+                visualization
+            ));
     }
 
     @Override
