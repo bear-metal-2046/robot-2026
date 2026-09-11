@@ -154,9 +154,9 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(voltageSignal, velocitySignal, currentSignal);
-        Logger.recordOutput("Indexer/Velocity", velocitySignal.getValue());
-        Logger.recordOutput("Indexer/Voltage", voltageSignal.getValue());
-        Logger.recordOutput("Indexer/Current", currentSignal.getValue());
+        Logger.recordOutput("Indexer/Front Motor Velocity", velocitySignal.getValue());
+        Logger.recordOutput("Indexer/Front Motor Voltage", voltageSignal.getValue());
+        Logger.recordOutput("Indexer/Front Motor Current", currentSignal.getValue());
         if (backMotor != null) {
             BaseStatusSignal.refreshAll(backVoltageSignal, backVelocitySignal, backCurrentSignal);
             Logger.recordOutput("Indexer/Back Motor Velocity", backVelocitySignal.getValue());
