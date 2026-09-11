@@ -90,7 +90,7 @@ public class Autonomous {
         thirdPathChooser.addOption("Final Swipe Trench", "Final Swipe Trench");
 
         sideChooser.setDefaultOption("Depot Side", true);
-        sideChooser.setDefaultOption("Outpost Side", false);
+        sideChooser.addOption("Outpost Side", false);
         
         // Setup listeners to reset to the starting position whenever a new path is selected.
         firstPathChooser.onChange(this::resetStartingPosition);
@@ -116,7 +116,7 @@ public class Autonomous {
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
-    void resetStartingPosition() {
+    public void resetStartingPosition() {
         if (!RobotState.isEnabled()) {
             AutoPath selected = getSelectedAuto();
             if (selected == null) {
@@ -141,10 +141,10 @@ public class Autonomous {
 
     private AutoPath getSelectedAuto() {
         // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
-        if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
+        if (firstPathChooser.getSelected().equals(CHEEZY_AUTO_NAME)) {
             return bootlegCheezyAuto(sideChooser.getSelected());
         }
-        else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
+        else if (firstPathChooser.getSelected().equals(COMPATIBLE_AUTO_NAME)) {
             return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());

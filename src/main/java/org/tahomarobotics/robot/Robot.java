@@ -82,7 +82,6 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
-        autoCommand = robotContainer.auto.getAutonomousCommand();
 
         robotContainer.auto.firstPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
@@ -179,6 +178,7 @@ public class Robot extends LoggedRobot {
 
     private void refreshAutoCommand() {
          autoCommand = robotContainer.auto.getAutonomousCommand();
+         robotContainer.auto.resetStartingPosition();
          }
 
     public static void main(String... args) {
