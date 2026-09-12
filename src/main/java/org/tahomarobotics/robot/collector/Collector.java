@@ -104,6 +104,12 @@ public class Collector implements CollectorIF {
             .withName("Tush Push");
     }
 
+    public Command autoTushPush() {
+        return Commands.waitSeconds(1)
+            .andThen(tushPush())
+            .withName("Auto Tush Push");
+    }
+
     public void bindToShootingTriggers(Trigger... indexTriggers) {
         Trigger combinedShootingTrigger = new Trigger(() -> false);
         for (Trigger t : indexTriggers) {
