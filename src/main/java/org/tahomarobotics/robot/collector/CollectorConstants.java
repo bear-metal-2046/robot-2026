@@ -42,8 +42,9 @@ public class CollectorConstants {
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
 
+    // Disabled: spin hopper half a rotation after collecting for a while
     // Collecting threshold before spinning hopper half a rotation to get balls partly into superstructure
-    static final Time COLLECTING_THRESHOLD = Seconds.of(5);
+    // static final Time COLLECTING_THRESHOLD = Seconds.of(5);
 
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);

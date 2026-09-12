@@ -71,11 +71,12 @@ public interface CollectorIF {
 
     default Trigger isDeployed() {return new Trigger(()-> false);}
 
-    default Trigger isHopperPushRequested() {return new Trigger(()-> false);}
-
-    default Command clearHopperPulseRequest() {
-        return Commands.none();
-    }
+    // Disabled: spin hopper half a rotation after collecting for a while
+    // default Trigger isHopperPushRequested() {return new Trigger(()-> false);}
+    //
+    // default Command clearHopperPulseRequest() {
+    //     return Commands.none();
+    // }
 
     default CollectorSimulation getSimulation() {
         return null;

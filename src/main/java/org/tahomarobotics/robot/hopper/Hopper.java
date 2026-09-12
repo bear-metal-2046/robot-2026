@@ -32,6 +32,8 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 import static edu.wpi.first.units.Units.Seconds;
 
+ // Disabled: spin hopper half a rotation after collecting for a while
+
 public class Hopper implements HopperIF {
     private final HopperSubsystem hopper;
     private final Trigger indexingTrigger;

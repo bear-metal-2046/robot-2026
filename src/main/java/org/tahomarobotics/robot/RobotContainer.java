@@ -122,8 +122,9 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
         hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
-        collector.isHopperPushRequested().and(indexer.isIndexing().negate())
-                .onTrue(hopper.halfRotation().beforeStarting(collector.clearHopperPulseRequest()));
+        // Disabled: spin hopper half a rotation after collecting for a while
+        // collector.isHopperPushRequested().and(indexer.isIndexing().negate())
+        //         .onTrue(hopper.halfRotation().beforeStarting(collector.clearHopperPulseRequest()));
         hopper.getFrontHopperMotor();
 
 SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
