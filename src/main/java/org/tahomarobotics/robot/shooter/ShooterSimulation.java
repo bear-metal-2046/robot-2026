@@ -51,7 +51,10 @@ import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 public class ShooterSimulation extends AbstractSimulation{
 
     private static final double SIM_PERIOD_SECONDS = 0.02;
-    private static final double ROLLER_MOI = 0.001;
+    // Reflected flywheel inertia. A tiny value (e.g. 0.001) makes the sim wheel react so fast that the
+    // velocity closed loop (P-only, ~20ms feedback delay) goes unstable and oscillates instead of
+    // converging, so 'Is At Target Speed' never becomes true in simulation.
+    private static final double ROLLER_MOI = 0.01;
 
     private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX44(1);
     private static final Distance HOOD_ARM_LENGTH = Inches.of(8.697);

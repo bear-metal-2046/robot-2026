@@ -36,10 +36,11 @@ import static edu.wpi.first.units.Units.*;
 import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
-    // NOTE: placeholder speeds; update when finalized.
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
+    static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(10);
+    static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(100);
 
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);

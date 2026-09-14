@@ -23,6 +23,8 @@
  */
 package org.tahomarobotics.robot.collector;
 
+import static edu.wpi.first.units.Units.Degrees;
+
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -104,9 +106,18 @@ public class Collector implements CollectorIF {
             .withName("Tush Push");
     }
 
-    public Command autoTushPush() {
-        return Commands.waitSeconds(1)
-            .andThen(tushPush())
+public Command autoTushPush() {
+        return Commands.waitSeconds(1).andThen(
+            collector.run(() -> collector.setPivotState(AUTO_TUSH_PUSH))
+                .alongWith(
+                    Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
+                    .raceWith(Commands.waitSeconds(0.25))
+                    .until(() -> collector.getPivotAngle().isNear(
+                        CollectorConstants.SECOND_TUSH_PUSH_POSITION,
+                        Degrees.of(2)))
+                    .finallyDo(() -> collector.setRollerState(IDLE)))
+                .finallyDo(() -> collector.setRollerState(IDLE))
+                .finallyDo(() -> collector.setPivotState(DEPLOYED)))
             .withName("Auto Tush Push");
     }
 
