@@ -125,6 +125,14 @@ public final class HopperSubsystem extends AbstractSubsystem {
         return currentState;
     }
 
+    public TalonFX getFrontHopperMotor() {
+        return frontHopperMotor;
+    }
+
+    public TalonFX getBackHopperMotor() {
+        return backHopperMotor;
+    }
+
     @Override
     public void subsystemPeriodic() {
         BaseStatusSignal.refreshAll(frontHopperVoltageSignal, frontHopperVelocitySignal, frontHopperCurrentSignal,
@@ -160,6 +168,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
         INDEXING(new MotionMagicVelocityVoltage(HopperConstants.INDEXING_VELOCITY)),
         INDEXING_FOR_BACKWARDS_SHOT(new MotionMagicVelocityVoltage(HopperConstants.BACKWARDS_SHOT_INDEXING_VELOCITY)),
         COLLECTING(new MotionMagicVelocityVoltage(HopperConstants.COLLECTING_VELOCITY)),
+        HALF_ROTATION(new MotionMagicVelocityVoltage(HopperConstants.COLLECTING_VELOCITY)),
         EJECTING(new MotionMagicVelocityVoltage(HopperConstants.EJECTING_VELOCITY)),
         IDLE(new NeutralOut());
 

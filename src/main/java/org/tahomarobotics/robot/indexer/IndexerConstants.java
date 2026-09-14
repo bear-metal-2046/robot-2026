@@ -40,17 +40,17 @@ import static edu.wpi.first.units.Units.*;
 public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO;
 
-    // First roller in the indexer to touch the fuel on Bearodactyl
-    static final double INDEXER_FRONT_GEAR_RATIO = (28d / 14d) * (20d / 18d);
+    // First roller in the indexer to touch the fuel on Bearricade (aka Hindenbearg)
+    static final double INDEXER_FRONT_GEAR_RATIO = (15d / 12d) * (20d / 20d); // Previous: (28d / 14d) * (20d / 18d)
 
-    // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Bearodactyl
-    static final double INDEXER_BACK_GEAR_RATIO = (36d / 18d) * (20d / 18d);
+    // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Bearricade (aka Hindenbearg)
+    static final double INDEXER_BACK_GEAR_RATIO = (26d / 18d) * (24d / 18d); // Previous: (36d / 18d) * (20d / 18d)
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(30);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(30);
-    static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(35); // Desired: ~40-45 RPS, Previous: 30 RPS
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(35); // Desired: ~40-45 RPS, Previous: 30 RPS
+    static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-30); // Previous: -20 RPS
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
     static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(100);
@@ -65,7 +65,7 @@ public class IndexerConstants {
     static final TalonFXConfiguration INDEXER_MOTOR_CONFIG;
     static final TalonFXConfiguration INDEXER_REAR_MOTOR_CONFIG;
 
-    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(40);
+    static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(50);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
     // System Check Currents
@@ -131,7 +131,7 @@ public class IndexerConstants {
             case HINDENBEARG_MK2:
             case SIMULATION:
             default:
-                INDEXER_GEAR_RATIO = (28.0/16.0);
+                INDEXER_GEAR_RATIO = (15d / 12d) * (20d / 18d); // (28.0/16.0)
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()

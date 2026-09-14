@@ -31,8 +31,9 @@ import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.AngularVelocity;
+// import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -66,6 +67,18 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     private RollerState currentRollerState = RollerState.IDLE;
     private PivotState currentPivotState = PivotState.STOWED;
+
+    // Disabled: spin hopper half a rotation after collecting for a while
+    // private final Timer collectingTimer = new Timer();
+    // private boolean isHopperHalfRotationRequested = false;
+    //
+    // void clearHopperHalfRotationRequest() {
+    //     isHopperHalfRotationRequested = false;
+    // }
+    //
+    // boolean isHopperHalfRotationRequested() {
+    //     return isHopperHalfRotationRequested;
+    // }
 
     private final StatusSignal<Voltage> leftRollerVoltageSignal;
     private final StatusSignal<AngularVelocity> leftRollerVelocitySignal;
@@ -373,6 +386,8 @@ public final class CollectorSubsystem extends AbstractSubsystem {
 
     @Override
     public void subsystemPeriodic() {
+        // updateCollectingTimer(); // Disabled: spin hopper half a rotation after collecting for a while
+
         if (rightRollerMotor != null) {
             BaseStatusSignal.refreshAll(rightRollerVoltageSignal, rightRollerVelocitySignal, rightRollerCurrentSignal,
             leftRollerVoltageSignal, leftRollerVelocitySignal,leftRollerCurrentSignal,
@@ -407,6 +422,25 @@ public final class CollectorSubsystem extends AbstractSubsystem {
             reapplyPivotControlRequest();
         }
     }
+
+    // Disabled: spin hopper half a rotation after collecting for a while
+    // private void updateCollectingTimer() {
+    //     if (currentRollerState == RollerState.COLLECTING) {
+    //         if (!collectingTimer.isRunning()) {
+    //             collectingTimer.restart();
+    //         } else if (collectingTimer.hasElapsed(COLLECTING_THRESHOLD.in(Seconds))) {
+    //             isHopperHalfRotationRequested = true;
+    //             collectingTimer.reset();
+    //         }
+    //     } else {
+    //         collectingTimer.stop();
+    //         collectingTimer.reset();
+    //         isHopperHalfRotationRequested = false;
+    //     }
+    //
+    //     Logger.recordOutput("Collector/Collecting Elapsed", collectingTimer.get());
+    //     Logger.recordOutput("Collector/Hopper Half Rotation Requested", isHopperHalfRotationRequested);
+    // }
 
     public CollectorSimulation getSimulation() {
         return simulation;

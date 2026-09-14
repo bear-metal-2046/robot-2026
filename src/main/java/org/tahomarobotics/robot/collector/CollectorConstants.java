@@ -39,8 +39,13 @@ public class CollectorConstants {
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
-    static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(10);
-    static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(100);
+
+    // Disabled: spin hopper half a rotation after collecting for a while
+    // Collecting threshold before spinning hopper half a rotation to get balls partly into superstructure
+    // static final Time COLLECTING_THRESHOLD = Seconds.of(5);
+
+    static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(2);
+    static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(2);
 
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
@@ -52,9 +57,8 @@ public class CollectorConstants {
     static final Current PUSHING_TORQUE_CURRENT = Amps.of(60.0);
 
     static final Current COLLECTOR_PIVOT_SUPPLY_CURRENT_LIMIT = Amps.of(20);
-    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
-
-    static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40);
+    static final Current COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(40); // Auto
+    static final Current LOWER_COLLECTOR_ROLLER_SUPPLY_CURRENT_LIMIT = Amps.of(30); // Tele-op
 
     // Tush Push Dynamic Motion Magic Voltage Constants
     static final AngularVelocity TUSH_PUSH_ANGULAR_VELOCITY = RotationsPerSecond.of(0.25);

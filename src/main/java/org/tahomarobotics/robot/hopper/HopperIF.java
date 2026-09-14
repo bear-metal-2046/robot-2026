@@ -23,6 +23,8 @@
  */
 package org.tahomarobotics.robot.hopper;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -40,6 +42,10 @@ public interface HopperIF {
         return Commands.none();
     }
 
+    default Command halfRotation() {
+        return Commands.none();
+    }
+
     default Trigger isIndexing() {
         return new Trigger(() -> false);
     }
@@ -50,6 +56,14 @@ public interface HopperIF {
 
     default Trigger isIdle() {
         return new Trigger(() -> false);
+    }
+
+    default TalonFX getFrontHopperMotor() {
+        return null;
+    }
+
+    default TalonFX getBackHopperMotor() {
+        return null;
     }
 
     default void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {}

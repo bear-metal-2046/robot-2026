@@ -29,6 +29,8 @@ import java.util.function.BooleanSupplier;
 
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
 public class Indexer implements IndexerIF {
     private final IndexerSubsystem indexer;
 
@@ -85,5 +87,13 @@ public class Indexer implements IndexerIF {
 
     public IndexerSimulation getSimulation() {
         return indexer.simulation;
+    }
+
+    public TalonFX getFrontIndexerMotor() {
+        return indexer.getFrontMotor();
+    }
+
+    public TalonFX getBackIndexerMotor() {
+        return indexer.getBackMotor();
     }
 }
