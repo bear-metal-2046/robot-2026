@@ -94,7 +94,7 @@ public class Collector implements CollectorIF {
         }).withName("Pivot State Stowed");
     }
 
-    public Command tushPush() {
+    public Command oldTushPush() {
         return collector.run(() -> collector.setPivotState(SECOND_PUSH))
             .alongWith(
                 Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
@@ -103,6 +103,19 @@ public class Collector implements CollectorIF {
                 .finallyDo(() -> collector.setRollerState(IDLE)))
             .finallyDo(() -> collector.setRollerState(IDLE))
             .finallyDo(() -> collector.setPivotState(DEPLOYED))
+            .withName("Tush Push");
+    }
+
+    public Command tushPush() {
+        return collector.run(() -> collector.setPivotState(AUTO_TUSH_PUSH))
+                .alongWith(
+                    Commands.run(() -> collector.setRollerState(RollerState.COLLECTING))
+                    .until(() -> collector.getPivotAngle().isNear(
+                        CollectorConstants.SECOND_TUSH_PUSH_POSITION,
+                        Degrees.of(2)))
+                    .finallyDo(() -> collector.setRollerState(IDLE)))
+                .finallyDo(() -> collector.setRollerState(IDLE))
+                .finallyDo(() -> collector.setPivotState(DEPLOYED))
             .withName("Tush Push");
     }
 
@@ -117,7 +130,7 @@ public class Collector implements CollectorIF {
                     .finallyDo(() -> collector.setRollerState(IDLE)))
                 .finallyDo(() -> collector.setRollerState(IDLE))
                 .finallyDo(() -> collector.setPivotState(DEPLOYED)))
-            .withName("Auto Tush Push");
+            .withName("Tush Push");
     }
 
     public Command autoTushShove() {
