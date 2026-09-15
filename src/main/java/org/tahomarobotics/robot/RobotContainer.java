@@ -31,6 +31,7 @@ import org.tahomarobotics.robot.hopper.HopperIF;
 import static edu.wpi.first.units.Units.Second;
 import static edu.wpi.first.units.Units.Volts;
 
+import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
@@ -39,6 +40,7 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.vision.Vision;
 
 import com.ctre.phoenix6.SignalLogger;
+import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.controls.VoltageOut;
 
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -124,29 +126,33 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
         // Disabled: spin hopper half a rotation after collecting for a while
         // collector.isHopperPushRequested().and(indexer.isIndexing().negate())
-        //         .onTrue(hopper.halfRotation().beforeStarting(collector.clearHopperPulseRequest()));
-        hopper.getFrontHopperMotor();
+        // .onTrue(hopper.halfRotation().beforeStarting(collector.clearHopperPulseRequest()));
 
-SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
-sendableChooser.addOption("Hopper Indexer", createHopperIndexerSysIdRoutine());
-SmartDashboard.putData("HopperIndexerSysIdRoutine", sendableChooser);
+        SendableChooser<SysIdRoutine> sendableChooser = new SendableChooser<>();
+        sendableChooser.addOption("Hopper Indexer", createHopperIndexerSysIdRoutine());
+        SmartDashboard.putData("HopperIndexerSysIdRoutine", sendableChooser);
     }
 
     public SysIdRoutine createHopperIndexerSysIdRoutine() {
         return new SysIdRoutine(
             new SysIdRoutine.Config(
-            Volts.of(1).per(Second),
-            Volts.of(4),
-            null,
-            (state) -> SignalLogger.writeString("State", state.toString())
+                Volts.of(1).per(Second),
+                Volts.of(4),
+                null,
+                (state) -> SignalLogger.writeString("State", state.toString())
             ),
             
             new SysIdRoutine.Mechanism(
                 (volts) -> {
-                    hopper.getFrontHopperMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
-                    hopper.getBackHopperMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
-                    indexer.getFrontIndexerMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
-                    indexer.getBackIndexerMotor().setControl(voltageOut.withOutput(volts.in(Volts)));
+                    double output = volts.in(Volts);
+                    StatusCode frontHopperMotor = hopper.getFrontHopperMotor().setControl(voltageOut.withOutput(output));
+                    StatusCode frontIndexerMotor = indexer.getFrontIndexerMotor().setControl(voltageOut.withOutput(output));
+
+                    org.tinylog.Logger.info("HopperAndIndexer/FrontHopperMotorMotor" + hopper.getFrontHopperMotor().toString());
+                    org.tinylog.Logger.info("HopperAndIndexer/BackHopperMotorMotor " + hopper.getBackHopperMotor().toString());
+
+                    Logger.recordOutput("HopperAndIndexer/FrontHopperMotor", frontHopperMotor.toString());
+                    Logger.recordOutput("HopperAndIndexer/FrontIndexerMotor", frontIndexerMotor.toString());
                 },
                 null,
                 visualization
