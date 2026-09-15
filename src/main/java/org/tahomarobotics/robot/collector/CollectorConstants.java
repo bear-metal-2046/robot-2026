@@ -44,8 +44,8 @@ public class CollectorConstants {
     // Collecting threshold before spinning hopper half a rotation to get balls partly into superstructure
     // static final Time COLLECTING_THRESHOLD = Seconds.of(5);
 
-    static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(2);
-    static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(2);
+    static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(0.5);
+    static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(1.5);
 
     static final Current TUSH_PUSH_CURRENT_LOW = Amps.of(10.0);
     static final Current TUSH_PUSH_CURRENT_HIGH = Amps.of(95.0);

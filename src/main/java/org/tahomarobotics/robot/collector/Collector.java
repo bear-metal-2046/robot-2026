@@ -107,7 +107,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command autoTushPush() {
-        return Commands.waitSeconds(1).andThen(
+        return Commands.waitSeconds(0.5).andThen(
             collector.run(() -> collector.setPivotState(AUTO_TUSH_PUSH))
                 .alongWith(
                     Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
