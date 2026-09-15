@@ -96,7 +96,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> leftPivotCurrentSignal;
     private final StatusSignal<Angle> leftPivotPositionSignal;
 
-
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
         IDLE(new NeutralOut(), RotationsPerSecond.of(0)),
@@ -119,7 +118,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
         ZEROING(new VoltageOut(ZEROING_VOLTAGE), ZERO_POSITION),
         FIRST_PUSH(new MotionMagicVoltage(FIRST_TUSH_PUSH_POSITION), FIRST_TUSH_PUSH_POSITION),
         SECOND_PUSH(new MotionMagicVoltage(SECOND_TUSH_PUSH_POSITION), SECOND_TUSH_PUSH_POSITION),
-        AUTO_TUSH_PUSH(new DynamicMotionMagicVoltage(SECOND_TUSH_PUSH_POSITION, TUSH_PUSH_PIVOT_VELOCITY, TUSH_PUSH_ACCELERATION), SECOND_TUSH_PUSH_POSITION);
+        AUTO_TUSH_PUSH(new DynamicMotionMagicVoltage(SECOND_TUSH_PUSH_POSITION, TUSH_PUSH_PIVOT_VELOCITY, TUSH_PUSH_ACCELERATION), SECOND_TUSH_PUSH_POSITION),
+        AUTO_TUSH_SHOVE_LOW(new TorqueCurrentFOC(TUSH_PUSH_CURRENT_LOW), SECOND_TUSH_PUSH_POSITION),
+        AUTO_TUSH_SHOVE_HIGH(new TorqueCurrentFOC(TUSH_PUSH_CURRENT_HIGH), SECOND_TUSH_PUSH_POSITION);
 
         final ControlRequest controlRequest;
         final Angle angle;

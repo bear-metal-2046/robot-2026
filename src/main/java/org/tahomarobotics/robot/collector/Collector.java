@@ -106,7 +106,7 @@ public class Collector implements CollectorIF {
             .withName("Tush Push");
     }
 
-public Command autoTushPush() {
+    public Command autoTushPush() {
         return Commands.waitSeconds(1).andThen(
             collector.run(() -> collector.setPivotState(AUTO_TUSH_PUSH))
                 .alongWith(
@@ -119,6 +119,23 @@ public Command autoTushPush() {
                 .finallyDo(() -> collector.setRollerState(IDLE))
                 .finallyDo(() -> collector.setPivotState(DEPLOYED)))
             .withName("Auto Tush Push");
+    }
+
+    public Command autoTushShove() {
+        return Commands.waitSeconds(0.5).andThen(
+            collector.run(() -> {
+                collector.setPivotState(AUTO_TUSH_SHOVE_LOW);
+                collector.setRollerState(COLLECTING);})
+                .raceWith(Commands.waitSeconds(2))
+                .andThen(() -> collector.setPivotState(AUTO_TUSH_SHOVE_HIGH))
+                .until(() -> collector.getPivotAngle().isNear(
+                    CollectorConstants.SECOND_TUSH_PUSH_POSITION,
+                    Degrees.of(2)))
+                .finallyDo(() -> {
+                    collector.setPivotState(DEPLOYED);
+                    collector.setRollerState(COLLECTING);
+                })
+            .withName("Auto Tush Shove"));
     }
 
     public void bindToShootingTriggers(Trigger... indexTriggers) {

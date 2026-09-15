@@ -47,6 +47,9 @@ public class CollectorConstants {
     static final AngularVelocity TUSH_PUSH_PIVOT_VELOCITY = RotationsPerSecond.of(2);
     static final AngularAcceleration TUSH_PUSH_ACCELERATION = RotationsPerSecondPerSecond.of(2);
 
+    static final Current TUSH_PUSH_CURRENT_LOW = Amps.of(10.0);
+    static final Current TUSH_PUSH_CURRENT_HIGH = Amps.of(95.0);
+
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
 
@@ -213,6 +216,9 @@ public class CollectorConstants {
                         // NOTE: Clockwise_Positive is a placeholder, find the real direction
                         .withInverted(InvertedValue.Clockwise_Positive);
 
+    static final ClosedLoopRampsConfigs COLLECTOR_PIVOT_CLOSED_LOOP_RAMPS_CONFIG = new ClosedLoopRampsConfigs()
+                        .withTorqueClosedLoopRampPeriod(Seconds.of(1));
+
     static final TalonFXConfiguration BASE_COLLECTOR_PIVOT_MOTOR_CONFIG = new TalonFXConfiguration()
                 .withSlot0(COLLECTOR_PIVOT_GAINS)
                 .withMotionMagic(new MotionMagicConfigs()
@@ -226,6 +232,10 @@ public class CollectorConstants {
 
     static final TalonFXConfiguration COLLECTOR_LEFT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_ROLLER_OUTPUT_CONFIG);
     static final TalonFXConfiguration COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG = BASE_COLLECTOR_ROLLER_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_ROLLER_OUTPUT_CONFIG);
-    static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG);
-    static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone().withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_LEFT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone()
+                .withMotorOutput(COLLECTOR_LEFT_PIVOT_OUTPUT_CONFIG)
+                .withClosedLoopRamps(COLLECTOR_PIVOT_CLOSED_LOOP_RAMPS_CONFIG);
+    static final TalonFXConfiguration COLLECTOR_RIGHT_PIVOT_MOTOR_CONFIG = BASE_COLLECTOR_PIVOT_MOTOR_CONFIG.clone()
+                .withMotorOutput(COLLECTOR_RIGHT_PIVOT_OUTPUT_CONFIG)
+                .withClosedLoopRamps(COLLECTOR_PIVOT_CLOSED_LOOP_RAMPS_CONFIG);
 }
