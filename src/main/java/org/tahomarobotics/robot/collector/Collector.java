@@ -107,11 +107,10 @@ public class Collector implements CollectorIF {
     }
 
     public Command autoTushPush() {
-        return Commands.waitSeconds(0.5).andThen(
+        return Commands.waitSeconds(1.3).andThen(
             collector.run(() -> collector.setPivotState(AUTO_TUSH_PUSH))
                 .alongWith(
-                    Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
-                    .raceWith(Commands.waitSeconds(0.25))
+                    Commands.run(() -> collector.setRollerState(RollerState.COLLECTING))
                     .until(() -> collector.getPivotAngle().isNear(
                         CollectorConstants.SECOND_TUSH_PUSH_POSITION,
                         Degrees.of(2)))
@@ -122,7 +121,7 @@ public class Collector implements CollectorIF {
     }
 
     public Command autoTushShove() {
-        return Commands.waitSeconds(0.5).andThen(
+        return Commands.waitSeconds(1.3).andThen(
             collector.run(() -> {
                 collector.setPivotState(AUTO_TUSH_SHOVE_LOW);
                 collector.setRollerState(COLLECTING);})

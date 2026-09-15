@@ -131,7 +131,7 @@ public class OI {
         // Down D-Pad - Eject Collector
         driverController.povDown().whileTrue(collector.eject());
 
-        // Bottom Left D-Pad - Eject Collector + Hopper + Indexer
+        // Bottom Left D-Pad - Eject Collector + Hopper + dIndexer
         driverController.pov(235).whileTrue(collector.eject().alongWith(hopper.eject()).alongWith(indexer.eject()));
 
 
