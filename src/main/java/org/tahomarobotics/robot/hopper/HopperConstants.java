@@ -73,7 +73,7 @@ public class HopperConstants {
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
                                         new Slot0Configs()
-                                                .withKP(0.05243)
+                                                .withKP(0.05243 * 2)
                                                 .withKS(0.16206)
                                                 .withKV(0.11791)
                                                 .withKA(0.0026633)
@@ -103,7 +103,7 @@ public class HopperConstants {
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
                                         new Slot0Configs()
-                                                .withKP(0.049394)
+                                                .withKP(0.049394 * 2)
                                                 .withKS(0.22935)
                                                 .withKV(0.25477)
                                                 .withKA(0.0069193*2)

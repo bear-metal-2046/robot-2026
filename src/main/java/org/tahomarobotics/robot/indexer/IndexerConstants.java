@@ -85,7 +85,7 @@ public class IndexerConstants {
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.16059)
+                                        .withKP(0.16059 * 2)
                                         .withKS(0.42788)
                                         .withKV(0.21645)
                                         .withKA(0.0074507)
@@ -102,7 +102,7 @@ public class IndexerConstants {
                 INDEXER_REAR_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.5037)
+                                        .withKP(0.5037 * 2)
                                         .withKS(0.46052)
                                         .withKV(0.16107)
                                         .withKA(0.010475)
@@ -135,7 +135,7 @@ public class IndexerConstants {
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.016216)
+                                        .withKP(0.016216 * 2)
                                         .withKS(0.062964)
                                         .withKV(0.25697)
                                         .withKA(0.0059751*2)
