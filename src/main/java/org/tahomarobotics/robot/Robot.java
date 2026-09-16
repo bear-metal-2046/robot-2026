@@ -125,8 +125,8 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
-        robotContainer.oi.exitTestMode();
-
+       robotContainer.oi.exitTestMode();
+        refreshAutoCommand();
     }
 
     @Override
