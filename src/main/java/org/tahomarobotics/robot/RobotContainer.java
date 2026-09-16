@@ -41,6 +41,14 @@ import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
 
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.tahomarobotics.robot.chassis.ChassisConstants;
+import org.tinylog.Logger;
+
+import java.util.ArrayList;
+
 
 /**
  * The RobotContainer declares the robot's structure: subsystems, commands and simulations.
@@ -101,6 +109,8 @@ public final class RobotContainer implements AutoCloseable {
                 climber.getSimulation()
         ) : null;
 
+        preloadAllPaths();
+
         // Create operator interface
         oi = new OI(this);
 
@@ -110,6 +120,63 @@ public final class RobotContainer implements AutoCloseable {
         hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
         hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
         hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
+    }
+
+    private void preloadAllPaths() {
+        ArrayList<String> allPaths = new ArrayList<>();
+        
+        // first paths
+        allPaths.add("Bear Bump Greedy");
+        allPaths.add("Bear Bump Standard");
+        allPaths.add("Playoff First Swipe");
+        allPaths.add("Anti VR Swipe");
+        allPaths.add("Cheezy First Swipe");
+        allPaths.add("Compatible First Swipe");
+        
+        // second paths
+        allPaths.add("Citrus Second Swipe");
+        allPaths.add("malnutrition");
+        allPaths.add("griddy");
+        allPaths.add("super hub");
+        allPaths.add("Compatible Depot");
+        allPaths.add("Cheezy Second Swipe");
+        
+        // third paths
+        allPaths.add("Citrus Final Swipe");
+        allPaths.add("Citrus Anti-Disrupt Final Far Swipe");
+        allPaths.add("Citrus Final Far Swipe");
+        allPaths.add("Citrus Final Shallow Swipe");
+        allPaths.add("Final Swipe Trench");
+        allPaths.add("Compatible Final Swipe");
+        allPaths.add("Cheezy Final Swipe");
+        
+        // warmup path
+        allPaths.add("warmup path");
+
+        Logger.info("Pre-loading {} paths and trajectories...", allPaths.size());
+        long start = System.currentTimeMillis();
+
+        for (String pathName : allPaths) {
+            try {
+                // load normal and mirrored versions
+                for (boolean mirrored : new boolean[]{false, true}) {
+                    PathPlannerPath path = mirrored ?
+                            PathPlannerPath.fromPathFile(pathName).mirrorPath() : PathPlannerPath.fromPathFile(pathName);
+                    
+                    path.generateTrajectory(
+                            new ChassisSpeeds(),
+                            path.getStartingHolonomicPose()
+                                    .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
+                                    .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
+                            ChassisConstants.PP_RobotConfig);
+                }
+                Logger.trace("Pre-loaded: {}", pathName);
+            } catch (Exception e) {
+                Logger.error("Failed to preload path {}: {}", pathName, e.getMessage());
+            }
+        }
+        
+        Logger.info("All paths pre-loaded in {}ms", System.currentTimeMillis() - start);
     }
 
     @Override
