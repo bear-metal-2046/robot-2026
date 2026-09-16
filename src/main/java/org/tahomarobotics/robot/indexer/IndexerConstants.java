@@ -41,10 +41,10 @@ public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO;
 
     // First roller in the indexer to touch the fuel on Bearodactyl
-    static final double INDEXER_FRONT_GEAR_RATIO = (28d / 14d) * (20d / 18d);
+    static final double INDEXER_FRONT_GEAR_RATIO = (15d / 12d) * (20d / 20d); // Previous: (28d / 14d) * (20d / 18d)
 
     // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Bearodactyl
-    static final double INDEXER_BACK_GEAR_RATIO = (36d / 18d) * (20d / 18d);
+    static final double INDEXER_BACK_GEAR_RATIO = (26d / 18d) * (24d / 18d); // Previous: (36d / 18d) * (20d / 18d)
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
