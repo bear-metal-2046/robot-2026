@@ -89,11 +89,14 @@ public class Robot extends LoggedRobot {
         robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.sideChooser.onChange(side -> refreshAutoCommand());
-        NetworkTableInstance.getDefault()
-            .getTable("SmartDashboard")
-            .getEntry("Compatible Delay")
-            .addListener(event -> refreshAutoCommand(), EnumSet.of(NetworkTableEvent.Kind.kValueAll));
 
+        NetworkTableInstance.getDefault().addListener(
+            NetworkTableInstance.getDefault()
+                .getTable("SmartDashboard")
+                .getEntry("Compatible Delay"),
+            EnumSet.of(NetworkTableEvent.Kind.kValueAll),
+            event -> refreshAutoCommand()
+        );
         refreshAutoCommand();
     }
 
