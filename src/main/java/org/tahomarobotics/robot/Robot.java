@@ -170,8 +170,7 @@ public class Robot extends LoggedRobot {
     private void refreshAutoCommand() {
         // Rebuild autoCommand in RAM only while disabled
         if (DriverStation.isDisabled()) {
-            autoCommand = robotContainer.auto.getAutonomousCommand();
-            robotContainer.auto.resetStartingPosition();
+            autoCommand = robotContainer.auto.refreshSelectedAuto();
         }
     }
 

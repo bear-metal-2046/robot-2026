@@ -115,9 +115,18 @@ public class Autonomous {
     }
 
 
+    public Command refreshSelectedAuto() {
+        AutoPath selected = getSelectedAuto();
+        resetStartingPosition(selected);
+        return getAutonomousCommand(selected);
+    }
+
     public void resetStartingPosition() {
+        resetStartingPosition(getSelectedAuto());
+    }
+
+    private void resetStartingPosition(AutoPath selected) {
         if (!RobotState.isEnabled()) {
-            AutoPath selected = getSelectedAuto();
             if (selected == null) {
                 Logger.error("Selected AutoPath was null during Autonomous initialization");
                 return;
@@ -150,7 +159,11 @@ public class Autonomous {
     }
 
     public Command getAutonomousCommand() {
-        Command selected = getSelectedAuto().autoCommand();
+        return getAutonomousCommand(getSelectedAuto());
+    }
+
+    private Command getAutonomousCommand(AutoPath autoPath) {
+        Command selected = autoPath.autoCommand();
         Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
