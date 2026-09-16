@@ -48,6 +48,7 @@ public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
     private Command autoCommand;
+    private volatile boolean pendingAutoRefresh;
 
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -95,7 +96,7 @@ public class Robot extends LoggedRobot {
                 .getTable("SmartDashboard")
                 .getEntry("Compatible Delay"),
             EnumSet.of(NetworkTableEvent.Kind.kValueAll),
-            event -> refreshAutoCommand()
+            event -> pendingAutoRefresh = true
         );
         refreshAutoCommand();
     }
@@ -147,7 +148,10 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledPeriodic() {
-        // no need for this other than removing console printouts
+        if (pendingAutoRefresh) {
+            pendingAutoRefresh = false;
+            refreshAutoCommand();
+        }
     }
 
 
