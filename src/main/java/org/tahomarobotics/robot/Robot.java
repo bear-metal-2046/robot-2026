@@ -83,6 +83,9 @@ public class Robot extends LoggedRobot {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
 
+        autoCommand = robotContainer.auto.getAutonomousCommand();
+        robotContainer.auto.warmupTrajectories();
+
         robotContainer.auto.firstPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
@@ -128,11 +131,10 @@ public class Robot extends LoggedRobot {
         CommandScheduler.getInstance().schedule(robotContainer.auto.autonInitCommand);
 
         if (!autoExecutionWarmed) {
-            Command warmup = robotContainer.auto.getAutonomousCommand();
-            if (warmup != null) {
+            if (autoCommand != null) {
                 // Warm up command graph/pathplanner internals
-                CommandScheduler.getInstance().schedule(warmup);
-                CommandScheduler.getInstance().cancel(warmup);
+                CommandScheduler.getInstance().schedule(autoCommand);
+                CommandScheduler.getInstance().cancel(autoCommand);
             }
             autoExecutionWarmed = true;
         }
@@ -179,6 +181,7 @@ public class Robot extends LoggedRobot {
     private void refreshAutoCommand() {
          autoCommand = robotContainer.auto.getAutonomousCommand();
          robotContainer.auto.resetStartingPosition();
+         robotContainer.auto.warmupTrajectories();
          }
 
     public static void main(String... args) {

@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
@@ -40,9 +41,12 @@ import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.chassis.ChassisConstants;
 import org.tinylog.Logger;
 
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import java.util.ArrayList;
@@ -159,6 +163,48 @@ public class Autonomous {
             return Commands.none();
         }
         return selected;
+    }
+
+    public void warmupTrajectories() {
+        AutoPath selected = getSelectedAuto();
+        if (selected == null) return;
+
+        boolean isRed = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red;
+        
+        ArrayList<String> pathNames = new ArrayList<>();
+        if (firstPathChooser.getSelected().equals(CHEEZY_AUTO_NAME)) {
+            pathNames.add("Cheezy First Swipe");
+            pathNames.add("Cheezy Second Swipe");
+            pathNames.add("Cheezy Final Swipe");
+        } else if (firstPathChooser.getSelected().equals(COMPATIBLE_AUTO_NAME)) {
+            pathNames.add("Compatible First Swipe");
+            pathNames.add("Compatible Depot");
+            pathNames.add("Compatible Final Swipe");
+        } else {
+            pathNames.add(firstPathChooser.getSelected());
+            pathNames.add(secondPathChooser.getSelected());
+            pathNames.add(thirdPathChooser.getSelected());
+        }
+
+        boolean mirrored = !isRed ^ sideChooser.getSelected();
+
+        for (String pathName : pathNames) {
+            if (pathName.equals("nothingburger")) continue;
+            try {
+                PathPlannerPath path = mirrored ?
+                        PathPlannerPath.fromPathFile(pathName).mirrorPath() : PathPlannerPath.fromPathFile(pathName);
+                
+                path.generateTrajectory(
+                        new ChassisSpeeds(),
+                        path.getStartingHolonomicPose()
+                                .map(edu.wpi.first.math.geometry.Pose2d::getRotation)
+                                .orElse(new edu.wpi.first.math.geometry.Rotation2d()),
+                        ChassisConstants.PP_RobotConfig);
+                Logger.info("Warmed up trajectory for path: {}", pathName);
+            } catch (Exception e) {
+                Logger.error("Failed to warmup trajectory for {}: {}", pathName, e);
+            }
+        }
     }
 
     public Command autonInitCommand = new PathPlannerAuto("warmup path").ignoringDisable(true); 
