@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout.OriginPosition;
 import edu.wpi.first.net.WebServer;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -37,7 +38,7 @@ import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
-
+import static org.tahomarobotics.robot.vision.VisionConstants.APRIL_TAG_LAYOUT;
 
 public class Robot extends LoggedRobot {
 
@@ -82,6 +83,8 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
+
+        APRIL_TAG_LAYOUT.setOrigin(OriginPosition.kBlueAllianceWallRightSide);
 
         autoCommand = robotContainer.auto.getAutonomousCommand();
         robotContainer.auto.warmupTrajectories();
