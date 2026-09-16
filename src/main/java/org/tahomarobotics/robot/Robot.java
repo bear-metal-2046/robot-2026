@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot;
 
 import edu.wpi.first.net.WebServer;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -79,6 +80,13 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
+
+        robotContainer.auto.firstPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
+        robotContainer.auto.sideChooser.onChange(side -> refreshAutoCommand());
+
+        refreshAutoCommand();
     }
 
     @Override
@@ -98,7 +106,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        autoCommand = robotContainer.auto.getAutonomousCommand();
         if (autoCommand != null) {
             CommandScheduler.getInstance().schedule(autoCommand);
         }
@@ -106,7 +113,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousExit() {
-        autoCommand.cancel();
+        if (autoCommand != null) {
+            autoCommand.cancel();
+        }
     }
 
     @Override
@@ -156,6 +165,14 @@ public class Robot extends LoggedRobot {
     public void close() {
         super.close();
         robotContainer.close();
+    }
+
+    private void refreshAutoCommand() {
+        // Rebuild autoCommand in RAM only while disabled
+        if (DriverStation.isDisabled()) {
+            autoCommand = robotContainer.auto.getAutonomousCommand();
+            robotContainer.auto.resetStartingPosition();
+        }
     }
 
     public static void main(String... args) {

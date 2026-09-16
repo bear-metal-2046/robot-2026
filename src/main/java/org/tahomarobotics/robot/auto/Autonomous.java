@@ -49,11 +49,11 @@ public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
 
-    final SendableChooser<String> firstPathChooser = new SendableChooser<>();
-    final SendableChooser<String> secondPathChooser = new SendableChooser<>();
-    final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
-    final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
-
+    public final SendableChooser<String> firstPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> secondPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
+    public final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
+  
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
@@ -114,7 +114,8 @@ public class Autonomous {
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
-    void resetStartingPosition() {
+
+    public void resetStartingPosition() {
         if (!RobotState.isEnabled()) {
             AutoPath selected = getSelectedAuto();
             if (selected == null) {
@@ -260,6 +261,8 @@ public class Autonomous {
                         .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
+
+    
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op
