@@ -24,6 +24,8 @@
 package org.tahomarobotics.robot;
 
 import edu.wpi.first.net.WebServer;
+import edu.wpi.first.networktables.NetworkTableEvent;
+import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -38,6 +40,8 @@ import org.tahomarobotics.robot.util.CommandLogger;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
+
+import java.util.EnumSet;
 
 
 public class Robot extends LoggedRobot {
@@ -85,6 +89,10 @@ public class Robot extends LoggedRobot {
         robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
         robotContainer.auto.sideChooser.onChange(side -> refreshAutoCommand());
+        NetworkTableInstance.getDefault()
+            .getTable("SmartDashboard")
+            .getEntry("Compatible Delay")
+            .addListener(event -> refreshAutoCommand(), EnumSet.of(NetworkTableEvent.Kind.kValueAll));
 
         refreshAutoCommand();
     }
