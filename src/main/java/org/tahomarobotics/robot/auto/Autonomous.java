@@ -89,12 +89,6 @@ public class Autonomous {
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
-        
-        // Setup listeners to reset to the starting position whenever a new path is selected.
-        firstPathChooser.onChange(this::resetStartingPosition);
-        secondPathChooser.onChange(this::resetStartingPosition);
-        thirdPathChooser.onChange(this::resetStartingPosition);
-        sideChooser.onChange(this::resetStartingPosition);
 
         // Reset auto starting position on alliance change in simulation.
         if (Robot.isSimulation()) {
