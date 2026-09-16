@@ -86,10 +86,10 @@ public class Robot extends LoggedRobot {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
 
-        robotContainer.auto.firstPathChooser.onChange(path -> refreshAutoCommand());
-        robotContainer.auto.secondPathChooser.onChange(path -> refreshAutoCommand());
-        robotContainer.auto.thirdPathChooser.onChange(path -> refreshAutoCommand());
-        robotContainer.auto.sideChooser.onChange(side -> refreshAutoCommand());
+        robotContainer.auto.firstPathChooser.onChange(path -> pendingAutoRefresh = true);
+        robotContainer.auto.secondPathChooser.onChange(path -> pendingAutoRefresh = true);
+        robotContainer.auto.thirdPathChooser.onChange(path -> pendingAutoRefresh = true);
+        robotContainer.auto.sideChooser.onChange(side -> pendingAutoRefresh = true);
 
         NetworkTableInstance.getDefault().addListener(
             NetworkTableInstance.getDefault()
@@ -98,9 +98,10 @@ public class Robot extends LoggedRobot {
             EnumSet.of(NetworkTableEvent.Kind.kValueAll),
             event -> pendingAutoRefresh = true
         );
+
         refreshAutoCommand();
     }
-
+   
     @Override
     public void robotPeriodic() {
 
