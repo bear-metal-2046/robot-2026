@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.hopper;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -33,6 +35,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -97,6 +100,55 @@ public final class HopperSubsystem extends AbstractSubsystem {
             HopperConstants.BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX));
 
         simulation = new HopperSimulation(frontHopperMotor.getSimState());
+
+        setUpHopperTuning();
+    }
+
+    public void setUpHopperTuning() {
+        TalonFXConfiguration configs = new TalonFXConfiguration();
+
+        frontHopperMotor.getConfigurator().refresh(configs);
+        Slot0Configs slot0Configs = configs.Slot0;
+
+        SmartDashboard.putNumber("Hopper kP", slot0Configs.kP);
+        SmartDashboard.putNumber("Hopper kI", slot0Configs.kI);
+        SmartDashboard.putNumber("Hopper kD", slot0Configs.kD);
+        SmartDashboard.putNumber("Hopper kS", slot0Configs.kS);
+        SmartDashboard.putNumber("Hopper kV", slot0Configs.kV);
+        SmartDashboard.putNumber("Hopper kA", slot0Configs.kA);
+
+        SmartDashboard.putData("Apply Hopper Gains", Commands.runOnce(() -> {
+            double kP = SmartDashboard.getNumber("Hopper kP", 0);
+            double kI = SmartDashboard.getNumber("Hopper kI", 0);
+            double kD = SmartDashboard.getNumber("Hopper kD", 0);
+            double kS = SmartDashboard.getNumber("Hopper kS", 0);
+            double kV = SmartDashboard.getNumber("Hopper kV", 0);
+            double kA = SmartDashboard.getNumber("Hopper kA", 0);
+
+            frontHopperMotor.getConfigurator().apply(new Slot0Configs()
+                .withKP(kP)
+                .withKI(kI)
+                .withKD(kD)
+                .withKS(kS)
+                .withKV(kV)
+                .withKA(kA));
+
+            backHopperMotor.getConfigurator().apply(new Slot0Configs()
+                .withKP(kP)
+                .withKI(kI)
+                .withKD(kD)
+                .withKS(kS)
+                .withKV(kV)
+                .withKA(kA));
+
+            org.tinylog.Logger.info("Applied hopper gains");
+        }).ignoringDisable(true));
+
+        SmartDashboard.putData("Run Hopper", Commands.run(() -> {
+            setState(HopperState.INDEXING);
+            Logger.recordOutput("Hopper/Target State", ((MotionMagicVelocityVoltage) currentState.getControlRequest()).getVelocityMeasure().in(RotationsPerSecond));
+            org.tinylog.Logger.info("Running Hopper`  ...");
+        }).withTimeout(Seconds.of(1)));
     }
     
     private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
