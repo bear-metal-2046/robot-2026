@@ -125,7 +125,7 @@
   },
   "goalEndState": {
     "velocity": 0.0,
-    "rotation": -135.0
+    "rotation": 146.0644989164056
   },
   "reversed": false,
   "folder": "lemon",
