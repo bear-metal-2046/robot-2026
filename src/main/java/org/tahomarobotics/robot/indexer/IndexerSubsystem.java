@@ -26,6 +26,8 @@ package org.tahomarobotics.robot.indexer;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.NeutralOut;
@@ -37,6 +39,7 @@ import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -119,6 +122,55 @@ public final class IndexerSubsystem extends AbstractSubsystem {
         }
 
         simulation = new IndexerSimulation(frontMotor.getSimState());
+
+        setUpIndexerTuning();
+    }
+
+    public void setUpIndexerTuning() {
+        TalonFXConfiguration configs = new TalonFXConfiguration();
+
+        frontMotor.getConfigurator().refresh(configs);
+        Slot0Configs slot0Configs = configs.Slot0;
+
+        SmartDashboard.putNumber("Indexer kP", slot0Configs.kP);
+        SmartDashboard.putNumber("Indexer kI", slot0Configs.kI);
+        SmartDashboard.putNumber("Indexer kD", slot0Configs.kD);
+        SmartDashboard.putNumber("Indexer kS", slot0Configs.kS);
+        SmartDashboard.putNumber("Indexer kV", slot0Configs.kV);
+        SmartDashboard.putNumber("Indexer kA", slot0Configs.kA);
+
+        SmartDashboard.putData("Apply Indexer Gains", Commands.runOnce(() -> {
+                double kP = SmartDashboard.getNumber("Indexer kP", 0);
+                double kI = SmartDashboard.getNumber("Indexer kI", 0);
+                double kD = SmartDashboard.getNumber("Indexer kD", 0);
+                double kS = SmartDashboard.getNumber("Indexer kS", 0);
+                double kV = SmartDashboard.getNumber("Indexer kV", 0);
+                double kA = SmartDashboard.getNumber("Indexer kA", 0);
+
+                frontMotor.getConfigurator().apply(new Slot0Configs()
+                    .withKP(kP)
+                    .withKI(kI)
+                    .withKD(kD)
+                    .withKS(kS)
+                    .withKV(kV)
+                    .withKA(kA));
+
+                backMotor.getConfigurator().apply(new Slot0Configs()
+                    .withKP(kP)
+                    .withKI(kI)
+                    .withKD(kD)
+                    .withKS(kS)
+                    .withKV(kV)
+                    .withKA(kA));
+
+                org.tinylog.Logger.info("Applied indexer gains");
+        }).ignoringDisable(true));
+
+        SmartDashboard.putData("Run Indexer", Commands.run(() -> {
+            setState(IndexerState.INDEXING);
+            Logger.recordOutput("Indexer/Target State", IndexerState.INDEXING.targetVelocity);
+            org.tinylog.Logger.info("Running Indexer  ...");
+        }).withTimeout(Seconds.of(1)).ignoringDisable(true));
     }
 
     void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
