@@ -38,9 +38,9 @@ import org.tahomarobotics.robot.util.Identity;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO;
-    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(45);
+    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(27);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
-    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(40);
+    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(27);
 
     static final AngularVelocity INDEXING_VELOCITY;
     static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(1);
