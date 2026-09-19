@@ -170,7 +170,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
             setState(IndexerState.INDEXING);
             Logger.recordOutput("Indexer/Target State", IndexerState.INDEXING.targetVelocity);
             org.tinylog.Logger.info("Running Indexer  ...");
-        }).withTimeout(Seconds.of(1)).ignoringDisable(true));
+        }).withTimeout(Seconds.of(5)).ignoringDisable(true));
     }
 
     void indexerRegisterSystemCheckRoutine(Supplier<Command> command) {
