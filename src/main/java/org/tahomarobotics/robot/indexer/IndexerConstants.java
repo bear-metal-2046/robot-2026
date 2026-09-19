@@ -135,9 +135,9 @@ public class IndexerConstants {
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.1) // 0.016216
-                                        .withKS(0.0) // 0.062964
-                                        .withKV(0.0) // 0.25697
+                                        .withKP(0.016216) // 0.016216
+                                        .withKS(0.062964) // 0.062964
+                                        .withKV(0.25697) // 0.25697
                                         .withKA(0.0059751*2)
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)

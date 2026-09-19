@@ -98,9 +98,9 @@ public class HopperConstants {
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(
                                         new Slot0Configs()
-                                                .withKP(0.1) // 0.049394
-                                                .withKS(0.0) // 0.22935
-                                                .withKV(0.0) // 0.25477
+                                                .withKP(0.05) // 0.049394
+                                                .withKS(0.2) // 0.22935
+                                                .withKV(0.2) // 0.25477
                                                 .withKA(0.0069193*2)
                                 ).withMotorOutput(new MotorOutputConfigs()
                                         .withNeutralMode(NeutralModeValue.Coast)
