@@ -33,8 +33,6 @@ import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.
 
 import java.util.function.Supplier;
 
-import org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState;
-
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
 
