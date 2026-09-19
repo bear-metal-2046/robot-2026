@@ -417,7 +417,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
                         Volts.of(1).per(Second),
                         Volts.of(4),
                         null,
-                        state -> SignalLogger.writeString("State", state.toString())
+                        state -> SignalLogger.writeString("state", state.toString())
                 ),
                 new SysIdRoutine.Mechanism(
                         (volts) -> {
