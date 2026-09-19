@@ -68,6 +68,8 @@ public class IndexerConstants {
     static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(40);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
 
+    static final Current INDEXER_MOTOR_CURRENT_LIMIT = Amps.of(45);
+
     // System Check Currents
 
     private static final double NOMINAL_THRESHOLD;
@@ -148,7 +150,9 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO))
+                        .withCurrentLimits(new CurrentLimitsConfigs()
+                                .withSupplyCurrentLimit(INDEXER_MOTOR_CURRENT_LIMIT));
                 INDEXER_REAR_MOTOR_CONFIG = null;
                 NOMINAL_THRESHOLD = 0.30;
                 FRONT_CURRENT_AVERAGE = 3.5;
