@@ -24,6 +24,7 @@
 package org.tahomarobotics.robot.auto;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotState;
@@ -34,6 +35,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Command.InterruptionBehavior;
+
+import org.tahomarobotics.robot.FieldConstants;
 import org.tahomarobotics.robot.Robot;
 import org.tahomarobotics.robot.RobotContainer;
 import org.tahomarobotics.robot.collector.CollectorIF;
@@ -48,6 +51,8 @@ import java.util.ArrayList;
 public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
+    private static final String BACKWARDS_PRELOADED_NAME = "Backwards Preloaded";
+    private static final double BACKWARDS_SIM_START_OFFSET_METERS = 1.0;
 
     public final SendableChooser<String> firstPathChooser = new SendableChooser<>();
     public final SendableChooser<String> secondPathChooser = new SendableChooser<>();
@@ -67,6 +72,8 @@ public class Autonomous {
 
         // Setup path choosers with working paths
         firstPathChooser.setDefaultOption("nothingburger", "nothingburger");
+        firstPathChooser.addOption("Backwards Preloaded", BACKWARDS_PRELOADED_NAME);
+
         firstPathChooser.addOption("Fat Metal 1st", "Bear Bump Greedy");
         firstPathChooser.addOption("Standard 1st", "Bear Bump Standard");
         firstPathChooser.addOption("Fast and Furious 1st", "Playoff First Swipe");
@@ -148,6 +155,9 @@ public class Autonomous {
         }
         else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
             return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
+        }
+        else if (firstPathChooser.getSelected() == BACKWARDS_PRELOADED_NAME) {
+            return backwardsPreloaded();
         }
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
@@ -253,6 +263,49 @@ public class Autonomous {
                     .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
 
         return new AutoPath(name, compatibleAuto, startingPoints, pathPoses);
+    }
+
+    private AutoPath backwardsPreloaded() {
+        String name = "Backwards Preloaded";
+        ArrayList<Pose2d> startingPoints = new ArrayList<>();
+        ArrayList<Pose2d> pathPoses = new ArrayList<>();
+
+        // starting point for sim
+        if (Robot.isSimulation()) {
+            Pose2d hub = FieldConstants.BLUE_HUB_POSE;
+            startingPoints.add(new Pose2d(
+                hub.getX() - BACKWARDS_SIM_START_OFFSET_METERS,
+                hub.getY(),
+                Rotation2d.k180deg));
+        }
+
+        Command auto = Commands.sequence(
+                Commands.parallel(
+                    collector.autoZeroCollectorCommand().andThen(collector.deploy()),
+                    shooter.zeroHoodCommand()),
+                backwardsShoot(8.0))
+            .withName(name)
+            .withInterruptBehavior(InterruptionBehavior.kCancelIncoming);
+
+        return new AutoPath(name, auto, startingPoints, pathPoses);
+    }
+
+    // backward shoots without rotating the chassis
+    private Command backwardsShoot(double timeoutSeconds) {
+        Command aimShooter = shooter.shootBackwards(chassis::getPose);
+
+        Command index = indexer.index(shooter.isPassing())
+            .raceWith(Commands.waitSeconds(0.5)
+                .andThen(Commands.waitUntil(indexer.isMoving().negate().debounce(0.1))))
+            .andThen(indexer.eject().withTimeout(0.5))
+            .repeatedly();
+
+        return Commands.parallel(
+                aimShooter,
+                Commands.waitUntil(shooter.isAtTargetSpeed())
+                    .andThen(index.alongWith(
+                        Commands.waitSeconds(1).andThen(collector.tushPush().repeatedly()))))
+            .withTimeout(timeoutSeconds);
     }
 
     private Command shoot(double timeoutSeconds, double tushPushWait) {
