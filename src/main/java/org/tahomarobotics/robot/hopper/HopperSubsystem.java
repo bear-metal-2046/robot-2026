@@ -148,7 +148,7 @@ public final class HopperSubsystem extends AbstractSubsystem {
             setState(HopperState.INDEXING);
             Logger.recordOutput("Hopper/Target State", ((MotionMagicVelocityVoltage) currentState.getControlRequest()).getVelocityMeasure().in(RotationsPerSecond));
             org.tinylog.Logger.info("Running Hopper`  ...");
-        }).withTimeout(Seconds.of(1)));
+        }).withTimeout(Seconds.of(5)).ignoringDisable(true));
     }
     
     private void hopperRegisterSystemCheckRoutines(String name, Supplier<Command> command, SystemCheckMotor...motors) {
