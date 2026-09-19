@@ -38,9 +38,9 @@ import org.tahomarobotics.robot.util.Identity;
 
 public class HopperConstants {
     static final double HOPPER_GEAR_RATIO;
-    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(27);
+    static final AngularVelocity SET_ANGULAR_VELOCITY_DEFAULT = RotationsPerSecond.of(60);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(200);
-    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(27);
+    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(60);
 
     static final AngularVelocity INDEXING_VELOCITY;
     static final AngularVelocity COLLECTING_VELOCITY = RotationsPerSecond.of(1);
@@ -93,7 +93,7 @@ public class HopperConstants {
                 case HINDENBEARG_MK2:
                 case SIMULATION:
                 default:
-                        INDEXING_VELOCITY = RotationsPerSecond.of(80);
+                        INDEXING_VELOCITY = RotationsPerSecond.of(60);
                         HOPPER_GEAR_RATIO = (28d / 12) * (15d / 20d) * Math.pow((20d / 21d), 5); // Previous: (28d / 14d) * (20d / 15d)
                         HOPPER_MOTOR_CONFIG = new TalonFXConfiguration()
                                 .withSlot0(

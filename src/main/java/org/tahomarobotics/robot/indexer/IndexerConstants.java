@@ -48,12 +48,12 @@ public class IndexerConstants {
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(27);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(27);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
-    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(60);
+    static final AngularVelocity MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(27);
 
     static AngularVelocity getVelocityForDistance(Distance distance) {
         // Placeholder function until final function is derived
