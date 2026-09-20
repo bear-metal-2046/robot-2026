@@ -49,6 +49,7 @@ public class Robot extends LoggedRobot {
     private final RobotContainer robotContainer;
     private Command autoCommand;
     private volatile boolean pendingAutoRefresh;
+    private final Object autoLock = new Object();
 
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -86,17 +87,17 @@ public class Robot extends LoggedRobot {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
 
-        robotContainer.auto.firstPathChooser.onChange(path -> pendingAutoRefresh = true);
-        robotContainer.auto.secondPathChooser.onChange(path -> pendingAutoRefresh = true);
-        robotContainer.auto.thirdPathChooser.onChange(path -> pendingAutoRefresh = true);
-        robotContainer.auto.sideChooser.onChange(side -> pendingAutoRefresh = true);
+        robotContainer.auto.firstPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.secondPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.thirdPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.sideChooser.onChange(side -> onAutoSelectionChanged());
 
         NetworkTableInstance.getDefault().addListener(
             NetworkTableInstance.getDefault()
                 .getTable("SmartDashboard")
                 .getEntry("Compatible Delay"),
             EnumSet.of(NetworkTableEvent.Kind.kValueAll),
-            event -> pendingAutoRefresh = true
+            event -> onAutoSelectionChanged()
         );
 
         refreshAutoCommand();
@@ -119,8 +120,13 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        if (autoCommand != null) {
-            CommandScheduler.getInstance().schedule(autoCommand);
+        synchronized (autoLock) {
+            if (pendingAutoRefresh) {
+                refreshAutoCommand();
+            }
+            if (autoCommand != null) {
+                CommandScheduler.getInstance().schedule(autoCommand);
+            }
         }
     }
 
@@ -148,10 +154,6 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledPeriodic() {
-        if (pendingAutoRefresh) {
-            pendingAutoRefresh = false;
-            refreshAutoCommand();
-        }
     }
 
 
@@ -182,10 +184,18 @@ public class Robot extends LoggedRobot {
         robotContainer.close();
     }
 
-    private void refreshAutoCommand() {
-        // Rebuild autoCommand in RAM only while disabled
+    private void onAutoSelectionChanged() {
         if (DriverStation.isDisabled()) {
+            refreshAutoCommand();
+        } else {
+            pendingAutoRefresh = true; // picked up at the start of auto
+        }
+    }
+
+    private void refreshAutoCommand() {
+        synchronized (autoLock) {
             autoCommand = robotContainer.auto.refreshSelectedAuto();
+            pendingAutoRefresh = false;
         }
     }
 
