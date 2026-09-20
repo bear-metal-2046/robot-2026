@@ -73,6 +73,7 @@ public class Autonomous {
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
         firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
+        firstPathChooser.addOption("Conservative 1st", "Safe Bump Standard");
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -213,7 +214,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,2.8),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.5),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
