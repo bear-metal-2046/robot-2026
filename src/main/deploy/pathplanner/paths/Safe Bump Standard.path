@@ -159,7 +159,7 @@
   "reversed": false,
   "folder": "bear bump",
   "idealStartingState": {
-    "velocity": 0,
+    "velocity": 0.76,
     "rotation": 45.0
   },
   "useDefaultConstraints": true
