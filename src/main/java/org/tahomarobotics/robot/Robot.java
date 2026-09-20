@@ -31,6 +31,8 @@ import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
+
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
@@ -47,9 +49,10 @@ import java.util.EnumSet;
 public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
+
+    private Command selectedAuto;
     private Command autoCommand;
     private volatile boolean pendingAutoRefresh;
-    private final Object autoLock = new Object();
 
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -120,21 +123,19 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        synchronized (autoLock) {
-            if (pendingAutoRefresh) {
-                refreshAutoCommand();
-            }
-            if (autoCommand != null) {
-                CommandScheduler.getInstance().schedule(autoCommand);
-            }
+        // auto should already be ready from disabledInit/armAutoCommand and starts on its own
+        // just incase it for some reason wasnt rebuilt tho
+        if (autoCommand == null || !autoCommand.isScheduled()) {
+            Logger.recordOutput("Auto/ArmedAtStart", false);
+            org.tinylog.Logger.warn("Autonomous started with no armed auto command, refreshing now");
+            rebuildAutoIfNeeded();
+            armAutoCommand();
         }
     }
 
     @Override
     public void autonomousExit() {
-        if (autoCommand != null) {
-            autoCommand.cancel();
-        }
+        cancelAutoCommand();
     }
 
     @Override
@@ -144,7 +145,15 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledInit() {
-       robotContainer.oi.exitTestMode();
+        robotContainer.oi.exitTestMode();
+        
+        rebuildAutoIfNeeded();
+        armAutoCommand();
+    }
+
+    @Override
+    public void teleopInit() {
+        cancelAutoCommand();
     }
 
     @Override
@@ -154,6 +163,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledPeriodic() {
+        if (pendingAutoRefresh) {
+            refreshAutoCommand();
+        }
     }
 
 
@@ -175,6 +187,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
+        cancelAutoCommand();
         robotContainer.oi.enterTestMode();
     }
 
@@ -185,18 +198,43 @@ public class Robot extends LoggedRobot {
     }
 
     private void onAutoSelectionChanged() {
-        if (DriverStation.isDisabled()) {
-            refreshAutoCommand();
-        } else {
-            pendingAutoRefresh = true; // picked up at the start of auto
+        pendingAutoRefresh = true;
+    }
+
+    private void cancelAutoCommand() {
+        if (autoCommand != null) {
+            autoCommand.cancel();
         }
     }
 
     private void refreshAutoCommand() {
-        synchronized (autoLock) {
-            autoCommand = robotContainer.auto.refreshSelectedAuto();
+        if (DriverStation.isDisabled()) {
             pendingAutoRefresh = false;
+            selectedAuto = robotContainer.auto.refreshSelectedAuto();
+            armAutoCommand();
         }
+    }
+
+    private void rebuildAutoIfNeeded() {
+        if (pendingAutoRefresh || selectedAuto == null) {
+            pendingAutoRefresh = false;
+            selectedAuto = robotContainer.auto.getAutonomousCommand();
+        }
+    }
+
+    private void armAutoCommand() {
+        cancelAutoCommand();
+
+        if (selectedAuto == null) {
+            return;
+        }
+
+        autoCommand = Commands.waitUntil(DriverStation::isAutonomousEnabled)
+            .andThen(selectedAuto.asProxy().until(() -> !DriverStation.isAutonomousEnabled()))
+            .ignoringDisable(true)
+            .withName("Pre-scheduled Auto");
+
+        CommandScheduler.getInstance().schedule(autoCommand);
     }
 
     public static void main(String... args) {
@@ -206,7 +244,4 @@ public class Robot extends LoggedRobot {
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
-
-
-
 }
