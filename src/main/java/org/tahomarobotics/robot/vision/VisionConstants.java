@@ -91,7 +91,7 @@ public class VisionConstants {
     public static final Vector<N3> RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 1.25); // Used while robot is disabled or chassis is stopped
     public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
 
-    public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
+    public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
     // lower for simulation cpu performance
     private static final int HORIZONTAL_RESOLUTION = 640;
