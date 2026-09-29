@@ -90,7 +90,7 @@ public class HopperConstants {
                         BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MIN = null;
                         BACK_HOPPER_MOTOR_NOMINAL_CURRENT_MAX = null;
                         break;
-                case HINDENBEARG_MK2:
+                case BEARRICADE_MK2:
                 case SIMULATION:
                 default:
                         INDEXING_VELOCITY = RotationsPerSecond.of(40);

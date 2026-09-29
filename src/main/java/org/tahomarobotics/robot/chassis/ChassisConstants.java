@@ -361,7 +361,7 @@ public class ChassisConstants {
                     CHASSIS_BACK_RIGHT_STEER_MIN_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE - (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     CHASSIS_BACK_RIGHT_STEER_MAX_NOMIAL_CURRENT = Amps.of(CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE + (CHASSIS_BACK_RIGHT_STEER_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
                     break;
-                case HINDENBEARG_MK2:
+                case BEARRICADE_MK2:
                 case SIMULATION:
                 default:
                     NOMINAL_THRESHOLD = 0.40;

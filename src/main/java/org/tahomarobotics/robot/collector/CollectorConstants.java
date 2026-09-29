@@ -137,7 +137,7 @@ public class CollectorConstants {
                 COLLECTOR_LEFT_ROLLER_MIN_NOMINAL_CURRENT = Amps.of(0);
                 COLLECTOR_LEFT_ROLLER_MAX_NOMINAL_CURRENT = Amps.of(0);
                 break;
-            case HINDENBEARG_MK2:
+            case BEARRICADE_MK2:
             case SIMULATION:
             default:
                 PIVOT_GEAR_RATIO = (72d / 14d) * (36d / 12d);

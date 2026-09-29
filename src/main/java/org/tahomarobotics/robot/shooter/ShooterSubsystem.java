@@ -90,7 +90,7 @@ public final class ShooterSubsystem extends AbstractSubsystem {
 
     ShooterSubsystem() {
         switch(Identity.getIdentity()) {
-            case SIMULATION, HINDENBEARG_MK2 -> {
+            case SIMULATION, BEARRICADE_MK2 -> {
                 secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
                 RobustConfigurator.tryConfigureTalonFX("Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
                 secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));

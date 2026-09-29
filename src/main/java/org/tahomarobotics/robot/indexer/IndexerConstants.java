@@ -130,7 +130,7 @@ public class IndexerConstants {
                 INDEXER_BACK_MOTOR_MIN_NOMINAL_CURRENT = Amps.of(BACK_CURRENT_AVERAGE - (BACK_CURRENT_AVERAGE * NOMINAL_THRESHOLD));
 
                 break;
-            case HINDENBEARG_MK2:
+            case BEARRICADE_MK2:
             case SIMULATION:
             default:
                 INDEXER_GEAR_RATIO = (28.0/16.0);

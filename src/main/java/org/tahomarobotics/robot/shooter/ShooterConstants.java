@@ -42,17 +42,17 @@ public class ShooterConstants {
     public static final AngularVelocity SHOOTER_TARGET_VELOCITY_THRESHOLD = RotationsPerSecond.of(3);
    
     public static final Angle HOOD_ZERO_ANGLE = switch (Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(-10);
+        case BEARRICADE_MK2 -> Degrees.of(-10);
         case BEARODACTYL, SIMULATION -> Degrees.of(-10);
     };
 
     public static final Angle MIN_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(-9);
+        case BEARRICADE_MK2 -> Degrees.of(-9);
         case BEARODACTYL, SIMULATION -> Degrees.of(-8);
     };
     public static final Angle MID_HOOD_ANGLE = Degrees.of(20);
     public static final Angle MAX_HOOD_ANGLE = switch(Identity.getIdentity()) {
-        case HINDENBEARG_MK2 -> Degrees.of(45);
+        case BEARRICADE_MK2 -> Degrees.of(45);
         case BEARODACTYL, SIMULATION -> Degrees.of(50);
     };
 
@@ -60,7 +60,7 @@ public class ShooterConstants {
 
     public static final Angle HOOD_BACKWARDS_ANGLE = switch (Identity.getIdentity()) {
         case BEARODACTYL -> MIN_HOOD_ANGLE;
-        case HINDENBEARG_MK2, SIMULATION -> Degrees.of(-9);
+        case BEARRICADE_MK2, SIMULATION -> Degrees.of(-9);
     };
 
     public static final Time SHOOT_TOF = Seconds.of(1.25);
@@ -95,7 +95,7 @@ public class ShooterConstants {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.006, 29.0);
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(17.069, 30.0);
                 }
-                case HINDENBEARG_MK2, SIMULATION -> {
+                case BEARRICADE_MK2, SIMULATION -> {
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(0.0, 4.21319796954);
                         SHOOTER_TREE_MAP_FEET_TO_DEGREES.put(20.0, 30.6091370558);
                 }
@@ -210,7 +210,7 @@ public class ShooterConstants {
                 
                 break;
             case SIMULATION:
-            case HINDENBEARG_MK2:
+            case BEARRICADE_MK2:
             default:
                 SHOOTER_GEAR_RATIO = 36.0 / 30.0;
                 HOOD_GEAR_RATIO = (144.0 / 10.0) * (40.0 / 10.0) * (18.0 / 24.0);

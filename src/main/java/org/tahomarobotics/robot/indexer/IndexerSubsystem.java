@@ -114,7 +114,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
             case BEARODACTYL:
                 RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_REAR_MOTOR_CONFIG);
                 break;
-            case HINDENBEARG_MK2:
+            case BEARRICADE_MK2:
             default:
                 RobustConfigurator.tryConfigureTalonFX("IndexerBackMotor",backMotor,IndexerConstants.INDEXER_MOTOR_CONFIG);
                 backMotor.setControl(new Follower(frontMotor.getDeviceID(), MotorAlignmentValue.Opposed));
@@ -245,7 +245,7 @@ public final class IndexerSubsystem extends AbstractSubsystem {
     @Override
     public Current getTotalCurrent() {
         return switch (Identity.getIdentity()) {
-            case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> currentSignal.getValue().plus(backCurrentSignal.getValue());
+            case BEARODACTYL, SIMULATION, BEARRICADE_MK2 -> currentSignal.getValue().plus(backCurrentSignal.getValue());
         };
     }
 
