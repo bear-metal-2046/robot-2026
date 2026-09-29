@@ -24,22 +24,23 @@ This document establishes coding standards for the Bear Metal FRC robot codebase
 
 ### Package Structure
 ```java
-org.tahomarobotics.
-├── auto/              // Autonomous routines and constants
-├── chassis/           // Drivetrain subsystem
-├── collector/         // Game piece collection
-├── grabber/          // Game piece manipulation
-├── windmill/         // Arm and elevator system
+org.tahomarobotics.robot
+├── auto/             // Autonomous routines and constants
+├── chassis/          // Drivetrain subsystem
 ├── climber/          // End-game climbing
+├── collector/        // Game piece collection
+├── hopper/           // Game piece storage
+├── indexer/          // Game piece indexing
 ├── vision/           // Camera and localization
+├── shooter/          // Game piece shooting
 ├── sim/              // Simulation classes
 └── util/             // Utility classes and interfaces
 ```
 
 ### File Naming
-- **Classes**: PascalCase (e.g., `DriveSubsystem`, `VisionProcessor`)
-- **Interfaces**: PascalCase, no prefix (e.g., `Localizer`, `PathFollower`)
-- **Enums**: PascalCase (e.g., `AllianceColor`, `GamePiece`)
+- **Classes**: PascalCase (e.g., `ChassisSubsystem`, `ShooterSimulation`)
+- **Interfaces**: PascalCase, no prefix (e.g., `HopperIF`, `ShooterIF`)
+- **Enums**: PascalCase (e.g., `DriveGearRatio`, `IMUMode`)
 - **Files**: Match class name exactly
 
 ### File Header
@@ -78,9 +79,8 @@ All source files must include the MIT license header:
 2. Third-party libraries (alphabetical by root package)
 3. WPILib (`edu.wpi.first.*`)
 4. CTRE Phoenix (`com.ctre.phoenix6.*`)
-5. REV Robotics (`com.revrobotics.*`)
-6. Other FRC vendors
-7. Project imports (`org.tahomarobotics.*`)
+5. Other FRC vendors
+6. Project imports (`org.tahomarobotics.*`)
 
 ### Import Rules
 - **No wildcard imports** except for static imports of constants
@@ -151,22 +151,21 @@ public class ChassisConstants {
 - **Group fields** by purpose with blank lines
 
 ```java
-public class DriveSubsystem extends AbstractSubsystem {
+public class CollectorSubsystem extends AbstractSubsystem {
     // Hardware
-    private final TalonFX leftFrontDrive;
-    private final TalonFX leftFrontSteer;
-    private final CANCoder leftFrontEncoder;
+    private final TalonFX leftRollerMotor;
+    private final TalonFX rightRollerMotor;
     
     // Status signals
-    private final StatusSignal<Angle> leftFrontPosition;
-    private final StatusSignal<AngularVelocity> leftFrontVelocity;
+    private final StatusSignal<Angle> leftRollerPositionSignal;
+    private final StatusSignal<AngularVelocity> leftRollerVelocitySignal;
     
     // Control requests
-    private final VoltageOut driveVoltageRequest = new VoltageOut(0);
-    private final PositionVoltage steerPositionRequest = new PositionVoltage(0);
+    private final VoltageOut voltageRequest = new VoltageOut(0);
+    private final PositionVoltage positionRequest = new PositionVoltage(0);
     
     // State
-    private SwerveModuleState desiredState = new SwerveModuleState();
+    private RollerState currentRollerState = RollerState.IDLE;
 }
 ```
 
@@ -288,9 +287,9 @@ private void applyModuleState() {
 public void configureMotor() {
     try {
         motor.getConfigurator().apply(motorConfig, TIMEOUT_SECONDS);
-        Logger.tag("DriveSubsystem").info("Motor configured successfully");
+        Logger.tag("ChassisSubsystem").info("Motor configured successfully");
     } catch (TimeoutException e) {
-        Logger.tag("DriveSubsystem").error(e, "Motor configuration timeout");
+        Logger.tag("ChassisSubsystem").error(e, "Motor configuration timeout");
         // Set safe default state
         motor.stopMotor();
     }
@@ -423,7 +422,7 @@ public void shouldReverseDirectionWhenAngleChangeExceeds90Degrees() { }
 - **Use object pooling** for frequently created objects
 
 ```java
-public class DriveSubsystem extends AbstractSubsystem {
+public class ChassisSubsystem extends AbstractSubsystem {
     // Reuse control requests
     private final VoltageOut voltageRequest = new VoltageOut(0);
     private final PositionVoltage positionRequest = new PositionVoltage(0);
