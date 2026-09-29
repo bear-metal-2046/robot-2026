@@ -218,9 +218,6 @@ public class VisionSubsystem extends AbstractSubsystem {
                         }
                     }),
 
-
-
-
             Commands.runOnce(() -> {
                 boolean allLimelightsGood = true;
                 for (String limelightName : limelightNames) {

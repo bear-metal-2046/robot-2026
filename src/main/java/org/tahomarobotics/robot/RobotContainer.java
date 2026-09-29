@@ -41,12 +41,6 @@ import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
 
-
-/**
- * The RobotContainer declares the robot's structure: subsystems, commands and simulations.
- * All the robot's components and their relationships are declared here rather than scattered
- * throughout the codebase.
- */
 public final class RobotContainer implements AutoCloseable {
 
     // must be created first here this needs to override the instance provided

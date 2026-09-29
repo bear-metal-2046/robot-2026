@@ -27,21 +27,16 @@ import com.ctre.phoenix6.configs.*;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.StaticFeedforwardSignValue;
-
 import edu.wpi.first.units.AngularAccelerationUnit;
 import edu.wpi.first.units.measure.*;
-
 import static edu.wpi.first.units.Units.*;
-
 import org.tahomarobotics.robot.util.Identity;
 
 public class CollectorConstants {
-    // NOTE: placeholder speeds; update when finalized.
 
     static final AngularVelocity COLLECTING_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECTING_SPEED = RotationsPerSecond.of(-25);
     static final AngularVelocity TUSH_PUSH_SPEED = RotationsPerSecond.of(10);
-
 
     static final AngularAcceleration ROLLER_MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(100);
     static final AngularVelocity ROLLER_MAX_ANGULAR_VELOCITY = RotationsPerSecond.of(50);
@@ -158,8 +153,6 @@ public class CollectorConstants {
                         .withKV(1.0615)
                         //     .withKA(1.0943)
                         .withKG(0.3457);
-
-
 
                 NOMINAL_RANGE = 0.30;
                 COLLECTOR_LEFT_PIVOT_CURRENT_AVERAGE = 4.8;

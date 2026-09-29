@@ -236,9 +236,6 @@ public class ChassisConstants {
                 return getModuleConfig(moduleId, offset);
         }
 
-        // ---------------------------------------------------------------------------------------
-        // simulation defined constants and configuration
-        // ---------------------------------------------------------------------------------------
         // Robot physical constants
         private static final Mass BATTERY_MASS = Pounds.of(13.6);
         private static final Mass BUMPER_MASS = Pounds.of(16.0);
@@ -268,9 +265,7 @@ public class ChassisConstants {
                                 .withBumperSize(BUMPER_SIZE, BUMPER_SIZE);
         }
 
-        // ---------------------------------------------------------------------------------------
         // PathPlanner configuration
-        // ---------------------------------------------------------------------------------------
         private static final Translation2d FRONT_LEFT_POSITION  = new Translation2d(+HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));
         private static final Translation2d FRONT_RIGHT_POSITION = new Translation2d(+HALF_WHEELBASE.in(Meters), -HALF_TRACK_WIDTH.in(Meters));
         private static final Translation2d BACK_LEFT_POSITION   = new Translation2d(-HALF_WHEELBASE.in(Meters), +HALF_TRACK_WIDTH.in(Meters));

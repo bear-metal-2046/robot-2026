@@ -81,7 +81,6 @@ public class ShooterSimulation extends AbstractSimulation{
                 LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, ShooterConstants.SHOOTER_GEAR_RATIO),
                 motor);
 
-
         // setup hood motor simulation
         this.hoodMotorSimState = hoodMotorSimState;
         this.hoodMotorSimState.Orientation = ChassisReference.Clockwise_Positive;

@@ -83,7 +83,6 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     private final StatusSignal<Current> leftPivotCurrentSignal;
     private final StatusSignal<Angle> leftPivotPositionSignal;
 
-
     enum RollerState {
         EJECTING(new MotionMagicVelocityVoltage(EJECTING_SPEED), EJECTING_SPEED),
         IDLE(new NeutralOut(), RotationsPerSecond.of(0)),

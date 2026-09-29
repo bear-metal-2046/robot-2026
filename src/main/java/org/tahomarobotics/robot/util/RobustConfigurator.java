@@ -172,7 +172,6 @@ public class RobustConfigurator {
         return tryConfigureCANrange(deviceName, canRange, config);
     }
 
-
     // Helper Methods
 
     /**

@@ -109,7 +109,6 @@ public class Autonomous {
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
-
     public Command refreshSelectedAuto() {
         AutoPath selected = getSelectedAuto();
         resetStartingPosition(selected);
@@ -182,8 +181,7 @@ public class Autonomous {
         org.littletonrobotics.junction.Logger.recordOutput("Auto/SelectedPath", poses);
     }
     
-    //Auto path helpers
-
+    // Auto path helpers
 
     private Command startToShoot(String name, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses, boolean mirrored, double timeoutSeconds) {
         return chassis.pathCommand(name, startingPoints, pathPoses, mirrored).withTimeout(10)

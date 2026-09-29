@@ -210,7 +210,6 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
                 PhysicsCollisionObject bodyA = event.getObjectA();
                 PhysicsCollisionObject bodyB = event.getObjectB();
 
-
                 Tag tagA = bodyA.getUserObject() instanceof Tag ? (Tag) bodyA.getUserObject() : null;
                 Tag tagB = bodyB.getUserObject() instanceof Tag ? (Tag) bodyB.getUserObject() : null;
 
@@ -417,7 +416,6 @@ public class HopperGamePieceSimulation extends AbstractSimulation {
             Degrees.of(Math.toDegrees(launchAngle)) // launch angle
         );
     }
-
 
     /**
      * Creates a bounding box representing the volume in which fuel can spill from the hopper.

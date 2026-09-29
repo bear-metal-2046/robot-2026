@@ -108,7 +108,6 @@ public class Simulation {
             indexerSimulation::getIndexerVelocity,
             shooterSimulation::getShooterAngle);
 
-
         // create fuel intake and hook up to collector simulation
         this.fuelIntakeSimulation = new FuelIntakeSimulation(hopperGamePieceSimulation);
         collectorSimulation.setCollectorPositionConsumer(fuelIntakeSimulation.getIntakePositionConsumer());
@@ -168,7 +167,6 @@ public class Simulation {
         shooterGamePieceSimulation.periodic(subFrame);
         gamePieceSimulation.periodic(subFrame);
     }
-
 
     public void bindControls(CommandXboxController driverController) {
         driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));

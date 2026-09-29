@@ -76,7 +76,4 @@ public class Arena2026Rebuilt extends org.ironmaple.simulation.seasonspecific.re
         assert(driveTrainSimulation != null);
         return driveTrainSimulation;
     }
-
-
-
 }

@@ -30,11 +30,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Commands;
 
 public class SmartDashboardPID {
- 
-    
     public SmartDashboardPID(String name, TalonFXConfigurator configurator) {
-
-
         Slot0Configs pid = new Slot0Configs();
         
         configurator.refresh(pid);

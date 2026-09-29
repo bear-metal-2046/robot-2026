@@ -42,7 +42,6 @@ public interface CollectorIF {
         return Commands.none();
     }
 
-
     default Command idle(){
         return Commands.none();
     }

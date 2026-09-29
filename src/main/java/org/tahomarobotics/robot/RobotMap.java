@@ -23,31 +23,15 @@
  */
 package org.tahomarobotics.robot;
 
-/**
- * The Constants class provides a convenient place for teams to hold robot-wide
- * numerical or boolean
- * constants. This class should not be used for any other purpose. All constants
- * should be declared
- * globally (i.e. public static). Do not put anything functional in this class.
- *
- * <p>
- * It is advised to statically import this class (or one of its inner classes)
- * wherever the
- * constants are needed, to reduce verbosity.
- */
 public final class RobotMap {
 
         public static final int INDEXER_MOTOR_ID = 8;
         public static final int INDEXER_REAR_MOTOR_ID = 10;
-
         public static final int SECOND_LEFT_SHOOTER_MOTOR_ID = 5;
         public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
         public static final int SECOND_RIGHT_SHOOTER_MOTOR_ID = 20;
         public static final int LEFT_SHOOTER_MOTOR_ID = 7;
         public static final int HOOD_MOTOR_ID = 9;
-        
-
-
 
         public static final String CANBUS_NAME = "*";
 
@@ -65,7 +49,5 @@ public final class RobotMap {
         public final static ModuleId BACK_LEFT_MODULE   = new ModuleId("Back Left Module",   3, 13, 23);
         public final static ModuleId BACK_RIGHT_MODULE  = new ModuleId("Back Right Module",  4, 14, 24);
 
-        public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {
-        }
-
+        public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {}
 }

@@ -24,7 +24,6 @@
 package org.tahomarobotics.robot;
 
 import com.ctre.phoenix6.SignalLogger;
-
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -33,9 +32,7 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-
 import java.util.Set;
-
 import org.tahomarobotics.robot.chassis.Chassis;
 import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.CollectorIF;
@@ -132,7 +129,6 @@ public class OI {
         // Bottom Left D-Pad - Eject Collector + Hopper + Indexer
         driverController.pov(235).whileTrue(collector.eject().alongWith(hopper.eject()).alongWith(indexer.eject()));
 
-
         // X key - to X the wheels
         driverController.x().whileTrue(chassis.xSwerve());
 
@@ -165,7 +161,6 @@ public class OI {
         AbstractSubsystem.getAllSubsystems().forEach(AbstractSubsystem::clearDefaultCommand);
         CommandScheduler.getInstance().getActiveButtonLoop().clear();
         CommandScheduler.getInstance().cancelAll();
-
 
         SignalLogger.setPath("/home/lvuser/logs");
         driverController.rightBumper().onTrue(Commands.runOnce(SignalLogger::start));
