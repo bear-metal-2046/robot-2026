@@ -49,7 +49,7 @@ public class VisionConstants {
         )
     );
 
-    public static final CameraConfiguration ANGLED_HINDENBEARG_CAMERA = new CameraConfiguration(
+    public static final CameraConfiguration ANGLED_BEARRICADE_CAMERA = new CameraConfiguration(
         "limelight",
         new Transform3d(
                     new Translation3d(-0.26, 0, 0.40),
@@ -57,7 +57,7 @@ public class VisionConstants {
         )
     );
 
-    public static final CameraConfiguration LEFT_HINDENBEARG_CAMERA = new CameraConfiguration(
+    public static final CameraConfiguration LEFT_BEARRICADE_CAMERA = new CameraConfiguration(
         "limelight-left",
         new Transform3d(
                     new Translation3d(0.13, 0.37, 0.49),
@@ -65,7 +65,7 @@ public class VisionConstants {
         )
     );
 
-    public static final CameraConfiguration RIGHT_HINDENBEARG_CAMERA = new CameraConfiguration(
+    public static final CameraConfiguration RIGHT_BEARRICADE_CAMERA = new CameraConfiguration(
         "limelight-right",
         new Transform3d(
                     new Translation3d(0.10, -0.32, 0.57),

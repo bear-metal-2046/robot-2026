@@ -51,9 +51,9 @@ public class CameraMountEstimation {
         return switch (Identity.getIdentity()) {
             case BEARODACTYL -> List.of(VisionConstants.ANGLED_BEARODACTYL_CAMERA.name());
             case BEARRICADE_MK2, SIMULATION -> List.of(
-                VisionConstants.ANGLED_HINDENBEARG_CAMERA.name(),
-                VisionConstants.LEFT_HINDENBEARG_CAMERA.name(),
-                VisionConstants.RIGHT_HINDENBEARG_CAMERA.name()
+                VisionConstants.ANGLED_BEARRICADE_CAMERA.name(),
+                VisionConstants.LEFT_BEARRICADE_CAMERA.name(),
+                VisionConstants.RIGHT_BEARRICADE_CAMERA.name()
             );
         };
     }
