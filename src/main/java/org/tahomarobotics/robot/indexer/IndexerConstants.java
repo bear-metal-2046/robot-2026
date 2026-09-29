@@ -41,15 +41,15 @@ public class IndexerConstants {
     static final double INDEXER_GEAR_RATIO;
 
     // First roller in the indexer to touch the fuel on Bearodactyl
-    static final double INDEXER_FRONT_GEAR_RATIO = (28d / 14d) * (20d / 18d);
+    static final double INDEXER_FRONT_GEAR_RATIO = (15d / 12d) * (20d / 20d); // Previous: (28d / 14d) * (20d / 18d)
 
     // Tied for last roller in the indexer to touch the fuel before the shooter wheels on Bearodactyl
-    static final double INDEXER_BACK_GEAR_RATIO = (36d / 18d) * (20d / 18d);
+    static final double INDEXER_BACK_GEAR_RATIO = (24d / 20d) * (24d / 18d); // Previous Chezy pits: (26d / 18d) * (24d / 18d) Previous: (36d / 18d) * (20d / 18d)
 
     public static final Distance INDEXER_WHEEL_RADIUS = Inches.of(1.1);
 
-    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(30);
-    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(30);
+    static final AngularVelocity INDEX_SPEED = RotationsPerSecond.of(40);
+    static final AngularVelocity PASS_SPEED = RotationsPerSecond.of(40);
     static final AngularVelocity EJECT_SPEED = RotationsPerSecond.of(-20);
     static final AngularVelocity EJECT_THRESHOLD = RotationsPerSecond.of(5);
     static final AngularAcceleration MAX_ANGULAR_ACCELERATION = RotationsPerSecondPerSecond.of(20000);
@@ -67,6 +67,8 @@ public class IndexerConstants {
 
     static final Current INDEXER_REAR_MOTOR_UPPER_CURRENT_LIMIT = Amps.of(40);
     static final Time INDEXER_REAR_MOTOR_CURRENT_LIMIT_TIME = Seconds.of(4);
+
+    static final Current INDEXER_MOTOR_CURRENT_LIMIT = Amps.of(45);
 
     // System Check Currents
 
@@ -135,10 +137,10 @@ public class IndexerConstants {
                 INDEXER_MOTOR_CONFIG = new TalonFXConfiguration()
                         .withSlot0(
                                 new Slot0Configs()
-                                        .withKP(0.016216)
-                                        .withKS(0.062964)
-                                        .withKV(0.25697)
-                                        .withKA(0.0059751*2)
+                                        .withKP(0.016216) // 0.016216
+                                        .withKS(0.062964) // 0.062964
+                                        .withKV(0.25697) // 0.25697
+                                        .withKA(0.0059751*2) // 0.0059751*2
                         ).withMotorOutput(new MotorOutputConfigs()
                                 .withNeutralMode(NeutralModeValue.Coast)
                                 .withInverted(InvertedValue.Clockwise_Positive))
@@ -148,7 +150,9 @@ public class IndexerConstants {
                                 .withMotionMagicJerk(5000))
                         .withAudio(new AudioConfigs().withBeepOnBoot(true).withBeepOnConfig(true))
                         .withFeedback(new FeedbackConfigs()
-                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO));
+                                .withSensorToMechanismRatio(INDEXER_FRONT_GEAR_RATIO))
+                        .withCurrentLimits(new CurrentLimitsConfigs()
+                                .withSupplyCurrentLimit(INDEXER_MOTOR_CURRENT_LIMIT));
                 INDEXER_REAR_MOTOR_CONFIG = null;
                 NOMINAL_THRESHOLD = 0.30;
                 FRONT_CURRENT_AVERAGE = 3.5;

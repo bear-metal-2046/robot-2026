@@ -33,6 +33,8 @@ deploy {
                 // getTargetTypeClass is a shortcut to get the class type using a string
 
                 frcJava(getArtifactTypeClass('FRCJavaArtifact')) {
+                    // removed as it may be causing disk IO delay, and we no longer need classload info
+                    // jvmArgs.add('-Xlog:class+load=info:file=/home/lvuser/classload/classload-%t.log') // debugging only. will not auto delete old logs
                 }
 
                 // Static files artifact

@@ -49,11 +49,11 @@ public class Autonomous {
     private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
     private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
 
-    final SendableChooser<String> firstPathChooser = new SendableChooser<>();
-    final SendableChooser<String> secondPathChooser = new SendableChooser<>();
-    final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
-    final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
-
+    public final SendableChooser<String> firstPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> secondPathChooser = new SendableChooser<>();
+    public final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
+    public final SendableChooser<Boolean> sideChooser = new SendableChooser<>();
+  
     private final Chassis chassis;
     private final CollectorIF collector;
     private final ShooterIF shooter;
@@ -73,6 +73,7 @@ public class Autonomous {
         firstPathChooser.addOption("Anti-VRoom 1st", "Anti VR Swipe");
         firstPathChooser.addOption("FULL CHEEZY AUTO", CHEEZY_AUTO_NAME);
         firstPathChooser.addOption("Compatible Auto", COMPATIBLE_AUTO_NAME);
+        firstPathChooser.addOption("Conservative 1st", "Safe Bump Standard");
 
         secondPathChooser.setDefaultOption("nothingburger", "nothingburger");
         secondPathChooser.addOption("Fat Metal 2nd", "Citrus Second Swipe");
@@ -89,12 +90,6 @@ public class Autonomous {
 
         sideChooser.setDefaultOption("Depot Side", true);
         sideChooser.setDefaultOption("Outpost Side", false);
-        
-        // Setup listeners to reset to the starting position whenever a new path is selected.
-        firstPathChooser.onChange(this::resetStartingPosition);
-        secondPathChooser.onChange(this::resetStartingPosition);
-        thirdPathChooser.onChange(this::resetStartingPosition);
-        sideChooser.onChange(this::resetStartingPosition);
 
         // Reset auto starting position on alliance change in simulation.
         if (Robot.isSimulation()) {
@@ -114,9 +109,19 @@ public class Autonomous {
         Logger.info("Auto Choosers published to SmartDashboard.");
     }
 
-    void resetStartingPosition() {
+
+    public Command refreshSelectedAuto() {
+        AutoPath selected = getSelectedAuto();
+        resetStartingPosition(selected);
+        return getAutonomousCommand(selected);
+    }
+
+    public void resetStartingPosition() {
+        resetStartingPosition(getSelectedAuto());
+    }
+
+    private void resetStartingPosition(AutoPath selected) {
         if (!RobotState.isEnabled()) {
-            AutoPath selected = getSelectedAuto();
             if (selected == null) {
                 Logger.error("Selected AutoPath was null during Autonomous initialization");
                 return;
@@ -149,7 +154,11 @@ public class Autonomous {
     }
 
     public Command getAutonomousCommand() {
-        Command selected = getSelectedAuto().autoCommand();
+        return getAutonomousCommand(getSelectedAuto());
+    }
+
+    private Command getAutonomousCommand(AutoPath autoPath) {
+        Command selected = autoPath.autoCommand();
         Logger.info("Choosing autonomous command: {}", selected);
         if (selected == null) {
             Logger.error("ERROR: CANNOT FIND AUTONOMOUS COMMAND!");
@@ -205,7 +214,7 @@ public class Autonomous {
         ArrayList<Pose2d> pathPoses = new ArrayList<>();
 
         Command autoCommand = Commands.sequence(
-        startToShoot(path1, startingPoints, pathPoses, mirrored,2.8),
+        startToShoot(path1, startingPoints, pathPoses, mirrored,2.5),
         collectToShoot(path2, startingPoints, pathPoses, mirrored),
         collectWithoutShooting(path3, startingPoints, pathPoses, mirrored))
             .withName(name)
@@ -260,6 +269,8 @@ public class Autonomous {
                         .andThen(index.alongWith(Commands.waitSeconds(tushPushWait).andThen(collector.tushPush().repeatedly()))))
                 .withTimeout(timeoutSeconds);
     }
+
+    
 
     record AutoPath(String name, Command autoCommand, ArrayList<Pose2d> startingPoints, ArrayList<Pose2d> pathPoses) {
         //No-op

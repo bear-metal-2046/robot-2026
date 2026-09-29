@@ -33,8 +33,6 @@ import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.
 
 import java.util.function.Supplier;
 
-import org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState;
-
 public class Collector implements CollectorIF {
     private final CollectorSubsystem collector;
 
@@ -94,12 +92,6 @@ public class Collector implements CollectorIF {
 
     public Command tushPush() {
         return collector.run(() -> collector.setPivotState(SECOND_PUSH))
-            .alongWith(
-                Commands.run(() -> collector.setRollerState(RollerState.TUSH_PUSH))
-                .raceWith(Commands.waitSeconds(0.25))
-                .until(() -> collector.getPivotAngle().gt(CollectorConstants.FIRST_TUSH_PUSH_POSITION))
-                .finallyDo(() -> collector.setRollerState(IDLE)))
-            .finallyDo(() -> collector.setRollerState(IDLE))
             .finallyDo(() -> collector.setPivotState(DEPLOYED))
             .withName("Tush Push");
     }

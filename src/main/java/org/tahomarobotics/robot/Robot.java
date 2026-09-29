@@ -24,10 +24,15 @@
 package org.tahomarobotics.robot;
 
 import edu.wpi.first.net.WebServer;
+import edu.wpi.first.networktables.NetworkTableEvent;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
+
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
@@ -38,11 +43,16 @@ import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.WatchDog;
 
+import java.util.EnumSet;
+
 
 public class Robot extends LoggedRobot {
 
     private final RobotContainer robotContainer;
+
+    private Command selectedAuto;
     private Command autoCommand;
+    private volatile boolean pendingAutoRefresh;
 
     private static final int SUB_FRAMES_PER_FRAME = 10;
     private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -79,8 +89,23 @@ public class Robot extends LoggedRobot {
     public void robotInit() {
         robotContainer.chassis.init();
         WebServer.start(5800, Filesystem.getDeployDirectory().getAbsolutePath());
-    }
 
+        robotContainer.auto.firstPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.secondPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.thirdPathChooser.onChange(path -> onAutoSelectionChanged());
+        robotContainer.auto.sideChooser.onChange(side -> onAutoSelectionChanged());
+
+        NetworkTableInstance.getDefault().addListener(
+            NetworkTableInstance.getDefault()
+                .getTable("SmartDashboard")
+                .getEntry("Compatible Delay"),
+            EnumSet.of(NetworkTableEvent.Kind.kValueAll),
+            event -> onAutoSelectionChanged()
+        );
+
+        refreshAutoCommand();
+    }
+   
     @Override
     public void robotPeriodic() {
 
@@ -98,15 +123,19 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
-        autoCommand = robotContainer.auto.getAutonomousCommand();
-        if (autoCommand != null) {
-            CommandScheduler.getInstance().schedule(autoCommand);
+        // auto should already be ready from disabledInit/armAutoCommand and starts on its own
+        // just incase it for some reason wasnt rebuilt tho
+        if (autoCommand == null || !autoCommand.isScheduled()) {
+            Logger.recordOutput("Auto/ArmedAtStart", false);
+            org.tinylog.Logger.warn("Autonomous started with no armed auto command, refreshing now");
+            rebuildAutoIfNeeded();
+            armAutoCommand();
         }
     }
 
     @Override
     public void autonomousExit() {
-        autoCommand.cancel();
+        cancelAutoCommand();
     }
 
     @Override
@@ -117,7 +146,14 @@ public class Robot extends LoggedRobot {
     @Override
     public void disabledInit() {
         robotContainer.oi.exitTestMode();
+        
+        rebuildAutoIfNeeded();
+        armAutoCommand();
+    }
 
+    @Override
+    public void teleopInit() {
+        cancelAutoCommand();
     }
 
     @Override
@@ -127,7 +163,9 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void disabledPeriodic() {
-        // no need for this other than removing console printouts
+        if (pendingAutoRefresh) {
+            refreshAutoCommand();
+        }
     }
 
 
@@ -149,6 +187,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void testInit() {
+        cancelAutoCommand();
         robotContainer.oi.enterTestMode();
     }
 
@@ -158,6 +197,46 @@ public class Robot extends LoggedRobot {
         robotContainer.close();
     }
 
+    private void onAutoSelectionChanged() {
+        pendingAutoRefresh = true;
+    }
+
+    private void cancelAutoCommand() {
+        if (autoCommand != null) {
+            autoCommand.cancel();
+        }
+    }
+
+    private void refreshAutoCommand() {
+        if (DriverStation.isDisabled()) {
+            pendingAutoRefresh = false;
+            selectedAuto = robotContainer.auto.refreshSelectedAuto();
+            armAutoCommand();
+        }
+    }
+
+    private void rebuildAutoIfNeeded() {
+        if (pendingAutoRefresh || selectedAuto == null) {
+            pendingAutoRefresh = false;
+            selectedAuto = robotContainer.auto.getAutonomousCommand();
+        }
+    }
+
+    private void armAutoCommand() {
+        cancelAutoCommand();
+
+        if (selectedAuto == null) {
+            return;
+        }
+
+        autoCommand = Commands.waitUntil(DriverStation::isAutonomousEnabled)
+            .andThen(selectedAuto.asProxy().until(() -> !DriverStation.isAutonomousEnabled()))
+            .ignoringDisable(true)
+            .withName("Pre-scheduled Auto");
+
+        CommandScheduler.getInstance().schedule(autoCommand);
+    }
+
     public static void main(String... args) {
         // Determine which robot this code is running on before any configs are built.
         org.tinylog.Logger.info("Selected RobotIdentity: {}", Identity.getIdentity());
@@ -165,7 +244,4 @@ public class Robot extends LoggedRobot {
         // start this class or restart if something bad happened
         RobotBase.startRobot(Robot::new);
     }
-
-
-
 }
