@@ -70,8 +70,6 @@ public class VisionSubsystem extends AbstractSubsystem {
             };
             case BEARRICADE_MK2 -> new Limelight[] {
                 new Limelight(VisionConstants.ANGLED_BEARRICADE_CAMERA, chassisHeadingSupplier)
-//                new Limelight(VisionConstants.LEFT_BEARRICADE_CAMERA, chassisHeadingSupplier),
-//                new Limelight(VisionConstants.RIGHT_BEARRICADE_CAMERA, chassisHeadingSupplier)
             };
         };
     }
