@@ -265,11 +265,6 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         Logger.recordOutput("Chassis/TargetStates", state.ModuleTargets);
         Logger.recordOutput("Chassis/MeasuredStates", state.ModuleStates);
         Logger.recordOutput("Chassis/MeasuredSpeeds", state.Speeds);
-        Logger.recordOutput("Chassis/OdometryPose", state.Pose);
-        Logger.recordOutput("Chassis/PoseAfterTOF", sotmAdjustedPose);
-        Logger.recordOutput("Chassis/TargetStates", state.ModuleTargets);
-        Logger.recordOutput("Chassis/MeasuredStates", state.ModuleStates);
-        Logger.recordOutput("Chassis/MeasuredSpeeds", state.Speeds);
         Logger.recordOutput("Chassis/MeasuredTotalSpeed", Math.hypot(state.Speeds.vxMetersPerSecond, state.Speeds.vyMetersPerSecond));
 
         Logger.recordOutput("Chassis/Drive SupplyCurrent/FL", drivetrain.getModule(0).getDriveMotor().getSupplyCurrent().getValue());
