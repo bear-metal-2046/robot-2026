@@ -25,29 +25,29 @@ package org.tahomarobotics.robot;
 
 public final class RobotMap {
 
-        public static final int INDEXER_MOTOR_ID = 8;
-        public static final int INDEXER_REAR_MOTOR_ID = 10;
-        public static final int SECOND_LEFT_SHOOTER_MOTOR_ID = 5;
-        public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
-        public static final int SECOND_RIGHT_SHOOTER_MOTOR_ID = 20;
-        public static final int LEFT_SHOOTER_MOTOR_ID = 7;
-        public static final int HOOD_MOTOR_ID = 9;
+  public static final int INDEXER_MOTOR_ID = 8;
+  public static final int INDEXER_REAR_MOTOR_ID = 10;
+  public static final int SECOND_LEFT_SHOOTER_MOTOR_ID = 5;
+  public static final int RIGHT_SHOOTER_MOTOR_ID = 6;
+  public static final int SECOND_RIGHT_SHOOTER_MOTOR_ID = 20;
+  public static final int LEFT_SHOOTER_MOTOR_ID = 7;
+  public static final int HOOD_MOTOR_ID = 9;
 
-        public static final String CANBUS_NAME = "*";
+  public static final String CANBUS_NAME = "*";
 
-        public static final int PIGEON = 0;
-        public static final int COLLECTOR_LEFT_ROLLER_MOTOR_ID = 15;
-        public static final int COLLECTOR_RIGHT_ROLLER_MOTOR_ID = 25;
-        public static final int FRONT_HOPPER_MOTOR_ID = 16;
-        public static final int BACK_HOPPER_MOTOR_ID = 26;
-        public static final int COLLECTOR_RIGHT_PIVOT_MOTOR_ID = 17;
-        public static final int COLLECTOR_LEFT_PIVOT_MOTOR_ID = 18;
-        public static final int CLIMBER_MOTOR_ID = 19;
+  public static final int PIGEON = 0;
+  public static final int COLLECTOR_LEFT_ROLLER_MOTOR_ID = 15;
+  public static final int COLLECTOR_RIGHT_ROLLER_MOTOR_ID = 25;
+  public static final int FRONT_HOPPER_MOTOR_ID = 16;
+  public static final int BACK_HOPPER_MOTOR_ID = 26;
+  public static final int COLLECTOR_RIGHT_PIVOT_MOTOR_ID = 17;
+  public static final int COLLECTOR_LEFT_PIVOT_MOTOR_ID = 18;
+  public static final int CLIMBER_MOTOR_ID = 19;
 
-        public final static ModuleId FRONT_LEFT_MODULE  = new ModuleId("Front Left Module",  1, 11, 21);
-        public final static ModuleId FRONT_RIGHT_MODULE = new ModuleId("Front Right Module", 2, 12, 22);
-        public final static ModuleId BACK_LEFT_MODULE   = new ModuleId("Back Left Module",   3, 13, 23);
-        public final static ModuleId BACK_RIGHT_MODULE  = new ModuleId("Back Right Module",  4, 14, 24);
+  public static final ModuleId FRONT_LEFT_MODULE = new ModuleId("Front Left Module", 1, 11, 21);
+  public static final ModuleId FRONT_RIGHT_MODULE = new ModuleId("Front Right Module", 2, 12, 22);
+  public static final ModuleId BACK_LEFT_MODULE = new ModuleId("Back Left Module", 3, 13, 23);
+  public static final ModuleId BACK_RIGHT_MODULE = new ModuleId("Back Right Module", 4, 14, 24);
 
-        public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {}
+  public record ModuleId(String moduleName, int driveId, int steerId, int cancoderId) {}
 }

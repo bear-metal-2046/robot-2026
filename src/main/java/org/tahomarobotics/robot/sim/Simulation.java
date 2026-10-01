@@ -23,152 +23,155 @@
  */
 package org.tahomarobotics.robot.sim;
 
+import static edu.wpi.first.units.Units.*;
+
+import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.units.measure.Time;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import java.util.Optional;
 import org.ironmaple.simulation.SimulatedArena;
 import org.tahomarobotics.robot.chassis.ChassisSimulation;
 import org.tahomarobotics.robot.climber.ClimberSimulation;
 import org.tahomarobotics.robot.collector.CollectorSimulation;
+import org.tahomarobotics.robot.hopper.HopperSimulation;
+import org.tahomarobotics.robot.indexer.IndexerSimulation;
 import org.tahomarobotics.robot.shooter.ShooterSimulation;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
-import org.tahomarobotics.robot.indexer.IndexerSimulation;
-import org.tahomarobotics.robot.hopper.HopperSimulation;
 import org.tahomarobotics.robot.vision.VisionSimulation;
-
-import com.pathplanner.lib.util.FlippingUtil;
-
-import static edu.wpi.first.units.Units.*;
-
-import java.util.Optional;
-
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class Simulation {
 
-    private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
-    
-    private static final Pose2d BLUE_START_POSE = new Pose2d(3, 3, Rotation2d.fromDegrees(0));
-    private static final Pose2d RED_START_POSE = FlippingUtil.flipFieldPose(BLUE_START_POSE);
+  private static final Time SIM_LOOP_PERIOD = Seconds.of(0.002);
 
-    private final SimulatedArena arena;
-    
-    // Simulations for subsystems
-    private final ChassisSimulation chassisSimulation;
-    private final VisionSimulation visionSimulation;
-    private final CollectorSimulation collectorSimulation;
-    private final ShooterSimulation shooterSimulation;
-    private final IndexerSimulation indexerSimulation;
-    private final HopperSimulation hopperSimulation;
-    private final ClimberSimulation climberSimulation;
+  private static final Pose2d BLUE_START_POSE = new Pose2d(3, 3, Rotation2d.fromDegrees(0));
+  private static final Pose2d RED_START_POSE = FlippingUtil.flipFieldPose(BLUE_START_POSE);
 
-    // Simulations for game pieces and interactions
-    private final GamePieceSimulation gamePieceSimulation;
-    private final FuelIntakeSimulation fuelIntakeSimulation;
-    private final ShooterGamePieceSimulation shooterGamePieceSimulation;
-    private final HopperGamePieceSimulation hopperGamePieceSimulation;
+  private final SimulatedArena arena;
 
-    // Alliance change detection
-    private Optional<Alliance> lastAlliance = Optional.empty();
-    private final Trigger allianceChangedTrigger = new Trigger(() -> {
-        Optional<Alliance> current = DriverStation.getAlliance();
-        boolean changed = current.isPresent() && !current.equals(lastAlliance);
-        lastAlliance = current;
-        return changed;
-    });
+  // Simulations for subsystems
+  private final ChassisSimulation chassisSimulation;
+  private final VisionSimulation visionSimulation;
+  private final CollectorSimulation collectorSimulation;
+  private final ShooterSimulation shooterSimulation;
+  private final IndexerSimulation indexerSimulation;
+  private final HopperSimulation hopperSimulation;
+  private final ClimberSimulation climberSimulation;
 
-    public Simulation(
-            SimulatedArena arena,
-            ChassisSimulation chassisSimulation,
-            VisionSimulation visionSimulation,
-            CollectorSimulation collectorSimulation,
-            ShooterSimulation shooterSimulation,
-            IndexerSimulation indexerSimulation,
-            HopperSimulation hopperSimulation,
-        ClimberSimulation climberSimulation) {
+  // Simulations for game pieces and interactions
+  private final GamePieceSimulation gamePieceSimulation;
+  private final FuelIntakeSimulation fuelIntakeSimulation;
+  private final ShooterGamePieceSimulation shooterGamePieceSimulation;
+  private final HopperGamePieceSimulation hopperGamePieceSimulation;
 
-        this.arena = arena;
-        this.chassisSimulation = chassisSimulation;
-        this.visionSimulation = visionSimulation;
-        this.collectorSimulation = collectorSimulation;
-        this.shooterSimulation = shooterSimulation;
-        this.indexerSimulation = indexerSimulation;
-        this.hopperSimulation = hopperSimulation;
-        this.climberSimulation = climberSimulation; 
-        this.hopperGamePieceSimulation = new HopperGamePieceSimulation(
-            collectorSimulation::getCollectorAngle);
-            
-        this.shooterGamePieceSimulation = new ShooterGamePieceSimulation(
+  // Alliance change detection
+  private Optional<Alliance> lastAlliance = Optional.empty();
+  private final Trigger allianceChangedTrigger =
+      new Trigger(
+          () -> {
+            Optional<Alliance> current = DriverStation.getAlliance();
+            boolean changed = current.isPresent() && !current.equals(lastAlliance);
+            lastAlliance = current;
+            return changed;
+          });
+
+  public Simulation(
+      SimulatedArena arena,
+      ChassisSimulation chassisSimulation,
+      VisionSimulation visionSimulation,
+      CollectorSimulation collectorSimulation,
+      ShooterSimulation shooterSimulation,
+      IndexerSimulation indexerSimulation,
+      HopperSimulation hopperSimulation,
+      ClimberSimulation climberSimulation) {
+
+    this.arena = arena;
+    this.chassisSimulation = chassisSimulation;
+    this.visionSimulation = visionSimulation;
+    this.collectorSimulation = collectorSimulation;
+    this.shooterSimulation = shooterSimulation;
+    this.indexerSimulation = indexerSimulation;
+    this.hopperSimulation = hopperSimulation;
+    this.climberSimulation = climberSimulation;
+    this.hopperGamePieceSimulation =
+        new HopperGamePieceSimulation(collectorSimulation::getCollectorAngle);
+
+    this.shooterGamePieceSimulation =
+        new ShooterGamePieceSimulation(
             hopperGamePieceSimulation,
             shooterSimulation::getShooterVelocity,
             indexerSimulation::getIndexerVelocity,
             shooterSimulation::getShooterAngle);
 
-        // create fuel intake and hook up to collector simulation
-        this.fuelIntakeSimulation = new FuelIntakeSimulation(hopperGamePieceSimulation);
-        collectorSimulation.setCollectorPositionConsumer(fuelIntakeSimulation.getIntakePositionConsumer());
-        collectorSimulation.setCollectorVelocityConsumer(fuelIntakeSimulation.getIntakeVelocityConsumer());
-        
+    // create fuel intake and hook up to collector simulation
+    this.fuelIntakeSimulation = new FuelIntakeSimulation(hopperGamePieceSimulation);
+    collectorSimulation.setCollectorPositionConsumer(
+        fuelIntakeSimulation.getIntakePositionConsumer());
+    collectorSimulation.setCollectorVelocityConsumer(
+        fuelIntakeSimulation.getIntakeVelocityConsumer());
 
-        this.gamePieceSimulation = new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
+    this.gamePieceSimulation =
+        new GamePieceSimulation(() -> hopperGamePieceSimulation.getHopperFuel());
 
-        PerformanceMonitor.registerTask("Simulation/Arena/", PerformanceMonitor.PERIOD_FAST_MS);
+    PerformanceMonitor.registerTask("Simulation/Arena/", PerformanceMonitor.PERIOD_FAST_MS);
 
-        SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
+    SimulatedArena.overrideSimulationTimings(SIM_LOOP_PERIOD, 1);
 
-        // Set initial robot pose
-        chassisSimulation.setPose(
-            DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ?
-                RED_START_POSE :
-                BLUE_START_POSE
-        );
+    // Set initial robot pose
+    chassisSimulation.setPose(
+        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
+            ? RED_START_POSE
+            : BLUE_START_POSE);
 
-        // Reset robot pose when alliance changes
-        allianceChangedTrigger.onTrue(
-            Commands.runOnce(() -> 
-                chassisSimulation.setPose(
-                    DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ? 
-                        RED_START_POSE : 
-                        BLUE_START_POSE
-                )
-            ).ignoringDisable(true)
-        );
-    }
+    // Reset robot pose when alliance changes
+    allianceChangedTrigger.onTrue(
+        Commands.runOnce(
+                () ->
+                    chassisSimulation.setPose(
+                        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
+                            ? RED_START_POSE
+                            : BLUE_START_POSE))
+            .ignoringDisable(true));
+  }
 
-    public void resetFieldForAuto() {
-        arena.resetFieldForAuto();
-        hopperGamePieceSimulation.initializeHopperForAuto();
-    }
+  public void resetFieldForAuto() {
+    arena.resetFieldForAuto();
+    hopperGamePieceSimulation.initializeHopperForAuto();
+  }
 
-    /**
-     * Called periodically during simulation mode at 500Hz divided into 10 sub-frames.
-     * @param subFrame The current sub-frame (0-9)
-     */
-    public void simulationPeriodic(int subFrame) {
+  /**
+   * Called periodically during simulation mode at 500Hz divided into 10 sub-frames.
+   *
+   * @param subFrame The current sub-frame (0-9)
+   */
+  public void simulationPeriodic(int subFrame) {
 
-        // high rate
-        PerformanceMonitor.logExecutionTime("Simulation/Arena/", () -> arena.simulationPeriodic());
-        chassisSimulation.periodic(subFrame);
+    // high rate
+    PerformanceMonitor.logExecutionTime("Simulation/Arena/", () -> arena.simulationPeriodic());
+    chassisSimulation.periodic(subFrame);
 
-        // low rate
-        visionSimulation.periodic(subFrame);
-        collectorSimulation.periodic(subFrame);
-        shooterSimulation.periodic(subFrame);
-        indexerSimulation.periodic(subFrame);
-        hopperSimulation.periodic(subFrame);
-        if (climberSimulation != null) climberSimulation.periodic(subFrame);
-        
-        fuelIntakeSimulation.periodic(subFrame);
-        hopperGamePieceSimulation.periodic(subFrame);
-        shooterGamePieceSimulation.periodic(subFrame);
-        gamePieceSimulation.periodic(subFrame);
-    }
+    // low rate
+    visionSimulation.periodic(subFrame);
+    collectorSimulation.periodic(subFrame);
+    shooterSimulation.periodic(subFrame);
+    indexerSimulation.periodic(subFrame);
+    hopperSimulation.periodic(subFrame);
+    if (climberSimulation != null) climberSimulation.periodic(subFrame);
 
-    public void bindControls(CommandXboxController driverController) {
-        driverController.back().onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));
-    }
+    fuelIntakeSimulation.periodic(subFrame);
+    hopperGamePieceSimulation.periodic(subFrame);
+    shooterGamePieceSimulation.periodic(subFrame);
+    gamePieceSimulation.periodic(subFrame);
+  }
+
+  public void bindControls(CommandXboxController driverController) {
+    driverController
+        .back()
+        .onTrue(Commands.runOnce(() -> resetFieldForAuto()).ignoringDisable(true));
+  }
 }

@@ -23,57 +23,56 @@
  */
 package org.tahomarobotics.robot.sim;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import org.dyn4j.dynamics.Body;
 import org.dyn4j.world.World;
 import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.AbstractDriveTrainSimulation;
 
-import edu.wpi.first.math.geometry.Pose2d;
+/** Extended the default Arena to include some needed functionality */
+public class Arena2026Rebuilt
+    extends org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt {
 
-/**
- * Extended the default Arena to include some needed functionality
- */
-public class Arena2026Rebuilt extends org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt {
+  static {
+    SimulatedArena.overrideInstance(new Arena2026Rebuilt());
+  }
 
-    static {
-        SimulatedArena.overrideInstance(new Arena2026Rebuilt());
-    }
-    private AbstractDriveTrainSimulation driveTrainSimulation = null;
-    
-    public Arena2026Rebuilt() {
-        super(false);
-    }
-    
-    public static Arena2026Rebuilt getInstance() {
-        var arena = SimulatedArena.getInstance();
-        assert(arena instanceof Arena2026Rebuilt);
-        return (Arena2026Rebuilt) arena;
-    }
+  private AbstractDriveTrainSimulation driveTrainSimulation = null;
 
-    public void setDriveTrainSimulation(AbstractDriveTrainSimulation driveTrainSimulation) {
-        super.addDriveTrainSimulation(driveTrainSimulation);
-        this.driveTrainSimulation = driveTrainSimulation;
-    }
+  public Arena2026Rebuilt() {
+    super(false);
+  }
 
-    public Pose2d getRobotPose() {
-        if (driveTrainSimulation != null) {
-            return driveTrainSimulation.getSimulatedDriveTrainPose();
-        } else {
-            return new Pose2d();
-        }
-    }
+  public static Arena2026Rebuilt getInstance() {
+    var arena = SimulatedArena.getInstance();
+    assert (arena instanceof Arena2026Rebuilt);
+    return (Arena2026Rebuilt) arena;
+  }
 
-    @Override
-    public void placeGamePiecesOnField() {
-        super.placeGamePiecesOnField();
-    }
+  public void setDriveTrainSimulation(AbstractDriveTrainSimulation driveTrainSimulation) {
+    super.addDriveTrainSimulation(driveTrainSimulation);
+    this.driveTrainSimulation = driveTrainSimulation;
+  }
 
-    public World<Body> getWorld() {
-        return this.physicsWorld;
+  public Pose2d getRobotPose() {
+    if (driveTrainSimulation != null) {
+      return driveTrainSimulation.getSimulatedDriveTrainPose();
+    } else {
+      return new Pose2d();
     }
+  }
 
-    public AbstractDriveTrainSimulation getDriveTrainSimulation() {
-        assert(driveTrainSimulation != null);
-        return driveTrainSimulation;
-    }
+  @Override
+  public void placeGamePiecesOnField() {
+    super.placeGamePiecesOnField();
+  }
+
+  public World<Body> getWorld() {
+    return this.physicsWorld;
+  }
+
+  public AbstractDriveTrainSimulation getDriveTrainSimulation() {
+    assert (driveTrainSimulation != null);
+    return driveTrainSimulation;
+  }
 }

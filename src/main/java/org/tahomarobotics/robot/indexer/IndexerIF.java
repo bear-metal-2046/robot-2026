@@ -23,37 +23,36 @@
  */
 package org.tahomarobotics.robot.indexer;
 
-import java.util.function.BooleanSupplier;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import java.util.function.BooleanSupplier;
 
 public interface IndexerIF {
 
-    default Command turnOff() {
-        return Commands.none();
-    }
+  default Command turnOff() {
+    return Commands.none();
+  }
 
-    default Command eject() {
-        return Commands.none();
-    }
+  default Command eject() {
+    return Commands.none();
+  }
 
-    default Trigger isIndexing() {
-        return new Trigger(() -> false);
-    }
+  default Trigger isIndexing() {
+    return new Trigger(() -> false);
+  }
 
-    default Trigger isMoving() {
-        return new Trigger(() -> false);
-    }
+  default Trigger isMoving() {
+    return new Trigger(() -> false);
+  }
 
-    default Command index(BooleanSupplier isPassing) {
-        return Commands.none();
-    }
+  default Command index(BooleanSupplier isPassing) {
+    return Commands.none();
+  }
 
-    default void removeDefaultCommand() {}
+  default void removeDefaultCommand() {}
 
-    default IndexerSimulation getSimulation() {
-        return null;
-    }
+  default IndexerSimulation getSimulation() {
+    return null;
+  }
 }

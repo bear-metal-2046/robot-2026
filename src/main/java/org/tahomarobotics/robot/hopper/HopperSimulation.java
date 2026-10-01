@@ -30,77 +30,79 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
-import java.util.function.Consumer;
-
-import org.tahomarobotics.robot.sim.AbstractSimulation;
-
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
-
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import java.util.function.Consumer;
+import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 public class HopperSimulation extends AbstractSimulation {
 
-    private static final double SIM_PERIOD_SECONDS = 0.02;
-    private static final double ROLLER_MOI = 0.001;
-    private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
-    
-    private final TalonFXSimState frontHopperMotor;
+  private static final double SIM_PERIOD_SECONDS = 0.02;
+  private static final double ROLLER_MOI = 0.001;
+  private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
 
-    private final DCMotorSim motorSim;
+  private final TalonFXSimState frontHopperMotor;
 
-    private Consumer<LinearVelocity> hopperVelocityConsumer;
+  private final DCMotorSim motorSim;
 
-    public HopperSimulation(TalonFXSimState frontHopperMotor) {
-        super("HopperSimulation");
+  private Consumer<LinearVelocity> hopperVelocityConsumer;
 
-        this.frontHopperMotor = frontHopperMotor;
-        frontHopperMotor.Orientation = ChassisReference.Clockwise_Positive;
+  public HopperSimulation(TalonFXSimState frontHopperMotor) {
+    super("HopperSimulation");
 
-        DCMotor motor = DCMotor.getKrakenX60(2);
-        this.motorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, HopperConstants.HOPPER_GEAR_RATIO),
-                motor);
+    this.frontHopperMotor = frontHopperMotor;
+    frontHopperMotor.Orientation = ChassisReference.Clockwise_Positive;
+
+    DCMotor motor = DCMotor.getKrakenX60(2);
+    this.motorSim =
+        new DCMotorSim(
+            LinearSystemId.createDCMotorSystem(
+                motor, ROLLER_MOI, HopperConstants.HOPPER_GEAR_RATIO),
+            motor);
+  }
+
+  /**
+   * Called periodically during simulation at 500Hz divided into 10 sub-frames. If 50Hz is needed,
+   * just use every 10th sub-frame at frame 0.
+   *
+   * @param subFrame
+   */
+  public void simulationPeriodic(int subFrame) {
+
+    // downsample to 50Hz
+    if (subFrame != 0) {
+      return;
     }
 
-    /**
-     * Called periodically during simulation at 500Hz divided into 10 sub-frames.
-     * If 50Hz is needed, just use every 10th sub-frame at frame 0.
-     * @param subFrame
-     */
-    public void simulationPeriodic(int subFrame) {
+    frontHopperMotor.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        // downsample to 50Hz
-        if (subFrame != 0) {
-            return;
-        }
+    double motorVoltage = frontHopperMotor.getMotorVoltageMeasure().in(Volts);
 
-        frontHopperMotor.setSupplyVoltage(RobotController.getBatteryVoltage());
+    motorSim.setInputVoltage(motorVoltage);
+    motorSim.update(SIM_PERIOD_SECONDS);
 
-        double motorVoltage = frontHopperMotor.getMotorVoltageMeasure().in(Volts);
+    double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
 
-        motorSim.setInputVoltage(motorVoltage);
-        motorSim.update(SIM_PERIOD_SECONDS);
+    double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
+    frontHopperMotor.setRawRotorPosition(
+        Radians.of(angularPositionRad * HopperConstants.HOPPER_GEAR_RATIO));
+    frontHopperMotor.setRotorVelocity(
+        RadiansPerSecond.of(angularVelocityRadPerSec * HopperConstants.HOPPER_GEAR_RATIO));
 
-        double angularPositionRad = motorSim.getAngularPosition().in(Radians);
-
-        frontHopperMotor.setRawRotorPosition(Radians.of(angularPositionRad * HopperConstants.HOPPER_GEAR_RATIO));
-        frontHopperMotor.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * HopperConstants.HOPPER_GEAR_RATIO));
-        
-        if (hopperVelocityConsumer != null) {
-            double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
-            hopperVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
-        }
+    if (hopperVelocityConsumer != null) {
+      double linearVelocityMps = angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters);
+      hopperVelocityConsumer.accept(MetersPerSecond.of(linearVelocityMps));
     }
+  }
 
-    public void setHopperVelocityConsumer(Consumer<LinearVelocity> hopperVelocityConsumer) {
-        this.hopperVelocityConsumer = hopperVelocityConsumer;
-    }
+  public void setHopperVelocityConsumer(Consumer<LinearVelocity> hopperVelocityConsumer) {
+    this.hopperVelocityConsumer = hopperVelocityConsumer;
+  }
 }

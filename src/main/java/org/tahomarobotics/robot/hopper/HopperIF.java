@@ -28,35 +28,39 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public interface HopperIF {
-    default Command index() {
-        return Commands.none();
-    }
-    
-    default Command eject() {
-        return Commands.none();
-    }
+  default Command index() {
+    return Commands.none();
+  }
 
-    default Command idle() {
-        return Commands.none();
-    }
+  default Command eject() {
+    return Commands.none();
+  }
 
-    default Trigger isIndexing() {
-        return new Trigger(() -> false);
-    }
+  default Command idle() {
+    return Commands.none();
+  }
 
-    default Trigger isEjecting() {
-        return new Trigger(() -> false);
-    }
+  default Trigger isIndexing() {
+    return new Trigger(() -> false);
+  }
 
-    default Trigger isIdle() {
-        return new Trigger(() -> false);
-    }
+  default Trigger isEjecting() {
+    return new Trigger(() -> false);
+  }
 
-    default void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {}
-    default void bindToIndexingTriggers(Trigger... indexTriggers) {}
-    default void bindToCollectingTriggers(Trigger... indexTriggers) {}
+  default Trigger isIdle() {
+    return new Trigger(() -> false);
+  }
 
-    default void removeDefaultCommand() {}
+  default void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {}
 
-    default HopperSimulation getSimulation() { return null; }
+  default void bindToIndexingTriggers(Trigger... indexTriggers) {}
+
+  default void bindToCollectingTriggers(Trigger... indexTriggers) {}
+
+  default void removeDefaultCommand() {}
+
+  default HopperSimulation getSimulation() {
+    return null;
+  }
 }

@@ -23,6 +23,16 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import com.ctre.phoenix6.hardware.CANcoder;
+import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.sim.CANcoderSimState;
+import com.ctre.phoenix6.sim.ChassisReference;
+import com.ctre.phoenix6.sim.Pigeon2SimState;
+import com.ctre.phoenix6.sim.TalonFXSimState;
+import com.ctre.phoenix6.swerve.SwerveModule;
+import edu.wpi.first.math.geometry.Pose2d;
+import java.util.function.Consumer;
 import org.ironmaple.simulation.drivesims.GyroSimulation;
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import org.ironmaple.simulation.drivesims.SwerveModuleSimulation;
@@ -32,101 +42,88 @@ import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.sim.AbstractSimulation;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 
-import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.hardware.Pigeon2;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.sim.CANcoderSimState;
-import com.ctre.phoenix6.sim.ChassisReference;
-import com.ctre.phoenix6.sim.Pigeon2SimState;
-import com.ctre.phoenix6.sim.TalonFXSimState;
-import com.ctre.phoenix6.swerve.SwerveModule;
-
-import edu.wpi.first.math.geometry.Pose2d;
-
-import java.util.function.Consumer;
-
 public class ChassisSimulation extends AbstractSimulation {
 
-    private final ChassisReference DRIVE_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
-    private final ChassisReference STEER_MOTOR_ORIENTATION = ChassisReference.CounterClockwise_Positive;
-    private final ChassisReference STEER_ENCODER_ORIENTATION = ChassisReference.CounterClockwise_Positive;
+  private final ChassisReference DRIVE_MOTOR_ORIENTATION =
+      ChassisReference.CounterClockwise_Positive;
+  private final ChassisReference STEER_MOTOR_ORIENTATION =
+      ChassisReference.CounterClockwise_Positive;
+  private final ChassisReference STEER_ENCODER_ORIENTATION =
+      ChassisReference.CounterClockwise_Positive;
 
-    private final Pigeon2SimState gyroSimState;
-    private final SwerveDriveSimulation driveSimulation;
-    private final GyroSimulation gyroSimulation;
-    private final Consumer<Pose2d> poseResetter;
+  private final Pigeon2SimState gyroSimState;
+  private final SwerveDriveSimulation driveSimulation;
+  private final GyroSimulation gyroSimulation;
+  private final Consumer<Pose2d> poseResetter;
 
-    public ChassisSimulation(Pigeon2 pigeon2, SwerveModule<TalonFX, TalonFX, CANcoder>[] modules, Consumer<Pose2d> poseResetter) {
-        super("Chassis Simulation", Rate.FAST);
+  public ChassisSimulation(
+      Pigeon2 pigeon2,
+      SwerveModule<TalonFX, TalonFX, CANcoder>[] modules,
+      Consumer<Pose2d> poseResetter) {
+    super("Chassis Simulation", Rate.FAST);
 
-        this.poseResetter = poseResetter;
-        driveSimulation = new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
-        Arena2026Rebuilt.getInstance().setDriveTrainSimulation(driveSimulation);
+    this.poseResetter = poseResetter;
+    driveSimulation =
+        new SwerveDriveSimulation(ChassisConstants.driveTrainSimulationConfig(), new Pose2d());
+    Arena2026Rebuilt.getInstance().setDriveTrainSimulation(driveSimulation);
 
-        SwerveModuleSimulation[] moduleSimulations = driveSimulation.getModules();
-        for (int i = 0; i < moduleSimulations.length; i++) {
-            moduleSimulations[i].useDriveMotorController(getDriveSimMotorController(
-                    modules[i].getDriveMotor().getSimState()));
-            moduleSimulations[i].useSteerMotorController(getSteerSimMotorController(
-                    modules[i].getSteerMotor().getSimState(),
-                    modules[i].getEncoder().getSimState()));
-        }
-
-        gyroSimState = pigeon2.getSimState();
-        gyroSimulation = driveSimulation.getGyroSimulation();
+    SwerveModuleSimulation[] moduleSimulations = driveSimulation.getModules();
+    for (int i = 0; i < moduleSimulations.length; i++) {
+      moduleSimulations[i].useDriveMotorController(
+          getDriveSimMotorController(modules[i].getDriveMotor().getSimState()));
+      moduleSimulations[i].useSteerMotorController(
+          getSteerSimMotorController(
+              modules[i].getSteerMotor().getSimState(), modules[i].getEncoder().getSimState()));
     }
 
-    /**
-     * return the MapleSim controller for drive motors
-     */
-    private SimulatedMotorController getDriveSimMotorController(TalonFXSimState driveMotorSimState) {
-        driveMotorSimState.Orientation = DRIVE_MOTOR_ORIENTATION;
-        return (mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity) -> {
-            driveMotorSimState.setRawRotorPosition(encoderAngle);
-            driveMotorSimState.setRotorVelocity(encoderVelocity);
-            driveMotorSimState.setSupplyVoltage(SimulatedBattery.getBatteryVoltage());
-            return driveMotorSimState.getMotorVoltageMeasure();
-        };
+    gyroSimState = pigeon2.getSimState();
+    gyroSimulation = driveSimulation.getGyroSimulation();
+  }
+
+  /** return the MapleSim controller for drive motors */
+  private SimulatedMotorController getDriveSimMotorController(TalonFXSimState driveMotorSimState) {
+    driveMotorSimState.Orientation = DRIVE_MOTOR_ORIENTATION;
+    return (mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity) -> {
+      driveMotorSimState.setRawRotorPosition(encoderAngle);
+      driveMotorSimState.setRotorVelocity(encoderVelocity);
+      driveMotorSimState.setSupplyVoltage(SimulatedBattery.getBatteryVoltage());
+      return driveMotorSimState.getMotorVoltageMeasure();
+    };
+  }
+
+  /** return the MapleSim controller for steer motors and encoders */
+  private SimulatedMotorController getSteerSimMotorController(
+      TalonFXSimState steerMotorSimState, CANcoderSimState steerEncoderSimState) {
+    steerMotorSimState.Orientation = STEER_MOTOR_ORIENTATION;
+    steerEncoderSimState.Orientation = STEER_ENCODER_ORIENTATION;
+    return (mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity) -> {
+      steerEncoderSimState.setRawPosition(mechanismAngle);
+      steerEncoderSimState.setVelocity(mechanismVelocity);
+      steerMotorSimState.setRawRotorPosition(encoderAngle);
+      steerMotorSimState.setRotorVelocity(encoderVelocity);
+      steerMotorSimState.setSupplyVoltage(SimulatedBattery.getBatteryVoltage());
+      return steerMotorSimState.getMotorVoltageMeasure();
+    };
+  }
+
+  @Override
+  protected void simulationPeriodic(int subFrame) {
+
+    // update gyro angle
+    gyroSimState.setRawYaw(gyroSimulation.getGyroReading().getDegrees());
+    gyroSimState.setAngularVelocityZ(gyroSimulation.getMeasuredAngularVelocity());
+
+    if (subFrame == 0) {
+      Logger.recordOutput("Sim/RobotPosition", driveSimulation.getSimulatedDriveTrainPose());
     }
+  }
 
-    /**
-     * return the MapleSim controller for steer motors and encoders
-     */
-    private SimulatedMotorController getSteerSimMotorController(TalonFXSimState steerMotorSimState,
-            CANcoderSimState steerEncoderSimState) {
-        steerMotorSimState.Orientation = STEER_MOTOR_ORIENTATION;
-        steerEncoderSimState.Orientation = STEER_ENCODER_ORIENTATION;
-        return (mechanismAngle, mechanismVelocity, encoderAngle, encoderVelocity) -> {
-            steerEncoderSimState.setRawPosition(mechanismAngle);
-            steerEncoderSimState.setVelocity(mechanismVelocity);
-            steerMotorSimState.setRawRotorPosition(encoderAngle);
-            steerMotorSimState.setRotorVelocity(encoderVelocity);
-            steerMotorSimState.setSupplyVoltage(SimulatedBattery.getBatteryVoltage());
-            return steerMotorSimState.getMotorVoltageMeasure();
-        };
-    }
+  public void resetPose(Pose2d pose) {
+    driveSimulation.setSimulationWorldPose(pose);
+  }
 
-    @Override
-    protected void simulationPeriodic(int subFrame) {
-
-       // update gyro angle
-        gyroSimState.setRawYaw(gyroSimulation.getGyroReading().getDegrees());
-        gyroSimState.setAngularVelocityZ(gyroSimulation.getMeasuredAngularVelocity());
-
-        if (subFrame == 0) {
-            Logger.recordOutput("Sim/RobotPosition", driveSimulation.getSimulatedDriveTrainPose());
-        }
-    }
-
-    public void resetPose(Pose2d pose) {
-        driveSimulation.setSimulationWorldPose(pose);
-    }
-
-    /**
-     * Resets the robot pose
-     */
-    public void setPose(Pose2d pose) {
-        poseResetter.accept(pose);
-    }
-
+  /** Resets the robot pose */
+  public void setPose(Pose2d pose) {
+    poseResetter.accept(pose);
+  }
 }

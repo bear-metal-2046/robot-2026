@@ -30,68 +30,71 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
-import org.tahomarobotics.robot.sim.AbstractSimulation;
-
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
-
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.tahomarobotics.robot.sim.AbstractSimulation;
 
 public class IndexerSimulation extends AbstractSimulation {
-   private static final double SIM_PERIOD_SECONDS = 0.02;
-    private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
-    private static final double ROLLER_MOI = 0.001;
+  private static final double SIM_PERIOD_SECONDS = 0.02;
+  private static final Distance ROLLER_RADIUS = Inches.of(1.625).div(2);
+  private static final double ROLLER_MOI = 0.001;
 
-    private final TalonFXSimState simState;
-    private final DCMotorSim motorSim;
+  private final TalonFXSimState simState;
+  private final DCMotorSim motorSim;
 
-    private LinearVelocity indexerVelocity = MetersPerSecond.of(0);
-    
-    public IndexerSimulation(TalonFXSimState simState) {
-        super(IndexerSimulation.class.getSimpleName());
-        this.simState = simState;
-        this.simState.Orientation = ChassisReference.Clockwise_Positive;
+  private LinearVelocity indexerVelocity = MetersPerSecond.of(0);
 
-        DCMotor motor = DCMotor.getKrakenX60(1);
-        this.motorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, IndexerConstants.INDEXER_GEAR_RATIO),
-                motor);
+  public IndexerSimulation(TalonFXSimState simState) {
+    super(IndexerSimulation.class.getSimpleName());
+    this.simState = simState;
+    this.simState.Orientation = ChassisReference.Clockwise_Positive;
+
+    DCMotor motor = DCMotor.getKrakenX60(1);
+    this.motorSim =
+        new DCMotorSim(
+            LinearSystemId.createDCMotorSystem(
+                motor, ROLLER_MOI, IndexerConstants.INDEXER_GEAR_RATIO),
+            motor);
+  }
+
+  /**
+   * Called periodically during simulation at 500Hz divided into 10 sub-frames. If 50Hz is needed,
+   * just use every 10th sub-frame at frame 0.
+   *
+   * @param subFrame
+   */
+  public void simulationPeriodic(int subFrame) {
+
+    // downsample to 50Hz
+    if (subFrame != 0) {
+      return;
     }
 
-    /**
-     * Called periodically during simulation at 500Hz divided into 10 sub-frames.
-     * If 50Hz is needed, just use every 10th sub-frame at frame 0.
-     * @param subFrame
-     */
-    public void simulationPeriodic(int subFrame) {
+    simState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        // downsample to 50Hz
-        if (subFrame != 0) {
-            return;
-        }
+    double motorVoltage = simState.getMotorVoltageMeasure().in(Volts);
 
-        simState.setSupplyVoltage(RobotController.getBatteryVoltage());
+    motorSim.setInputVoltage(motorVoltage);
+    motorSim.update(SIM_PERIOD_SECONDS);
 
-        double motorVoltage = simState.getMotorVoltageMeasure().in(Volts);
+    double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
+    double angularPositionRad = motorSim.getAngularPosition().in(Radians);
 
-        motorSim.setInputVoltage(motorVoltage);
-        motorSim.update(SIM_PERIOD_SECONDS);
+    simState.setRawRotorPosition(
+        Radians.of(angularPositionRad * IndexerConstants.INDEXER_GEAR_RATIO));
+    simState.setRotorVelocity(
+        RadiansPerSecond.of(angularVelocityRadPerSec * IndexerConstants.INDEXER_GEAR_RATIO));
 
-        double angularVelocityRadPerSec = motorSim.getAngularVelocity().in(RadiansPerSecond);
-        double angularPositionRad = motorSim.getAngularPosition().in(Radians);
+    indexerVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters));
+  }
 
-        simState.setRawRotorPosition(Radians.of(angularPositionRad * IndexerConstants.INDEXER_GEAR_RATIO));
-        simState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * IndexerConstants.INDEXER_GEAR_RATIO));
-
-        indexerVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ROLLER_RADIUS.in(Meters));
-    }
-
-    public LinearVelocity getIndexerVelocity() {
-        return indexerVelocity;
-    }
+  public LinearVelocity getIndexerVelocity() {
+    return indexerVelocity;
+  }
 }
