@@ -29,75 +29,79 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.Radians;
 
-import java.util.function.Supplier;
-
-import org.littletonrobotics.junction.Logger;
-import org.tahomarobotics.robot.util.AbstractSubsystem;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
+import org.tahomarobotics.robot.util.AbstractSubsystem;
 
-public class RobotVisualization extends AbstractSubsystem{
+public class RobotVisualization extends AbstractSubsystem {
 
-    private static final Pose3d ZEROED_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
-    private static final Pose3d VISABLE_BUMPER_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
-    private static final Pose3d HIDDEN_BUMPER_POSE = new Pose3d(0, 0, -100, new Rotation3d(0, 0, 0));
+  private static final Pose3d ZEROED_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
+  private static final Pose3d VISABLE_BUMPER_POSE = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
+  private static final Pose3d HIDDEN_BUMPER_POSE = new Pose3d(0, 0, -100, new Rotation3d(0, 0, 0));
 
-    private static final double EXT_OFFSET = Math.cos(Degrees.of(125).in(Radians));
-    private static final double EXT_RANGE = Inches.of(12.0).in(Meters)/(1 - EXT_OFFSET);
+  private static final double EXT_OFFSET = Math.cos(Degrees.of(125).in(Radians));
+  private static final double EXT_RANGE = Inches.of(12.0).in(Meters) / (1 - EXT_OFFSET);
 
-    private static final Translation3d COLLECTOR_POSITION = new Translation3d(Units.inchesToMeters(11.969), 0, Units.inchesToMeters(7.25));
+  private static final Translation3d COLLECTOR_POSITION =
+      new Translation3d(Units.inchesToMeters(11.969), 0, Units.inchesToMeters(7.25));
 
-    private static final Translation3d HOOD_POSITION = new Translation3d(Units.inchesToMeters(-10.429), 0, Units.inchesToMeters(18.364));
+  private static final Translation3d HOOD_POSITION =
+      new Translation3d(Units.inchesToMeters(-10.429), 0, Units.inchesToMeters(18.364));
 
-    private final Supplier<Angle> pivotAngleSupplier;
-    private final Supplier<Angle> hoodAngleSupplier;
-    private final Supplier<Distance> climberDistanceSupplier;
+  private final Supplier<Angle> pivotAngleSupplier;
+  private final Supplier<Angle> hoodAngleSupplier;
+  private final Supplier<Distance> climberDistanceSupplier;
 
-    public RobotVisualization(Supplier<Angle> pivotAngleSupplier, Supplier<Angle> hoodAngleSupplier, Supplier<Distance> climberDistanceSupplier) {
-        this.pivotAngleSupplier = pivotAngleSupplier;
-        this.hoodAngleSupplier = hoodAngleSupplier;
-        this.climberDistanceSupplier = climberDistanceSupplier;
-    }
+  public RobotVisualization(
+      Supplier<Angle> pivotAngleSupplier,
+      Supplier<Angle> hoodAngleSupplier,
+      Supplier<Distance> climberDistanceSupplier) {
+    this.pivotAngleSupplier = pivotAngleSupplier;
+    this.hoodAngleSupplier = hoodAngleSupplier;
+    this.climberDistanceSupplier = climberDistanceSupplier;
+  }
 
-    @Override
-    public void subsystemPeriodic() {
+  @Override
+  public void subsystemPeriodic() {
 
-        Logger.recordOutput("RobotVisualization/Zeroed/Robot", ZEROED_POSE);
+    Logger.recordOutput("RobotVisualization/Zeroed/Robot", ZEROED_POSE);
 
-        Pose3d blueBumper = DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Blue ? VISABLE_BUMPER_POSE: HIDDEN_BUMPER_POSE;
-        Pose3d redBumper = DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red ? VISABLE_BUMPER_POSE: HIDDEN_BUMPER_POSE;
+    Pose3d blueBumper =
+        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Blue
+            ? VISABLE_BUMPER_POSE
+            : HIDDEN_BUMPER_POSE;
+    Pose3d redBumper =
+        DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red
+            ? VISABLE_BUMPER_POSE
+            : HIDDEN_BUMPER_POSE;
 
-        double collectorAngle = pivotAngleSupplier.get().in(Radians);
-        double hopperExtensionDistance = EXT_RANGE * (Math.cos(collectorAngle) - EXT_OFFSET);
-        double hoodAngle = hoodAngleSupplier.get().plus(Degrees.of(-6.5)).in(Radians);
+    double collectorAngle = pivotAngleSupplier.get().in(Radians);
+    double hopperExtensionDistance = EXT_RANGE * (Math.cos(collectorAngle) - EXT_OFFSET);
+    double hoodAngle = hoodAngleSupplier.get().plus(Degrees.of(-6.5)).in(Radians);
 
-        Pose3d collector = new Pose3d(COLLECTOR_POSITION, new Rotation3d(0, -collectorAngle, 0));
-        Pose3d hopperExtension = new Pose3d(hopperExtensionDistance, 0, 0, new Rotation3d(0, 0, 0));
-        Pose3d shooterHood = new Pose3d(HOOD_POSITION, new Rotation3d(0, -hoodAngle, 0));
-        Pose3d climber = new Pose3d(0.0,0,climberDistanceSupplier.get().in(Meters), new Rotation3d(0, 0, 0));
+    Pose3d collector = new Pose3d(COLLECTOR_POSITION, new Rotation3d(0, -collectorAngle, 0));
+    Pose3d hopperExtension = new Pose3d(hopperExtensionDistance, 0, 0, new Rotation3d(0, 0, 0));
+    Pose3d shooterHood = new Pose3d(HOOD_POSITION, new Rotation3d(0, -hoodAngle, 0));
+    Pose3d climber =
+        new Pose3d(0.0, 0, climberDistanceSupplier.get().in(Meters), new Rotation3d(0, 0, 0));
 
-        Pose3d[] componentPoses = new Pose3d[] {
-            blueBumper, 
-            redBumper,
-            collector,
-            hopperExtension,
-            shooterHood,
-            climber
-        };
+    Pose3d[] componentPoses =
+        new Pose3d[] {blueBumper, redBumper, collector, hopperExtension, shooterHood, climber};
 
-        Logger.recordOutput("RobotVisualization/Zeroed/Comp", componentPoses);
+    Logger.recordOutput("RobotVisualization/Zeroed/Comp", componentPoses);
+  }
 
-    }
-    
-    @Override
-    public Current getTotalCurrent() {
-        return Amps.of(0);
-    }
+  @Override
+  public Current getTotalCurrent() {
+    return Amps.of(0);
+  }
 }

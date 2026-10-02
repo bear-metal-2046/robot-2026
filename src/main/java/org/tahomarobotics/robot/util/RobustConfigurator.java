@@ -31,173 +31,175 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import org.tahomarobotics.robot.Robot;
 import org.tinylog.Logger;
 
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
 @SuppressWarnings("UnusedReturnValue")
 public class RobustConfigurator {
-    /**
-     * Number of configuration attempts.
-     */
-    private static final int RETRIES = 5;
+  /** Number of configuration attempts. */
+  private static final int RETRIES = 5;
 
-    // Retrying Configurator
+  // Retrying Configurator
 
-    /**
-     * Attempts to run the configuration function until success or RETRIES.
-     *
-     * @param specifier Specifier for the device(s)
-     * @param config    Configuration function
-     *
-     * @return Resulting status code
-     */
-    @SuppressWarnings("SameParameterValue")
-    private static StatusCode tryConfigure(String specifier, Supplier<StatusCode> config) {
-        StatusCode statusCode = StatusCode.StatusCodeNotInitialized;
-        for (int i = 0; i < RETRIES; i++) {
-            statusCode = config.get();
-            if (statusCode.isOK()) {
-                if (Robot.isReal()) {
-                    Logger.info("Successfully configured {} in {} attempt{}!", specifier, i + 1, i == 0 ? "" : "s");
-                }
-                break;
-            } else if (statusCode.isWarning()) {
-                Logger.warn(
-                    "[{}/{}] Configuring {} returned warning status code: {}, retrying...", i + 1, RETRIES, specifier,
-                    statusCode
-                );
-            } else {
-                Logger.error(
-                    "[{}/{}] Configuring {} returned error status code: {}, retrying...", i + 1, RETRIES, specifier,
-                    statusCode
-                );
-            }
+  /**
+   * Attempts to run the configuration function until success or RETRIES.
+   *
+   * @param specifier Specifier for the device(s)
+   * @param config Configuration function
+   * @return Resulting status code
+   */
+  @SuppressWarnings("SameParameterValue")
+  private static StatusCode tryConfigure(String specifier, Supplier<StatusCode> config) {
+    StatusCode statusCode = StatusCode.StatusCodeNotInitialized;
+    for (int i = 0; i < RETRIES; i++) {
+      statusCode = config.get();
+      if (statusCode.isOK()) {
+        if (Robot.isReal()) {
+          Logger.info(
+              "Successfully configured {} in {} attempt{}!", specifier, i + 1, i == 0 ? "" : "s");
         }
-        return statusCode;
+        break;
+      } else if (statusCode.isWarning()) {
+        Logger.warn(
+            "[{}/{}] Configuring {} returned warning status code: {}, retrying...",
+            i + 1,
+            RETRIES,
+            specifier,
+            statusCode);
+      } else {
+        Logger.error(
+            "[{}/{}] Configuring {} returned error status code: {}, retrying...",
+            i + 1,
+            RETRIES,
+            specifier,
+            statusCode);
+      }
     }
+    return statusCode;
+  }
 
-    // Device Configurators
+  // Device Configurators
 
-    /**
-     * Attempts to configure a TalonFX.
-     *
-     * @param deviceName    Name of the device
-     * @param motor         The motor
-     * @param configuration Configuration to apply
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode tryConfigureTalonFX(String deviceName, TalonFX motor, TalonFXConfiguration configuration) {
-        return tryConfigure("TalonFX '" + deviceName + "'", () -> motor.getConfigurator().apply(configuration));
-    }
+  /**
+   * Attempts to configure a TalonFX.
+   *
+   * @param deviceName Name of the device
+   * @param motor The motor
+   * @param configuration Configuration to apply
+   * @return The resulting status code
+   */
+  public static StatusCode tryConfigureTalonFX(
+      String deviceName, TalonFX motor, TalonFXConfiguration configuration) {
+    return tryConfigure(
+        "TalonFX '" + deviceName + "'", () -> motor.getConfigurator().apply(configuration));
+  }
 
-    /**
-     * Attempts to modify the configuration of a TalonFX.
-     *
-     * @param deviceName   Name of the device
-     * @param motor        The motor
-     * @param modification Modification to apply
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode tryModifyTalonFX(
-        String deviceName, TalonFX motor, Consumer<TalonFXConfiguration> modification) {
-        var config = new TalonFXConfiguration();
-        motor.getConfigurator().refresh(config);
-        modification.accept(config);
+  /**
+   * Attempts to modify the configuration of a TalonFX.
+   *
+   * @param deviceName Name of the device
+   * @param motor The motor
+   * @param modification Modification to apply
+   * @return The resulting status code
+   */
+  public static StatusCode tryModifyTalonFX(
+      String deviceName, TalonFX motor, Consumer<TalonFXConfiguration> modification) {
+    var config = new TalonFXConfiguration();
+    motor.getConfigurator().refresh(config);
+    modification.accept(config);
 
-        return tryConfigureTalonFX(deviceName, motor, config);
-    }
+    return tryConfigureTalonFX(deviceName, motor, config);
+  }
 
-    /**
-     * Attempts to configure a CANcoder.
-     *
-     * @param deviceName    Name of the device
-     * @param encoder       The encoder
-     * @param configuration Configuration to apply
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode tryConfigureCANcoder(
-        String deviceName, CANcoder encoder, CANcoderConfiguration configuration) {
-        return tryConfigure("CANcoder '" + deviceName + "'", () -> encoder.getConfigurator().apply(configuration));
-    }
+  /**
+   * Attempts to configure a CANcoder.
+   *
+   * @param deviceName Name of the device
+   * @param encoder The encoder
+   * @param configuration Configuration to apply
+   * @return The resulting status code
+   */
+  public static StatusCode tryConfigureCANcoder(
+      String deviceName, CANcoder encoder, CANcoderConfiguration configuration) {
+    return tryConfigure(
+        "CANcoder '" + deviceName + "'", () -> encoder.getConfigurator().apply(configuration));
+  }
 
-    /**
-     * Attempts to modify the configuration of a CANcoder.
-     *
-     * @param deviceName   Name of the device
-     * @param encoder      The encoder
-     * @param modification Modification to apply
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode tryModifyCANcoder(
-        String deviceName, CANcoder encoder, Consumer<CANcoderConfiguration> modification) {
-        var config = new CANcoderConfiguration();
-        encoder.getConfigurator().refresh(config);
-        modification.accept(config);
+  /**
+   * Attempts to modify the configuration of a CANcoder.
+   *
+   * @param deviceName Name of the device
+   * @param encoder The encoder
+   * @param modification Modification to apply
+   * @return The resulting status code
+   */
+  public static StatusCode tryModifyCANcoder(
+      String deviceName, CANcoder encoder, Consumer<CANcoderConfiguration> modification) {
+    var config = new CANcoderConfiguration();
+    encoder.getConfigurator().refresh(config);
+    modification.accept(config);
 
-        return tryConfigureCANcoder(deviceName, encoder, config);
-    }
+    return tryConfigureCANcoder(deviceName, encoder, config);
+  }
 
-    /**
-     * Attempts to configure a CANrange
-     * @param deviceName    Name of the device
-     * @param canRange      The range sensor
-     * @param configuration Configuration to apply
-     * @return the resulting status code
-     */
-    public static StatusCode tryConfigureCANrange(
-        String deviceName, CANrange canRange, CANrangeConfiguration configuration) {
-        return tryConfigure("CANrange '" + deviceName + "'", () -> canRange.getConfigurator().apply(configuration));
-    }
+  /**
+   * Attempts to configure a CANrange
+   *
+   * @param deviceName Name of the device
+   * @param canRange The range sensor
+   * @param configuration Configuration to apply
+   * @return the resulting status code
+   */
+  public static StatusCode tryConfigureCANrange(
+      String deviceName, CANrange canRange, CANrangeConfiguration configuration) {
+    return tryConfigure(
+        "CANrange '" + deviceName + "'", () -> canRange.getConfigurator().apply(configuration));
+  }
 
-    /**
-     * Attempts to modify the configuration of a CANrange
-     * @param deviceName   Name of the device
-     * @param canRange     The range sensor
-     * @param modification Modification to apply
-     * @return the resulting status code
-     */
-    public static StatusCode tryModifyCANrange(
-        String deviceName, CANrange canRange, Consumer<CANrangeConfiguration> modification) {
-        var config = new CANrangeConfiguration();
-        canRange.getConfigurator().refresh(config);
-        modification.accept(config);
+  /**
+   * Attempts to modify the configuration of a CANrange
+   *
+   * @param deviceName Name of the device
+   * @param canRange The range sensor
+   * @param modification Modification to apply
+   * @return the resulting status code
+   */
+  public static StatusCode tryModifyCANrange(
+      String deviceName, CANrange canRange, Consumer<CANrangeConfiguration> modification) {
+    var config = new CANrangeConfiguration();
+    canRange.getConfigurator().refresh(config);
+    modification.accept(config);
 
-        return tryConfigureCANrange(deviceName, canRange, config);
-    }
+    return tryConfigureCANrange(deviceName, canRange, config);
+  }
 
+  // Helper Methods
 
-    // Helper Methods
+  /**
+   * Attempts to set the angular offset of a CANcoder.
+   *
+   * @param deviceName Name of the device
+   * @param encoder The encoder
+   * @param offset The new offset of the CANcoder in <strong>rotations</strong>
+   * @return The resulting status code
+   */
+  public static StatusCode trySetCANcoderAngularOffset(
+      String deviceName, CANcoder encoder, double offset) {
+    return tryModifyCANcoder(deviceName, encoder, e -> e.MagnetSensor.MagnetOffset = offset);
+  }
 
-    /**
-     * Attempts to set the angular offset of a CANcoder.
-     *
-     * @param deviceName Name of the device
-     * @param encoder    The encoder
-     * @param offset     The new offset of the CANcoder in <strong>rotations</strong>
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode trySetCANcoderAngularOffset(String deviceName, CANcoder encoder, double offset) {
-        return tryModifyCANcoder(deviceName, encoder, e -> e.MagnetSensor.MagnetOffset = offset);
-    }
-
-    /**
-     * Attempts to set the neutral mode of a TalonFX.
-     *
-     * @param deviceName Name of the device
-     * @param motor      The motor
-     * @param mode       The new neutral mode
-     *
-     * @return The resulting status code
-     */
-    public static StatusCode trySetMotorNeutralMode(String deviceName, TalonFX motor, NeutralModeValue mode) {
-        return tryModifyTalonFX(deviceName, motor, m -> m.MotorOutput.NeutralMode = mode);
-    }
+  /**
+   * Attempts to set the neutral mode of a TalonFX.
+   *
+   * @param deviceName Name of the device
+   * @param motor The motor
+   * @param mode The new neutral mode
+   * @return The resulting status code
+   */
+  public static StatusCode trySetMotorNeutralMode(
+      String deviceName, TalonFX motor, NeutralModeValue mode) {
+    return tryModifyTalonFX(deviceName, motor, m -> m.MotorOutput.NeutralMode = mode);
+  }
 }

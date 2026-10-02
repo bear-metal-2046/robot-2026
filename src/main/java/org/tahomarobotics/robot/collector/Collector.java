@@ -23,105 +23,114 @@
  */
 package org.tahomarobotics.robot.collector;
 
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
+import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
+
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-
-import static org.tahomarobotics.robot.collector.CollectorSubsystem.PivotState.*;
-import static org.tahomarobotics.robot.collector.CollectorSubsystem.RollerState.*;
-
 import java.util.function.Supplier;
 
 public class Collector implements CollectorIF {
-    private final CollectorSubsystem collector;
+  private final CollectorSubsystem collector;
 
-    private final Trigger isCollecting;
-    private final Trigger isEjecting;
-    private final Trigger isIdle;
-    private final Trigger isDeployed;
+  private final Trigger isCollecting;
+  private final Trigger isEjecting;
+  private final Trigger isIdle;
+  private final Trigger isDeployed;
 
+  public Collector() {
+    this(new CollectorSubsystem());
+  }
 
-    public Collector() {
-        this(new CollectorSubsystem());
-    }
+  public Collector(CollectorSubsystem collectorSubsystem) {
+    this.collector = collectorSubsystem;
 
-    public Collector(CollectorSubsystem collectorSubsystem) {
-        this.collector = collectorSubsystem;
+    isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
+    isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
+    isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
+    isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
+  }
 
-        isCollecting = new Trigger(() -> collector.getCurrentRollerState().equals(COLLECTING));
-        isEjecting = new Trigger(() -> collector.getCurrentRollerState().equals(EJECTING));
-        isIdle = new Trigger(() -> collector.getCurrentRollerState().equals(IDLE));
-        isDeployed = new Trigger(() -> collector.getCurrentPivotState().equals(DEPLOYED));
-    }
+  public Command autoZeroCollectorCommand() {
+    return collector.getAutoZeroingCommand();
+  }
 
-    public Command autoZeroCollectorCommand() {
-        return collector.getAutoZeroingCommand();
-    }
+  /**
+   * @return A command that will keep the collector deployed until some outside code disables it
+   */
+  public Command collect() {
+    return collector
+        .run(() -> collector.setRollerState(COLLECTING))
+        .withName("Roller State Collecting")
+        .finallyDo(this::idleBase);
+  }
 
-    /**
-     * @return A command that will keep the collector deployed until some outside code disables it
-     */
-    public Command collect() {
-        return collector.run(() -> collector.setRollerState(COLLECTING)).withName("Roller State Collecting").finallyDo(this::idleBase);
-    }
+  public Command eject() {
+    return collector
+        .run(() -> collector.setRollerState(EJECTING))
+        .withName("Roller State Ejecting")
+        .finallyDo(this::idleBase);
+  }
 
-    public Command eject() {
-        return collector.run(() -> collector.setRollerState(EJECTING)).withName("Roller State Ejecting").finallyDo
-                (this::idleBase);
-    }
+  private void idleBase() {
+    collector.setRollerState(IDLE);
+  }
 
-    private void idleBase() {
-        collector.setRollerState(IDLE);
-    }
+  public Command idle() {
+    return collector.runOnce(this::idleBase).withName("Roller State Idle");
+  }
 
-    public Command idle() {
-        return collector.runOnce(this::idleBase).withName("Roller State Idle");
-    }
+  public Command deploy() {
+    return collector
+        .runOnce(() -> collector.setPivotState(DEPLOYED))
+        .withName("Pivot State Deployed");
+  }
 
-    public Command deploy() {
-        return collector.runOnce(() -> collector.setPivotState(DEPLOYED)).withName("Pivot State Deployed");
-    }
+  public Command stow() {
+    return collector
+        .runOnce(
+            () -> {
+              collector.setPivotState(STOWED);
+              collector.setRollerState(IDLE);
+            })
+        .withName("Pivot State Stowed");
+  }
 
-    public Command stow() {
-        return collector.runOnce(() -> {
-            collector.setPivotState(STOWED);
-            collector.setRollerState(IDLE);
-        }).withName("Pivot State Stowed");
-    }
+  public Command tushPush() {
+    return collector
+        .run(() -> collector.setPivotState(SECOND_PUSH))
+        .finallyDo(() -> collector.setPivotState(DEPLOYED))
+        .withName("Tush Push");
+  }
 
-    public Command tushPush() {
-        return collector.run(() -> collector.setPivotState(SECOND_PUSH))
-            .finallyDo(() -> collector.setPivotState(DEPLOYED))
-            .withName("Tush Push");
-    }
+  public Command disableFastCollect() {
+    return Commands.runOnce(() -> collector.disableFasterCollector(true))
+        .withName("Disable Fast Collect");
+  }
 
-    public Command disableFastCollect() {
-        return Commands.runOnce(() -> collector.disableFasterCollector(true)).withName("Disable Fast Collect");
-    }
+  public Trigger isCollecting() {
+    return isCollecting;
+  }
 
+  public Trigger isEjecting() {
+    return isEjecting;
+  }
 
-    public Trigger isCollecting() {
-        return isCollecting;
-    }
+  public Trigger isIdle() {
+    return isIdle;
+  }
 
-    public Trigger isEjecting() {
-        return isEjecting;
-    }
+  public Trigger isDeployed() {
+    return isDeployed;
+  }
 
-    public Trigger isIdle() {
-        return isIdle;
-    }
+  public CollectorSimulation getSimulation() {
+    return collector.getSimulation();
+  }
 
-    public Trigger isDeployed() {
-        return isDeployed;
-    }
-
-    public CollectorSimulation getSimulation() {
-        return collector.getSimulation();
-    }
-
-    public Supplier<Angle> getPivotAngleSupplier() {
-        return collector.getPivotAngleSupplier();
-    }
+  public Supplier<Angle> getPivotAngleSupplier() {
+    return collector.getPivotAngleSupplier();
+  }
 }

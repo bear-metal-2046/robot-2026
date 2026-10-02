@@ -23,85 +23,91 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.units.measure.LinearAcceleration;
 import edu.wpi.first.wpilibj.RobotController;
 
-import edu.wpi.first.math.MathUtil;
-
 public class SwerveDriveLimiter {
 
-    private final SwerveDriveKinematics kinematics;
-    private SwerveModuleState[] prevStates;
-    private double prevTime;
-    private static final double MICROSECONDS_TO_SECONDS = 0.000001;
+  private final SwerveDriveKinematics kinematics;
+  private SwerveModuleState[] prevStates;
+  private double prevTime;
+  private static final double MICROSECONDS_TO_SECONDS = 0.000001;
 
-    private final double accelerationLimit; //in meters per second squared
+  private final double accelerationLimit; // in meters per second squared
 
-    public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
-        this.kinematics = kinematics;
-        this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
-        prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
-        prevStates = new SwerveModuleState[4];
-        //the prevStates and prevTime will get refreshed when calculate or reset is called
+  public SwerveDriveLimiter(SwerveDriveKinematics kinematics, LinearAcceleration maxAcceleration) {
+    this.kinematics = kinematics;
+    this.accelerationLimit = maxAcceleration.in(edu.wpi.first.units.Units.MetersPerSecondPerSecond);
+    prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
+    prevStates = new SwerveModuleState[4];
+    // the prevStates and prevTime will get refreshed when calculate or reset is called
+  }
+
+  public ChassisSpeeds calculate(ChassisSpeeds speeds) {
+    SwerveModuleState[] states = kinematics.toSwerveModuleStates(speeds);
+    // convert ChassisSpeeds into individual speeds and rotations per swerve module
+    // (SwerveModuleStates)
+    double[] acceleration = new double[states.length];
+    // create a new empty list of doubles, probably 4 items long (for 4 swerve modules)
+    SwerveModuleState[] limited = new SwerveModuleState[4];
+    // create a new empty list of SwerveModuleStates
+    System.arraycopy(states, 0, limited, 0, states.length);
+    // make "limited" match "states" exactly
+
+    double currentTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
+    // get the current time
+    double dT = currentTime - prevTime;
+    // get the change in time since prevTime
+    prevTime = currentTime;
+    // set the "previous" time to now, ostensibly for use the next time calculate() calls
+
+    double averageAcceleration = 0;
+    // create a double at zero
+    for (int i = 0; i < states.length; i++) {
+      // for every swerve module:
+      acceleration[i] =
+          Math.signum(states[i].speedMetersPerSecond)
+              * (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond)
+              / dT;
+      // set the double in our empty acceleration list to
+      // (difference in this module's speed since last measured) / (difference in time), aka the
+      // derivative
+      // The value will be positive for acceleration, negative for deceleration, positive for a mix
+      // of both
+      averageAcceleration += acceleration[i];
+      // add that calculated difference to this double, and if the change is negative while
+      // the speeds are negative, treats it as acceleration as opposed to deceleration
+    }
+    averageAcceleration /= states.length;
+    // divide the total Acceleration by how many modules were contributing to it (take the average)
+
+    double scale = MathUtil.clamp(accelerationLimit / averageAcceleration, 0d, 1d);
+    // Set the scale to to the max / average
+    // Clamp the scale between 0 and 1 to prevent sudden acceleration when decelerating
+
+    for (int i = 0; i < states.length; i++) {
+      // for every swerve module:
+      limited[i].speedMetersPerSecond =
+          prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
+      // set the speed of this module to what the previous speed was plus the change in speed
+      // (scaled)
     }
 
-    public ChassisSpeeds calculate(ChassisSpeeds speeds) {
-        SwerveModuleState[] states = kinematics.toSwerveModuleStates(speeds);
-        //convert ChassisSpeeds into individual speeds and rotations per swerve module (SwerveModuleStates)
-        double[] acceleration = new double[states.length];
-        //create a new empty list of doubles, probably 4 items long (for 4 swerve modules)
-        SwerveModuleState[] limited = new SwerveModuleState[4];
-        //create a new empty list of SwerveModuleStates
-        System.arraycopy(states, 0, limited, 0, states.length);
-        //make "limited" match "states" exactly
+    prevStates = limited;
+    SwerveDriveKinematics.desaturateWheelSpeeds(prevStates, ChassisConstants.MAX_LINEAR_VELOCITY);
+    // Set the "previous" states to what they are now. Those states will get desaturated by default
+    // in
+    // ChassisSubsystem, so that detail is added to prevStates to ensure accuracy
+    return kinematics.toChassisSpeeds(limited);
+    // return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
+  }
 
-        double currentTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
-        //get the current time
-        double dT = currentTime - prevTime;
-        //get the change in time since prevTime
-        prevTime = currentTime;
-        //set the "previous" time to now, ostensibly for use the next time calculate() calls
-
-        double averageAcceleration = 0;
-        //create a double at zero
-        for (int i = 0; i < states.length; i++) {
-            //for every swerve module:
-            acceleration[i] = Math.signum(states[i].speedMetersPerSecond) *
-                    (states[i].speedMetersPerSecond - prevStates[i].speedMetersPerSecond) / dT;
-            //set the double in our empty acceleration list to
-            //(difference in this module's speed since last measured) / (difference in time), aka the derivative
-            //The value will be positive for acceleration, negative for deceleration, positive for a mix of both
-            averageAcceleration += acceleration[i];
-            //add that calculated difference to this double, and if the change is negative while
-            //the speeds are negative, treats it as acceleration as opposed to deceleration
-        }
-        averageAcceleration /= states.length;
-        //divide the total Acceleration by how many modules were contributing to it (take the average)
-
-        double scale = MathUtil.clamp(accelerationLimit / averageAcceleration, 0d, 1d);
-        // Set the scale to to the max / average
-        // Clamp the scale between 0 and 1 to prevent sudden acceleration when decelerating
-
-        for (int i = 0; i < states.length; i++) {
-            //for every swerve module:
-            limited[i].speedMetersPerSecond = prevStates[i].speedMetersPerSecond + scale * acceleration[i] * dT;
-            //set the speed of this module to what the previous speed was plus the change in speed (scaled)
-        }
-
-
-        prevStates = limited;
-        SwerveDriveKinematics.desaturateWheelSpeeds(prevStates,ChassisConstants.MAX_LINEAR_VELOCITY);
-        //Set the "previous" states to what they are now. Those states will get desaturated by default in
-        //ChassisSubsystem, so that detail is added to prevStates to ensure accuracy
-        return kinematics.toChassisSpeeds(limited);
-        //return the calculated SwerveModuleStates as a single ChassisSpeeds instead.
-    }
-
-    public void reset(ChassisSpeeds chassisSpeeds) {
-        prevStates = kinematics.toSwerveModuleStates(chassisSpeeds);
-        prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
-    }
+  public void reset(ChassisSpeeds chassisSpeeds) {
+    prevStates = kinematics.toSwerveModuleStates(chassisSpeeds);
+    prevTime = RobotController.getFPGATime() * MICROSECONDS_TO_SECONDS;
+  }
 }
