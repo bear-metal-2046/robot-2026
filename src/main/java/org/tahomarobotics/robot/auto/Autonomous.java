@@ -23,6 +23,8 @@
  */
 package org.tahomarobotics.robot.auto;
 
+import static org.tahomarobotics.robot.auto.AutonomousConstants.*;
+
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -45,9 +47,6 @@ import org.tahomarobotics.robot.shooter.ShooterIF;
 import org.tinylog.Logger;
 
 public class Autonomous {
-  private static final String CHEEZY_AUTO_NAME = "FULL CHEEZY AUTO";
-  private static final String COMPATIBLE_AUTO_NAME = "Compatible Auto";
-
   public final SendableChooser<String> firstPathChooser = new SendableChooser<>();
   public final SendableChooser<String> secondPathChooser = new SendableChooser<>();
   public final SendableChooser<String> thirdPathChooser = new SendableChooser<>();
