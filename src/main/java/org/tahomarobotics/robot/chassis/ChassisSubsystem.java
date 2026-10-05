@@ -107,7 +107,8 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
   private Pose2d sotmAdjustedPose = new Pose2d();
   private final SwerveRequest brakeSwerve = new SwerveRequest.Idle();
 
-  private final SlewRateLimiter translationAccelerationLimiter;
+  private final SlewRateLimiter translationXLimiter;
+  private final SlewRateLimiter translationYLimiter;
   private final SlewRateLimiter rotationAccelerationLimiter;
 
   private final FeedForwardProfiledPIDController profiledPIDController;
@@ -175,11 +176,16 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
     registerSysIdRoutine("Chassis Steer", createSteerSysID());
 
     registerSysIdRoutine("Chassis Rotation", createRotationSysID());
-    translationAccelerationLimiter =
+    translationXLimiter =
         new SlewRateLimiter(
             MAX_ACCELERATION.in(MetersPerSecondPerSecond),
             MAX_DECELERATION.in(MetersPerSecondPerSecond),
-            Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
+            getSpeeds().vxMetersPerSecond);
+    translationYLimiter =
+        new SlewRateLimiter(
+            MAX_ACCELERATION.in(MetersPerSecondPerSecond),
+            MAX_DECELERATION.in(MetersPerSecondPerSecond),
+            getSpeeds().vyMetersPerSecond);
     rotationAccelerationLimiter =
         new SlewRateLimiter(
             MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond),
@@ -277,20 +283,20 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
   }
 
   private ChassisSpeeds limitAcceleration(ChassisSpeeds speeds) {
-    double totalVel = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-    double limitedSpeed = translationAccelerationLimiter.calculate(totalVel);
-    double translationScale = Math.abs(totalVel) > 0 ? limitedSpeed / totalVel : 1;
     LinearVelocity limitedTranslationXSpeed =
-        MetersPerSecond.of(speeds.vxMetersPerSecond).times(translationScale);
+        MetersPerSecond.of(translationXLimiter.calculate(speeds.vxMetersPerSecond));
     LinearVelocity limitedTranslationYSpeed =
-        MetersPerSecond.of(speeds.vyMetersPerSecond).times(translationScale);
+        MetersPerSecond.of(translationYLimiter.calculate(speeds.vyMetersPerSecond));
     AngularVelocity limitedRotationSpeed =
         RadiansPerSecond.of(rotationAccelerationLimiter.calculate(speeds.omegaRadiansPerSecond));
+
     Logger.recordOutput(
-        "Chassis/Translation Acceleration Limiter Value",
-        translationAccelerationLimiter.lastValue());
+        "Chassis/Translation X Acceleration Limiter Value", translationXLimiter.lastValue());
+    Logger.recordOutput(
+        "Chassis/Translation Y Acceleration Limiter Value", translationYLimiter.lastValue());
     Logger.recordOutput(
         "Chassis/Rotation Acceleration Limiter Value", rotationAccelerationLimiter.lastValue());
+
     return new ChassisSpeeds(
         limitedTranslationXSpeed, limitedTranslationYSpeed, limitedRotationSpeed);
   }
@@ -495,9 +501,10 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
   }
 
   private void resetAccelerationLimiters() {
-    translationAccelerationLimiter.reset(
-        Math.hypot(getSpeeds().vxMetersPerSecond, getSpeeds().vyMetersPerSecond));
-    rotationAccelerationLimiter.reset(getSpeeds().omegaRadiansPerSecond);
+    ChassisSpeeds currentSpeeds = getSpeeds();
+    translationXLimiter.reset(currentSpeeds.vxMetersPerSecond);
+    translationYLimiter.reset(currentSpeeds.vyMetersPerSecond);
+    rotationAccelerationLimiter.reset(currentSpeeds.omegaRadiansPerSecond);
   }
 
   private void aimChassisAuto(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {

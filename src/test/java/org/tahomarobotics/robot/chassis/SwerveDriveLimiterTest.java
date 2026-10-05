@@ -24,13 +24,12 @@
 package org.tahomarobotics.robot.chassis;
 
 import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
+import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
 import static org.junit.jupiter.api.Assertions.*;
 
 import edu.wpi.first.hal.HAL;
-import edu.wpi.first.math.filter.SlewRateLimiter;
-import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.simulation.SimHooks;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,30 +38,29 @@ import org.junit.jupiter.api.Test;
 
 class SwerveDriveLimiterTest {
 
-  private static final double HALF_WIDTH_METERS = 0.2635;
   private static final double DELTA_TIME = 0.02;
-  private static final double MAX_ACCEL =
+  private static final double MAX_LINEAR_ACCEL =
       ChassisConstants.MAX_ACCELERATION.in(MetersPerSecondPerSecond);
+  private static final double MAX_ANGULAR_ACCEL =
+      ChassisConstants.MAX_ANGULAR_ACCELERATION.in(RadiansPerSecondPerSecond);
   private static final double TOLERANCE = 1e-9;
-  private static final double MODULE_RADIUS = Math.hypot(HALF_WIDTH_METERS, HALF_WIDTH_METERS);
 
   // Speed delta producing acceleration above the limit
-  private static final double ABOVE_LIMIT_SPEED = MAX_ACCEL * DELTA_TIME * 1.1;
+  private static final double ABOVE_LIMIT_SPEED = MAX_LINEAR_ACCEL * DELTA_TIME * 1.1;
   // Speed delta producing acceleration below the limit
-  private static final double BELOW_LIMIT_SPEED = MAX_ACCEL * DELTA_TIME * 0.9;
+  private static final double BELOW_LIMIT_SPEED = MAX_LINEAR_ACCEL * DELTA_TIME * 0.9;
   // Non-zero starting speed for tests that don't begin from rest
-  private static final double STARTING_SPEED = MAX_ACCEL * DELTA_TIME * 5;
+  private static final double STARTING_SPEED = MAX_LINEAR_ACCEL * DELTA_TIME * 5;
 
-  private static final SwerveDriveKinematics kinematics =
-      new SwerveDriveKinematics(
-          new Translation2d(+HALF_WIDTH_METERS, +HALF_WIDTH_METERS),
-          new Translation2d(+HALF_WIDTH_METERS, -HALF_WIDTH_METERS),
-          new Translation2d(-HALF_WIDTH_METERS, +HALF_WIDTH_METERS),
-          new Translation2d(-HALF_WIDTH_METERS, -HALF_WIDTH_METERS));
+  // Angular velocity delta producing acceleration above the limit
+  private static final double ABOVE_LIMIT_OMEGA = MAX_ANGULAR_ACCEL * DELTA_TIME * 1.1;
+  // Angular velocity delta producing acceleration below the limit
+  private static final double BELOW_LIMIT_OMEGA = MAX_ANGULAR_ACCEL * DELTA_TIME * 0.9;
+  // Non-zero starting angular velocity for tests that don't begin from rest
+  private static final double STARTING_OMEGA = MAX_ANGULAR_ACCEL * DELTA_TIME * 5;
 
   private SwerveDriveLimiter limiter;
-  private SlewRateLimiter translationLimiter;
-  private SlewRateLimiter rotationLimiter;
+  private ChassisSpeeds lastSpeeds;
 
   @BeforeAll
   static void initHAL() {
@@ -74,11 +72,9 @@ class SwerveDriveLimiterTest {
     SimHooks.pauseTiming();
     SimHooks.restartTiming();
 
-    limiter = new SwerveDriveLimiter(kinematics, ChassisConstants.MAX_ACCELERATION);
+    limiter = new SwerveDriveLimiter(MAX_LINEAR_ACCEL, MAX_ANGULAR_ACCEL);
     limiter.reset(new ChassisSpeeds());
-
-    translationLimiter = new SlewRateLimiter(MAX_ACCEL);
-    rotationLimiter = new SlewRateLimiter(MAX_ACCEL / MODULE_RADIUS);
+    lastSpeeds = new ChassisSpeeds();
   }
 
   @AfterEach
@@ -88,30 +84,34 @@ class SwerveDriveLimiterTest {
 
   private void resetWithSpeeds(ChassisSpeeds startingSpeeds) {
     limiter.reset(startingSpeeds);
-    double startMagnitude =
-        Math.hypot(startingSpeeds.vxMetersPerSecond, startingSpeeds.vyMetersPerSecond);
-    translationLimiter.reset(startMagnitude);
-    rotationLimiter.reset(startingSpeeds.omegaRadiansPerSecond);
+    lastSpeeds = startingSpeeds;
   }
 
   private ChassisSpeeds stepAndCalculate(ChassisSpeeds requested) {
     SimHooks.stepTiming(DELTA_TIME);
-    return limiter.calculate(requested);
+    ChassisSpeeds actual = limiter.calculate(requested);
+    lastSpeeds = actual;
+    return actual;
   }
 
   /**
-   * Compute expected output using two SlewRateLimiters: one for translational magnitude, one for
-   * rotational velocity. Limit the magnitude then reconstruct vx/vy from the angle.
+   * Expected value for a single axis: the previous value moved toward the requested value by at
+   * most one timestep worth of acceleration.
    */
+  private double computeExpectedAxis(double previous, double requested, double maxAccel) {
+    double maxDelta = maxAccel * DELTA_TIME;
+    return previous + MathUtil.clamp(requested - previous, -maxDelta, maxDelta);
+  }
+
+  /** Compute expected output by limiting vx, vy and omega independently. */
   private ChassisSpeeds computeExpected(ChassisSpeeds requested) {
-    double magnitude = Math.hypot(requested.vxMetersPerSecond, requested.vyMetersPerSecond);
-    double angle = Math.atan2(requested.vyMetersPerSecond, requested.vxMetersPerSecond);
-
-    double limitedMagnitude = translationLimiter.calculate(magnitude);
-    double limitedOmega = rotationLimiter.calculate(requested.omegaRadiansPerSecond);
-
     return new ChassisSpeeds(
-        limitedMagnitude * Math.cos(angle), limitedMagnitude * Math.sin(angle), limitedOmega);
+        computeExpectedAxis(
+            lastSpeeds.vxMetersPerSecond, requested.vxMetersPerSecond, MAX_LINEAR_ACCEL),
+        computeExpectedAxis(
+            lastSpeeds.vyMetersPerSecond, requested.vyMetersPerSecond, MAX_LINEAR_ACCEL),
+        computeExpectedAxis(
+            lastSpeeds.omegaRadiansPerSecond, requested.omegaRadiansPerSecond, MAX_ANGULAR_ACCEL));
   }
 
   private void assertSpeedsEqual(ChassisSpeeds expected, ChassisSpeeds actual, String label) {
@@ -128,17 +128,18 @@ class SwerveDriveLimiterTest {
   @Test
   void testTranslationAboveLimit_positiveX() {
     var requested = new ChassisSpeeds(ABOVE_LIMIT_SPEED, 0, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+X above limit");
+    assertEquals(MAX_LINEAR_ACCEL * DELTA_TIME, actual.vxMetersPerSecond, TOLERANCE, "+X limited");
   }
 
   @Test
   void testTranslationAboveLimit_negativeX() {
     resetWithSpeeds(new ChassisSpeeds(-STARTING_SPEED, 0, 0));
     var requested = new ChassisSpeeds(-(STARTING_SPEED + ABOVE_LIMIT_SPEED), 0, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-X above limit from moving");
   }
 
@@ -146,37 +147,48 @@ class SwerveDriveLimiterTest {
   void testTranslationAboveLimit_positiveY() {
     resetWithSpeeds(new ChassisSpeeds(0, STARTING_SPEED, 0));
     var requested = new ChassisSpeeds(0, STARTING_SPEED + ABOVE_LIMIT_SPEED, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+Y above limit from moving");
   }
 
   @Test
   void testTranslationAboveLimit_negativeY() {
     var requested = new ChassisSpeeds(0, -ABOVE_LIMIT_SPEED, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-Y above limit");
   }
 
   @Test
   void testTranslationAboveLimit_positiveDiagonal() {
-    double cs = STARTING_SPEED / Math.sqrt(2);
-    double cr = (STARTING_SPEED + ABOVE_LIMIT_SPEED) / Math.sqrt(2);
-    resetWithSpeeds(new ChassisSpeeds(cs, cs, 0));
-    var requested = new ChassisSpeeds(cr, cr, 0);
-    var actual = stepAndCalculate(requested);
+    resetWithSpeeds(new ChassisSpeeds(STARTING_SPEED, STARTING_SPEED, 0));
+    var requested =
+        new ChassisSpeeds(
+            STARTING_SPEED + ABOVE_LIMIT_SPEED, STARTING_SPEED + ABOVE_LIMIT_SPEED, 0);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+X+Y above limit from moving");
   }
 
   @Test
   void testTranslationAboveLimit_negativeDiagonal() {
-    double c = -ABOVE_LIMIT_SPEED / Math.sqrt(2);
-    var requested = new ChassisSpeeds(c, c, 0);
-    var actual = stepAndCalculate(requested);
+    var requested = new ChassisSpeeds(-ABOVE_LIMIT_SPEED, -ABOVE_LIMIT_SPEED, 0);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-X-Y above limit");
+  }
+
+  @Test
+  void testTranslationAboveLimit_axesLimitedIndependently() {
+    // Only vx changes faster than the limit, so only vx should be limited
+    resetWithSpeeds(new ChassisSpeeds(0, STARTING_SPEED, STARTING_OMEGA));
+    var requested = new ChassisSpeeds(ABOVE_LIMIT_SPEED, STARTING_SPEED, STARTING_OMEGA);
+    var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
+    assertSpeedsEqual(expected, actual, "vx above limit only");
+    assertEquals(STARTING_SPEED, actual.vyMetersPerSecond, TOLERANCE, "vy untouched");
+    assertEquals(STARTING_OMEGA, actual.omegaRadiansPerSecond, TOLERANCE, "omega untouched");
   }
 
   // =====================================================================
@@ -186,8 +198,8 @@ class SwerveDriveLimiterTest {
   @Test
   void testTranslationBelowLimit_positiveX() {
     var requested = new ChassisSpeeds(BELOW_LIMIT_SPEED, 0, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+X below limit");
     assertSpeedsEqual(requested, actual, "+X below limit (unchanged)");
   }
@@ -196,8 +208,8 @@ class SwerveDriveLimiterTest {
   void testTranslationBelowLimit_negativeX() {
     resetWithSpeeds(new ChassisSpeeds(-STARTING_SPEED, 0, 0));
     var requested = new ChassisSpeeds(-(STARTING_SPEED + BELOW_LIMIT_SPEED), 0, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-X below limit from moving");
     assertSpeedsEqual(requested, actual, "-X below limit (unchanged)");
   }
@@ -205,8 +217,8 @@ class SwerveDriveLimiterTest {
   @Test
   void testTranslationBelowLimit_positiveY() {
     var requested = new ChassisSpeeds(0, BELOW_LIMIT_SPEED, 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+Y below limit");
     assertSpeedsEqual(requested, actual, "+Y below limit (unchanged)");
   }
@@ -215,30 +227,32 @@ class SwerveDriveLimiterTest {
   void testTranslationBelowLimit_negativeY() {
     resetWithSpeeds(new ChassisSpeeds(0, -STARTING_SPEED, 0));
     var requested = new ChassisSpeeds(0, -(STARTING_SPEED + BELOW_LIMIT_SPEED), 0);
-    var actual = stepAndCalculate(requested);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-Y below limit from moving");
     assertSpeedsEqual(requested, actual, "-Y below limit (unchanged)");
   }
 
   @Test
   void testTranslationBelowLimit_positiveDiagonal() {
-    double c = BELOW_LIMIT_SPEED / Math.sqrt(2);
-    var requested = new ChassisSpeeds(c, c, 0);
-    var actual = stepAndCalculate(requested);
+    resetWithSpeeds(new ChassisSpeeds(STARTING_SPEED, STARTING_SPEED, 0));
+    var requested =
+        new ChassisSpeeds(
+            STARTING_SPEED + BELOW_LIMIT_SPEED, STARTING_SPEED + BELOW_LIMIT_SPEED, 0);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+X+Y below limit");
     assertSpeedsEqual(requested, actual, "+X+Y below limit (unchanged)");
   }
 
   @Test
   void testTranslationBelowLimit_negativeDiagonal() {
-    double cs = -STARTING_SPEED / Math.sqrt(2);
-    double cr = -(STARTING_SPEED + BELOW_LIMIT_SPEED) / Math.sqrt(2);
-    resetWithSpeeds(new ChassisSpeeds(cs, cs, 0));
-    var requested = new ChassisSpeeds(cr, cr, 0);
-    var actual = stepAndCalculate(requested);
+    resetWithSpeeds(new ChassisSpeeds(-STARTING_SPEED, -STARTING_SPEED, 0));
+    var requested =
+        new ChassisSpeeds(
+            -(STARTING_SPEED + BELOW_LIMIT_SPEED), -(STARTING_SPEED + BELOW_LIMIT_SPEED), 0);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-X-Y below limit from moving");
     assertSpeedsEqual(requested, actual, "-X-Y below limit (unchanged)");
   }
@@ -249,21 +263,20 @@ class SwerveDriveLimiterTest {
 
   @Test
   void testRotationAboveLimit_positive() {
-    double omega = ABOVE_LIMIT_SPEED / MODULE_RADIUS;
-    var requested = new ChassisSpeeds(0, 0, omega);
-    var actual = stepAndCalculate(requested);
+    var requested = new ChassisSpeeds(0, 0, ABOVE_LIMIT_OMEGA);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+omega above limit");
+    assertEquals(
+        MAX_ANGULAR_ACCEL * DELTA_TIME, actual.omegaRadiansPerSecond, TOLERANCE, "+omega limited");
   }
 
   @Test
   void testRotationAboveLimit_negative() {
-    double startOmega = -STARTING_SPEED / MODULE_RADIUS;
-    resetWithSpeeds(new ChassisSpeeds(0, 0, startOmega));
-    double omega = -(STARTING_SPEED + ABOVE_LIMIT_SPEED) / MODULE_RADIUS;
-    var requested = new ChassisSpeeds(0, 0, omega);
-    var actual = stepAndCalculate(requested);
+    resetWithSpeeds(new ChassisSpeeds(0, 0, -STARTING_OMEGA));
+    var requested = new ChassisSpeeds(0, 0, -(STARTING_OMEGA + ABOVE_LIMIT_OMEGA));
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-omega above limit from moving");
   }
 
@@ -273,23 +286,70 @@ class SwerveDriveLimiterTest {
 
   @Test
   void testRotationBelowLimit_positive() {
-    double startOmega = STARTING_SPEED / MODULE_RADIUS;
-    resetWithSpeeds(new ChassisSpeeds(0, 0, startOmega));
-    double omega = (STARTING_SPEED + BELOW_LIMIT_SPEED) / MODULE_RADIUS;
-    var requested = new ChassisSpeeds(0, 0, omega);
-    var actual = stepAndCalculate(requested);
+    resetWithSpeeds(new ChassisSpeeds(0, 0, STARTING_OMEGA));
+    var requested = new ChassisSpeeds(0, 0, STARTING_OMEGA + BELOW_LIMIT_OMEGA);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "+omega below limit from moving");
     assertSpeedsEqual(requested, actual, "+omega below limit (unchanged)");
   }
 
   @Test
   void testRotationBelowLimit_negative() {
-    double omega = -BELOW_LIMIT_SPEED / MODULE_RADIUS;
-    var requested = new ChassisSpeeds(0, 0, omega);
-    var actual = stepAndCalculate(requested);
+    var requested = new ChassisSpeeds(0, 0, -BELOW_LIMIT_OMEGA);
     var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
     assertSpeedsEqual(expected, actual, "-omega below limit");
     assertSpeedsEqual(requested, actual, "-omega below limit (unchanged)");
+  }
+
+  // =====================================================================
+  // Reset and multi-step behavior
+  // =====================================================================
+
+  @Test
+  void testResetLimitsFromCurrentSpeeds() {
+    // After a reset the limiter accelerates away from the reset speeds instead of from rest
+    resetWithSpeeds(new ChassisSpeeds(STARTING_SPEED, STARTING_SPEED, STARTING_OMEGA));
+    var requested = new ChassisSpeeds(0, 0, 0);
+    var expected = computeExpected(requested);
+    var actual = stepAndCalculate(requested);
+    assertSpeedsEqual(expected, actual, "decelerating from reset speeds");
+    assertEquals(
+        STARTING_SPEED - MAX_LINEAR_ACCEL * DELTA_TIME,
+        actual.vxMetersPerSecond,
+        TOLERANCE,
+        "vx decelerating at limit");
+    assertEquals(
+        STARTING_OMEGA - MAX_ANGULAR_ACCEL * DELTA_TIME,
+        actual.omegaRadiansPerSecond,
+        TOLERANCE,
+        "omega decelerating at limit");
+  }
+
+  @Test
+  void testRepeatedStepsAccelerateAtLimit() {
+    var requested = new ChassisSpeeds(STARTING_SPEED * 10, 0, 0);
+    for (int step = 1; step <= 5; step++) {
+      var expected = computeExpected(requested);
+      var actual = stepAndCalculate(requested);
+      assertSpeedsEqual(expected, actual, "step " + step);
+      assertEquals(
+          MAX_LINEAR_ACCEL * DELTA_TIME * step,
+          actual.vxMetersPerSecond,
+          TOLERANCE,
+          "step " + step + " ramp");
+    }
+  }
+
+  @Test
+  void testRepeatedStepsHoldSpeedWithinLimit() {
+    var requested = new ChassisSpeeds(BELOW_LIMIT_SPEED * 0.5, BELOW_LIMIT_SPEED * 0.5, 0);
+    for (int step = 1; step <= 3; step++) {
+      var expected = computeExpected(requested);
+      var actual = stepAndCalculate(requested);
+      assertSpeedsEqual(expected, actual, "step " + step);
+      assertSpeedsEqual(requested, actual, "step " + step + " (unchanged)");
+    }
   }
 }
