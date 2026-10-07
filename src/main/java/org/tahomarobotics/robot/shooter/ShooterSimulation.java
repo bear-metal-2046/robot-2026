@@ -33,11 +33,8 @@ import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Volts;
 
-import org.tahomarobotics.robot.sim.AbstractSimulation;
-
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
-
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.Angle;
@@ -47,106 +44,112 @@ import edu.wpi.first.units.measure.Mass;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import org.tahomarobotics.robot.sim.AbstractSimulation;
 
-public class ShooterSimulation extends AbstractSimulation{
+public class ShooterSimulation extends AbstractSimulation {
 
-    private static final double SIM_PERIOD_SECONDS = 0.02;
-    private static final double ROLLER_MOI = 0.001;
+  private static final double SIM_PERIOD_SECONDS = 0.02;
+  private static final double ROLLER_MOI = 0.001;
 
-    private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX44(1);
-    private static final Distance HOOD_ARM_LENGTH = Inches.of(8.697);
-    private static final Angle MIN_HOOD_ANGLE = Degrees.of(-3.4);
-    private static final Angle MAX_HOOD_ANGLE = Degrees.of(25.6);
-    private static final Mass HOOD_MASS = Pounds.of(4.695);
+  private static final DCMotor HOOD_MOTOR = DCMotor.getKrakenX44(1);
+  private static final Distance HOOD_ARM_LENGTH = Inches.of(8.697);
+  private static final Angle MIN_HOOD_ANGLE = Degrees.of(-3.4);
+  private static final Angle MAX_HOOD_ANGLE = Degrees.of(25.6);
+  private static final Mass HOOD_MASS = Pounds.of(4.695);
 
-    // Note: Center of mass is horizontal plane from pivot 6.62 degrees from arm bottom surface.
-    // The bottom surface ranges fro -10 to 19 degrees, therefore the min = -3.4 deg, max = 25.6 deg
+  // Note: Center of mass is horizontal plane from pivot 6.62 degrees from arm bottom surface.
+  // The bottom surface ranges fro -10 to 19 degrees, therefore the min = -3.4 deg, max = 25.6 deg
 
-    private final TalonFXSimState wheelSimState;
-    private final DCMotorSim wheelMotorSim;
+  private final TalonFXSimState wheelSimState;
+  private final DCMotorSim wheelMotorSim;
 
-    private final TalonFXSimState hoodMotorSimState;
-    private final SingleJointedArmSim hoodSim;
+  private final TalonFXSimState hoodMotorSimState;
+  private final SingleJointedArmSim hoodSim;
 
-    private LinearVelocity shooterVelocity = MetersPerSecond.of(0);
-    private Angle shooterAngle = Degrees.of(0);
+  private LinearVelocity shooterVelocity = MetersPerSecond.of(0);
+  private Angle shooterAngle = Degrees.of(0);
 
-    public ShooterSimulation(TalonFXSimState wheelSimState, TalonFXSimState hoodMotorSimState) {
-        super(ShooterSimulation.class.getSimpleName());
-        this.wheelSimState = wheelSimState;
-        this.wheelSimState.Orientation = ChassisReference.CounterClockwise_Positive;
+  public ShooterSimulation(TalonFXSimState wheelSimState, TalonFXSimState hoodMotorSimState) {
+    super(ShooterSimulation.class.getSimpleName());
+    this.wheelSimState = wheelSimState;
+    this.wheelSimState.Orientation = ChassisReference.CounterClockwise_Positive;
 
-        DCMotor motor = DCMotor.getKrakenX60(4);
-        this.wheelMotorSim = new DCMotorSim(
-                LinearSystemId.createDCMotorSystem(motor, ROLLER_MOI, ShooterConstants.SHOOTER_GEAR_RATIO),
-                motor);
+    DCMotor motor = DCMotor.getKrakenX60(4);
+    this.wheelMotorSim =
+        new DCMotorSim(
+            LinearSystemId.createDCMotorSystem(
+                motor, ROLLER_MOI, ShooterConstants.SHOOTER_GEAR_RATIO),
+            motor);
 
+    // setup hood motor simulation
+    this.hoodMotorSimState = hoodMotorSimState;
+    this.hoodMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
 
-        // setup hood motor simulation
-        this.hoodMotorSimState = hoodMotorSimState;
-        this.hoodMotorSimState.Orientation = ChassisReference.Clockwise_Positive;
-        
-        hoodSim = new SingleJointedArmSim(
+    hoodSim =
+        new SingleJointedArmSim(
             HOOD_MOTOR,
             ShooterConstants.HOOD_GEAR_RATIO,
-            SingleJointedArmSim.estimateMOI(
-                HOOD_ARM_LENGTH.in(Meters), 
-                HOOD_MASS.in(Kilograms)),
+            SingleJointedArmSim.estimateMOI(HOOD_ARM_LENGTH.in(Meters), HOOD_MASS.in(Kilograms)),
             HOOD_ARM_LENGTH.in(Meters),
             MIN_HOOD_ANGLE.in(Radians),
             MAX_HOOD_ANGLE.in(Radians),
             true,
-            MIN_HOOD_ANGLE.in(Radians)
-        );
-    }
+            MIN_HOOD_ANGLE.in(Radians));
+  }
 
-    /**
-     * Called periodically during simulation at 500Hz divided into 10 sub-frames.
-     * If 50Hz is needed, just use every 10th sub-frame at frame 0.
-     * @param subFrame
-     * @param Meters 
-     */
-    @Override
-    public void simulationPeriodic(int subFrame) {
+  /**
+   * Called periodically during simulation at 500Hz divided into 10 sub-frames. If 50Hz is needed,
+   * just use every 10th sub-frame at frame 0.
+   *
+   * @param subFrame
+   * @param Meters
+   */
+  @Override
+  public void simulationPeriodic(int subFrame) {
 
-        // shooter wheel simulation
-        wheelSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+    // shooter wheel simulation
+    wheelSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        double motorVoltage = wheelSimState.getMotorVoltageMeasure().in(Volts);
+    double motorVoltage = wheelSimState.getMotorVoltageMeasure().in(Volts);
 
-        wheelMotorSim.setInputVoltage(motorVoltage);
-        wheelMotorSim.update(SIM_PERIOD_SECONDS);
+    wheelMotorSim.setInputVoltage(motorVoltage);
+    wheelMotorSim.update(SIM_PERIOD_SECONDS);
 
-        double angularVelocityRadPerSec = wheelMotorSim.getAngularVelocity().in(RadiansPerSecond);
-        double angularPositionRad = wheelMotorSim.getAngularPosition().in(Radians);
+    double angularVelocityRadPerSec = wheelMotorSim.getAngularVelocity().in(RadiansPerSecond);
+    double angularPositionRad = wheelMotorSim.getAngularPosition().in(Radians);
 
-        wheelSimState.setRawRotorPosition(Radians.of(angularPositionRad * ShooterConstants.SHOOTER_GEAR_RATIO));
-        wheelSimState.setRotorVelocity(RadiansPerSecond.of(angularVelocityRadPerSec * ShooterConstants.SHOOTER_GEAR_RATIO));
+    wheelSimState.setRawRotorPosition(
+        Radians.of(angularPositionRad * ShooterConstants.SHOOTER_GEAR_RATIO));
+    wheelSimState.setRotorVelocity(
+        RadiansPerSecond.of(angularVelocityRadPerSec * ShooterConstants.SHOOTER_GEAR_RATIO));
 
-        shooterVelocity = MetersPerSecond.of(angularVelocityRadPerSec * ShooterConstants.SHOOTER_WHEEL_RADIUS.in(Meters));
-        
-        // shooter hood simulation
-        hoodMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
+    shooterVelocity =
+        MetersPerSecond.of(
+            angularVelocityRadPerSec * ShooterConstants.SHOOTER_WHEEL_RADIUS.in(Meters));
 
-        double hoodMotorVoltage = hoodMotorSimState.getMotorVoltageMeasure().in(Volts);
-        hoodSim.setInputVoltage(hoodMotorVoltage);
-        hoodSim.update(SIM_PERIOD_SECONDS);
+    // shooter hood simulation
+    hoodMotorSimState.setSupplyVoltage(RobotController.getBatteryVoltage());
 
-        double hoodAngleRad = hoodSim.getAngleRads();
-        double hoodAngularVelocityRadPerSec = hoodSim.getVelocityRadPerSec();
+    double hoodMotorVoltage = hoodMotorSimState.getMotorVoltageMeasure().in(Volts);
+    hoodSim.setInputVoltage(hoodMotorVoltage);
+    hoodSim.update(SIM_PERIOD_SECONDS);
 
-        hoodMotorSimState.setRawRotorPosition(Radians.of(hoodAngleRad * ShooterConstants.HOOD_GEAR_RATIO));
-        hoodMotorSimState.setRotorVelocity(RadiansPerSecond.of(hoodAngularVelocityRadPerSec * ShooterConstants.HOOD_GEAR_RATIO));
+    double hoodAngleRad = hoodSim.getAngleRads();
+    double hoodAngularVelocityRadPerSec = hoodSim.getVelocityRadPerSec();
 
-        shooterAngle = Radians.of(hoodAngleRad);  
+    hoodMotorSimState.setRawRotorPosition(
+        Radians.of(hoodAngleRad * ShooterConstants.HOOD_GEAR_RATIO));
+    hoodMotorSimState.setRotorVelocity(
+        RadiansPerSecond.of(hoodAngularVelocityRadPerSec * ShooterConstants.HOOD_GEAR_RATIO));
 
-    }
+    shooterAngle = Radians.of(hoodAngleRad);
+  }
 
-    public LinearVelocity getShooterVelocity() {
-        return shooterVelocity;
-    }
+  public LinearVelocity getShooterVelocity() {
+    return shooterVelocity;
+  }
 
-    public Angle getShooterAngle() {
-        return shooterAngle;
-    }
+  public Angle getShooterAngle() {
+    return shooterAngle;
+  }
 }

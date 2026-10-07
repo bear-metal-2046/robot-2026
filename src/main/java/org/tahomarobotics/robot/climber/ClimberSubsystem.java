@@ -23,6 +23,9 @@
  */
 package org.tahomarobotics.robot.climber;
 
+import static edu.wpi.first.units.Units.*;
+import static org.tahomarobotics.robot.climber.ClimberConstants.*;
+
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
@@ -30,7 +33,6 @@ import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
-
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -39,140 +41,147 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
 import org.tahomarobotics.robot.util.RobustConfigurator;
 
-import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.climber.ClimberConstants.*;
-
-import java.util.function.Supplier;
-
 public class ClimberSubsystem extends AbstractSubsystem {
-    // -- Motors --
-    private final TalonFX climberMotor = new TalonFX(RobotMap.CLIMBER_MOTOR_ID);
+  // -- Motors --
+  private final TalonFX climberMotor = new TalonFX(RobotMap.CLIMBER_MOTOR_ID);
 
-    // -- Status signals --
-    private final StatusSignal<Angle> climberPosition;
-    private final StatusSignal<AngularVelocity> climberVelocity;
-    private final StatusSignal<Voltage> climberVoltage;
-    private final StatusSignal<Current> climberCurrent;
+  // -- Status signals --
+  private final StatusSignal<Angle> climberPosition;
+  private final StatusSignal<AngularVelocity> climberVelocity;
+  private final StatusSignal<Voltage> climberVoltage;
+  private final StatusSignal<Current> climberCurrent;
 
-    // -- States --
-    private ClimberState currentClimberState = ClimberState.STOWED;
+  // -- States --
+  private ClimberState currentClimberState = ClimberState.STOWED;
 
-    private boolean isZeroed = false;
+  private boolean isZeroed = false;
 
-    final ClimberSimulation simulation;
-    
-    ClimberSubsystem() {
-        // Configure climber motor
-        RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, CLIMBER_MOTOR_CONFIG);
+  final ClimberSimulation simulation;
 
-        // Bind status signals
-        climberPosition = climberMotor.getPosition();
-        climberVelocity = climberMotor.getVelocity();
-        climberVoltage = climberMotor.getMotorVoltage();
-        climberCurrent = climberMotor.getSupplyCurrent();
+  ClimberSubsystem() {
+    // Configure climber motor
+    RobustConfigurator.tryConfigureTalonFX("Climber Motor", climberMotor, CLIMBER_MOTOR_CONFIG);
 
-        // Initialize simulation
-        simulation = new ClimberSimulation(climberMotor.getSimState());
+    // Bind status signals
+    climberPosition = climberMotor.getPosition();
+    climberVelocity = climberMotor.getVelocity();
+    climberVoltage = climberMotor.getMotorVoltage();
+    climberCurrent = climberMotor.getSupplyCurrent();
 
-        // Create and bind a zeroing command to run the first time the robot is enabled in teleop
-        setupZeroing();
+    // Initialize simulation
+    simulation = new ClimberSimulation(climberMotor.getSimState());
+
+    // Create and bind a zeroing command to run the first time the robot is enabled in teleop
+    setupZeroing();
+  }
+
+  @Override
+  public void subsystemPeriodic() {
+    BaseStatusSignal.refreshAll(climberPosition, climberVelocity, climberVoltage, climberCurrent);
+
+    Logger.recordOutput("Climber/Position", climberPosition.getValue().in(Rotations));
+    Logger.recordOutput("Climber/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
+    Logger.recordOutput("Climber/Voltage", climberVoltage.getValue());
+    Logger.recordOutput("Climber/Current", climberCurrent.getValue());
+    Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
+    Logger.recordOutput("Climber/State", currentClimberState);
+
+    climberMotor
+        .getAppliedControl()
+        .getControlInfo()
+        .entrySet()
+        .forEach(
+            entry ->
+                Logger.recordOutput("Climber/ControlInfo/" + entry.getKey(), entry.getValue()));
+  }
+
+  // -- Zeroing --
+
+  private void setupZeroing() {
+    Trigger isZeroed = new Trigger(() -> this.isZeroed);
+    RobotModeTriggers.teleop().and(isZeroed.negate()).onTrue(getZeroingCommand());
+  }
+
+  public Command getZeroingCommand() {
+    CurrentLimitsConfigs currentLimitsConfigs = new CurrentLimitsConfigs();
+
+    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing climber motor ..."))
+        .andThen(
+            () ->
+                climberMotor
+                    .getConfigurator()
+                    .apply(
+                        currentLimitsConfigs.withStatorCurrentLimit(CLIMBER_ZEROING_CURRENT_LIMIT)))
+        .andThen(this.runOnce(() -> setClimberState(ClimberState.ZEROING)))
+        .andThen(Commands.waitSeconds(CLIMBER_ZEROING_DELAY))
+        .andThen(
+            Commands.waitUntil(
+                    () ->
+                        getClimberVelocity()
+                            .isNear(RotationsPerSecond.of(0), CLIMBER_ZERO_VELOCITY_THRESHOLD))
+                .andThen(this.runOnce(this::zeroClimberMotor))
+                .andThen(
+                    () ->
+                        climberMotor
+                            .getConfigurator()
+                            .apply(
+                                currentLimitsConfigs.withStatorCurrentLimit(CLIMBER_CURRENT_LIMIT)))
+                .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED)))
+                .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed climber motor"))));
+  }
+
+  private void zeroClimberMotor() {
+    climberMotor.setPosition(CLIMBER_ZEROING_ANGLE);
+    isZeroed = true;
+  }
+
+  // -- Setters --
+
+  void setClimberState(ClimberState climberState) {
+    currentClimberState = climberState;
+
+    climberMotor.setControl(climberState.controlRequest);
+  }
+
+  // -- Getters --
+
+  public ClimberState getCurrentClimberState() {
+    return currentClimberState;
+  }
+
+  public Supplier<Distance> getClimberPositionSupplier() {
+    return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
+  }
+
+  private AngularVelocity getClimberVelocity() {
+    return climberVelocity.getValue();
+  }
+
+  // -- States --
+  enum ClimberState {
+    ZEROING(new DutyCycleOut(CLIMBER_ZEROING_OUTPUT), CLIMBER_ZEROING_ANGLE),
+    STOWED(new MotionMagicVoltage(CLIMBER_STOWED_ANGLE), CLIMBER_STOWED_ANGLE),
+    DEPLOYED(new MotionMagicVoltage(CLIMBER_DEPLOYED_ANGLE), CLIMBER_DEPLOYED_ANGLE),
+    CLIMBED(new MotionMagicVoltage(CLIMBER_CLIMBED_ANGLE), CLIMBER_CLIMBED_ANGLE);
+
+    private final ControlRequest controlRequest;
+    private final Angle angle;
+
+    ClimberState(ControlRequest controlRequest, Angle angle) {
+      this.controlRequest = controlRequest;
+      this.angle = angle;
     }
+  }
 
-    @Override
-    public void subsystemPeriodic() {
-        BaseStatusSignal.refreshAll(climberPosition, climberVelocity, climberVoltage, climberCurrent);
-
-        Logger.recordOutput("Climber/Position", climberPosition.getValue().in(Rotations));
-        Logger.recordOutput("Climber/Velocity", climberVelocity.getValue().in(RotationsPerSecond));
-        Logger.recordOutput("Climber/Voltage", climberVoltage.getValue());
-        Logger.recordOutput("Climber/Current", climberCurrent.getValue());
-        Logger.recordOutput("Climber/Requested Position", currentClimberState.angle.in(Rotations));
-        Logger.recordOutput("Climber/State", currentClimberState);
-
-        
-        climberMotor.getAppliedControl().getControlInfo().entrySet().forEach(entry -> Logger.recordOutput("Climber/ControlInfo/" + entry.getKey(), entry.getValue()));
-    }
-
-    // -- Zeroing --
-
-    private void setupZeroing() {
-        Trigger isZeroed = new Trigger(()-> this.isZeroed);
-        RobotModeTriggers.teleop()
-            .and(isZeroed.negate())
-            .onTrue(getZeroingCommand());
-    }
-
-    public Command getZeroingCommand() {
-        CurrentLimitsConfigs currentLimitsConfigs = new CurrentLimitsConfigs();
-
-        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing climber motor ..."))
-            .andThen(() ->
-                climberMotor.getConfigurator().apply(currentLimitsConfigs
-                    .withStatorCurrentLimit(CLIMBER_ZEROING_CURRENT_LIMIT)))
-            .andThen(this.runOnce(() -> setClimberState(ClimberState.ZEROING)))
-            .andThen(Commands.waitSeconds(CLIMBER_ZEROING_DELAY))
-            .andThen(Commands.waitUntil(() ->
-                getClimberVelocity().isNear(RotationsPerSecond.of(0), CLIMBER_ZERO_VELOCITY_THRESHOLD))
-            .andThen(this.runOnce(this::zeroClimberMotor))
-            .andThen(() ->
-                climberMotor.getConfigurator().apply(currentLimitsConfigs
-                    .withStatorCurrentLimit(CLIMBER_CURRENT_LIMIT)))
-            .andThen(this.runOnce(() -> setClimberState(ClimberState.STOWED)))
-                    .andThen(runOnce(() -> org.tinylog.Logger.info("Zeroed climber motor"))));
-    }
-
-    private void zeroClimberMotor() {
-        climberMotor.setPosition(CLIMBER_ZEROING_ANGLE);
-        isZeroed = true;
-    }
-
-    // -- Setters --
-
-    void setClimberState(ClimberState climberState) {
-        currentClimberState = climberState;
-
-        climberMotor.setControl(climberState.controlRequest);
-    }
-
-    // -- Getters --
-
-    public ClimberState getCurrentClimberState() {
-        return currentClimberState;
-    }
-
-    public Supplier<Distance> getClimberPositionSupplier() {
-        return () -> Meters.of(climberPosition.getValue().in(Radians) * SPOOL_RADIUS.in(Meters));
-    }
-
-    private AngularVelocity getClimberVelocity() {
-        return climberVelocity.getValue();
-    }
-
-    // -- States --
-    enum ClimberState {
-        ZEROING(new DutyCycleOut(CLIMBER_ZEROING_OUTPUT), CLIMBER_ZEROING_ANGLE),
-        STOWED(new MotionMagicVoltage(CLIMBER_STOWED_ANGLE), CLIMBER_STOWED_ANGLE),
-        DEPLOYED(new MotionMagicVoltage(CLIMBER_DEPLOYED_ANGLE), CLIMBER_DEPLOYED_ANGLE),
-        CLIMBED(new MotionMagicVoltage(CLIMBER_CLIMBED_ANGLE), CLIMBER_CLIMBED_ANGLE);
-
-        private final ControlRequest controlRequest;
-        private final Angle angle;
-
-        ClimberState(ControlRequest controlRequest, Angle angle) {
-            this.controlRequest = controlRequest;
-            this.angle = angle;
-        }
-    }
-
-    @Override
-    public Current getTotalCurrent() {
-        return climberCurrent.getValue();
-    }
+  @Override
+  public Current getTotalCurrent() {
+    return climberCurrent.getValue();
+  }
 }

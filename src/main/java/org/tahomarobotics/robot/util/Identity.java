@@ -23,80 +23,77 @@
  */
 package org.tahomarobotics.robot.util;
 
-import org.tahomarobotics.robot.Robot;
-import org.tinylog.Logger;
-
 import java.net.NetworkInterface;
 import java.util.Enumeration;
 import java.util.Locale;
+import org.tahomarobotics.robot.Robot;
+import org.tinylog.Logger;
 
 public final class Identity {
-    private static RobotIdentity identity;
+  private static RobotIdentity identity;
 
-    public enum RobotIdentity {
-        // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
-        BEARODACTYL("00:80:2F:33:04:F9"),
-        HINDENBEARG_MK2("00:80:2F:43:11:CA"),
-        
-        SIMULATION("");
+  public enum RobotIdentity {
+    // Put MACs here exactly as logged by this code ("AA:BB:CC:DD:EE:FF").
+    BEARODACTYL("00:80:2F:33:04:F9"),
+    BEARRICADE_MK2("00:80:2F:43:11:CA"),
 
-        final String[] macs;
+    SIMULATION("");
 
-        RobotIdentity(String... macs) {
-            this.macs = macs;
-        }
+    final String[] macs;
 
-        boolean matches(String mac) {
-            for (String expected : macs) {
-                if (mac.equals(expected)) return true;
+    RobotIdentity(String... macs) {
+      this.macs = macs;
+    }
+
+    boolean matches(String mac) {
+      for (String expected : macs) {
+        if (mac.equals(expected)) return true;
+      }
+      return false;
+    }
+  }
+
+  private Identity() {}
+
+  /** Detect identity by comparing NIC MACs against the enum's MAC strings. */
+  public static RobotIdentity getIdentity() {
+    if (Robot.isSimulation()) {
+      return RobotIdentity.SIMULATION;
+    }
+    if (identity == null) {
+      org.tinylog.Logger.info("Checking for robot identity...");
+      try {
+        Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
+        Logger.info("MAC addresses:");
+        while (e.hasMoreElements()) {
+          byte[] mac = e.nextElement().getHardwareAddress();
+          if (mac == null || mac.length == 0) continue;
+
+          String macStr = formatMac(mac);
+          Logger.debug("Detected MAC address: {}", macStr);
+          for (RobotIdentity id : RobotIdentity.values()) {
+            if (id != RobotIdentity.BEARODACTYL && id.matches(macStr)) {
+              identity = id;
+              return id;
             }
-            return false;
+          }
         }
+      } catch (Exception ignored) {
+        Logger.error("Couldn't find Robot Identity");
+      }
+
+      identity = RobotIdentity.BEARODACTYL;
+      return RobotIdentity.BEARODACTYL;
+    } else {
+      return identity;
     }
+  }
 
-    private Identity() {}
-
-    /** Detect identity by comparing NIC MACs against the enum's MAC strings. */
-    public static RobotIdentity getIdentity() {
-        if (Robot.isSimulation()) {
-            return RobotIdentity.SIMULATION;
-        }
-        if (identity == null) {
-            org.tinylog.Logger.info("Checking for robot identity...");
-            try {
-                Enumeration<NetworkInterface> e = NetworkInterface.getNetworkInterfaces();
-                Logger.info("MAC addresses:");
-                while (e.hasMoreElements()) {
-                    byte[] mac = e.nextElement().getHardwareAddress();
-                    if (mac == null || mac.length == 0) continue;
-
-                    String macStr = formatMac(mac);
-                    Logger.debug("Detected MAC address: {}", macStr);
-                    for (RobotIdentity id : RobotIdentity.values()) {
-                        if (id != RobotIdentity.BEARODACTYL && id.matches(macStr)) {
-                            identity = id;
-                            return id;
-                        }
-                    }
-                }
-            } catch (Exception ignored) {
-                Logger.error("Couldn't find Robot Identity");
-            }
-
-            identity = RobotIdentity.BEARODACTYL;
-            return RobotIdentity.BEARODACTYL;
-        } else {
-            return identity;
-        }
+  private static String formatMac(byte[] mac) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < mac.length; i++) {
+      sb.append(String.format(Locale.ROOT, "%s%02X", i == 0 ? "" : ":", mac[i]));
     }
-
-    private static String formatMac(byte[] mac) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < mac.length; i++) {
-            sb.append(String.format(Locale.ROOT, "%s%02X", i == 0
-                    ? ""
-                    : ":", mac[i]));
-        }
-        return sb.toString();
-    }
+    return sb.toString();
+  }
 }

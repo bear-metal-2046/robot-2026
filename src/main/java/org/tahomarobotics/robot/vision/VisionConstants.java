@@ -26,8 +26,6 @@ package org.tahomarobotics.robot.vision;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Radians;
 
-import org.photonvision.simulation.SimCameraProperties;
-
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.VecBuilder;
@@ -39,85 +37,87 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
+import org.photonvision.simulation.SimCameraProperties;
 
 public class VisionConstants {
-    public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA = new CameraConfiguration(
-        "limelight",
-        new Transform3d(
-                    new Translation3d(-0.16, 0.28, 0.47),
-                    new Rotation3d(-0.010, -0.462, -3.108)
-        )
-    );
+  public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA =
+      new CameraConfiguration(
+          "limelight",
+          new Transform3d(
+              new Translation3d(-0.16, 0.28, 0.47), new Rotation3d(-0.010, -0.462, -3.108)));
 
-    public static final CameraConfiguration ANGLED_HINDENBEARG_CAMERA = new CameraConfiguration(
-        "limelight",
-        new Transform3d(
-                    new Translation3d(-0.26, 0, 0.40),
-                    new Rotation3d(0.0127, -0.2763, 3.134)
-        )
-    );
+  public static final CameraConfiguration ANGLED_BEARRICADE_CAMERA =
+      new CameraConfiguration(
+          "limelight",
+          new Transform3d(
+              new Translation3d(-0.26, 0, 0.40), new Rotation3d(0.0127, -0.2763, 3.134)));
 
-    public static final CameraConfiguration LEFT_HINDENBEARG_CAMERA = new CameraConfiguration(
-        "limelight-left",
-        new Transform3d(
-                    new Translation3d(0.13, 0.37, 0.49),
-                    new Rotation3d(0.013, -0.269, -1.578)
-        )
-    );
+  public static final CameraConfiguration LEFT_BEARRICADE_CAMERA =
+      new CameraConfiguration(
+          "limelight-left",
+          new Transform3d(
+              new Translation3d(0.13, 0.37, 0.49), new Rotation3d(0.013, -0.269, -1.578)));
 
-    public static final CameraConfiguration RIGHT_HINDENBEARG_CAMERA = new CameraConfiguration(
-        "limelight-right",
-        new Transform3d(
-                    new Translation3d(0.10, -0.32, 0.57),
-                    new Rotation3d(0.028, -0.284, 1.535)
-        )
-    );
+  public static final CameraConfiguration RIGHT_BEARRICADE_CAMERA =
+      new CameraConfiguration(
+          "limelight-right",
+          new Transform3d(
+              new Translation3d(0.10, -0.32, 0.57), new Rotation3d(0.028, -0.284, 1.535)));
 
-    public record CameraConfiguration(String name, Transform3d offset){
-        public double[] getTransformArray() {
-            return new double[] {
-                    offset.getTranslation().getMeasureX().in(Units.Meters),
-                    offset.getTranslation().getMeasureY().in(Units.Meters),
-                    offset.getTranslation().getMeasureZ().in(Units.Meters),
-                    offset.getRotation().getMeasureX().in(Units.Degree),
-                    offset.getRotation().getMeasureY().in(Units.Degree),
-                    offset.getRotation().getMeasureZ().in(Units.Degree)
-            };
-        }
+  public record CameraConfiguration(String name, Transform3d offset) {
+    public double[] getTransformArray() {
+      return new double[] {
+        offset.getTranslation().getMeasureX().in(Units.Meters),
+        offset.getTranslation().getMeasureY().in(Units.Meters),
+        offset.getTranslation().getMeasureZ().in(Units.Meters),
+        offset.getRotation().getMeasureX().in(Units.Degree),
+        offset.getRotation().getMeasureY().in(Units.Degree),
+        offset.getRotation().getMeasureZ().in(Units.Degree)
+      };
     }
+  }
 
-    public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999, 99999, 0);
-    public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15,0.15, 0);
-    public static final Vector<N3> RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 1.25); // Used while robot is disabled or chassis is stopped
-    public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
+  public static final Vector<N3> MEGATAG1_STANDARD_DEVIATIONS = VecBuilder.fill(99999, 99999, 0);
+  public static final Vector<N3> MEGATAG2_STANDARD_DEVIATIONS = VecBuilder.fill(0.15, 0.15, 0);
+  public static final Vector<N3> RECONVERGE_MEGATAG1_HEADING_STANDARD_DEVIATIONS =
+      VecBuilder.fill(0.5, 0.5, 1.25); // Used while robot is disabled or chassis is stopped
+  public static final Vector<N3> ENABLED_STANDARD_DEVIATIONS = VecBuilder.fill(0.5, 0.5, 99999);
 
-    public static final AprilTagFieldLayout APRIL_TAG_LAYOUT = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
+  public static final AprilTagFieldLayout APRIL_TAG_LAYOUT =
+      AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
 
-    // lower for simulation cpu performance
-    private static final int HORIZONTAL_RESOLUTION = 640;
-    private static final int VERTICAL_RESOLUTION = 400;
+  // lower for simulation cpu performance
+  private static final int HORIZONTAL_RESOLUTION = 640;
+  private static final int VERTICAL_RESOLUTION = 400;
 
-    public static final Angle HORIZONTAL_FOV = Degrees.of(82.0);
-    public static final Angle VERTICAL_FOV = Degrees.of(56.2);
-    public static final Angle DIAGONAL_FOV = Radians.of(
-        2d * Math.atan(Math.hypot(Math.tan(HORIZONTAL_FOV.in(Radians) / 2d), Math.tan(VERTICAL_FOV.in(Radians) / 2d)))
-    );
+  public static final Angle HORIZONTAL_FOV = Degrees.of(82.0);
+  public static final Angle VERTICAL_FOV = Degrees.of(56.2);
+  public static final Angle DIAGONAL_FOV =
+      Radians.of(
+          2d
+              * Math.atan(
+                  Math.hypot(
+                      Math.tan(HORIZONTAL_FOV.in(Radians) / 2d),
+                      Math.tan(VERTICAL_FOV.in(Radians) / 2d))));
 
-    public static final SimCameraProperties LL4_1280_800 = new SimCameraProperties()
-        .setCalibration(HORIZONTAL_RESOLUTION, VERTICAL_RESOLUTION, 
-            Rotation2d.fromRadians(DIAGONAL_FOV.in(Radians)));
+  public static final SimCameraProperties LL4_1280_800 =
+      new SimCameraProperties()
+          .setCalibration(
+              HORIZONTAL_RESOLUTION,
+              VERTICAL_RESOLUTION,
+              Rotation2d.fromRadians(DIAGONAL_FOV.in(Radians)));
 
-    public static enum IMUMode {
-        EXTERNAL_ONLY(0),
-        EXTERNAL_SEED(1),
-        INTERNAL_ONLY(2),
-        INTERNAL_MT1_ASSIST(3),
-        INTERNAL_EXTERNAL_ASSIST(4);
+  public static enum IMUMode {
+    EXTERNAL_ONLY(0),
+    EXTERNAL_SEED(1),
+    INTERNAL_ONLY(2),
+    INTERNAL_MT1_ASSIST(3),
+    INTERNAL_EXTERNAL_ASSIST(4);
 
-        final int mode;
+    final int mode;
 
-        IMUMode(int mode) {
-            this.mode = mode;
-        }
+    IMUMode(int mode) {
+      this.mode = mode;
     }
+  }
 }

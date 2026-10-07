@@ -23,130 +23,126 @@
  */
 package org.tahomarobotics.robot.util;
 
+import edu.wpi.first.wpilibj.RobotController;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
-
-import edu.wpi.first.wpilibj.RobotController;
 import org.littletonrobotics.junction.Logger;
 
 /**
- * Performance monitoring utility that measures execution times and computes
- * windowed statistics (mean, std dev, peak, % utilization) for registered tasks.
- * Unregistered tasks fall back to raw per-call logging.
+ * Performance monitoring utility that measures execution times and computes windowed statistics
+ * (mean, std dev, peak, % utilization) for registered tasks. Unregistered tasks fall back to raw
+ * per-call logging.
  */
 public class PerformanceMonitor {
 
-    private static final double US_TO_MS = 0.001;
+  private static final double US_TO_MS = 0.001;
 
-    /** Expected cycle period for 500Hz tasks (2ms). */
-    public static final double PERIOD_FAST_MS = 2.0;
+  /** Expected cycle period for 500Hz tasks (2ms). */
+  public static final double PERIOD_FAST_MS = 2.0;
 
-    /** Expected cycle period for 50Hz tasks (20ms). */
-    public static final double PERIOD_SLOW_MS = 20.0;
+  /** Expected cycle period for 50Hz tasks (20ms). */
+  public static final double PERIOD_SLOW_MS = 20.0;
 
-    private static final Map<String, TaskStats> statsMap = new HashMap<>();
+  private static final Map<String, TaskStats> statsMap = new HashMap<>();
 
-    /**
-     * Windowed statistics using Welford's online algorithm.
-     * Accumulates samples over a ~1 second window, publishes summary, then resets.
-     */
-    private static class TaskStats {
-        final double periodMs;
-        final int publishInterval;
+  /**
+   * Windowed statistics using Welford's online algorithm. Accumulates samples over a ~1 second
+   * window, publishes summary, then resets.
+   */
+  private static class TaskStats {
+    final double periodMs;
+    final int publishInterval;
 
-        int count;
-        double mean;
-        double m2;
-        double peak;
+    int count;
+    double mean;
+    double m2;
+    double peak;
 
-        TaskStats(double periodMs) {
-            this.periodMs = periodMs;
-            // ~1 second window: 50 calls at 50Hz, 500 calls at 500Hz
-            this.publishInterval = (int) (1000.0 / periodMs);
-        }
-
-        void update(double execTimeMs) {
-            count++;
-            double delta = execTimeMs - mean;
-            mean += delta / count;
-            double delta2 = execTimeMs - mean;
-            m2 += delta * delta2;
-            peak = Math.max(peak, execTimeMs);
-        }
-
-        double stdDev() {
-            return count > 1 ? Math.sqrt(m2 / count) : 0;
-        }
-
-        double utilizationPct() {
-            return (mean / periodMs) * 100.0;
-        }
-
-        boolean shouldPublish() {
-            return count >= publishInterval;
-        }
-
-        void reset() {
-            count = 0;
-            mean = 0;
-            m2 = 0;
-            peak = 0;
-        }
+    TaskStats(double periodMs) {
+      this.periodMs = periodMs;
+      // ~1 second window: 50 calls at 50Hz, 500 calls at 500Hz
+      this.publishInterval = (int) (1000.0 / periodMs);
     }
 
-    /**
-     * Register a task for statistical tracking.
-     *
-     * @param logName  the task name (e.g. "Subsystem/ChassisSubsystem")
-     * @param periodMs the expected cycle period in milliseconds (use PERIOD_FAST_MS or PERIOD_SLOW_MS)
-     */
-    public static void registerTask(String logName, double periodMs) {
-        statsMap.put(logName, new TaskStats(periodMs));
+    void update(double execTimeMs) {
+      count++;
+      double delta = execTimeMs - mean;
+      mean += delta / count;
+      double delta2 = execTimeMs - mean;
+      m2 += delta * delta2;
+      peak = Math.max(peak, execTimeMs);
     }
 
-    /**
-     * Measures and logs the execution time of a void operation.
-     */
-    public static void logExecutionTime(String logName, Runnable task) {
-        long startTime = RobotController.getFPGATime();
-        try {
-            task.run();
-        } finally {
-            long endTime = RobotController.getFPGATime();
-            double executionTimeMs = (endTime - startTime) * US_TO_MS;
-            recordStats(logName, executionTimeMs);
-        }
+    double stdDev() {
+      return count > 1 ? Math.sqrt(m2 / count) : 0;
     }
 
-    /**
-     * Measures and logs the execution time of an operation that returns a value.
-     */
-    public static <T> T logExecutionTime(String logName, Supplier<T> supplier) {
-        long startTime = RobotController.getFPGATime();
-        try {
-            return supplier.get();
-        } finally {
-            long endTime = RobotController.getFPGATime();
-            double executionTimeMs = (endTime - startTime) * US_TO_MS;
-            recordStats(logName, executionTimeMs);
-        }
+    double utilizationPct() {
+      return (mean / periodMs) * 100.0;
     }
 
-    private static void recordStats(String logName, double executionTimeMs) {
-        TaskStats stats = statsMap.get(logName);
-        if (stats != null) {
-            stats.update(executionTimeMs);
-            if (stats.shouldPublish()) {
-                Logger.recordOutput("PerfMon/" + logName + "/avgMs", stats.mean);
-                Logger.recordOutput("PerfMon/" + logName + "/stdDevMs", stats.stdDev());
-                Logger.recordOutput("PerfMon/" + logName + "/utilPct", stats.utilizationPct());
-                Logger.recordOutput("PerfMon/" + logName + "/peakMs", stats.peak);
-                stats.reset();
-            }
-        } else {
-            // Unregistered task: fall back to raw per-call logging
-            Logger.recordOutput("ExecTimes/" + logName, executionTimeMs);
-        }
+    boolean shouldPublish() {
+      return count >= publishInterval;
     }
+
+    void reset() {
+      count = 0;
+      mean = 0;
+      m2 = 0;
+      peak = 0;
+    }
+  }
+
+  /**
+   * Register a task for statistical tracking.
+   *
+   * @param logName the task name (e.g. "Subsystem/ChassisSubsystem")
+   * @param periodMs the expected cycle period in milliseconds (use PERIOD_FAST_MS or
+   *     PERIOD_SLOW_MS)
+   */
+  public static void registerTask(String logName, double periodMs) {
+    statsMap.put(logName, new TaskStats(periodMs));
+  }
+
+  /** Measures and logs the execution time of a void operation. */
+  public static void logExecutionTime(String logName, Runnable task) {
+    long startTime = RobotController.getFPGATime();
+    try {
+      task.run();
+    } finally {
+      long endTime = RobotController.getFPGATime();
+      double executionTimeMs = (endTime - startTime) * US_TO_MS;
+      recordStats(logName, executionTimeMs);
+    }
+  }
+
+  /** Measures and logs the execution time of an operation that returns a value. */
+  public static <T> T logExecutionTime(String logName, Supplier<T> supplier) {
+    long startTime = RobotController.getFPGATime();
+    try {
+      return supplier.get();
+    } finally {
+      long endTime = RobotController.getFPGATime();
+      double executionTimeMs = (endTime - startTime) * US_TO_MS;
+      recordStats(logName, executionTimeMs);
+    }
+  }
+
+  private static void recordStats(String logName, double executionTimeMs) {
+    TaskStats stats = statsMap.get(logName);
+    if (stats != null) {
+      stats.update(executionTimeMs);
+      if (stats.shouldPublish()) {
+        Logger.recordOutput("PerfMon/" + logName + "/avgMs", stats.mean);
+        Logger.recordOutput("PerfMon/" + logName + "/stdDevMs", stats.stdDev());
+        Logger.recordOutput("PerfMon/" + logName + "/utilPct", stats.utilizationPct());
+        Logger.recordOutput("PerfMon/" + logName + "/peakMs", stats.peak);
+        stats.reset();
+      }
+    } else {
+      // Unregistered task: fall back to raw per-call logging
+      Logger.recordOutput("ExecTimes/" + logName, executionTimeMs);
+    }
+  }
 }

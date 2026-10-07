@@ -23,74 +23,74 @@
  */
 package org.tahomarobotics.robot;
 
+import org.tahomarobotics.robot.auto.Autonomous;
+import org.tahomarobotics.robot.chassis.Chassis;
+import org.tahomarobotics.robot.climber.Climber;
+import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.collector.Collector;
 import org.tahomarobotics.robot.collector.CollectorIF;
 import org.tahomarobotics.robot.hopper.Hopper;
 import org.tahomarobotics.robot.hopper.HopperIF;
-
-import org.tahomarobotics.robot.auto.Autonomous;
 import org.tahomarobotics.robot.indexer.Indexer;
 import org.tahomarobotics.robot.indexer.IndexerIF;
 import org.tahomarobotics.robot.shooter.Shooter;
 import org.tahomarobotics.robot.shooter.ShooterIF;
-import org.tahomarobotics.robot.vision.Vision;
-import org.tahomarobotics.robot.chassis.Chassis;
-import org.tahomarobotics.robot.climber.Climber;
-import org.tahomarobotics.robot.climber.ClimberIF;
 import org.tahomarobotics.robot.sim.Arena2026Rebuilt;
 import org.tahomarobotics.robot.sim.Simulation;
 import org.tahomarobotics.robot.util.Identity;
+import org.tahomarobotics.robot.vision.Vision;
 
-
-/**
- * The RobotContainer declares the robot's structure: subsystems, commands and simulations.
- * All the robot's components and their relationships are declared here rather than scattered
- * throughout the codebase.
- */
 public final class RobotContainer implements AutoCloseable {
 
-    // must be created first here this needs to override the instance provided
-    // by since org.ironmaple.simulation.SimulatedArena.getInstance() is used
-    // some of MapleSim
-    private final Arena2026Rebuilt arena = Robot.isSimulation() ? Arena2026Rebuilt.getInstance() : null;
+  // must be created first here this needs to override the instance provided
+  // by since org.ironmaple.simulation.SimulatedArena.getInstance() is used
+  // some of MapleSim
+  private final Arena2026Rebuilt arena =
+      Robot.isSimulation() ? Arena2026Rebuilt.getInstance() : null;
 
-    public final Chassis chassis;
-    public final Vision vision;
-    public final HopperIF hopper;
-    public final CollectorIF collector;
-    public final IndexerIF indexer;
-    public final ClimberIF climber;
+  public final Chassis chassis;
+  public final Vision vision;
+  public final HopperIF hopper;
+  public final CollectorIF collector;
+  public final IndexerIF indexer;
+  public final ClimberIF climber;
 
-    final OI oi;
-    final RobotVisualization visualization;
-    final Simulation simulation;
-    final Autonomous auto;
-    public ShooterIF shooter;
+  final OI oi;
+  final RobotVisualization visualization;
+  final Simulation simulation;
+  final Autonomous auto;
+  public ShooterIF shooter;
 
-    public RobotContainer() {
-        chassis = new Chassis();
-        indexer = new Indexer();
-        collector = new Collector();
-        hopper = new Hopper();
-        
-        shooter = switch (Identity.getIdentity()) {
-            case BEARODACTYL, SIMULATION, HINDENBEARG_MK2 -> new Shooter();
+  public RobotContainer() {
+    chassis = new Chassis();
+    indexer = new Indexer();
+    collector = new Collector();
+    hopper = new Hopper();
+
+    shooter =
+        switch (Identity.getIdentity()) {
+          case BEARODACTYL, SIMULATION, BEARRICADE_MK2 -> new Shooter();
         };
 
-        climber = switch (Identity.getIdentity()) {
-            case SIMULATION -> new Climber();
-            case BEARODACTYL, HINDENBEARG_MK2 -> new ClimberIF() {};
+    climber =
+        switch (Identity.getIdentity()) {
+          case SIMULATION -> new Climber();
+          case BEARODACTYL, BEARRICADE_MK2 -> new ClimberIF() {};
         };
 
-        vision = new Vision(chassis::addVisionPositionMeasurement, chassis::getChassisHeading, chassis.isStopped());
-        visualization = new RobotVisualization(
-            collector.getPivotAngleSupplier(), 
-            shooter.getHoodAngleSupplier(), 
-            climber.getClimberPositionSupplier()
-        );
-        
-        // Create simulation if needed
-        simulation = Robot.isSimulation() ? new Simulation(
+    vision =
+        new Vision(
+            chassis::addVisionPositionMeasurement, chassis::getChassisHeading, chassis.isStopped());
+    visualization =
+        new RobotVisualization(
+            collector.getPivotAngleSupplier(),
+            shooter.getHoodAngleSupplier(),
+            climber.getClimberPositionSupplier());
+
+    // Create simulation if needed
+    simulation =
+        Robot.isSimulation()
+            ? new Simulation(
                 arena,
                 chassis.getSimulation(),
                 vision.getSimulation(),
@@ -98,23 +98,20 @@ public final class RobotContainer implements AutoCloseable {
                 shooter.getSimulation(),
                 indexer.getSimulation(),
                 hopper.getSimulation(),
-                climber.getSimulation()
-        ) : null;
+                climber.getSimulation())
+            : null;
 
-        // Create operator interface
-        oi = new OI(this);
+    // Create operator interface
+    oi = new OI(this);
 
-        // Create autonomous
-        auto = new Autonomous(this);
+    // Create autonomous
+    auto = new Autonomous(this);
 
-        hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
-        hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
-        hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
-    }
+    hopper.bindToIndexingForBackwardsShotTriggers(indexer.isIndexing().and(shooter.isBackward()));
+    hopper.bindToIndexingTriggers(indexer.isIndexing().and(shooter.isBackward().negate()));
+    hopper.bindToCollectingTriggers(collector.isCollecting().and(indexer.isIndexing().negate()));
+  }
 
-    @Override
-    public void close() {
-
-    }
-
+  @Override
+  public void close() {}
 }
