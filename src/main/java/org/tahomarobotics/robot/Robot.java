@@ -43,7 +43,6 @@ import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.PerformanceMonitor;
 import org.tahomarobotics.robot.util.WatchDog;
 
-
 public class Robot extends LoggedRobot {
 
   private final RobotContainer robotContainer;
