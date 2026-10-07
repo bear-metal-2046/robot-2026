@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.auto;
 
+import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -159,6 +160,30 @@ public class Autonomous {
 
   public Command getAutonomousCommand() {
     return getAutonomousCommand(getSelectedAuto());
+  }
+
+  /**
+   * Loads the first path of the selected auto so it can be replayed to warm path while disabled.
+   */
+  public PathPlannerPath loadWarmupPath() {
+    String selected = firstPathChooser.getSelected();
+    String pathName =
+        switch (selected == null ? "" : selected) {
+          case CHEEZY_AUTO_NAME -> "Cheezy First Swipe";
+          case COMPATIBLE_AUTO_NAME -> "Compatible First Swipe";
+          default -> selected;
+        };
+
+    if (pathName == null || pathName.isEmpty()) {
+      return null;
+    }
+
+    try {
+      return PathPlannerPath.fromPathFile(pathName);
+    } catch (Exception e) {
+      Logger.warn("Could not load path '{}' for autonomous warmup: {}", pathName, e.getMessage());
+      return null;
+    }
   }
 
   private Command getAutonomousCommand(AutoPath autoPath) {

@@ -456,6 +456,19 @@ public final class ChassisSubsystem extends AbstractSubsystem implements AutoClo
         .forEach(module -> module.getSteerMotor().setNeutralMode(mode));
   }
 
+  public void warmupAutoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
+    Logger.recordOutput(
+        "Auto Speeds", ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));
+
+    // throwaway request. only exists to get builder and discretize math compiled, does not command
+    // the drivetrain
+    SwerveRequest.ApplyRobotSpeeds warmupRequest = new SwerveRequest.ApplyRobotSpeeds();
+    warmupRequest
+        .withSpeeds(ChassisSpeeds.discretize(speeds, 0.020))
+        .withWheelForceFeedforwardsX(feedforwards.robotRelativeForcesXNewtons())
+        .withWheelForceFeedforwardsY(feedforwards.robotRelativeForcesYNewtons());
+  }
+
   public void autoDrive(ChassisSpeeds speeds, DriveFeedforwards feedforwards) {
     Logger.recordOutput(
         "Auto Speeds", ChassisSpeeds.fromRobotRelativeSpeeds(speeds, state.Pose.getRotation()));

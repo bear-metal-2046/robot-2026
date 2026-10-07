@@ -23,6 +23,7 @@
  */
 package org.tahomarobotics.robot.chassis;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
@@ -58,6 +59,9 @@ import org.tahomarobotics.robot.chassis.ChassisSubsystem.AimingMode;
 import org.tinylog.Logger;
 
 public class Chassis implements AutoCloseable {
+
+  // number of times the auto path warmup replays
+  private static final int AUTO_WARMUP_ITERATIONS = 3;
 
   final ChassisSubsystem chassis;
 
@@ -237,10 +241,46 @@ public class Chassis implements AutoCloseable {
 
   public void init() {
     CommandScheduler.getInstance().schedule(pathPlannerWarmup());
+    preloadAutoLogKeys();
   }
 
   private Command pathPlannerWarmup() {
     return FollowPathCommand.warmupCommand().withName("chassis::pathPlannerWarmup");
+  }
+
+  /**
+   * Replays FollowPathCommand while disabled, with the drive output routed into
+   * ChassisSubsystem::warmupAutoDrive so nothing reaches the drivetrain.
+   *
+   * @param path the path to replay, loaded ahead of time so no file IO happens
+   */
+  public Command autoWarmupCommand(PathPlannerPath path) {
+    Command[] warmups = new Command[AUTO_WARMUP_ITERATIONS];
+    for (int i = 0; i < AUTO_WARMUP_ITERATIONS; i++) {
+      warmups[i] =
+          new FollowPathCommand(
+                  path,
+                  chassis::getPose,
+                  chassis::getSpeeds,
+                  chassis::warmupAutoDrive,
+                  new PPHolonomicDriveController(
+                      ChassisConstants.TRANSLATION_PID, ChassisConstants.ROTATION_PID),
+                  ChassisConstants.PP_RobotConfig,
+                  () -> getAlliance().orElse(Blue) == Red)
+              .ignoringDisable(true)
+              .withName("chassis::autoWarmupIteration");
+    }
+    return Commands.sequence(warmups).ignoringDisable(true).withName("chassis::autoWarmup");
+  }
+
+  /** Publishes the log keys ahead of time so auto doesn't stall */
+  private void preloadAutoLogKeys() {
+    org.littletonrobotics.junction.Logger.recordOutput("Auto Speeds", new ChassisSpeeds());
+    org.littletonrobotics.junction.Logger.recordOutput(
+        "Chassis/Aiming Target Pose", chassis.getAimingTargetPose());
+
+    org.littletonrobotics.junction.Logger.recordOutput(
+        "Chassis/Aiming Target Heading", Degrees.zero());
   }
 
   public Command pathCommand(

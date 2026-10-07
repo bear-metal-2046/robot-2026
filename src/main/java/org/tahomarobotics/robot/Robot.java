@@ -23,12 +23,14 @@
  */
 package org.tahomarobotics.robot;
 
+import com.pathplanner.lib.path.PathPlannerPath;
 import edu.wpi.first.net.WebServer;
 import edu.wpi.first.networktables.NetworkTableEvent;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -50,6 +52,7 @@ public class Robot extends LoggedRobot {
   private Command selectedAuto;
   private Command autoCommand;
   private volatile boolean pendingAutoRefresh;
+  private String builtSelectionKey;
 
   private static final int SUB_FRAMES_PER_FRAME = 10;
   private int subFrame = SUB_FRAMES_PER_FRAME - 1;
@@ -100,7 +103,19 @@ public class Robot extends LoggedRobot {
             EnumSet.of(NetworkTableEvent.Kind.kValueAll),
             event -> onAutoSelectionChanged());
 
-    refreshAutoCommand();
+    rebuildAutoIfNeeded();
+    scheduleAutoWarmup();
+  }
+
+  private void scheduleAutoWarmup() {
+    PathPlannerPath warmupPath = robotContainer.auto.loadWarmupPath();
+
+    if (warmupPath == null) {
+      org.tinylog.Logger.warn("No path available to warm up autonomous with, skipping warmup");
+      return;
+    }
+
+    CommandScheduler.getInstance().schedule(robotContainer.chassis.autoWarmupCommand(warmupPath));
   }
 
   @Override
@@ -120,13 +135,14 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void autonomousInit() {
-    // auto should already be ready from disabledInit/armAutoCommand and starts on its own
-    // just incase it for some reason wasnt rebuilt tho
-    if (autoCommand == null || !autoCommand.isScheduled()) {
-      Logger.recordOutput("Auto/ArmedAtStart", false);
-      org.tinylog.Logger.warn("Autonomous started with no armed auto command, refreshing now");
-      rebuildAutoIfNeeded();
-      armAutoCommand();
+    // the auto was built and armed during disabled, so it starts on the first scheduler pass of
+    // this period
+    boolean armed = autoCommand != null && autoCommand.isScheduled();
+    Logger.recordOutput("Auto/ArmedAtStart", armed);
+    if (!armed) {
+      org.tinylog.Logger.error(
+          "Autonomous started with no armed auto command - auto will not run this period. "
+              + "Check the disabled-phase logs.");
     }
   }
 
@@ -161,7 +177,8 @@ public class Robot extends LoggedRobot {
   @Override
   public void disabledPeriodic() {
     if (pendingAutoRefresh) {
-      refreshAutoCommand();
+      rebuildAutoIfNeeded();
+      armAutoCommand();
     }
   }
 
@@ -196,7 +213,22 @@ public class Robot extends LoggedRobot {
   }
 
   private void onAutoSelectionChanged() {
+    // ignore republishes of the same selection
+    if (autoSelectionKey().equals(builtSelectionKey)) {
+      return;
+    }
     pendingAutoRefresh = true;
+  }
+
+  private String autoSelectionKey() {
+    var auto = robotContainer.auto;
+    return String.join(
+        "|",
+        String.valueOf(auto.firstPathChooser.getSelected()),
+        String.valueOf(auto.secondPathChooser.getSelected()),
+        String.valueOf(auto.thirdPathChooser.getSelected()),
+        String.valueOf(auto.sideChooser.getSelected()),
+        String.valueOf(SmartDashboard.getNumber("Compatible Delay", 0.0)));
   }
 
   private void cancelAutoCommand() {
@@ -205,19 +237,21 @@ public class Robot extends LoggedRobot {
     }
   }
 
-  private void refreshAutoCommand() {
-    if (DriverStation.isDisabled()) {
-      pendingAutoRefresh = false;
-      selectedAuto = robotContainer.auto.refreshSelectedAuto();
-      armAutoCommand();
-    }
-  }
-
+  /** Rebuilds the auto command tree if the selection changed since the last build */
   private void rebuildAutoIfNeeded() {
-    if (pendingAutoRefresh || selectedAuto == null) {
-      pendingAutoRefresh = false;
-      selectedAuto = robotContainer.auto.getAutonomousCommand();
+    if (!DriverStation.isDisabled()) {
+      return;
     }
+
+    if (!pendingAutoRefresh
+        && selectedAuto != null
+        && autoSelectionKey().equals(builtSelectionKey)) {
+      return;
+    }
+
+    pendingAutoRefresh = false;
+    selectedAuto = robotContainer.auto.refreshSelectedAuto();
+    builtSelectionKey = autoSelectionKey();
   }
 
   private void armAutoCommand() {
