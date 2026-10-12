@@ -140,11 +140,16 @@ public class Autonomous {
     private AutoPath getSelectedAuto() {
         // Override the auto if the full cheezy auto is selected, since it doesn't fit with the other paths.
         if (firstPathChooser.getSelected() == CHEEZY_AUTO_NAME) {
+            org.littletonrobotics.junction.Logger.recordOutput("Autonomous/FullAutoName", CHEEZY_AUTO_NAME);
             return bootlegCheezyAuto(sideChooser.getSelected());
         }
         else if (firstPathChooser.getSelected() == COMPATIBLE_AUTO_NAME) {
+            org.littletonrobotics.junction.Logger.recordOutput("Autonomous/FullAutoName", COMPATIBLE_AUTO_NAME);
             return compatibleAuto(SmartDashboard.getNumber("Compatible Delay", 0.0));
         }
+        org.littletonrobotics.junction.Logger.recordOutput("Autonomous/FirstPathName", firstPathChooser.getSelected());
+        org.littletonrobotics.junction.Logger.recordOutput("Autonomous/SecondPathName", secondPathChooser.getSelected());
+        org.littletonrobotics.junction.Logger.recordOutput("Autonomous/ThirdPathName", thirdPathChooser.getSelected());
         return getAutoFromPaths(firstPathChooser.getSelected(), secondPathChooser.getSelected(), thirdPathChooser.getSelected(), sideChooser.getSelected());
     }
 
