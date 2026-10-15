@@ -1,0 +1,29 @@
+package frc.robot.subsystems.arm;
+
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+public class ArmSubsystem extends SubsystemBase {
+
+    private final ArmIO io;
+
+    public ArmSubsystem(ArmIO io) {
+        this.io = io;
+    }
+
+    public void setVoltage(double volts) {
+        io.setVoltage(volts);
+    }
+
+    public double getAngle() {
+        return io.getAngleDegrees();
+    }
+
+    public double getVelocity() {
+        return io.getVelocityDegreesPerSecond();
+    }
+
+    @Override
+    public void periodic() {
+        io.updateInputs();
+    }
+}

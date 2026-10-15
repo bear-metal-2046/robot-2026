@@ -1,0 +1,26 @@
+package frc.robot.subsystems.arm;
+
+public class Arm {
+
+    private final ArmSubsystem subsystem;
+
+    public Arm(ArmIO io) {
+        subsystem = new ArmSubsystem(io);
+    }
+
+    public ArmSubsystem getSubsystem() {
+        return subsystem;
+    }
+
+    public void stop() {
+        subsystem.setVoltage(0.0);
+    }
+
+    public void moveManual(double volts) {
+        subsystem.setVoltage(volts);
+    }
+
+    public double getAngle() {
+        return subsystem.getAngle();
+    }
+}

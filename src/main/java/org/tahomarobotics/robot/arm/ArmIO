@@ -1,0 +1,12 @@
+package frc.robot.subsystems.arm;
+
+public interface ArmIO {
+
+    void setVoltage(double volts);
+
+    double getAngleDegrees();
+
+    double getVelocityDegreesPerSecond();
+
+    default void updateInputs() {}
+}
