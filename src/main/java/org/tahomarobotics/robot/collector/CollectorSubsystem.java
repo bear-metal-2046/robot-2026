@@ -152,7 +152,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
 
     switch (Identity.getIdentity()) {
-      case SIMULATION, HINDENBEARG_MK2 -> {
+      case SIMULATION, BEARRICADE_MK2-> {
         rightRollerMotor = new TalonFX(RobotMap.COLLECTOR_RIGHT_ROLLER_MOTOR_ID);
         RobustConfigurator.tryConfigureTalonFX(
             "rightRollerMotor", rightRollerMotor, COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG);
