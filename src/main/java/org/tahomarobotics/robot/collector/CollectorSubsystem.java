@@ -152,7 +152,7 @@ public final class CollectorSubsystem extends AbstractSubsystem {
     leftPivotMotor = new TalonFX(COLLECTOR_LEFT_PIVOT_MOTOR_ID);
 
     switch (Identity.getIdentity()) {
-      case SIMULATION, BEARRICADE_MK2 -> {
+      case SIMULATION, HINDENBEARG_MK2 -> {
         rightRollerMotor = new TalonFX(RobotMap.COLLECTOR_RIGHT_ROLLER_MOTOR_ID);
         RobustConfigurator.tryConfigureTalonFX(
             "rightRollerMotor", rightRollerMotor, COLLECTOR_RIGHT_ROLLER_MOTOR_CONFIG);
@@ -418,9 +418,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
       Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
       Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
       Logger.recordOutput(
-          "Collector/Pivot/Right Torque Current", leftPivotMotor.getTorqueCurrent().getValue());
+          "Collector/Pivot/Right Torque Current", rightPivotMotor.getTorqueCurrent().getValue());
       Logger.recordOutput(
-          "Collector/Pivot/Left Torque Current", rightPivotMotor.getTorqueCurrent().getValue());
+          "Collector/Pivot/Left Torque Current", leftPivotMotor.getTorqueCurrent().getValue());
     } else {
       BaseStatusSignal.refreshAll(
           leftRollerVoltageSignal,
