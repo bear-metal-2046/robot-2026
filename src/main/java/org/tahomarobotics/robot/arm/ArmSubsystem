@@ -19,7 +19,7 @@ public class ArmSubsystem extends SubsystemBase {
     }
 
     public double getVelocity() {
-        return io.getVelocityDegreesPerSecond();
+          return io.getVelocityDegreesPerSecond();
     }
 
     @Override
