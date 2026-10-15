@@ -418,9 +418,9 @@ public final class CollectorSubsystem extends AbstractSubsystem {
       Logger.recordOutput("Collector/Roller/Right Voltage", rightRollerVoltageSignal.getValue());
       Logger.recordOutput("Collector/Roller/Right Current", rightRollerCurrentSignal.getValue());
       Logger.recordOutput(
-          "Collector/Pivot/Right Torque Current", leftPivotMotor.getTorqueCurrent().getValue());
+          "Collector/Pivot/Right Torque Current", rightPivotMotor.getTorqueCurrent().getValue());
       Logger.recordOutput(
-          "Collector/Pivot/Left Torque Current", rightPivotMotor.getTorqueCurrent().getValue());
+          "Collector/Pivot/Left Torque Current", leftPivotMotor.getTorqueCurrent().getValue());
     } else {
       BaseStatusSignal.refreshAll(
           leftRollerVoltageSignal,
