@@ -127,7 +127,7 @@ public class OI {
     // LB - deploy/stow collector
     driverController
         .leftBumper()
-        .onTrue(Commands.either(collector.stow(), collector.deploy(), collector.isDeployed()));
+        .onTrue(Commands.either(collector.deploy(), collector.stow(), collector.isDeployed()));
 
     // Start - Deploy/climb climber
     driverController
