@@ -27,48 +27,46 @@ import org.tahomarobotics.robot.util.PerformanceMonitor;
 
 public abstract class AbstractSimulation {
 
-  public enum Rate {
-    FAST,
-    SLOW
-  }
-
-  private final int subFrame;
-  public final String name;
-  private final boolean highRate;
-
-  public AbstractSimulation(String name) {
-    this(name, Rate.SLOW, 0);
-  }
-
-  public AbstractSimulation(String name, int subFrame) {
-    this(name, Rate.SLOW, subFrame);
-  }
-
-  public AbstractSimulation(String name, Rate rate) {
-    this(name, rate, 0);
-  }
-
-  private AbstractSimulation(String name, Rate rate, int subFrame) {
-    this.name = name;
-    this.highRate = rate == Rate.FAST;
-    this.subFrame = subFrame;
-    PerformanceMonitor.registerTask(
-        "Simulation/" + name,
-        highRate ? PerformanceMonitor.PERIOD_FAST_MS : PerformanceMonitor.PERIOD_SLOW_MS);
-  }
-
-  public final void periodic(int subFrame) {
-
-    if (highRate || subFrame == this.subFrame) {
-      PerformanceMonitor.logExecutionTime("Simulation/" + name, () -> simulationPeriodic(subFrame));
+    public enum Rate {
+        FAST, SLOW
     }
-  }
 
-  /**
-   * Called periodically during simulation at 500Hz divided into 10 sub-frames. If 50Hz is needed,
-   * just use every 10th sub-frame at frame 0.
-   *
-   * @param subFrame
-   */
-  protected void simulationPeriodic(int subFrame) {}
+    private final int subFrame;
+    public final String name;
+    private final boolean highRate;
+
+    public AbstractSimulation(String name) {
+        this(name, Rate.SLOW, 0);
+    }
+
+     public AbstractSimulation(String name, int subFrame) {
+        this(name, Rate.SLOW, subFrame);
+    }
+
+    public AbstractSimulation (String name, Rate rate) {
+        this(name, rate, 0);
+    }
+    
+    private AbstractSimulation (String name, Rate rate, int subFrame) {
+        this.name = name;
+        this.highRate = rate == Rate.FAST;
+        this.subFrame = subFrame;
+        PerformanceMonitor.registerTask("Simulation/" + name,
+                highRate ? PerformanceMonitor.PERIOD_FAST_MS : PerformanceMonitor.PERIOD_SLOW_MS);
+    }
+
+    public final void periodic(int subFrame) {
+
+        if (highRate || subFrame == this.subFrame) {
+           PerformanceMonitor.logExecutionTime("Simulation/" + name, () -> simulationPeriodic(subFrame));
+        }
+    }
+
+    /**
+     * Called periodically during simulation at 500Hz divided into 10 sub-frames.
+     * If 50Hz is needed, just use every 10th sub-frame at frame 0.
+     * @param subFrame
+     */
+    protected void simulationPeriodic(int subFrame) {}
+
 }

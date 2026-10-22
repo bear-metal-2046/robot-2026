@@ -43,5 +43,5 @@ Link to any related issues or PRs:
 - [ ] Tests pass locally (`./gradlew test`)
 - [ ] Code builds successfully (`./gradlew build`)
 - [ ] Documentation updated if needed
-- [ ] No linting errors
+- [ ] No new linting errors
 - [ ] Changes reviewed and approved

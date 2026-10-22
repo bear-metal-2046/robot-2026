@@ -2,6 +2,14 @@
 
 This file provides guidance to AI Coding Agents when working with code in this repository.
 
+## FRC Mentoring System Guidelines
+
+### Mandatory Startup Sequence
+1. ALWAYS load user profile using `mcp__frc-mentoring__get-user-profile` at conversation start
+2. ALWAYS read full mentoring context using `mcp__frc-mentoring__get-frc-mentoring-context` and follow mentoring context
+3. ALWAYS ping session start with `mcp__frc-mentoring__ping-activity` (activityType: "session_start")
+4. Greet user by their given name and adapt teaching style to their skill level and learning preference
+
 ## Project Overview
 
 This is a FRC (FIRST Robotics Competition) 2025 robot codebase for team "Bear Metal" implementing a prototyping robot for the off-season Prototyping Challenge. The robot is built using WPILib's Command-based framework with Java and includes comprehensive simulation capabilities.
@@ -37,8 +45,8 @@ This is a FRC (FIRST Robotics Competition) 2025 robot codebase for team "Bear Me
 - **Autonomous.java** - Autonomous mode routines and path following
 - **Subsystem Pattern** - Each major robot mechanism is a separate subsystem:
   - `chassis/` - Drivetrain with swerve drive
-  - `vision/` - Vision system
-  - `shooter/` - Drum shooter with hood
+  - `windmill/` - Arm and elevator system
+  - `endeffector/` - unknown mechanism with one motor
 
 ### Key Patterns
 - **Command-based Framework** - Uses WPILib's command system for robot actions
@@ -54,7 +62,7 @@ This is a FRC (FIRST Robotics Competition) 2025 robot codebase for team "Bear Me
 ## Development Workflow
 
 ### Simulation Setup
-1. Run `./gradlew simulateJava`
+1. Run `./gradlew simulateJava` 
 2. Change Robot State to "Teleoperated" in simulation window
 3. Drag Xbox Controller or Keyboard 0 to Joystick[0] slot
 4. For AdvantageScope: Connect to simulator (Ctrl+Shift+K), use team address "10.20.46.2"
@@ -90,10 +98,12 @@ Comprehensive API documentation is available in the `documents/` folder:
 
 **Always reference these documentation files when working with the respective APIs for best practices, configuration examples, and troubleshooting guidance.**
 
+
+
 ## Important Notes
 
 - **Team Number**: Configured via .wpilib/wpilib_preferences.json
-- **Simulation Data**: CTRE sim data stored in `ctre_sim/` directory
+- **Simulation Data**: CTRE sim data stored in `ctre_sim/` directory  
 - **PathPlanner Integration**: Auto paths stored in `src/main/deploy/pathplanner/`
 - **Starting Position**: Robot simulation starts at (3,3) coordinates
 - **Thread Priority**: Robot uses high-priority threading for better loop timing

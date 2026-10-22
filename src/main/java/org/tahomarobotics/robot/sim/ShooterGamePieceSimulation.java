@@ -25,6 +25,12 @@ package org.tahomarobotics.robot.sim;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -33,91 +39,88 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.LinearVelocity;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.RobotController;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Supplier;
-import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 
 public class ShooterGamePieceSimulation extends AbstractSimulation {
 
-  public enum ShooterPosition {
-    LEFT(Inches.of(8)),
-    RIGHT(Inches.of(-8));
+    public enum ShooterPosition {
+        LEFT(Inches.of(8)),
+        RIGHT(Inches.of(-8));
 
-    public final Distance lateralOffset;
+        public final Distance lateralOffset;
 
-    ShooterPosition(Distance lateralOffset) {
-      this.lateralOffset = lateralOffset;
-    }
-  }
-
-  private final Map<ShooterPosition, Time> lastShotTimes = new EnumMap<>(ShooterPosition.class);
-
-  private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
-  private final HopperGamePieceSimulation hopperSimulation;
-  private final Supplier<LinearVelocity> shooterVelocity;
-  private final Supplier<Angle> shooterAngle;
-  private final Distance shooterForwardOffset;
-  private final Distance initialHeight;
-  private final Supplier<LinearVelocity> feederVelocity;
-
-  private static final Time INDEXING_DELAY = Milliseconds.of(75);
-
-  public ShooterGamePieceSimulation(
-      HopperGamePieceSimulation hopperSimulation,
-      Supplier<LinearVelocity> shooterVelocity,
-      Supplier<LinearVelocity> feederVelocity,
-      Supplier<Angle> shooterAngle) {
-
-    super(ShooterGamePieceSimulation.class.getSimpleName());
-    this.shooterVelocity = shooterVelocity;
-    this.feederVelocity = feederVelocity;
-    this.shooterAngle = shooterAngle;
-    this.hopperSimulation = hopperSimulation;
-
-    this.shooterForwardOffset = Inches.of(-7.0);
-    this.initialHeight = Inches.of(21.8);
-  }
-
-  @Override
-  public void simulationPeriodic(int subFrame) {
-
-    if (shooterVelocity.get().in(MetersPerSecond) <= 0
-        || feederVelocity.get().in(MetersPerSecond) <= 0) {
-      return;
+        ShooterPosition(Distance lateralOffset) {
+            this.lateralOffset = lateralOffset;
+        }
     }
 
-    for (ShooterPosition position : ShooterPosition.values()) {
-      Time current = Microseconds.of(RobotController.getFPGATime());
-      Time lastShot = lastShotTimes.getOrDefault(position, Microseconds.of(0));
-      Time deltaTime = current.minus(lastShot);
+    private final Map<ShooterPosition, Time> lastShotTimes = new EnumMap<>(ShooterPosition.class);
 
-      // will not ask for fuel if the indexing delay has not passed
-      if (deltaTime.gte(INDEXING_DELAY) && hopperSimulation.obtainFuel(position)) {
-        lastShotTimes.put(position, current);
-        shootFromPosition(position);
-        break;
-      }
+    private final Arena2026Rebuilt arena = Arena2026Rebuilt.getInstance();
+    private final HopperGamePieceSimulation hopperSimulation;
+    private final Supplier<LinearVelocity> shooterVelocity;
+    private final Supplier<Angle> shooterAngle;
+    private final Distance shooterForwardOffset;
+    private final Distance initialHeight;
+    private final Supplier<LinearVelocity> feederVelocity;
+    
+    private static final Time INDEXING_DELAY = Milliseconds.of(75);
+
+    
+    public ShooterGamePieceSimulation(
+            HopperGamePieceSimulation hopperSimulation,
+            Supplier<LinearVelocity> shooterVelocity,
+            Supplier<LinearVelocity> feederVelocity,
+            Supplier<Angle> shooterAngle) {
+
+        super(ShooterGamePieceSimulation.class.getSimpleName());
+        this.shooterVelocity = shooterVelocity;
+        this.feederVelocity = feederVelocity;
+        this.shooterAngle = shooterAngle;
+        this.hopperSimulation = hopperSimulation;
+
+        this.shooterForwardOffset = Inches.of(-7.0);
+        this.initialHeight = Inches.of(21.8);
     }
-  }
 
-  private void shootFromPosition(ShooterPosition position) {
-    Translation2d robotPosition = arena.getRobotPose().getTranslation();
-    Rotation2d shooterFacing = arena.getRobotPose().getRotation().plus(Rotation2d.k180deg);
-    LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
+    @Override
+    public void simulationPeriodic(int subFrame) {
 
-    Translation2d shooterPositionOnRobot =
-        new Translation2d(shooterForwardOffset, position.lateralOffset);
+       
+        if (shooterVelocity.get().in(MetersPerSecond) <= 0 || feederVelocity.get().in(MetersPerSecond) <= 0) {
+            return;
+        }
 
-    RebuiltFuelOnFly fuel =
-        new RebuiltFuelOnFly(
-            robotPosition,
-            shooterPositionOnRobot,
-            new ChassisSpeeds(),
-            shooterFacing,
-            initialHeight,
-            launchingSpeed,
-            Degrees.of(90).minus(shooterAngle.get()));
-    arena.addGamePieceProjectile(fuel);
-  }
+        for (ShooterPosition position : ShooterPosition.values()) {
+            Time current = Microseconds.of(RobotController.getFPGATime());
+            Time lastShot = lastShotTimes.getOrDefault(position, Microseconds.of(0));
+            Time deltaTime = current.minus(lastShot);
+
+            // will not ask for fuel if the indexing delay has not passed
+            if (deltaTime.gte(INDEXING_DELAY) && hopperSimulation.obtainFuel(position)) {
+                lastShotTimes.put(position, current);
+                shootFromPosition(position);
+                break;
+            }
+        }
+    }
+
+    private void shootFromPosition(ShooterPosition position) {
+        Translation2d robotPosition = arena.getRobotPose().getTranslation();
+        Rotation2d shooterFacing = arena.getRobotPose().getRotation().plus(Rotation2d.k180deg);
+        LinearVelocity launchingSpeed = shooterVelocity.get().div(2);
+
+        Translation2d shooterPositionOnRobot = new Translation2d(
+                shooterForwardOffset,
+                position.lateralOffset);
+
+        RebuiltFuelOnFly fuel = new RebuiltFuelOnFly(
+                robotPosition,
+                shooterPositionOnRobot,
+                new ChassisSpeeds(),
+                shooterFacing,
+                initialHeight,
+                launchingSpeed,
+                Degrees.of(90).minus(shooterAngle.get()));
+        arena.addGamePieceProjectile(fuel);
+    }
 }

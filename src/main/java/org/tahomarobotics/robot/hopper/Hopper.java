@@ -23,105 +23,99 @@
  */
 package org.tahomarobotics.robot.hopper;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import org.tahomarobotics.robot.hopper.HopperSubsystem.HopperState;
 
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 public class Hopper implements HopperIF {
-  private final HopperSubsystem hopper;
-  private final Trigger indexingTrigger;
-  private final Trigger ejectingTrigger;
-  private final Trigger idleTrigger;
+    private final HopperSubsystem hopper;
+    private final Trigger indexingTrigger;
+    private final Trigger ejectingTrigger;
+    private final Trigger idleTrigger;
 
-  public Hopper() {
-    this(new HopperSubsystem());
-  }
-
-  Hopper(HopperSubsystem hopperSubsystem) {
-    this.hopper = hopperSubsystem;
-
-    indexingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.INDEXING));
-    ejectingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.EJECTING));
-    idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
-  }
-
-  public Command indexForBackwardsShot() {
-    return hopper
-        .run(() -> hopper.setState(HopperState.INDEXING_FOR_BACKWARDS_SHOT))
-        .finallyDo(this::idleBase)
-        .withName("Hopper index for backwards shot");
-  }
-
-  public Command index() {
-    return hopper
-        .run(() -> hopper.setState(HopperState.INDEXING))
-        .finallyDo(this::idleBase)
-        .withName("Hopper index");
-  }
-
-  public Command collect() {
-    return hopper
-        .run(() -> hopper.setState(HopperState.COLLECTING))
-        .finallyDo(this::idleBase)
-        .withName("Hopper collect");
-  }
-
-  public Command eject() {
-    return hopper
-        .run(() -> hopper.setState(HopperState.EJECTING))
-        .withName("Hopper State Ejecting")
-        .finallyDo(this::idleBase);
-  }
-
-  private void idleBase() {
-    hopper.setState(HopperState.IDLE);
-  }
-
-  public Command idle() {
-    return hopper.runOnce(this::idleBase).withName("Hopper State Idle");
-  }
-
-  public Trigger isIndexing() {
-    return indexingTrigger;
-  }
-
-  public Trigger isEjecting() {
-    return ejectingTrigger;
-  }
-
-  public Trigger isIdle() {
-    return idleTrigger;
-  }
-
-  public void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {
-    Trigger combinedIndexTrigger = new Trigger(() -> false);
-    for (Trigger t : indexTriggers) {
-      combinedIndexTrigger = combinedIndexTrigger.or(t);
+    public Hopper() {
+        this(new HopperSubsystem());
     }
-    combinedIndexTrigger.whileTrue(indexForBackwardsShot());
-  }
 
-  public void bindToIndexingTriggers(Trigger... indexTriggers) {
-    Trigger combinedIndexTrigger = new Trigger(() -> false);
-    for (Trigger t : indexTriggers) {
-      combinedIndexTrigger = combinedIndexTrigger.or(t);
+    Hopper(HopperSubsystem hopperSubsystem) {
+        this.hopper = hopperSubsystem;
+
+        indexingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.INDEXING));
+        ejectingTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.EJECTING));
+        idleTrigger = new Trigger(() -> hopper.getCurrentState().equals(HopperState.IDLE));
     }
-    combinedIndexTrigger.whileTrue(index());
-  }
 
-  public void bindToCollectingTriggers(Trigger... indexTriggers) {
-    Trigger combinedIndexTrigger = new Trigger(() -> false);
-    for (Trigger t : indexTriggers) {
-      combinedIndexTrigger = combinedIndexTrigger.or(t);
+    public Command indexForBackwardsShot() {
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING_FOR_BACKWARDS_SHOT)).finallyDo(this::idleBase)
+            .withName("Hopper index for backwards shot");
     }
-    combinedIndexTrigger.whileTrue(collect());
-  }
 
-  public void removeDefaultCommand() {
-    hopper.removeDefaultCommand();
-  }
+    public Command index() {
+        return hopper.run(() -> hopper.setState(HopperState.INDEXING)).finallyDo(this::idleBase)
+                .withName("Hopper index");
+    }
 
-  public HopperSimulation getSimulation() {
-    return hopper.simulation;
-  }
+    public Command collect() {
+        return hopper.run(() -> hopper.setState(HopperState.COLLECTING)).finallyDo(this::idleBase)
+                .withName("Hopper collect");
+    }
+
+    public Command eject() {
+        return hopper.run(() -> hopper.setState(HopperState.EJECTING)).withName("Hopper State Ejecting").
+                finallyDo(this::idleBase);
+    }
+
+    private void idleBase() {
+        hopper.setState(HopperState.IDLE);
+    }
+
+    public Command idle() {
+        return hopper.runOnce(this::idleBase).withName("Hopper State Idle");
+    }
+
+    public Trigger isIndexing() {
+        return indexingTrigger;
+    }
+
+    public Trigger isEjecting() {
+        return ejectingTrigger;
+    }
+
+    public Trigger isIdle() {
+        return idleTrigger;
+    }
+
+    public void bindToIndexingForBackwardsShotTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(indexForBackwardsShot());
+    }
+
+    public void bindToIndexingTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(index());
+    }
+
+    public void bindToCollectingTriggers(Trigger... indexTriggers) {
+        Trigger combinedIndexTrigger = new Trigger(() -> false);
+        for (Trigger t : indexTriggers) {
+            combinedIndexTrigger = combinedIndexTrigger.or(t);
+        }
+        combinedIndexTrigger.whileTrue(collect());
+    }
+
+    public void removeDefaultCommand() {
+        hopper.removeDefaultCommand();
+    }
+
+    public HopperSimulation getSimulation() {
+        return hopper.simulation;
+    }
+
 }

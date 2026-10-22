@@ -23,35 +23,32 @@
  */
 package org.tahomarobotics.robot.vision;
 
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import org.tahomarobotics.robot.util.TriConsumer;
+
 import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N3;
-import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
-import org.tahomarobotics.robot.util.TriConsumer;
 
 public class Vision {
-  final VisionSubsystem vision;
+    final VisionSubsystem vision;
 
-  public Vision(
-      TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer,
-      Supplier<Rotation2d> chassisHeadingSupplier,
-      BooleanSupplier isChassisStoppedSupplier) {
-    this(
-        new VisionSubsystem(
-            visionMeasurementConsumer, chassisHeadingSupplier, isChassisStoppedSupplier));
-  }
+    public Vision(TriConsumer<Pose2d, Double, Vector<N3>> visionMeasurementConsumer, Supplier<Rotation2d> chassisHeadingSupplier, BooleanSupplier isChassisStoppedSupplier) {
+        this(new VisionSubsystem(visionMeasurementConsumer, chassisHeadingSupplier, isChassisStoppedSupplier));
+    }
 
-  private Vision(VisionSubsystem vision) {
-    this.vision = vision;
-  }
+    private Vision(VisionSubsystem vision) {
+        this.vision = vision;
+    }
 
-  public void removeDefaultCommand() {
-    vision.removeDefaultCommand();
-  }
-
-  public VisionSimulation getSimulation() {
-    return vision.getSimulation();
-  }
+    public void removeDefaultCommand() {
+        vision.removeDefaultCommand();
+    }
+    
+    public VisionSimulation getSimulation() {
+        return vision.getSimulation();
+    }
 }

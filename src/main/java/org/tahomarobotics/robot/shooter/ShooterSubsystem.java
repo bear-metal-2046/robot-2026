@@ -23,441 +23,418 @@
  */
 package org.tahomarobotics.robot.shooter;
 
-import static edu.wpi.first.units.Units.*;
-import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
-
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.controls.*;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
 import org.tahomarobotics.robot.RobotMap;
 import org.tahomarobotics.robot.util.AbstractSubsystem;
-import org.tahomarobotics.robot.util.Identity;
 import org.tahomarobotics.robot.util.RobustConfigurator;
+import org.tahomarobotics.robot.util.Identity;
+
+import static edu.wpi.first.units.Units.*;
+import static org.tahomarobotics.robot.shooter.ShooterConstants.*;
+
+import java.util.function.Supplier;
 
 public final class ShooterSubsystem extends AbstractSubsystem {
 
-  private final StatusSignal<AngularVelocity> rightVelocity;
-  private final StatusSignal<Current> rightCurrent;
-  private final StatusSignal<Voltage> rightVoltage;
+    private final StatusSignal<AngularVelocity> rightVelocity;
+    private final StatusSignal<Current> rightCurrent;
+    private final StatusSignal<Voltage> rightVoltage;
 
-  private final StatusSignal<Current> secondRightCurrent;
-  private final StatusSignal<Voltage> secondRightVoltage;
+    private final StatusSignal<Current> secondRightCurrent;
+    private final StatusSignal<Voltage> secondRightVoltage;
 
-  private final StatusSignal<Current> leftCurrent;
-  private final StatusSignal<Voltage> leftVoltage;
+    private final StatusSignal<Current> leftCurrent;
+    private final StatusSignal<Voltage> leftVoltage;
 
-  private final StatusSignal<Current> secondLeftCurrent;
-  private final StatusSignal<Voltage> secondLeftVoltage;
+    private final StatusSignal<Current> secondLeftCurrent;
+    private final StatusSignal<Voltage> secondLeftVoltage;
 
-  private final StatusSignal<AngularVelocity> hoodVelocity;
-  private final StatusSignal<Current> hoodCurrent;
-  private final StatusSignal<Voltage> hoodVoltage;
-  private final StatusSignal<Angle> hoodPosition;
+    private final StatusSignal<AngularVelocity> hoodVelocity;
+    private final StatusSignal<Current> hoodCurrent;
+    private final StatusSignal<Voltage> hoodVoltage;
+    private final StatusSignal<Angle> hoodPosition;
 
-  private final VoltageOut voltOut = new VoltageOut(0d);
-  private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
+    private final VoltageOut voltOut = new VoltageOut(0d);
+    private final MotionMagicVelocityVoltage velocityRequest = new MotionMagicVelocityVoltage(0);
 
-  private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
+    private AngularVelocity targetVelocity = RotationsPerSecond.of(0);
 
-  private boolean isHoodZeroed = false;
-  private Distance distanceFudge;
-  private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
-  private final TalonFX secondRightShooterMotor;
-  private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
-  private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
-  private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
+    private boolean isHoodZeroed = false;
+    private Distance distanceFudge;
+    private final TalonFX rightShooterMotor = new TalonFX(RobotMap.RIGHT_SHOOTER_MOTOR_ID);
+    private final TalonFX secondRightShooterMotor;
+    private final TalonFX leftShooterMotor = new TalonFX(RobotMap.LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX secondLeftShooterMotor = new TalonFX(RobotMap.SECOND_LEFT_SHOOTER_MOTOR_ID);
+    private final TalonFX hoodMotor = new TalonFX(RobotMap.HOOD_MOTOR_ID);
 
-  private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
-  final ShooterSimulation simulation;
+    private final MotionMagicVoltage hoodPositionRequest = new MotionMagicVoltage(0);
+    final ShooterSimulation simulation;
 
-  private ShooterMode shooterMode = ShooterMode.SHOOTING;
+    private ShooterMode shooterMode = ShooterMode.SHOOTING;
 
-  ShooterSubsystem() {
-    switch (Identity.getIdentity()) {
-      case SIMULATION, BEARRICADE_MK2 -> {
-        secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
-        RobustConfigurator.tryConfigureTalonFX(
-            "Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
-        secondRightShooterMotor.setControl(
-            new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+    ShooterSubsystem() {
+        switch(Identity.getIdentity()) {
+            case SIMULATION, BEARRICADE_MK2 -> {
+                secondRightShooterMotor = new TalonFX(RobotMap.SECOND_RIGHT_SHOOTER_MOTOR_ID);
+                RobustConfigurator.tryConfigureTalonFX("Bottom Right Shooter motor", secondRightShooterMotor, SHOOTER_MOTOR_CONFIG);
+                secondRightShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Aligned));
 
-        // -- Second Right Motor --
+                // -- Second Right Motor --
 
-        secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
-        secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
-      }
-      default -> {
-        secondRightShooterMotor = null;
-        secondRightCurrent = null;
-        secondRightVoltage = null;
-      }
-    }
+                secondRightCurrent = secondRightShooterMotor.getSupplyCurrent();
+                secondRightVoltage = secondRightShooterMotor.getMotorVoltage();
+            }
+            default -> {
+                secondRightShooterMotor = null;
+                secondRightCurrent = null;
+                secondRightVoltage = null;
+            }
+        }
 
-    // Configure motors
-    RobustConfigurator.tryConfigureTalonFX(
-        "Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
-    RobustConfigurator.tryConfigureTalonFX(
-        "Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
-    RobustConfigurator.tryConfigureTalonFX(
-        "Bottom Left Shooter motor", secondLeftShooterMotor, SHOOTER_MOTOR_CONFIG);
-    RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, HOOD_MOTOR_CONFIG);
+        // Configure motors
+        RobustConfigurator.tryConfigureTalonFX("Right Shooter motor", rightShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Top Left Shooter motor", leftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Bottom Left Shooter motor", secondLeftShooterMotor, SHOOTER_MOTOR_CONFIG);
+        RobustConfigurator.tryConfigureTalonFX("Hood Motor", hoodMotor, HOOD_MOTOR_CONFIG);
 
-    leftShooterMotor.setControl(
-        new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
-    secondLeftShooterMotor.setControl(
-        new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        leftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        secondLeftShooterMotor.setControl(new Follower(rightShooterMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
-    // right motor status signals
-    rightVelocity = rightShooterMotor.getVelocity();
-    rightCurrent = rightShooterMotor.getSupplyCurrent();
-    rightVoltage = rightShooterMotor.getMotorVoltage();
+        // right motor status signals
+        rightVelocity = rightShooterMotor.getVelocity();
+        rightCurrent = rightShooterMotor.getSupplyCurrent();
+        rightVoltage = rightShooterMotor.getMotorVoltage();
 
-    // left motor status signals
-    leftCurrent = leftShooterMotor.getSupplyCurrent();
-    leftVoltage = leftShooterMotor.getMotorVoltage();
 
-    // second left motor status signals
-    secondLeftCurrent = secondLeftShooterMotor.getSupplyCurrent();
-    secondLeftVoltage = secondLeftShooterMotor.getMotorVoltage();
+        // left motor status signals
+        leftCurrent = leftShooterMotor.getSupplyCurrent();
+        leftVoltage = leftShooterMotor.getMotorVoltage();
 
-    hoodVelocity = hoodMotor.getVelocity();
-    hoodCurrent = hoodMotor.getSupplyCurrent();
-    hoodVoltage = hoodMotor.getMotorVoltage();
-    hoodPosition = hoodMotor.getPosition();
+        // second left motor status signals
+        secondLeftCurrent = secondLeftShooterMotor.getSupplyCurrent();
+        secondLeftVoltage = secondLeftShooterMotor.getMotorVoltage();
 
-    // Note that setUpdateFrequencyForAll also sets the resolution of the CTRE Hoot logs for these
-    // status signals.
-    // In this case, the resolution of the hoot log for these is significantly higher than the
-    // resolution
-    // of the wpilog made by AdvantageKit.
+        hoodVelocity = hoodMotor.getVelocity();
+        hoodCurrent = hoodMotor.getSupplyCurrent();
+        hoodVoltage = hoodMotor.getMotorVoltage();
+        hoodPosition = hoodMotor.getPosition();
 
-    // These signals are still important, but we don't need resolution higher than the control loop
-    // frequency.
-    BaseStatusSignal.setUpdateFrequencyForAll(
-        50,
-        rightCurrent,
-        leftCurrent,
-        secondLeftCurrent,
-        hoodVelocity,
-        hoodVoltage,
-        hoodCurrent,
-        hoodPosition,
-        rightVoltage,
-        leftVoltage,
-        secondLeftVoltage);
+        // Note that setUpdateFrequencyForAll also sets the resolution of the CTRE Hoot logs for these status signals.
+        // In this case, the resolution of the hoot log for these is significantly higher than the resolution
+        // of the wpilog made by AdvantageKit.
 
-    hoodMotor.optimizeBusUtilization();
-    leftShooterMotor.optimizeBusUtilization();
-    rightShooterMotor.optimizeBusUtilization();
-    secondLeftShooterMotor.optimizeBusUtilization();
+        // These signals are still important, but we don't need resolution higher than the control loop frequency.
+        BaseStatusSignal.setUpdateFrequencyForAll(
+                50,
+                rightCurrent,
+                leftCurrent,
+                secondLeftCurrent,
+                hoodVelocity,
+                hoodVoltage,
+                hoodCurrent,
+                hoodPosition,
+                rightVoltage,
+                leftVoltage,
+                secondLeftVoltage
+        );
 
-    simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
+        hoodMotor.optimizeBusUtilization();
+        leftShooterMotor.optimizeBusUtilization();
+        rightShooterMotor.optimizeBusUtilization();
+        secondLeftShooterMotor.optimizeBusUtilization();
 
-    registerSysIdRoutine("Shooter Wheel", createShooterSysid());
-    registerSysIdRoutine("Hood Motor", createHoodSysid());
+        simulation = new ShooterSimulation(rightShooterMotor.getSimState(), hoodMotor.getSimState());
 
-    shooterRegisterSystemCheckRoutine(
-        "Shooter",
-        () ->
-            Commands.runOnce(
-                    () -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this)
-                .withName("Spin Up Shooter System Check")
+        registerSysIdRoutine("Shooter Wheel", createShooterSysid());
+        registerSysIdRoutine("Hood Motor", createHoodSysid());
+
+        shooterRegisterSystemCheckRoutine("Shooter", () ->
+            Commands.runOnce(() -> setAngularVelocity(MAX_WHEEL_VELOCITY, FeedbackMode.CLOSED_LOOP), this).withName("Spin Up Shooter System Check")
                 .andThen(Commands.waitSeconds(5))
                 .andThen(Commands.runOnce(this::stopShooterWheel, this))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MAX_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
                 .andThen(Commands.runOnce(() -> setHoodAngle(MID_HOOD_ANGLE), this))
                 .andThen(Commands.waitSeconds(1))
-                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this))
-                .withName("Shooter System Check Finish"),
-        getSystemCheckMotors());
+                .andThen(Commands.runOnce(() -> setHoodAngle(MIN_HOOD_ANGLE), this)).withName("Shooter System Check Finish"),
+            getSystemCheckMotors()
+        );
 
-    loadDistanceFudge();
-
-    setupZeroing();
-  }
-
-  private SystemCheckMotor[] getSystemCheckMotors() {
-    switch (Identity.getIdentity()) {
-      case BEARODACTYL -> {
-        return new SystemCheckMotor[] {
-          new SystemCheckMotor(
-              "Hood Motor",
-              hoodMotor,
-              ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
-              ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Right Shooter",
-              rightShooterMotor,
-              ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Left Shooter",
-              leftShooterMotor,
-              ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Second Left Shooter",
-              secondLeftShooterMotor,
-              ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
-        };
-      }
-
-      default -> {
-        return new SystemCheckMotor[] {
-          new SystemCheckMotor(
-              "Hood Motor",
-              hoodMotor,
-              ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
-              ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Right Shooter",
-              rightShooterMotor,
-              ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Second Right Shooter",
-              secondRightShooterMotor,
-              ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Left Shooter",
-              leftShooterMotor,
-              ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
-          new SystemCheckMotor(
-              "Second Left Shooter",
-              secondLeftShooterMotor,
-              ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
-              ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
-        };
-      }
-    }
-  }
-
-  private void shooterRegisterSystemCheckRoutine(
-      String name, Supplier<Command> command, SystemCheckMotor... motors) {
-    registerSystemCheckRoutine(name, command, motors);
-  }
-
-  private void setupZeroing() {
-    Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
-    RobotModeTriggers.teleop().and(isHoodZeroedTrigger.negate()).onTrue(getZeroingCommand());
-  }
-
-  public Command getZeroingCommand() {
-    return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor..."))
-        .withName("Zero Hood Motor")
-        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
-        .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
-        .andThen(
-            Commands.waitUntil(
-                () ->
-                    this.getHoodVelocity()
-                        .isNear(
-                            RotationsPerSecond.of(0),
-                            ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
-        .andThen(this.runOnce(this::zeroHoodMotor))
-        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
-  }
-
-  void setAngularVelocity(AngularVelocity angularVelocity, FeedbackMode feedbackMode) {
-    targetVelocity = angularVelocity;
-    Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
-    if (feedbackMode == FeedbackMode.OPEN_LOOP) {
-      rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(1));
-    } else {
-      rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(0));
-    }
-  }
-
-  private AngularVelocity getHoodVelocity() {
-    return hoodVelocity.getValue();
-  }
-
-  void stopShooterWheel() {
-    Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
-    rightShooterMotor.stopMotor();
-  }
-
-  private void setVoltageHoodMotor(Voltage voltage) {
-    hoodMotor.setControl(voltOut.withOutput(voltage));
-  }
-
-  private void zeroHoodMotor() {
-    hoodMotor.setPosition(ShooterConstants.HOOD_ZERO_ANGLE);
-    org.tinylog.Logger.info("Zeroed hood motor");
-    isHoodZeroed = true;
-  }
-
-  void setHoodAngle(Angle angle) {
-    Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
-    Angle finalAngle =
-        Degrees.of(
-            MathUtil.clamp(
-                angle.in(Degrees),
-                ShooterConstants.MIN_HOOD_ANGLE.in(Degrees),
-                ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
-    if (!finalAngle.equals(angle)) {
-      org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
-    }
-    hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
-  }
-
-  public void increaseFudge(Distance amount) {
-    distanceFudge = distanceFudge.plus(amount);
-    updateDistanceFudge();
-  }
-
-  public void decreaseFudge(Distance amount) {
-    distanceFudge = distanceFudge.minus(amount);
-    updateDistanceFudge();
-  }
-
-  public Distance getDistanceFudge() {
-    return distanceFudge;
-  }
-
-  public void updateDistanceFudge() {
-    SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
-    Preferences.setDouble("Distance Fudge", distanceFudge.in(Inches));
-  }
-
-  public void loadDistanceFudge() {
-    if (!Preferences.containsKey("Distance Fudge")) {
-      org.tinylog.Logger.error("No distance fudge found, switching to default of -6 inches.");
+        loadDistanceFudge();
+        
+        setupZeroing();
     }
 
-    distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", -6));
-    SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
-  }
+    private SystemCheckMotor[] getSystemCheckMotors() {
+        switch (Identity.getIdentity()) {
+            case BEARODACTYL -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
 
-  @Override
-  public void subsystemPeriodic() {
-    BaseStatusSignal.refreshAll(
-        rightCurrent,
-        rightVoltage,
-        rightVelocity,
-        leftCurrent,
-        leftVoltage,
-        secondLeftCurrent,
-        secondLeftVoltage,
-        hoodVoltage,
-        hoodCurrent,
-        hoodPosition,
-        hoodVelocity);
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
 
-    if (secondRightShooterMotor != null) {
-      BaseStatusSignal.refreshAll(secondRightCurrent, secondRightVoltage);
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
 
-      Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
-      Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                };
+            }
+
+            default -> {
+                return new SystemCheckMotor[] {
+                    new SystemCheckMotor("Hood Motor",
+                        hoodMotor,
+                        ShooterConstants.HOOD_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.HOOD_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Right Shooter",
+                        rightShooterMotor,
+                        ShooterConstants.RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Right Shooter",
+                        secondRightShooterMotor,
+                        ShooterConstants.SECOND_RIGHT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_RIGHT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Left Shooter",
+                        leftShooterMotor,
+                        ShooterConstants.LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.LEFT_MAX_NOMINAL_CURRENT),
+
+                    new SystemCheckMotor("Second Left Shooter",
+                        secondLeftShooterMotor,
+                        ShooterConstants.SECOND_LEFT_MIN_NOMINAL_CURRENT,
+                        ShooterConstants.SECOND_LEFT_MAX_NOMINAL_CURRENT)
+                    };
+                }
+            }
     }
 
-    // Log shooter state
-    Logger.recordOutput("Shooter/Mode", shooterMode.name());
+    private void shooterRegisterSystemCheckRoutine(String name, Supplier<Command> command, SystemCheckMotor ...motors) {
+        registerSystemCheckRoutine(name, command, motors);
+    }
 
-    Logger.recordOutput("Shooter/Distance Fudge (Inches)", distanceFudge);
+    private void setupZeroing() {
+        Trigger isHoodZeroedTrigger = new Trigger(() -> isHoodZeroed);
+        RobotModeTriggers.teleop()
+                .and(isHoodZeroedTrigger.negate())
+                .onTrue(getZeroingCommand());
+    }
 
-    Logger.recordOutput(
-        "Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
-    Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
-    Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
+    public Command getZeroingCommand() {
+        return this.runOnce(() -> org.tinylog.Logger.info("Zeroing hood motor...")).withName("Zero Hood Motor")
+                        .andThen(this.runOnce(() -> this.setVoltageHoodMotor(HOOD_ZERO_VOLTAGE)))
+                        .andThen(Commands.waitSeconds(ShooterConstants.HOOD_ZERO_WAIT_TIME_SEC))
+                        .andThen(Commands.waitUntil(() -> this.getHoodVelocity().isNear(RotationsPerSecond.of(0), ShooterConstants.HOOD_ZERO_VELOCITY_THRESHOLD)))
+                        .andThen(this.runOnce(this::zeroHoodMotor))
+                        .andThen(this.runOnce(() -> this.setHoodAngle(ShooterConstants.MIN_HOOD_ANGLE)));
+    }       
 
-    Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
-    Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
+    void setAngularVelocity(AngularVelocity angularVelocity, FeedbackMode feedbackMode) {
+        targetVelocity = angularVelocity;
+        Logger.recordOutput("Shooter/Requested Velocity", targetVelocity);
+        if (feedbackMode == FeedbackMode.OPEN_LOOP) {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(1));
+        } else {
+            rightShooterMotor.setControl(velocityRequest.withVelocity(angularVelocity).withSlot(0));
+        }
+    }
 
-    Logger.recordOutput("Shooter/Second Left Motor/Current", secondLeftCurrent.getValue());
-    Logger.recordOutput("Shooter/Second Left Motor/Voltage", secondLeftVoltage.getValue());
+    private AngularVelocity getHoodVelocity() {
+        return hoodVelocity.getValue();
+    }
 
-    Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
-    Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
-    Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
-    Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
+    void stopShooterWheel() {
+        Logger.recordOutput("Shooter/Requested Velocity", RotationsPerSecond.of(0));
+        rightShooterMotor.stopMotor();
+    }
 
-    Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
-  }
+    private void setVoltageHoodMotor(Voltage voltage) {
+        hoodMotor.setControl(voltOut.withOutput(voltage));
+    }
 
-  // SysID
-  private final SysIdRoutine createShooterSysid() {
-    return new SysIdRoutine(
-        new SysIdRoutine.Config(
-            null, // Use default ramp rate (1 V/s)
-            Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
-            null, // Use default timeout (10 s)
-            // Log state with Phoenix SignalLogger class
-            (state) -> SignalLogger.writeString("state", state.toString())),
-        new SysIdRoutine.Mechanism(
-            (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
-            null,
-            this));
-  }
+    private void zeroHoodMotor() {
+        hoodMotor.setPosition(ShooterConstants.HOOD_ZERO_ANGLE);
+        org.tinylog.Logger.info("Zeroed hood motor");
+        isHoodZeroed = true;
+    }
 
-  private final SysIdRoutine createHoodSysid() {
-    return new SysIdRoutine(
-        new SysIdRoutine.Config(
-            Volts.of(0.5).per(Second),
-            Volts.of(1), // Reduce dynamic step voltage to 4 to prevent brownout
-            Seconds.of(6), // Timeout of 6 seconds
-            // Log state with Phoenix SignalLogger class
-            (state) -> SignalLogger.writeString("state", state.toString())),
-        new SysIdRoutine.Mechanism(
-            (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))), null, this));
-  }
+    void setHoodAngle(Angle angle) {
+        Logger.recordOutput("Shooter/Requested Hood Angle", angle.in(Degrees));
+        Angle finalAngle = Degrees.of(MathUtil.clamp(angle.in(Degrees), ShooterConstants.MIN_HOOD_ANGLE.in(Degrees), ShooterConstants.MAX_HOOD_ANGLE.in(Degrees)));
+        if (!finalAngle.equals(angle)) {
+            org.tinylog.Logger.error("Requested Shooter Hood position out of bounds.");
+        }
+        hoodMotor.setControl(hoodPositionRequest.withPosition(finalAngle));
+    }
 
-  public Supplier<Angle> getHoodAngleSupplier() {
-    return hoodPosition::getValue;
-  }
+    public void increaseFudge(Distance amount){
+        distanceFudge = distanceFudge.plus(amount);
+        updateDistanceFudge();
+    }
+    public void decreaseFudge(Distance amount){
+        distanceFudge = distanceFudge.minus(amount);
+        updateDistanceFudge();
+    }
+    
+    public Distance getDistanceFudge(){
+        return distanceFudge;
+    }
 
-  @Override
-  public Current getTotalCurrent() {
-    return rightCurrent
-        .getValue()
-        .plus(leftCurrent.getValue())
-        .plus(secondLeftCurrent.getValue())
-        .plus(hoodCurrent.getValue());
-  }
+    public void updateDistanceFudge() {
+        SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
+        Preferences.setDouble("Distance Fudge", distanceFudge.in(Inches));
+    }
 
-  ShooterMode getShooterMode() {
-    return shooterMode;
-  }
+    public void loadDistanceFudge() {
+        if (!Preferences.containsKey("Distance Fudge")) {
+            org.tinylog.Logger.error("No distance fudge found, switching to default of -6 inches.");
+        }
 
-  void setShooterMode(ShooterMode mode) {
-    shooterMode = mode;
-    Logger.recordOutput("Shooter/Mode", mode.name());
-  }
+        distanceFudge = Inches.of(Preferences.getDouble("Distance Fudge", -6));
+        SmartDashboard.putNumber("Distance Fudge (Inches)", distanceFudge.in(Inches));
+    }
 
-  enum ShooterMode {
-    SHOOTING,
-    PASSING,
-    BACKWARDS
-  }
+    @Override
+    public void subsystemPeriodic() {
+        BaseStatusSignal.refreshAll(
+                rightCurrent, rightVoltage, rightVelocity,
+                leftCurrent, leftVoltage,
+                secondLeftCurrent, secondLeftVoltage,
+                hoodVoltage, hoodCurrent, hoodPosition, hoodVelocity
+        );
 
-  enum FeedbackMode {
-    OPEN_LOOP,
-    CLOSED_LOOP
-  }
+        if (secondRightShooterMotor != null) {
+            BaseStatusSignal.refreshAll(
+                    secondRightCurrent, secondRightVoltage
+            );
 
-  public boolean isPassing() {
-    return shooterMode == ShooterMode.PASSING;
-  }
+            Logger.recordOutput("Shooter/Second Right Motor/Current", secondRightCurrent.getValue());
+            Logger.recordOutput("Shooter/Second Right Motor/Voltage", secondRightVoltage.getValue());
+        }
 
-  public boolean isAtTargetSpeed() {
-    return rightVelocity.isNear(targetVelocity, ShooterConstants.SHOOTER_TARGET_VELOCITY_THRESHOLD);
-  }
+        // Log shooter state
+        Logger.recordOutput("Shooter/Mode", shooterMode.name());
+
+        Logger.recordOutput("Shooter/Distance Fudge (Inches)", distanceFudge);
+
+        Logger.recordOutput("Shooter/Right Motor/Velocity", rightVelocity.getValue().in(RotationsPerSecond));
+        Logger.recordOutput("Shooter/Right Motor/Current", rightCurrent.getValue());
+        Logger.recordOutput("Shooter/Right Motor/Voltage", rightVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Left Motor/Current", leftCurrent.getValue());
+        Logger.recordOutput("Shooter/Left Motor/Voltage", leftVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Second Left Motor/Current", secondLeftCurrent.getValue());
+        Logger.recordOutput("Shooter/Second Left Motor/Voltage", secondLeftVoltage.getValue());
+
+        Logger.recordOutput("Shooter/Hood Motor/Current", hoodCurrent.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Voltage", hoodVoltage.getValue());
+        Logger.recordOutput("Shooter/Hood Motor/Position", hoodPosition.getValue().in(Degrees));
+        Logger.recordOutput("Shooter/Hood Velocity", getHoodVelocity());
+
+        Logger.recordOutput("Shooter/Is At Target Speed", isAtTargetSpeed());
+    }
+
+    // SysID
+    private final SysIdRoutine createShooterSysid() {
+        return
+                new SysIdRoutine(
+                        new SysIdRoutine.Config(
+                                null,         // Use default ramp rate (1 V/s)
+                                Volts.of(4), // Reduce dynamic step voltage to 4 to prevent brownout
+                                null,          // Use default timeout (10 s)
+                                // Log state with Phoenix SignalLogger class
+                                (state) -> SignalLogger.writeString("state", state.toString())
+                        ),
+                        new SysIdRoutine.Mechanism(
+                                (volts) -> rightShooterMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                null,
+                                this
+                        )
+                );
+    }
+
+    private final SysIdRoutine createHoodSysid() {
+        return
+                new SysIdRoutine(
+                        new SysIdRoutine.Config(
+                                Volts.of(0.5).per(Second),
+                                Volts.of(1), // Reduce dynamic step voltage to 4 to prevent brownout
+                                Seconds.of(6), // Timeout of 6 seconds
+                                // Log state with Phoenix SignalLogger class
+                                (state) -> SignalLogger.writeString("state", state.toString())
+                        ),
+                        new SysIdRoutine.Mechanism(
+                                (volts) -> hoodMotor.setControl(voltOut.withOutput(volts.in(Volts))),
+                                null,
+                                this
+                        )
+                );
+    }
+
+    public Supplier<Angle> getHoodAngleSupplier() {
+        return hoodPosition::getValue;
+    }
+
+    @Override
+    public Current getTotalCurrent() {
+        return rightCurrent.getValue().plus(leftCurrent.getValue()).plus(secondLeftCurrent.getValue()).plus(hoodCurrent.getValue());
+    }
+
+    ShooterMode getShooterMode() {
+        return shooterMode;
+    }
+
+    void setShooterMode(ShooterMode mode) {
+        shooterMode = mode;
+        Logger.recordOutput("Shooter/Mode", mode.name());
+    }
+
+    enum ShooterMode {
+        SHOOTING,
+        PASSING,
+        BACKWARDS
+    }
+
+    enum FeedbackMode {
+        OPEN_LOOP,
+        CLOSED_LOOP
+    }
+
+    public boolean isPassing() {
+        return shooterMode == ShooterMode.PASSING;
+    }
+
+    public boolean isAtTargetSpeed() {
+        return rightVelocity.isNear(targetVelocity, ShooterConstants.SHOOTER_TARGET_VELOCITY_THRESHOLD);
+    }
 }

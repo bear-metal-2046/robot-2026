@@ -24,23 +24,22 @@ This document establishes coding standards for the Bear Metal FRC robot codebase
 
 ### Package Structure
 ```java
-org.tahomarobotics.robot
-├── auto/             // Autonomous routines and constants
-├── chassis/          // Drivetrain subsystem
+org.tahomarobotics.
+├── auto/              // Autonomous routines and constants
+├── chassis/           // Drivetrain subsystem
+├── collector/         // Game piece collection
+├── grabber/          // Game piece manipulation
+├── windmill/         // Arm and elevator system
 ├── climber/          // End-game climbing
-├── collector/        // Game piece collection
-├── hopper/           // Game piece storage
-├── indexer/          // Game piece indexing
 ├── vision/           // Camera and localization
-├── shooter/          // Game piece shooting
 ├── sim/              // Simulation classes
 └── util/             // Utility classes and interfaces
 ```
 
 ### File Naming
-- **Classes**: PascalCase (e.g., `ChassisSubsystem`, `ShooterSimulation`)
-- **Interfaces**: PascalCase, no prefix (e.g., `HopperIF`, `ShooterIF`)
-- **Enums**: PascalCase (e.g., `DriveGearRatio`, `IMUMode`)
+- **Classes**: PascalCase (e.g., `DriveSubsystem`, `VisionProcessor`)
+- **Interfaces**: PascalCase, no prefix (e.g., `Localizer`, `PathFollower`)
+- **Enums**: PascalCase (e.g., `AllianceColor`, `GamePiece`)
 - **Files**: Match class name exactly
 
 ### File Header
@@ -79,8 +78,9 @@ All source files must include the MIT license header:
 2. Third-party libraries (alphabetical by root package)
 3. WPILib (`edu.wpi.first.*`)
 4. CTRE Phoenix (`com.ctre.phoenix6.*`)
-5. Other FRC vendors
-6. Project imports (`org.tahomarobotics.*`)
+5. REV Robotics (`com.revrobotics.*`)
+6. Other FRC vendors
+7. Project imports (`org.tahomarobotics.*`)
 
 ### Import Rules
 - **No wildcard imports** except for static imports of constants
@@ -129,11 +129,11 @@ public class ChassisConstants {
     // Hardware IDs
     public static final int LEFT_FRONT_DRIVE_ID = 1;
     public static final int LEFT_FRONT_STEER_ID = 2;
-
+    
     // Physical constants with units
     public static final Distance WHEELBASE = Meters.of(0.62);
     public static final Velocity MAX_VELOCITY = MetersPerSecond.of(4.5);
-
+    
     // PID gains grouped in nested class
     public static final class DriveGains {
         public static final double KP = 0.1;
@@ -151,21 +151,22 @@ public class ChassisConstants {
 - **Group fields** by purpose with blank lines
 
 ```java
-public class CollectorSubsystem extends AbstractSubsystem {
+public class DriveSubsystem extends AbstractSubsystem {
     // Hardware
-    private final TalonFX leftRollerMotor;
-    private final TalonFX rightRollerMotor;
-
+    private final TalonFX leftFrontDrive;
+    private final TalonFX leftFrontSteer;
+    private final CANCoder leftFrontEncoder;
+    
     // Status signals
-    private final StatusSignal<Angle> leftRollerPositionSignal;
-    private final StatusSignal<AngularVelocity> leftRollerVelocitySignal;
-
+    private final StatusSignal<Angle> leftFrontPosition;
+    private final StatusSignal<AngularVelocity> leftFrontVelocity;
+    
     // Control requests
-    private final VoltageOut voltageRequest = new VoltageOut(0);
-    private final PositionVoltage positionRequest = new PositionVoltage(0);
-
+    private final VoltageOut driveVoltageRequest = new VoltageOut(0);
+    private final PositionVoltage steerPositionRequest = new PositionVoltage(0);
+    
     // State
-    private RollerState currentRollerState = RollerState.IDLE;
+    private SwerveModuleState desiredState = new SwerveModuleState();
 }
 ```
 
@@ -187,12 +188,12 @@ public void drive(double speed) {
     if (speed > MAX_SPEED) {
         speed = MAX_SPEED;
     }
-
+    
     motor.set(speed);
 }
 
 // Bad
-public void drive(double speed)
+public void drive(double speed) 
 {
     if (speed > MAX_SPEED)
         speed = MAX_SPEED;
@@ -224,20 +225,20 @@ Every subsystem should have exactly two constructors:
 public class ExampleSubsystem extends AbstractSubsystem {
     private final TalonFX motor;
     private final DigitalInput limitSwitch;
-
+    
     // Default constructor - only place that creates hardware (except tests)
     public ExampleSubsystem() {
         motor = new TalonFX(MOTOR_ID, CANIVORE_NAME);
         limitSwitch = new DigitalInput(LIMIT_SWITCH_PORT);
         configureHardware();
     }
-
+    
     // Package-private constructor for unit testing
     ExampleSubsystem(ExampleSubsystem other) {
         this.motor = other.motor;
         this.limitSwitch = other.limitSwitch;
     }
-
+    
     private void configureHardware() {
         // Hardware configuration logic
     }
@@ -287,9 +288,9 @@ private void applyModuleState() {
 public void configureMotor() {
     try {
         motor.getConfigurator().apply(motorConfig, TIMEOUT_SECONDS);
-        Logger.tag("ChassisSubsystem").info("Motor configured successfully");
+        Logger.tag("DriveSubsystem").info("Motor configured successfully");
     } catch (TimeoutException e) {
-        Logger.tag("ChassisSubsystem").error(e, "Motor configuration timeout");
+        Logger.tag("DriveSubsystem").error(e, "Motor configuration timeout");
         // Set safe default state
         motor.stopMotor();
     }
@@ -313,11 +314,11 @@ public void configureMotor() {
 ```java
 public void setTrajectory(Trajectory trajectory) {
     Objects.requireNonNull(trajectory, "Trajectory cannot be null");
-
+    
     if (trajectory.getTotalTimeSeconds() <= 0) {
         throw new IllegalArgumentException("Trajectory duration must be positive");
     }
-
+    
     this.currentTrajectory = trajectory;
 }
 ```
@@ -333,20 +334,20 @@ public void setTrajectory(Trajectory trajectory) {
 /**
  * Controls a swerve drive module with independent steering and drive motors.
  * Provides closed-loop control for both position and velocity.
- *
+ * 
  * <p>This class handles the low-level motor control and sensor feedback
  * for a single swerve module, including angle optimization and
  * continuous rotation handling.
  */
 public class SwerveModule {
-
+    
     /**
      * Sets the desired state for this swerve module.
-     *
+     * 
      * <p>The angle will be optimized to minimize rotation distance,
      * potentially reversing the drive direction to avoid rotating
      * more than 90 degrees.
-     *
+     * 
      * @param desiredState the target state for this module
      * @throws IllegalArgumentException if desiredState is null
      */
@@ -384,16 +385,16 @@ motor.set(desiredSpeed);
 ```java
 @Tag("unit")
 public class SwerveModuleTest extends BaseTest {
-
+    
     @Test
     public void testAngleOptimization() {
         // Given
         SwerveModule module = new SwerveModule();
         SwerveModuleState initialState = new SwerveModuleState(1.0, Rotation2d.fromDegrees(0));
-
+        
         // When
         module.setDesiredState(new SwerveModuleState(1.0, Rotation2d.fromDegrees(170)));
-
+        
         // Then
         SwerveModuleState actualState = module.getState();
         assertEquals(-1.0, actualState.speedMetersPerSecond, 0.01);
@@ -422,18 +423,18 @@ public void shouldReverseDirectionWhenAngleChangeExceeds90Degrees() { }
 - **Use object pooling** for frequently created objects
 
 ```java
-public class ChassisSubsystem extends AbstractSubsystem {
+public class DriveSubsystem extends AbstractSubsystem {
     // Reuse control requests
     private final VoltageOut voltageRequest = new VoltageOut(0);
     private final PositionVoltage positionRequest = new PositionVoltage(0);
-
+    
     // Reuse mathematical objects
     private final Translation2d tempTranslation = new Translation2d();
-
+    
     public void drive(double voltage) {
         // Good - reuse existing object
         motor.setControl(voltageRequest.withOutput(voltage));
-
+        
         // Bad - creates new object every call
         motor.setControl(new VoltageOut(voltage));
     }
@@ -451,12 +452,12 @@ public void configureSignals() {
     BaseStatusSignal.setUpdateFrequencyForAll(100.0,
         leftDrivePosition, leftDriveVelocity,
         rightDrivePosition, rightDriveVelocity);
-
+    
     // Diagnostic signals - lower frequency
     BaseStatusSignal.setUpdateFrequencyForAll(10.0,
         leftDriveVoltage, leftDriveCurrent,
         rightDriveVoltage, rightDriveCurrent);
-
+    
     // Optimize overall bus usage
     ParentDevice.optimizeBusUtilizationForAll(leftDrive, rightDrive);
 }

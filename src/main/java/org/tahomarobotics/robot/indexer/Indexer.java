@@ -22,72 +22,68 @@
  * SOFTWARE.
  */
 package org.tahomarobotics.robot.indexer;
-
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 import java.util.function.BooleanSupplier;
+
 import org.tahomarobotics.robot.indexer.IndexerSubsystem.IndexerState;
 
 public class Indexer implements IndexerIF {
-  private final IndexerSubsystem indexer;
+    private final IndexerSubsystem indexer;
 
-  private final Trigger isIndexingTrigger;
-  private final Trigger isMovingTrigger;
-  private boolean isIndexing = false;
+    private final Trigger isIndexingTrigger;
+    private final Trigger isMovingTrigger;
+    private boolean isIndexing = false;
 
-  public Indexer() {
-    this(new IndexerSubsystem());
-  }
+    public Indexer() {
+        this(new IndexerSubsystem());
+    }
 
-  public Indexer(IndexerSubsystem indexerSubsystem) {
-    this.indexer = indexerSubsystem;
-    isIndexingTrigger = new Trigger(() -> isIndexing);
-    isMovingTrigger = new Trigger(indexer::isMoving);
-  }
+    public Indexer(IndexerSubsystem indexerSubsystem) {
+        this.indexer = indexerSubsystem;
+        isIndexingTrigger = new Trigger(()-> isIndexing);
+        isMovingTrigger = new Trigger(indexer::isMoving);
+    }
 
-  public Command index(BooleanSupplier isPassing) {
-    return indexer
-        .run(
-            () -> {
-              if (isPassing.getAsBoolean()) {
+    public Command index(BooleanSupplier isPassing) {
+        return indexer.run(() -> {
+            if (isPassing.getAsBoolean()) {
                 indexer.setState(IndexerState.PASSING);
-              } else {
+            } else {
                 indexer.setState(IndexerState.INDEXING);
-              }
-              isIndexing = true;
-            })
-        .finallyDo((this::turnOffBase));
-  }
+            }
+            isIndexing = true;
+        }).finallyDo((this::turnOffBase));
+    }
 
-  public void turnOffBase() {
-    indexer.setState(IndexerState.IDLE);
-    isIndexing = false;
-  }
+    public void turnOffBase() {
+        indexer.setState(IndexerState.IDLE);
+        isIndexing = false;
+    }
 
-  public Command turnOff() {
-    return indexer.runOnce(this::turnOffBase).withName("Indexer Turn Off");
-  }
+    public Command turnOff(){
+        return indexer.runOnce(this::turnOffBase).withName("Indexer Turn Off");
+    }
 
-  public Command eject() {
-    return indexer
-        .run(() -> indexer.setState(IndexerState.EJECTING))
-        .finallyDo((this::turnOffBase))
-        .withName("Eject Indexer");
-  }
+    public Command eject() {
+        return indexer.run(() -> indexer.setState(IndexerState.EJECTING))
+            .finallyDo((this::turnOffBase)).withName("Eject Indexer");
+    }
 
-  public Trigger isIndexing() {
-    return isIndexingTrigger;
-  }
+    public Trigger isIndexing() {
+        return isIndexingTrigger;
+    }
 
-  public Trigger isMoving() {
-    return isMovingTrigger;
-  }
+    public Trigger isMoving() {
+        return isMovingTrigger;
+    }
 
-  public void removeDefaultCommand() {
-    indexer.removeDefaultCommand();
-  }
+    public void removeDefaultCommand() {
+        indexer.removeDefaultCommand();
+    }
 
-  public IndexerSimulation getSimulation() {
-    return indexer.simulation;
-  }
+    public IndexerSimulation getSimulation() {
+        return indexer.simulation;
+    }
 }
