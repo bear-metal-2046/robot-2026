@@ -48,7 +48,7 @@ public class VisionConstants {
 
   public static final CameraConfiguration ANGLED_BEARRICADE_CAMERA =
       new CameraConfiguration(
-          "limelight",
+          "limelight-front",
           new Transform3d(
               new Translation3d(-0.26, 0, 0.40), new Rotation3d(0.0127, -0.2763, 3.134)));
 
