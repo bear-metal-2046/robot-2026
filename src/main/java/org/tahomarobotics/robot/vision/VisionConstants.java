@@ -40,13 +40,13 @@ import edu.wpi.first.units.measure.Angle;
 import org.photonvision.simulation.SimCameraProperties;
 
 public class VisionConstants {
-  public static final CameraConfiguration ANGLED_BEARODACTYL_CAMERA =
+  public static final CameraConfiguration FRONT_BEARODACTYL_CAMERA =
       new CameraConfiguration(
           "limelight",
           new Transform3d(
               new Translation3d(-0.16, 0.28, 0.47), new Rotation3d(-0.010, -0.462, -3.108)));
 
-  public static final CameraConfiguration ANGLED_BEARRICADE_CAMERA =
+  public static final CameraConfiguration FRONT_BEARRICADE_CAMERA =
       new CameraConfiguration(
           "limelight-front",
           new Transform3d(

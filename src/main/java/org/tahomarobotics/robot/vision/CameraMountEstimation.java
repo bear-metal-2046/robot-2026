@@ -45,10 +45,10 @@ public class CameraMountEstimation {
 
   private static List<String> getCameraNames() {
     return switch (Identity.getIdentity()) {
-      case BEARODACTYL -> List.of(VisionConstants.ANGLED_BEARODACTYL_CAMERA.name());
+      case BEARODACTYL -> List.of(VisionConstants.FRONT_BEARODACTYL_CAMERA.name());
       case BEARRICADE_MK2, SIMULATION ->
           List.of(
-              VisionConstants.ANGLED_BEARRICADE_CAMERA.name(),
+              VisionConstants.FRONT_BEARRICADE_CAMERA.name(),
               VisionConstants.LEFT_BEARRICADE_CAMERA.name(),
               VisionConstants.RIGHT_BEARRICADE_CAMERA.name());
     };

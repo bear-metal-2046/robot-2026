@@ -14,7 +14,7 @@
  * copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * IMPLIEfD, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
@@ -68,13 +68,19 @@ public class VisionSubsystem extends AbstractSubsystem {
 
   private static Limelight[] createLimelights(Supplier<Rotation2d> chassisHeadingSupplier) {
     return switch (Identity.getIdentity()) {
-      case BEARODACTYL, SIMULATION ->
+      case BEARODACTYL ->
           new Limelight[] {
-            new Limelight(VisionConstants.ANGLED_BEARODACTYL_CAMERA, chassisHeadingSupplier)
+            new Limelight(VisionConstants.FRONT_BEARODACTYL_CAMERA, chassisHeadingSupplier)
+          };
+
+      case SIMULATION ->
+          new Limelight[] {
+            new Limelight(VisionConstants.FRONT_BEARRICADE_CAMERA, chassisHeadingSupplier),
+            new Limelight(VisionConstants.LEFT_BEARRICADE_CAMERA, chassisHeadingSupplier)
           };
       case BEARRICADE_MK2 ->
           new Limelight[] {
-            new Limelight(VisionConstants.ANGLED_BEARRICADE_CAMERA, chassisHeadingSupplier),
+            new Limelight(VisionConstants.FRONT_BEARRICADE_CAMERA, chassisHeadingSupplier),
             new Limelight(VisionConstants.LEFT_BEARRICADE_CAMERA, chassisHeadingSupplier)
           };
     };
